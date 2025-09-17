@@ -1,0 +1,221 @@
+.suspicious-container {
+  background: var(--bg-gray-50);
+  min-height: 100vh;
+  padding: 1.5rem;
+
+  // Header
+  .page-header {
+    &.orange-header {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #dc2626 100%);
+      color: white;
+      padding: 32px;
+      margin-bottom: 24px;
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1400px;
+        margin: 0 auto;
+
+        .stats-cards {
+          display: flex;
+          gap: 16px;
+
+          .stat-card {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 12px 20px;
+            border-radius: 12px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+
+            &.danger {
+              background: rgba(220, 38, 38, 0.3);
+            }
+
+            &.warning {
+              background: rgba(251, 146, 60, 0.3);
+            }
+
+            mat-icon {
+              font-size: 32px;
+              width: 32px;
+              height: 32px;
+            }
+
+            .value {
+              font-size: 24px;
+              font-weight: 700;
+            }
+
+            .label {
+              font-size: 12px;
+              opacity: 0.9;
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Actions Bar
+  .actions-bar {
+    margin: 0 auto 24px;
+    border-radius: 16px;
+
+    .actions-content {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 8px;
+
+      .filters {
+        display: flex;
+        gap: 16px;
+        flex: 1;
+
+        mat-form-field {
+          min-width: 200px;
+        }
+      }
+
+      .bulk-actions {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+
+        .selection-count {
+          background: var(--primary-100);
+          color: var(--primary-700);
+          padding: 4px 12px;
+          border-radius: 16px;
+          font-weight: 500;
+        }
+      }
+    }
+  }
+
+  // Table
+  .accounts-table-card {
+    margin: 0 auto;
+    border-radius: 16px;
+
+    table {
+      .user-cell {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        padding: 8px 0;
+
+        .user-avatar {
+          width: 48px;
+          height: 48px;
+          border-radius: 50%;
+          background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+          color: white;
+          display: flex;
+          align-items: center;
+          justify-content: center;
+          font-weight: 600;
+          font-size: 16px;
+        }
+
+        .user-info {
+          .user-name {
+            font-weight: 600;
+            color: var(--text-primary);
+          }
+
+          .user-email {
+            font-size: 13px;
+            color: var(--text-secondary);
+          }
+
+          .user-meta {
+            font-size: 11px;
+            color: var(--text-light);
+            margin-top: 2px;
+          }
+        }
+      }
+
+      .risk-cell {
+        .fraud-score {
+          margin-bottom: 8px;
+        }
+
+        .failed-attempts {
+          display: flex;
+          align-items: center;
+          gap: 4px;
+          font-size: 12px;
+          color: var(--error);
+
+          mat-icon {
+            font-size: 16px;
+            width: 16px;
+            height: 16px;
+          }
+        }
+      }
+
+      .status-cell {
+        mat-chip {
+          font-size: 11px;
+
+          mat-icon {
+            font-size: 14px;
+            width: 14px;
+            height: 14px;
+            margin-right: 4px;
+          }
+        }
+      }
+
+      .activity-cell {
+        font-size: 13px;
+      }
+    }
+  }
+
+  // Empty State
+  .empty-state {
+    padding: 64px;
+    text-align: center;
+
+    mat-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      color: var(--success);
+      opacity: 0.5;
+    }
+
+    h3 {
+      margin: 16px 0 8px;
+      color: var(--text-primary);
+    }
+  }
+
+  .text-muted {
+    color: var(--text-secondary);
+    font-size: 12px;
+  }
+
+  // Loading
+  .loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+}

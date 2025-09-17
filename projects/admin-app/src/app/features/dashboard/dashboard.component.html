@@ -1,0 +1,87 @@
+<!-- ================================================================ -->
+<!-- MAIN DASHBOARD TEMPLATE -->
+<!-- ================================================================ -->
+
+<div class="dashboard-container">
+
+  <!-- Header avec statistiques principales -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1>Tableau de Bord Général</h1>
+        <p class="header-subtitle">Vue d'ensemble du système Afrik Survey</p>
+        <div class="last-update">
+          <mat-icon>schedule</mat-icon>
+          Dernière mise à jour : {{ lastUpdated ? (lastUpdated | date:'HH:mm:ss') : '—' }}
+        </div>
+      </div>
+
+      <div class="header-right">
+        <div class="header-actions">
+          <!-- Filtre de période -->
+          <mat-form-field appearance="outline" class="period-selector">
+            <mat-select [value]="filterForm.get('period')?.value" (selectionChange)="changePeriod($event.value)">
+              <mat-option value="today">Aujourd'hui</mat-option>
+              <mat-option value="week">Cette semaine</mat-option>
+              <mat-option value="month">Ce mois</mat-option>
+              <mat-option value="quarter">Ce trimestre</mat-option>
+              <mat-option value="year">Cette année</mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Actions rapides -->
+          <button mat-icon-button [matMenuTriggerFor]="menu" matTooltip="Options">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+
+          <button mat-icon-button (click)="toggleAutoRefresh()"
+                  [matTooltip]="autoRefresh() ? 'Désactiver auto-refresh' : 'Activer auto-refresh'">
+            <mat-icon [class.spinning]="autoRefresh()">
+              {{ autoRefresh() ? 'sync' : 'sync_disabled' }}
+            </mat-icon>
+          </button>
+
+          <button mat-raised-button color="primary" (click)="exportDashboard()">
+            <mat-icon>download</mat-icon>
+            Exporter
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+
+  <!-- Loading overlay -->
+  @if (isLoading()) {
+    <div class="loading-overlay">
+      <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+    </div>
+  }
+</div>
+
+<!-- Menus -->
+<mat-menu #menu="matMenu">
+  <button mat-menu-item (click)="exportDashboard()">
+    <mat-icon>picture_as_pdf</mat-icon>
+    Exporter en PDF
+  </button>
+  <button mat-menu-item>
+    <mat-icon>table_chart</mat-icon>
+    Exporter en Excel
+  </button>
+  <button mat-menu-item>
+    <mat-icon>settings</mat-icon>
+    Personnaliser
+  </button>
+</mat-menu>
+
+<mat-menu #chartMenu="matMenu">
+  <button mat-menu-item>
+    <mat-icon>fullscreen</mat-icon>
+    Plein écran
+  </button>
+  <button mat-menu-item>
+    <mat-icon>download</mat-icon>
+    Télécharger
+  </button>
+</mat-menu>

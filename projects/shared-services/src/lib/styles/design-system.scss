@@ -1,0 +1,695 @@
+// ================================================================
+// SYSTÈME DE DESIGN AFRIK SURVEY - CHARTE ORANGE PROFESSIONNELLE
+// ================================================================
+// Fichier: projects/shared-services/src/lib/styles/design-system.scss
+// Usage: @import dans tous les composants pour cohérence globale
+
+// ================================================================
+// 1. TOKENS DE DESIGN - CHARTE ORANGE AFRIK SURVEY
+// ================================================================
+
+// Import des polices Google Fonts
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+@import url('https://fonts.googleapis.com/icon?family=Material+Icons');
+
+:root {
+  // ========================================
+  // PALETTE ORANGE PRINCIPALE - AFRIK SURVEY
+  // ========================================
+  --afrik-orange-50: #fff7ed;
+  --afrik-orange-100: #ffedd5;
+  --afrik-orange-200: #fed7aa;
+  --afrik-orange-300: #fdba74;
+  --afrik-orange-400: #fb923c;
+  --afrik-orange-500: #f97316;  // Couleur principale
+  --afrik-orange-600: #ea580c;
+  --afrik-orange-700: #c2410c;
+  --afrik-orange-800: #9a3412;
+  --afrik-orange-900: #7c2d12;
+  --afrik-orange-950: #431407;
+
+  // Gradients signature Afrik Survey
+  --afrik-gradient-primary: linear-gradient(135deg, var(--afrik-orange-500), var(--afrik-orange-600));
+  --afrik-gradient-secondary: linear-gradient(135deg, var(--afrik-orange-400), var(--afrik-orange-700));
+  --afrik-gradient-accent: linear-gradient(135deg, var(--afrik-orange-300), var(--afrik-orange-500));
+  --afrik-gradient-dark: linear-gradient(135deg, var(--afrik-orange-800), var(--afrik-orange-900));
+
+  // ========================================
+  // PALETTE NEUTRE SOPHISTIQUÉE
+  // ========================================
+  --afrik-slate-50: #f8fafc;
+  --afrik-slate-100: #f1f5f9;
+  --afrik-slate-200: #e2e8f0;
+  --afrik-slate-300: #cbd5e1;
+  --afrik-slate-400: #94a3b8;
+  --afrik-slate-500: #64748b;
+  --afrik-slate-600: #475569;
+  --afrik-slate-700: #334155;
+  --afrik-slate-800: #1e293b;
+  --afrik-slate-900: #0f172a;
+  --afrik-slate-950: #020617;
+
+  // ========================================
+  // COULEURS SÉMANTIQUES PROFESSIONNELLES
+  // ========================================
+  --afrik-success: #059669;
+  --afrik-success-light: #10b981;
+  --afrik-success-bg: #d1fae5;
+
+  --afrik-warning: #d97706;
+  --afrik-warning-light: #f59e0b;
+  --afrik-warning-bg: #fef3c7;
+
+  --afrik-error: #dc2626;
+  --afrik-error-light: #ef4444;
+  --afrik-error-bg: #fee2e2;
+
+  --afrik-info: #2563eb;
+  --afrik-info-light: #3b82f6;
+  --afrik-info-bg: #dbeafe;
+
+  // ========================================
+  // SYSTÈME TYPOGRAPHIQUE
+  // ========================================
+  --afrik-font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', 'Roboto', sans-serif;
+  --afrik-font-mono: 'SF Mono', 'Monaco', 'Inconsolata', 'Roboto Mono', monospace;
+
+  // Échelle typographique harmonieuse
+  --afrik-text-xs: 0.75rem;     // 12px
+  --afrik-text-sm: 0.875rem;    // 14px
+  --afrik-text-base: 1rem;      // 16px
+  --afrik-text-lg: 1.125rem;    // 18px
+  --afrik-text-xl: 1.25rem;     // 20px
+  --afrik-text-2xl: 1.5rem;     // 24px
+  --afrik-text-3xl: 1.875rem;   // 30px
+  --afrik-text-4xl: 2.25rem;    // 36px
+  --afrik-text-5xl: 3rem;       // 48px
+
+  // Poids de police
+  --afrik-font-light: 300;
+  --afrik-font-normal: 400;
+  --afrik-font-medium: 500;
+  --afrik-font-semibold: 600;
+  --afrik-font-bold: 700;
+  --afrik-font-extrabold: 800;
+
+  // Hauteurs de ligne optimisées
+  --afrik-leading-tight: 1.25;
+  --afrik-leading-snug: 1.375;
+  --afrik-leading-normal: 1.5;
+  --afrik-leading-relaxed: 1.625;
+  --afrik-leading-loose: 2;
+
+  // ========================================
+  // SYSTÈME D'ESPACEMENT COHÉRENT
+  // ========================================
+  --afrik-space-1: 0.25rem;   // 4px
+  --afrik-space-2: 0.5rem;    // 8px
+  --afrik-space-3: 0.75rem;   // 12px
+  --afrik-space-4: 1rem;      // 16px
+  --afrik-space-5: 1.25rem;   // 20px
+  --afrik-space-6: 1.5rem;    // 24px
+  --afrik-space-8: 2rem;      // 32px
+  --afrik-space-10: 2.5rem;   // 40px
+  --afrik-space-12: 3rem;     // 48px
+  --afrik-space-16: 4rem;     // 64px
+  --afrik-space-20: 5rem;     // 80px
+  --afrik-space-24: 6rem;     // 96px
+
+  // ========================================
+  // SYSTÈME DE BORDER RADIUS
+  // ========================================
+  --afrik-radius-none: 0;
+  --afrik-radius-sm: 0.25rem;   // 4px
+  --afrik-radius-md: 0.375rem;  // 6px
+  --afrik-radius-lg: 0.5rem;    // 8px
+  --afrik-radius-xl: 0.75rem;   // 12px
+  --afrik-radius-2xl: 1rem;     // 16px
+  --afrik-radius-3xl: 1.5rem;   // 24px
+  --afrik-radius-full: 9999px;
+
+  // ========================================
+  // SYSTÈME D'OMBRES ÉLÉGANTES
+  // ========================================
+  --afrik-shadow-xs: 0 1px 2px 0 rgba(0, 0, 0, 0.05);
+  --afrik-shadow-sm: 0 1px 3px 0 rgba(0, 0, 0, 0.1), 0 1px 2px 0 rgba(0, 0, 0, 0.06);
+  --afrik-shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --afrik-shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+  --afrik-shadow-xl: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --afrik-shadow-2xl: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+  --afrik-shadow-inner: inset 0 2px 4px 0 rgba(0, 0, 0, 0.06);
+
+  // Ombres colorées Afrik Survey
+  --afrik-shadow-orange: 0 10px 15px -3px rgba(249, 115, 22, 0.1), 0 4px 6px -2px rgba(249, 115, 22, 0.05);
+  --afrik-shadow-orange-lg: 0 20px 25px -5px rgba(249, 115, 22, 0.1), 0 10px 10px -5px rgba(249, 115, 22, 0.04);
+
+  // ========================================
+  // TRANSITIONS PROFESSIONNELLES
+  // ========================================
+  --afrik-transition-fast: 150ms cubic-bezier(0.4, 0, 0.2, 1);
+  --afrik-transition-normal: 300ms cubic-bezier(0.4, 0, 0.2, 1);
+  --afrik-transition-slow: 500ms cubic-bezier(0.4, 0, 0.2, 1);
+
+  // ========================================
+  // Z-INDEX SYSTÈME
+  // ========================================
+  --afrik-z-dropdown: 1000;
+  --afrik-z-sticky: 1020;
+  --afrik-z-fixed: 1030;
+  --afrik-z-modal-backdrop: 1040;
+  --afrik-z-modal: 1050;
+  --afrik-z-popover: 1060;
+  --afrik-z-tooltip: 1070;
+  --afrik-z-toast: 1080;
+}
+
+// ================================================================
+// 2. CLASSES UTILITAIRES CENTRALISÉES
+// ================================================================
+
+// ========================================
+// UTILITAIRES TYPOGRAPHIQUES
+// ========================================
+.afrik-text {
+  &-xs { font-size: var(--afrik-text-xs); }
+  &-sm { font-size: var(--afrik-text-sm); }
+  &-base { font-size: var(--afrik-text-base); }
+  &-lg { font-size: var(--afrik-text-lg); }
+  &-xl { font-size: var(--afrik-text-xl); }
+  &-2xl { font-size: var(--afrik-text-2xl); }
+  &-3xl { font-size: var(--afrik-text-3xl); }
+  &-4xl { font-size: var(--afrik-text-4xl); }
+  &-5xl { font-size: var(--afrik-text-5xl); }
+
+  &-light { font-weight: var(--afrik-font-light); }
+  &-normal { font-weight: var(--afrik-font-normal); }
+  &-medium { font-weight: var(--afrik-font-medium); }
+  &-semibold { font-weight: var(--afrik-font-semibold); }
+  &-bold { font-weight: var(--afrik-font-bold); }
+  &-extrabold { font-weight: var(--afrik-font-extrabold); }
+
+  &-orange { color: var(--afrik-orange-500); }
+  &-orange-light { color: var(--afrik-orange-400); }
+  &-orange-dark { color: var(--afrik-orange-600); }
+  &-slate { color: var(--afrik-slate-500); }
+  &-slate-dark { color: var(--afrik-slate-700); }
+  &-white { color: white; }
+
+  &-center { text-align: center; }
+  &-left { text-align: left; }
+  &-right { text-align: right; }
+}
+
+// ========================================
+// UTILITAIRES DE COULEUR
+// ========================================
+.afrik-bg {
+  &-orange { background-color: var(--afrik-orange-500); }
+  &-orange-light { background-color: var(--afrik-orange-100); }
+  &-orange-gradient { background: var(--afrik-gradient-primary); }
+  &-slate { background-color: var(--afrik-slate-100); }
+  &-slate-dark { background-color: var(--afrik-slate-800); }
+  &-white { background-color: white; }
+  &-success { background-color: var(--afrik-success-bg); }
+  &-warning { background-color: var(--afrik-warning-bg); }
+  &-error { background-color: var(--afrik-error-bg); }
+  &-info { background-color: var(--afrik-info-bg); }
+}
+
+// ========================================
+// UTILITAIRES D'ESPACEMENT
+// ========================================
+.afrik-p {
+  &-1 { padding: var(--afrik-space-1); }
+  &-2 { padding: var(--afrik-space-2); }
+  &-3 { padding: var(--afrik-space-3); }
+  &-4 { padding: var(--afrik-space-4); }
+  &-5 { padding: var(--afrik-space-5); }
+  &-6 { padding: var(--afrik-space-6); }
+  &-8 { padding: var(--afrik-space-8); }
+  &-10 { padding: var(--afrik-space-10); }
+  &-12 { padding: var(--afrik-space-12); }
+}
+
+.afrik-m {
+  &-1 { margin: var(--afrik-space-1); }
+  &-2 { margin: var(--afrik-space-2); }
+  &-3 { margin: var(--afrik-space-3); }
+  &-4 { margin: var(--afrik-space-4); }
+  &-5 { margin: var(--afrik-space-5); }
+  &-6 { margin: var(--afrik-space-6); }
+  &-8 { margin: var(--afrik-space-8); }
+  &-10 { margin: var(--afrik-space-10); }
+  &-12 { margin: var(--afrik-space-12); }
+}
+
+// ========================================
+// UTILITAIRES DE BORDER RADIUS
+// ========================================
+.afrik-rounded {
+  &-none { border-radius: var(--afrik-radius-none); }
+  &-sm { border-radius: var(--afrik-radius-sm); }
+  &-md { border-radius: var(--afrik-radius-md); }
+  &-lg { border-radius: var(--afrik-radius-lg); }
+  &-xl { border-radius: var(--afrik-radius-xl); }
+  &-2xl { border-radius: var(--afrik-radius-2xl); }
+  &-3xl { border-radius: var(--afrik-radius-3xl); }
+  &-full { border-radius: var(--afrik-radius-full); }
+}
+
+// ========================================
+// UTILITAIRES D'OMBRES
+// ========================================
+.afrik-shadow {
+  &-none { box-shadow: none; }
+  &-xs { box-shadow: var(--afrik-shadow-xs); }
+  &-sm { box-shadow: var(--afrik-shadow-sm); }
+  &-md { box-shadow: var(--afrik-shadow-md); }
+  &-lg { box-shadow: var(--afrik-shadow-lg); }
+  &-xl { box-shadow: var(--afrik-shadow-xl); }
+  &-2xl { box-shadow: var(--afrik-shadow-2xl); }
+  &-orange { box-shadow: var(--afrik-shadow-orange); }
+  &-orange-lg { box-shadow: var(--afrik-shadow-orange-lg); }
+}
+
+// ================================================================
+// 3. COMPOSANTS DE BASE AFRIK SURVEY
+// ================================================================
+
+// ========================================
+// CARDS PROFESSIONNELLES
+// ========================================
+.afrik-card {
+  background: white;
+  border-radius: var(--afrik-radius-xl);
+  box-shadow: var(--afrik-shadow-sm);
+  border: 1px solid var(--afrik-slate-200);
+  overflow: hidden;
+  transition: all var(--afrik-transition-normal);
+
+  &:hover {
+    box-shadow: var(--afrik-shadow-md);
+    transform: translateY(-2px);
+    border-color: var(--afrik-orange-200);
+  }
+
+  &-header {
+    padding: var(--afrik-space-6);
+    background: var(--afrik-slate-50);
+    border-bottom: 1px solid var(--afrik-slate-200);
+
+    &.orange {
+      background: var(--afrik-gradient-primary);
+      color: white;
+      border-color: var(--afrik-orange-600);
+    }
+  }
+
+  &-body {
+    padding: var(--afrik-space-6);
+  }
+
+  &-footer {
+    padding: var(--afrik-space-4) var(--afrik-space-6);
+    background: var(--afrik-slate-50);
+    border-top: 1px solid var(--afrik-slate-200);
+  }
+
+  &-stats {
+    background: var(--afrik-gradient-primary);
+    color: white;
+
+    &:hover {
+      box-shadow: var(--afrik-shadow-orange-lg);
+    }
+  }
+}
+
+// ========================================
+// BOUTONS SYSTÈME AFRIK SURVEY
+// ========================================
+.afrik-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--afrik-space-2);
+  padding: var(--afrik-space-3) var(--afrik-space-6);
+  font-family: var(--afrik-font-family);
+  font-size: var(--afrik-text-sm);
+  font-weight: var(--afrik-font-medium);
+  line-height: var(--afrik-leading-normal);
+  border: 1px solid transparent;
+  border-radius: var(--afrik-radius-lg);
+  cursor: pointer;
+  transition: all var(--afrik-transition-fast);
+  text-decoration: none;
+
+  &:focus {
+    outline: 2px solid var(--afrik-orange-500);
+    outline-offset: 2px;
+  }
+
+  &:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
+    transform: none !important;
+  }
+
+  &:not(:disabled):hover {
+    transform: translateY(-1px);
+  }
+
+  // Variantes de couleur
+  &-primary {
+    background: var(--afrik-gradient-primary);
+    color: white;
+    box-shadow: var(--afrik-shadow-sm);
+
+    &:hover {
+      background: var(--afrik-gradient-secondary);
+      box-shadow: var(--afrik-shadow-orange);
+    }
+
+    &:active {
+      transform: translateY(0);
+      box-shadow: var(--afrik-shadow-xs);
+    }
+  }
+
+  &-secondary {
+    background: white;
+    color: var(--afrik-orange-600);
+    border-color: var(--afrik-orange-300);
+
+    &:hover {
+      background: var(--afrik-orange-50);
+      border-color: var(--afrik-orange-500);
+    }
+  }
+
+  &-outline {
+    background: transparent;
+    color: var(--afrik-slate-700);
+    border-color: var(--afrik-slate-300);
+
+    &:hover {
+      background: var(--afrik-slate-50);
+      border-color: var(--afrik-slate-400);
+    }
+  }
+
+  &-ghost {
+    background: transparent;
+    color: var(--afrik-slate-600);
+
+    &:hover {
+      background: var(--afrik-slate-100);
+    }
+  }
+
+  &-danger {
+    background: var(--afrik-error);
+    color: white;
+
+    &:hover {
+      background: var(--afrik-error-light);
+    }
+  }
+
+  // Tailles
+  &-sm {
+    padding: var(--afrik-space-2) var(--afrik-space-4);
+    font-size: var(--afrik-text-xs);
+  }
+
+  &-lg {
+    padding: var(--afrik-space-4) var(--afrik-space-8);
+    font-size: var(--afrik-text-base);
+  }
+
+  &-xl {
+    padding: var(--afrik-space-5) var(--afrik-space-10);
+    font-size: var(--afrik-text-lg);
+  }
+}
+
+// ========================================
+// BADGES ET CHIPS
+// ========================================
+.afrik-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--afrik-space-1);
+  padding: var(--afrik-space-1) var(--afrik-space-3);
+  font-size: var(--afrik-text-xs);
+  font-weight: var(--afrik-font-medium);
+  border-radius: var(--afrik-radius-full);
+
+  &-orange {
+    background: var(--afrik-orange-100);
+    color: var(--afrik-orange-800);
+  }
+
+  &-success {
+    background: var(--afrik-success-bg);
+    color: var(--afrik-success);
+  }
+
+  &-warning {
+    background: var(--afrik-warning-bg);
+    color: var(--afrik-warning);
+  }
+
+  &-error {
+    background: var(--afrik-error-bg);
+    color: var(--afrik-error);
+  }
+
+  &-slate {
+    background: var(--afrik-slate-100);
+    color: var(--afrik-slate-700);
+  }
+}
+
+// ========================================
+// FORMULAIRES AFRIK SURVEY
+// ========================================
+.afrik-form {
+  &-group {
+    margin-bottom: var(--afrik-space-6);
+  }
+
+  &-label {
+    display: block;
+    font-size: var(--afrik-text-sm);
+    font-weight: var(--afrik-font-medium);
+    color: var(--afrik-slate-700);
+    margin-bottom: var(--afrik-space-2);
+  }
+
+  &-input {
+    width: 100%;
+    padding: var(--afrik-space-3) var(--afrik-space-4);
+    font-size: var(--afrik-text-sm);
+    border: 1px solid var(--afrik-slate-300);
+    border-radius: var(--afrik-radius-lg);
+    transition: all var(--afrik-transition-fast);
+
+    &:focus {
+      outline: none;
+      border-color: var(--afrik-orange-500);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+    }
+
+    &::placeholder {
+      color: var(--afrik-slate-400);
+    }
+  }
+
+  &-error {
+    margin-top: var(--afrik-space-1);
+    font-size: var(--afrik-text-xs);
+    color: var(--afrik-error);
+  }
+}
+
+// ================================================================
+// 4. LAYOUT SYSTÈME
+// ================================================================
+
+// ========================================
+// GRILLE RESPONSIVE
+// ========================================
+.afrik-grid {
+  display: grid;
+  gap: var(--afrik-space-6);
+
+  &-cols-1 { grid-template-columns: repeat(1, minmax(0, 1fr)); }
+  &-cols-2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  &-cols-3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  &-cols-4 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  &-cols-6 { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+  &-cols-12 { grid-template-columns: repeat(12, minmax(0, 1fr)); }
+}
+
+// ========================================
+// FLEXBOX UTILITIES
+// ========================================
+.afrik-flex {
+  display: flex;
+
+  &-col { flex-direction: column; }
+  &-row { flex-direction: row; }
+  &-wrap { flex-wrap: wrap; }
+  &-nowrap { flex-wrap: nowrap; }
+
+  &-center { align-items: center; justify-content: center; }
+  &-between { justify-content: space-between; }
+  &-around { justify-content: space-around; }
+  &-evenly { justify-content: space-evenly; }
+
+  &-items-center { align-items: center; }
+  &-items-start { align-items: flex-start; }
+  &-items-end { align-items: flex-end; }
+
+  &-justify-center { justify-content: center; }
+  &-justify-start { justify-content: flex-start; }
+  &-justify-end { justify-content: flex-end; }
+}
+
+// ================================================================
+// 5. ANIMATIONS PROFESSIONNELLES
+// ================================================================
+
+@keyframes afrik-fade-in {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+@keyframes afrik-slide-up {
+  from {
+    opacity: 0;
+    transform: translateY(16px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes afrik-scale-in {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes afrik-pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.5; }
+}
+
+.afrik-animate {
+  &-fade-in { animation: afrik-fade-in 0.3s ease-out; }
+  &-slide-up { animation: afrik-slide-up 0.4s ease-out; }
+  &-scale-in { animation: afrik-scale-in 0.2s ease-out; }
+  &-pulse { animation: afrik-pulse 2s cubic-bezier(0.4, 0, 0.6, 1) infinite; }
+}
+
+// ================================================================
+// 6. RESPONSIVE DESIGN
+// ================================================================
+
+// Breakpoints Afrik Survey
+$afrik-breakpoints: (
+  'sm': '640px',
+  'md': '768px',
+  'lg': '1024px',
+  'xl': '1280px',
+  '2xl': '1536px'
+);
+
+@media (max-width: 768px) {
+  .afrik-grid {
+    &-cols-2, &-cols-3, &-cols-4, &-cols-6, &-cols-12 {
+      grid-template-columns: repeat(1, minmax(0, 1fr));
+    }
+  }
+
+  .afrik-text {
+    &-2xl { font-size: var(--afrik-text-xl); }
+    &-3xl { font-size: var(--afrik-text-2xl); }
+    &-4xl { font-size: var(--afrik-text-3xl); }
+    &-5xl { font-size: var(--afrik-text-4xl); }
+  }
+
+  .afrik-p-6 { padding: var(--afrik-space-4); }
+  .afrik-p-8 { padding: var(--afrik-space-6); }
+}
+
+// ================================================================
+// 7. CLASSES D'ÉTATS
+// ================================================================
+
+.afrik-loading {
+  opacity: 0.6;
+  pointer-events: none;
+  position: relative;
+
+  &::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    width: 20px;
+    height: 20px;
+    margin: -10px 0 0 -10px;
+    border: 2px solid var(--afrik-orange-200);
+    border-top-color: var(--afrik-orange-500);
+    border-radius: 50%;
+    animation: spin 1s linear infinite;
+  }
+}
+
+@keyframes spin {
+  to { transform: rotate(360deg); }
+}
+
+.afrik-disabled {
+  opacity: 0.5;
+  pointer-events: none;
+}
+
+.afrik-hidden { display: none; }
+.afrik-visible { display: block; }
+
+// ================================================================
+// 8. THÈME SOMBRE (OPTIONNEL)
+// ================================================================
+
+.afrik-dark {
+  --afrik-slate-50: #0f172a;
+  --afrik-slate-100: #1e293b;
+  --afrik-slate-200: #334155;
+  --afrik-slate-300: #475569;
+  --afrik-slate-400: #64748b;
+}
+
+// ================================================================
+// 9. UTILITÉS D'IMPRESSION
+// ================================================================
+
+@media print {
+  .afrik-no-print { display: none !important; }
+  .afrik-print-break { break-inside: avoid; }
+  .afrik-print-break-before { break-before: always; }
+
+  .afrik-card {
+    box-shadow: none !important;
+    border: 1px solid #ccc !important;
+  }
+}

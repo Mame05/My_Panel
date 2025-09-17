@@ -1,0 +1,765 @@
+<!-- users-list.component.html - Version Afrik Survey V2 complète -->
+<div class="users-container">
+
+  <!-- ================================================================ -->
+  <!-- HEADER SECTION ULTRA MODERNE AFRIK -->
+  <!-- ================================================================ -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <div class="header-left">
+        <div class="header-icon-container">
+          <mat-icon class="header-icon">group</mat-icon>
+          <div class="icon-glow"></div>
+        </div>
+        <div class="header-info">
+          <h1 class="page-title">Gestion des Utilisateurs</h1>
+          <p class="page-description">
+            Gérez vos panélistes, suivez leurs activités et optimisez l'engagement
+          </p>
+          <div class="header-meta">
+            <div class="meta-item">
+              <span class="live-dot"></span>
+              <span>{{ stats().active_users | number }} en ligne</span>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <mat-icon>trending_up</mat-icon>
+              <span>+{{ getGrowthPercentage() }}% ce mois</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button mat-stroked-button class="action-btn secondary">
+          <mat-icon>upload</mat-icon>
+          <span>Importer</span>
+        </button>
+        <button mat-stroked-button class="action-btn secondary" (click)="exportUsers()">
+          <mat-icon>download</mat-icon>
+          <span>Exporter</span>
+        </button>
+        <button mat-raised-button color="primary" class="action-btn primary" (click)="addNewUser()">
+          <mat-icon>person_add</mat-icon>
+          <span>Nouveau</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- STATS CARDS ULTRA MODERNES AFRIK -->
+  <!-- ================================================================ -->
+  <div class="stats-grid">
+    <!-- Card 1: Total Users -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon primary">
+          <mat-icon>groups</mat-icon>
+        </div>
+        <mat-icon class="stat-menu" [matMenuTriggerFor]="statsMenu">more_vert</mat-icon>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ stats().total_users | number }}</div>
+        <div class="stat-label">Utilisateurs Total</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-trend up">
+          <mat-icon>arrow_upward</mat-icon>
+          <span>12%</span>
+        </div>
+        <div class="stat-chart">
+          <svg viewBox="0 0 80 30" class="mini-sparkline">
+            <polyline points="0,25 10,20 20,22 30,15 40,18 50,10 60,12 70,8 80,5"
+                      fill="none"
+                      stroke="var(--primary-500)"
+                      stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Active Users -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon success">
+          <mat-icon>verified_user</mat-icon>
+        </div>
+        <div class="stat-badge success">Actifs</div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ stats().active_users | number }}</div>
+        <div class="stat-label">Utilisateurs Actifs</div>
+      </div>
+      <div class="stat-footer">
+        <mat-progress-bar mode="determinate"
+                          [value]="getActivePercentage()"
+                          class="stat-progress">
+        </mat-progress-bar>
+        <span class="stat-percentage">
+          {{ getActivePercentage() | number:'1.0-0' }}%
+        </span>
+      </div>
+    </div>
+
+    <!-- Card 3: New Users This Month -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon warning">
+          <mat-icon>person_add</mat-icon>
+        </div>
+        <span class="stat-period">Ce mois</span>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ stats().new_users_month | number }}</div>
+        <div class="stat-label">Nouveaux Utilisateurs</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-comparison">
+          <span class="comparison-value up">+25%</span>
+          <span class="comparison-label">vs mois dernier</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Today's Stats -->
+    <div class="stat-card highlight" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon info">
+          <mat-icon>insights</mat-icon>
+        </div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ stats().new_users_today | number }}</div>
+        <div class="stat-label">Aujourd'hui</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-live">
+          <span class="live-indicator"></span>
+          <span>Mise à jour temps réel</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- FILTERS SECTION AVANCÉE -->
+  <!-- ================================================================ -->
+  <mat-card class="filters-card">
+    <div class="filters-header">
+      <div class="filters-title">
+        <mat-icon class="filter-icon">tune</mat-icon>
+        <h3>Filtres Avancés</h3>
+        @if (getActiveFiltersCount() > 0) {
+          <mat-chip class="filter-count">
+            {{ getActiveFiltersCount() }}
+          </mat-chip>
+        }
+      </div>
+
+      <div class="filter-actions">
+        @if (getActiveFiltersCount() > 0) {
+          <button mat-icon-button
+                  (click)="resetFilters()"
+                  matTooltip="Réinitialiser">
+            <mat-icon>clear</mat-icon>
+          </button>
+        }
+        <button mat-icon-button [matMenuTriggerFor]="filterPresets" matTooltip="Filtres rapides">
+          <mat-icon>bookmark</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="filters-body">
+      <!-- Search Bar -->
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Nom, email, téléphone</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput
+               [(ngModel)]="searchTerm"
+               (ngModelChange)="onSearchChange($event)"
+               autocomplete="off">
+        @if (searchTerm) {
+          <button mat-icon-button matSuffix (click)="clearSearch()">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
+
+      <!-- Filter Grid -->
+      <div class="filter-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-icon matPrefix>toggle_on</mat-icon>
+          <mat-select [(ngModel)]="filters.status" (ngModelChange)="onFilterChange()">
+            <mat-option value="">
+              <span class="option-all">Tous les statuts</span>
+            </mat-option>
+            <mat-option value="active">
+              <span class="option-content">
+                <span class="status-indicator active"></span>
+                <span>Actif</span>
+                <span class="option-count">{{ getStatusCount('active') }}</span>
+              </span>
+            </mat-option>
+            <mat-option value="inactive">
+              <span class="option-content">
+                <span class="status-indicator inactive"></span>
+                <span>Inactif</span>
+                <span class="option-count">{{ getStatusCount('inactive') }}</span>
+              </span>
+            </mat-option>
+            <mat-option value="suspended">
+              <span class="option-content">
+                <span class="status-indicator suspended"></span>
+                <span>Suspendu</span>
+                <span class="option-count">{{ getStatusCount('suspended') }}</span>
+              </span>
+            </mat-option>
+            <mat-option value="banned">
+              <span class="option-content">
+                <span class="status-indicator banned"></span>
+                <span>Banni</span>
+                <span class="option-count">{{ getStatusCount('banned') }}</span>
+              </span>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Rôle</mat-label>
+          <mat-icon matPrefix>badge</mat-icon>
+          <mat-select [(ngModel)]="filters.role" (ngModelChange)="onFilterChange()">
+            <mat-option value="">Tous les rôles</mat-option>
+            <mat-option value="panelist">
+              <span class="option-content">
+                <mat-icon>person</mat-icon>
+                <span>Panéliste</span>
+              </span>
+            </mat-option>
+            <mat-option value="moderator">
+              <span class="option-content">
+                <mat-icon>shield</mat-icon>
+                <span>Modérateur</span>
+              </span>
+            </mat-option>
+            <mat-option value="admin">
+              <span class="option-content">
+                <mat-icon>admin_panel_settings</mat-icon>
+                <span>Administrateur</span>
+              </span>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Pays</mat-label>
+          <mat-icon matPrefix>public</mat-icon>
+          <mat-select [(ngModel)]="filters.region" (ngModelChange)="onFilterChange()">
+            <mat-option value="">Tous les pays</mat-option>
+            <mat-option value="Sénégal">
+              <span class="option-country">
+                <span class="flag">🇸🇳</span>
+                <span>Sénégal</span>
+              </span>
+            </mat-option>
+            <mat-option value="Mali">
+              <span class="option-country">
+                <span class="flag">🇲🇱</span>
+                <span>Mali</span>
+              </span>
+            </mat-option>
+            <mat-option value="Burkina Faso">
+              <span class="option-country">
+                <span class="flag">🇧🇫</span>
+                <span>Burkina Faso</span>
+              </span>
+            </mat-option>
+            <mat-option value="Côte d'Ivoire">
+              <span class="option-country">
+                <span class="flag">🇨🇮</span>
+                <span>Côte d'Ivoire</span>
+              </span>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Période</mat-label>
+          <mat-icon matPrefix>date_range</mat-icon>
+          <input matInput [matDatepicker]="picker" [(ngModel)]="filters.dateFrom" (ngModelChange)="onFilterChange()">
+          <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
+          <mat-datepicker #picker></mat-datepicker>
+        </mat-form-field>
+      </div>
+
+      <!-- Active Filters Display -->
+      @if (getActiveFiltersCount() > 0) {
+        <div class="active-filters">
+          <span class="filters-label">Filtres actifs:</span>
+          @if (searchTerm) {
+            <mat-chip [removable]="true" (removed)="clearSearch()">
+              <mat-icon>search</mat-icon>
+              {{ searchTerm }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          }
+          @if (filters.status) {
+            <mat-chip [removable]="true" (removed)="filters.status = ''; onFilterChange()">
+              Statut: {{ getStatusLabel(filters.status) }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          }
+          @if (filters.role) {
+            <mat-chip [removable]="true" (removed)="filters.role = ''; onFilterChange()">
+              Rôle: {{ filters.role }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          }
+          @if (filters.region) {
+            <mat-chip [removable]="true" (removed)="filters.region = ''; onFilterChange()">
+              Pays: {{ filters.region }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          }
+        </div>
+      }
+    </div>
+  </mat-card>
+
+  <!-- ================================================================ -->
+  <!-- TABLE/GRID CONTENT -->
+  <!-- ================================================================ -->
+  <mat-card class="table-card">
+    <div class="table-toolbar">
+      <div class="toolbar-left">
+        <h3 class="table-title">
+          <mat-icon>{{ viewMode === 'table' ? 'list' : 'grid_view' }}</mat-icon>
+          Liste des Utilisateurs
+        </h3>
+        <mat-chip class="result-count">
+          <mat-icon>tag</mat-icon>
+          {{ totalCount() | number }} résultats
+        </mat-chip>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- View Toggle -->
+        <mat-button-toggle-group [(value)]="viewMode" class="view-toggle">
+          <mat-button-toggle value="table" matTooltip="Vue tableau">
+            <mat-icon>view_list</mat-icon>
+          </mat-button-toggle>
+          <mat-button-toggle value="grid" matTooltip="Vue grille">
+            <mat-icon>grid_view</mat-icon>
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <button mat-icon-button [matMenuTriggerFor]="columnsMenu" matTooltip="Colonnes">
+          <mat-icon>view_column</mat-icon>
+        </button>
+
+        <button mat-icon-button (click)="refreshData()" class="refresh-btn" matTooltip="Actualiser">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+      <!-- Loading Overlay -->
+      @if (isLoading()) {
+        <div class="loading-overlay">
+          <mat-spinner diameter="48"></mat-spinner>
+          <p>Chargement des données...</p>
+        </div>
+      }
+
+      <!-- TABLE VIEW -->
+      @if (viewMode === 'table') {
+        <div class="table-wrapper">
+          <table mat-table [dataSource]="users()" class="modern-table" matSort>
+
+            <!-- Checkbox Column -->
+            @if (isColumnVisible('select')) {
+              <ng-container matColumnDef="select">
+                <th mat-header-cell *matHeaderCellDef>
+                  <mat-checkbox (change)="$event ? masterToggle() : null"
+                                [checked]="selection.hasValue() && isAllSelected()"
+                                [indeterminate]="selection.hasValue() && !isAllSelected()">
+                  </mat-checkbox>
+                </th>
+                <td mat-cell *matCellDef="let user">
+                  <mat-checkbox (click)="$event.stopPropagation()"
+                                (change)="$event ? toggleSelection(user) : null"
+                                [checked]="isSelected(user)">
+                  </mat-checkbox>
+                </td>
+              </ng-container>
+            }
+
+            <!-- User Column -->
+            @if (isColumnVisible('user')) {
+              <ng-container matColumnDef="user">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <span class="th-content">
+                    <mat-icon>person</mat-icon>
+                    Utilisateur
+                  </span>
+                </th>
+                <td mat-cell *matCellDef="let user">
+                  <div class="user-cell">
+                    <div class="avatar-container">
+                      <div class="user-avatar" [style.background]="getUserAvatarGradient(user)">
+                        {{ getInitials(user) }}
+                      </div>
+                      <span class="online-indicator" [class.active]="user.status === 'active'"></span>
+                    </div>
+                    <div class="user-details">
+                      <a [routerLink]="['/admin/users', user.id]" class="user-name">
+                        {{ usersService.getFullName(user) }}
+                      </a>
+                      <span class="user-email">{{ user.email }}</span>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+            }
+
+            <!-- Status Column -->
+            @if (isColumnVisible('status')) {
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <span class="th-content">
+                    <mat-icon>toggle_on</mat-icon>
+                    Statut
+                  </span>
+                </th>
+                <td mat-cell *matCellDef="let user">
+                  <div class="status-badge" [class]="'status-' + user.status">
+                    <span class="status-dot"></span>
+                    <span>{{ getStatusLabel(user.status) }}</span>
+                  </div>
+                </td>
+              </ng-container>
+            }
+
+            <!-- Level Column -->
+            @if (isColumnVisible('level')) {
+              <ng-container matColumnDef="level">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <span class="th-content">
+                    <mat-icon>military_tech</mat-icon>
+                    Niveau
+                  </span>
+                </th>
+                <td mat-cell *matCellDef="let user">
+                  <div class="level-display">
+                    <div class="level-icon" [style.background]="getLevelGradient(user.level)">
+                      {{ user.level }}
+                    </div>
+                    <div class="level-info">
+                      <span class="xp-value">{{ usersService.formatPoints(user.xp) }} XP</span>
+                      <mat-progress-bar mode="determinate"
+                                        [value]="usersService.getLevelProgress(user)"
+                                        class="xp-progress">
+                      </mat-progress-bar>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+            }
+
+            <!-- Points Column -->
+            @if (isColumnVisible('points')) {
+              <ng-container matColumnDef="points">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <span class="th-content">
+                    <mat-icon>account_balance_wallet</mat-icon>
+                    Points
+                  </span>
+                </th>
+                <td mat-cell *matCellDef="let user">
+                  <div class="points-display">
+                    <span class="points-main">{{ usersService.formatPoints(user.available_points) }}</span>
+                    <span class="points-sub">/ {{ usersService.formatPoints(user.total_points) }} total</span>
+                  </div>
+                </td>
+              </ng-container>
+            }
+
+            <!-- Country Column -->
+            @if (isColumnVisible('country')) {
+              <ng-container matColumnDef="country">
+                <th mat-header-cell *matHeaderCellDef>
+                  <span class="th-content">
+                    <mat-icon>public</mat-icon>
+                    Pays
+                  </span>
+                </th>
+                <td mat-cell *matCellDef="let user">
+                  <div class="country-display">
+                    <span class="country-flag">{{ getCountryFlag(user.country?.name) }}</span>
+                    <span>{{ user.country?.name || 'Non défini' }}</span>
+                  </div>
+                </td>
+              </ng-container>
+            }
+
+            <!-- Last Login Column -->
+            @if (isColumnVisible('lastLogin')) {
+              <ng-container matColumnDef="lastLogin">
+                <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <span class="th-content">
+                    <mat-icon>schedule</mat-icon>
+                    Connexion
+                  </span>
+                </th>
+                <td mat-cell *matCellDef="let user">
+                  <div class="login-info">
+                    <span>{{ usersService.getLastLoginText(user.last_login_at) }}</span>
+                    <span class="activity-dot" [class]="getActivityStatus(user.last_login_at)"></span>
+                  </div>
+                </td>
+              </ng-container>
+            }
+
+            <!-- Actions Column -->
+            @if (isColumnVisible('actions')) {
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let user">
+                  <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                    <mat-icon>more_vert</mat-icon>
+                  </button>
+
+                  <mat-menu #menu="matMenu" class="actions-menu">
+                    <button mat-menu-item (click)="viewUser(user)">
+                      <mat-icon>visibility</mat-icon>
+                      <span>Voir détails</span>
+                    </button>
+                    <button mat-menu-item (click)="editUser(user)">
+                      <mat-icon>edit</mat-icon>
+                      <span>Modifier</span>
+                    </button>
+                    <button mat-menu-item (click)="sendMessage(user)">
+                      <mat-icon>email</mat-icon>
+                      <span>Envoyer message</span>
+                    </button>
+                    <mat-divider></mat-divider>
+                    <button mat-menu-item (click)="toggleUserStatus(user)">
+                      <mat-icon>{{ user.status === 'active' ? 'block' : 'check_circle' }}</mat-icon>
+                      <span>{{ user.status === 'active' ? 'Suspendre' : 'Activer' }}</span>
+                    </button>
+                    <mat-divider></mat-divider>
+                    <button mat-menu-item class="danger-item" (click)="deleteUser(user)">
+                      <mat-icon>delete</mat-icon>
+                      <span>Supprimer</span>
+                    </button>
+                  </mat-menu>
+                </td>
+              </ng-container>
+            }
+
+            <tr mat-header-row *matHeaderRowDef="getVisibleColumns()"></tr>
+            <tr mat-row *matRowDef="let user; columns: getVisibleColumns();"
+                class="data-row"
+                [class.selected]="isSelected(user)"
+                (click)="viewUser(user)"
+                matRipple>
+            </tr>
+          </table>
+        </div>
+      }
+
+      <!-- GRID VIEW -->
+      @if (viewMode === 'grid') {
+        <div class="grid-view">
+          @for (user of users(); track trackByUserId($index, user)) {
+            <div class="user-card" [class.selected]="isSelected(user)" matRipple>
+              <div class="card-header">
+                <mat-checkbox (click)="$event.stopPropagation()"
+                              (change)="$event ? toggleSelection(user) : null"
+                              [checked]="isSelected(user)">
+                </mat-checkbox>
+                <button mat-icon-button [matMenuTriggerFor]="cardMenu">
+                  <mat-icon>more_vert</mat-icon>
+                </button>
+
+                <mat-menu #cardMenu="matMenu">
+                  <button mat-menu-item (click)="viewUser(user)">
+                    <mat-icon>visibility</mat-icon>
+                    Voir détails
+                  </button>
+                  <button mat-menu-item (click)="editUser(user)">
+                    <mat-icon>edit</mat-icon>
+                    Modifier
+                  </button>
+                  <button mat-menu-item (click)="sendMessage(user)">
+                    <mat-icon>email</mat-icon>
+                    Envoyer message
+                  </button>
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="toggleUserStatus(user)">
+                    <mat-icon>{{ user.status === 'active' ? 'block' : 'check_circle' }}</mat-icon>
+                    {{ user.status === 'active' ? 'Suspendre' : 'Activer' }}
+                  </button>
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item class="danger-item" (click)="deleteUser(user)">
+                    <mat-icon>delete</mat-icon>
+                    Supprimer
+                  </button>
+                </mat-menu>
+              </div>
+
+              <div class="card-body">
+                <div class="user-avatar-large" [style.background]="getUserAvatarGradient(user)">
+                  {{ getInitials(user) }}
+                  <span class="online-badge" [class.active]="user.status === 'active'"></span>
+                </div>
+
+                <h3 class="user-name">{{ usersService.getFullName(user) }}</h3>
+                <p class="user-email">{{ user.email }}</p>
+
+                <div class="status-badge-large" [class]="'status-' + user.status">
+                  <span class="status-dot"></span>
+                  {{ getStatusLabel(user.status) }}
+                </div>
+
+                <div class="card-stats">
+                  <div class="stat">
+                    <mat-icon>military_tech</mat-icon>
+                    <span>Niveau {{ user.level }}</span>
+                  </div>
+                  <div class="stat">
+                    <mat-icon>account_balance_wallet</mat-icon>
+                    <span>{{ usersService.formatPoints(user.available_points) }} pts</span>
+                  </div>
+                </div>
+
+                <div class="card-footer">
+                  <div class="footer-item">
+                    <span class="country-flag">{{ getCountryFlag(user.country?.name) }}</span>
+                    <span>{{ user.country?.name || 'Non défini' }}</span>
+                  </div>
+                  <div class="footer-item">
+                    <mat-icon>schedule</mat-icon>
+                    <span>{{ usersService.getLastLoginText(user.last_login_at) }}</span>
+                  </div>
+                </div>
+              </div>
+
+              <div class="card-actions">
+                <button mat-button color="primary" (click)="viewUser(user)">
+                  Voir profil
+                </button>
+                <button mat-button (click)="sendMessage(user)">
+                  Message
+                </button>
+              </div>
+            </div>
+          }
+        </div>
+      }
+
+      <!-- Empty State -->
+      @if (!isLoading() && users().length === 0) {
+        <div class="empty-state">
+          <mat-icon class="empty-icon">people_outline</mat-icon>
+          <h3>Aucun utilisateur trouvé</h3>
+          <p>Modifiez vos critères de recherche ou ajoutez de nouveaux utilisateurs</p>
+          <button mat-raised-button color="primary" (click)="addNewUser()">
+            <mat-icon>person_add</mat-icon>
+            Ajouter un utilisateur
+          </button>
+        </div>
+      }
+    </div>
+
+    <!-- Pagination -->
+    <mat-paginator [length]="totalCount()"
+                   [pageSize]="pageSize()"
+                   [pageSizeOptions]="[10, 25, 50, 100]"
+                   [pageIndex]="currentPage() - 1"
+                   (page)="onPageChange($event)"
+                   showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+
+  <!-- ================================================================ -->
+  <!-- MENUS -->
+  <!-- ================================================================ -->
+  <mat-menu #statsMenu="matMenu">
+    <button mat-menu-item>
+      <mat-icon>visibility</mat-icon>
+      <span>Voir détails</span>
+    </button>
+    <button mat-menu-item>
+      <mat-icon>download</mat-icon>
+      Exporter stats
+    </button>
+  </mat-menu>
+
+  <mat-menu #filterPresets="matMenu">
+    <button mat-menu-item (click)="applyQuickFilter('active')">
+      <mat-icon>check_circle</mat-icon>
+      Utilisateurs actifs
+    </button>
+    <button mat-menu-item (click)="applyQuickFilter('new')">
+      <mat-icon>new_releases</mat-icon>
+      Nouveaux (7 jours)
+    </button>
+    <button mat-menu-item (click)="applyQuickFilter('suspended')">
+      <mat-icon>warning</mat-icon>
+      Comptes suspendus
+    </button>
+  </mat-menu>
+
+  <!-- Column Selector Menu -->
+  <mat-menu #columnsMenu="matMenu" class="columns-menu">
+    <div class="column-selector" (click)="$event.stopPropagation()">
+      <h4>Colonnes visibles</h4>
+      <mat-divider></mat-divider>
+      @for (col of availableColumns; track trackByColumnKey($index, col)) {
+        <mat-checkbox
+          [checked]="col.visible"
+          [disabled]="col.required"
+          (change)="toggleColumnVisibility(col.key)">
+          {{ col.label }}
+        </mat-checkbox>
+      }
+    </div>
+  </mat-menu>
+
+  <!-- Bulk Actions Bar -->
+  @if (selection.hasValue()) {
+    <div class="bulk-actions" [@slideUp]>
+      <div class="bulk-content">
+        <span class="selection-info">
+          <mat-icon>check_circle</mat-icon>
+          {{ selection.selected.length }} sélectionné(s)
+        </span>
+        <div class="bulk-buttons">
+          <button mat-stroked-button (click)="bulkSendMessage()">
+            <mat-icon>email</mat-icon>
+            Message
+          </button>
+          <button mat-stroked-button (click)="bulkUpdateStatus('active')">
+            <mat-icon>edit</mat-icon>
+            Modifier
+          </button>
+          <button mat-stroked-button (click)="bulkExport()">
+            <mat-icon>download</mat-icon>
+            Exporter
+          </button>
+          <button mat-stroked-button color="warn" (click)="bulkDelete()">
+            <mat-icon>delete</mat-icon>
+            Supprimer
+          </button>
+        </div>
+      </div>
+    </div>
+  }
+
+</div>

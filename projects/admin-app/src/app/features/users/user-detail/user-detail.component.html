@@ -1,0 +1,720 @@
+<!-- user-detail.component.html - Version finale de production -->
+<div class="user-detail-container">
+
+  <!-- ================================================================ -->
+  <!-- LOADING STATE -->
+  <!-- ================================================================ -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="48" color="primary"></mat-spinner>
+      <p>Chargement des données utilisateur...</p>
+    </div>
+  }
+
+  <!-- ================================================================ -->
+  <!-- USER DETAIL CONTENT -->
+  <!-- ================================================================ -->
+  @if (user() && !isLoading()) {
+
+    <!-- Header Section Ultra Moderne Afrik -->
+    <div class="detail-header">
+      <div class="header-background"></div>
+      <div class="header-content">
+
+        <!-- Back Button -->
+        <button mat-icon-button class="back-button" (click)="goBack()" matTooltip="Retour à la liste">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <!-- User Header Info -->
+        <div class="user-header-info">
+          <div class="avatar-section">
+            <div class="user-avatar-large" [style.background]="getUserAvatarGradient(user()!)">
+              {{ getInitials(user()!) }}
+              <span class="status-indicator" [class]="user()!.status" [matTooltip]="user()!.status"></span>
+            </div>
+          </div>
+
+          <div class="user-info">
+            <h1 class="user-name">
+              {{ getFullName(user()!) }}
+              @if (user()!.verified || user()!.is_verified) {
+                <mat-icon class="verified-icon" matTooltip="Compte vérifié">verified</mat-icon>
+              }
+            </h1>
+            <p class="user-email">{{ user()!.email }}</p>
+
+            <div class="user-meta">
+              <!-- Status Chip -->
+              <mat-chip class="status-chip" [class]="user()!.status" [style.background-color]="getStatusColor(user()!.status)">
+                <mat-icon>{{ getStatusIcon(user()!.status) }}</mat-icon>
+                {{ user()!.status | titlecase }}
+              </mat-chip>
+
+              <!-- Role Chip -->
+              @if (user()!.role) {
+                <mat-chip class="role-chip" [style.background-color]="getRoleColor(user()!.role!.key)">
+                  <mat-icon>badge</mat-icon>
+                  {{ user()!.role!.name }}
+                </mat-chip>
+              }
+
+              <!-- Level Chip -->
+              <mat-chip class="level-chip">
+                <mat-icon>military_tech</mat-icon>
+                Niveau {{ user()!.level }}
+              </mat-chip>
+
+              <!-- Activity Status -->
+              <div class="activity-status">
+                <span class="activity-dot" [class]="getActivityStatus(user()!.last_login_at)"></span>
+                <span class="activity-text">{{ getActivityStatusText(user()!.last_login_at) }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Header Actions -->
+        <div class="header-actions">
+          <button mat-stroked-button (click)="sendMessage()" [disabled]="isUpdating()">
+            <mat-icon>email</mat-icon>
+            Message
+          </button>
+          <button mat-stroked-button (click)="exportUserData()" [disabled]="isUpdating()">
+            @if (isUpdating()) {
+              <mat-spinner diameter="16"></mat-spinner>
+            } @else {
+              <mat-icon>download</mat-icon>
+            }
+            Exporter
+          </button>
+          <button mat-raised-button color="primary" (click)="editUser()">
+            <mat-icon>edit</mat-icon>
+            Modifier
+          </button>
+          <button mat-icon-button [matMenuTriggerFor]="menu" [disabled]="isUpdating()">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+      <!-- STATS CARDS MODERN -->
+      <!-- ================================================================ -->
+    <div class="stats-grid">
+      <!-- Points Disponibles -->
+      <mat-card class="stat-card primary">
+        <div class="stat-icon">
+          <mat-icon>account_balance_wallet</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ formatPoints(user()!.available_points) }}</div>
+          <div class="stat-label">Points disponibles</div>
+          <div class="stat-sublabel">{{ user()!.available_points | number }} points</div>
+        </div>
+        <div class="stat-sparkline primary-sparkline"></div>
+      </mat-card>
+
+      <!-- Points Totaux -->
+      <mat-card class="stat-card success">
+        <div class="stat-icon">
+          <mat-icon>stars</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ formatPoints(user()!.total_points) }}</div>
+          <div class="stat-label">Points totaux</div>
+          <div class="stat-sublabel">{{ user()!.total_points | number }} gagnés</div>
+        </div>
+        <div class="stat-sparkline success-sparkline"></div>
+      </mat-card>
+
+      <!-- Expérience -->
+      <mat-card class="stat-card warning">
+        <div class="stat-icon">
+          <mat-icon>trending_up</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ formatPoints(user()!.xp) }} XP</div>
+          <div class="stat-label">Expérience</div>
+          <mat-progress-bar mode="determinate" [value]="getLevelProgress(user()!)" class="xp-progress"></mat-progress-bar>
+          <div class="stat-sublabel">{{ getLevelProgress(user()!) | number:'1.0-0' }}% vers niveau {{ user()!.level + 1 }}</div>
+        </div>
+      </mat-card>
+
+      <!-- Sondages -->
+      <mat-card class="stat-card info">
+        <div class="stat-icon">
+          <mat-icon>poll</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ user()!.surveys_completed || 0 }}</div>
+          <div class="stat-label">Sondages complétés</div>
+          <div class="stat-sublabel">{{ surveys().length }} au total</div>
+        </div>
+        <div class="stat-sparkline info-sparkline"></div>
+      </mat-card>
+    </div>
+
+    <!-- ================================================================ -->
+      <!-- TABS CONTENT MODERNE -->
+      <!-- ================================================================ -->
+    <mat-card class="content-card">
+      <mat-tab-group [(selectedIndex)]="activeTab" class="detail-tabs">
+
+        <!-- =============================================== -->
+        <!-- TAB 1: INFORMATIONS PERSONNELLES -->
+        <!-- =============================================== -->
+        <mat-tab label="Informations personnelles">
+          <div class="tab-content">
+            <div class="info-sections">
+
+              <!-- Section: Informations de base -->
+              <div class="info-section">
+                <div class="section-header">
+                  <mat-icon class="section-icon">person</mat-icon>
+                  <h3>Informations de base</h3>
+                </div>
+
+                <div class="info-list-custom">
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>badge</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Nom complet</div>
+                      <div class="info-value">{{ getFullName(user()!) }}</div>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>email</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Email</div>
+                      <div class="info-value">{{ user()!.email }}</div>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>phone</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Téléphone</div>
+                      <div class="info-value">{{ user()!.phone || 'Non renseigné' }}</div>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>{{ user()!.gender === 'male' ? 'male' : user()!.gender === 'female' ? 'female' : 'person' }}</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Genre</div>
+                      <div class="info-value">{{ user()!.gender || 'Non renseigné' }}</div>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>cake</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Date de naissance</div>
+                      <div class="info-value">
+                        @if (user()!.birth_date) {
+                          {{ formatDate(user()!.birth_date) }} ({{ calculateAge(user()!.birth_date) }} ans)
+                        } @else {
+                          Non renseigné
+                        }
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Section: Localisation -->
+              <div class="info-section">
+                <div class="section-header">
+                  <mat-icon class="section-icon">public</mat-icon>
+                  <h3>Localisation</h3>
+                </div>
+
+                <div class="info-list-custom">
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>flag</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Pays</div>
+                      <div class="info-value">{{ user()!.country?.name || 'Non renseigné' }}</div>
+                    </div>
+                  </div>
+
+                  @if (user()!.age) {
+                    <div class="info-item">
+                      <div class="info-icon">
+                        <mat-icon>calendar_today</mat-icon>
+                      </div>
+                      <div class="info-content">
+                        <div class="info-title">Âge</div>
+                        <div class="info-value">{{ user()!.age }} ans</div>
+                      </div>
+                    </div>
+                  }
+
+                  @if (user()!.referrals_count !== undefined) {
+                    <div class="info-item">
+                      <div class="info-icon">
+                        <mat-icon>group_add</mat-icon>
+                      </div>
+                      <div class="info-content">
+                        <div class="info-title">Parrainages</div>
+                        <div class="info-value">{{ user()!.referrals_count }} personnes parrainées</div>
+                      </div>
+                    </div>
+                  }
+                </div>
+              </div>
+
+              <!-- Section: Compte -->
+              <div class="info-section">
+                <div class="section-header">
+                  <mat-icon class="section-icon">account_circle</mat-icon>
+                  <h3>Informations du compte</h3>
+                </div>
+
+                <div class="info-list-custom">
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>badge</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Rôle</div>
+                      <div class="info-value">
+                        <div class="role-chip-small" [style.background-color]="getRoleColor(user()!.role?.key || 'panelist')">
+                          {{ user()!.role?.name || 'Panéliste' }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>toggle_on</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Statut</div>
+                      <div class="info-value">
+                        <div class="status-chip-small" [class]="user()!.status" [style.background-color]="getStatusColor(user()!.status)">
+                          {{ user()!.status | titlecase }}
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>verified</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Compte vérifié</div>
+                      <div class="info-value">
+                        @if (user()!.verified || user()!.is_verified) {
+                          <div class="verified-chip">
+                            <mat-icon>check_circle</mat-icon>
+                            Vérifié
+                          </div>
+                        } @else {
+                          <div class="unverified-chip">
+                            <mat-icon>cancel</mat-icon>
+                            Non vérifié
+                          </div>
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                  @if (user()!.premium !== undefined) {
+                    <div class="info-item">
+                      <div class="info-icon">
+                        <mat-icon>workspace_premium</mat-icon>
+                      </div>
+                      <div class="info-content">
+                        <div class="info-title">Compte Premium</div>
+                        <div class="info-value">
+                          @if (user()!.premium) {
+                            <div class="premium-chip">
+                              <mat-icon>star</mat-icon>
+                              Premium
+                            </div>
+                          } @else {
+                            <div class="standard-chip">
+                              <mat-icon>person</mat-icon>
+                              Standard
+                            </div>
+                          }
+                        </div>
+                      </div>
+                    </div>
+                  }
+
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>calendar_today</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Date d'inscription</div>
+                      <div class="info-value">{{ formatDate(user()!.created_at) }}</div>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>update</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Dernière mise à jour</div>
+                      <div class="info-value">{{ formatDate(user()!.updated_at) }}</div>
+                    </div>
+                  </div>
+
+                  <div class="info-item">
+                    <div class="info-icon">
+                      <mat-icon>login</mat-icon>
+                    </div>
+                    <div class="info-content">
+                      <div class="info-title">Dernière connexion</div>
+                      <div class="info-value">{{ formatDate(user()!.last_login_at) }}</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- =============================================== -->
+        <!-- TAB 2: GAMIFICATION -->
+        <!-- =============================================== -->
+        <mat-tab label="Gamification">
+          <div class="tab-content">
+
+            <!-- Progression Section -->
+            <div class="gamification-section">
+              <div class="section-header">
+                <mat-icon class="section-icon">trending_up</mat-icon>
+                <h3>Progression</h3>
+              </div>
+
+              <div class="level-card">
+                <div class="level-header">
+                  <div class="level-badge">
+                    <mat-icon>military_tech</mat-icon>
+                    <span>Niveau {{ user()!.level }}</span>
+                  </div>
+                  <div class="xp-info">
+                    <span class="xp-current">{{ user()!.xp | number }} XP</span>
+                    @if (user()!.next_level_xp) {
+                      <span class="xp-separator">/</span>
+                      <span class="xp-next">{{ user()!.next_level_xp | number }} XP</span>
+                    }
+                  </div>
+                </div>
+                <mat-progress-bar mode="determinate" [value]="getLevelProgress(user()!)" class="xp-progress-bar"></mat-progress-bar>
+                <p class="progress-text">{{ getLevelProgress(user()!) | number:'1.0-0' }}% vers le niveau {{ user()!.level + 1 }}</p>
+              </div>
+            </div>
+
+            <!-- Points Section -->
+            <div class="gamification-section">
+              <div class="section-header">
+                <mat-icon class="section-icon">stars</mat-icon>
+                <h3>Points</h3>
+              </div>
+
+              <div class="points-grid">
+                <div class="points-card available">
+                  <mat-icon>account_balance_wallet</mat-icon>
+                  <div class="points-info">
+                    <div class="points-value">{{ formatPoints(user()!.available_points) }}</div>
+                    <div class="points-label">Points disponibles</div>
+                    <div class="points-sublabel">{{ user()!.available_points | number }} points</div>
+                  </div>
+                </div>
+
+                <div class="points-card total">
+                  <mat-icon>stars</mat-icon>
+                  <div class="points-info">
+                    <div class="points-value">{{ formatPoints(user()!.total_points) }}</div>
+                    <div class="points-label">Points totaux gagnés</div>
+                    <div class="points-sublabel">{{ user()!.total_points | number }} points</div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Badges Section -->
+            <div class="gamification-section">
+              <div class="section-header">
+                <mat-icon class="section-icon">emoji_events</mat-icon>
+                <h3>Badges ({{ badges().length }})</h3>
+              </div>
+
+              @if (badges().length === 0) {
+                <div class="no-data">
+                  <mat-icon>emoji_events</mat-icon>
+                  <p>Aucun badge obtenu pour le moment</p>
+                  <span>Les badges sont attribués pour récompenser l'activité et l'engagement</span>
+                </div>
+              } @else {
+                <div class="badges-grid">
+                  @for (badge of badges(); track badge.id) {
+                    <div class="badge-card">
+                      <mat-icon class="badge-icon">{{ badge.badge.icon || 'emoji_events' }}</mat-icon>
+                      <div class="badge-info">
+                        <span class="badge-name">{{ badge.badge.name }}</span>
+                        <span class="badge-description">{{ badge.badge.description || 'Badge obtenu' }}</span>
+                      </div>
+                    </div>
+                  }
+                </div>
+              }
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- =============================================== -->
+        <!-- TAB 3: SESSIONS ACTIVES -->
+        <!-- =============================================== -->
+        <mat-tab label="Sessions actives">
+          <div class="tab-content">
+            <div class="section-header">
+              <mat-icon class="section-icon">devices</mat-icon>
+              <h3>Sessions actives ({{ sessions().length }})</h3>
+              @if (sessions().length > 0) {
+                <button mat-raised-button color="warn" (click)="logoutAllSessions()" [disabled]="isUpdating()" class="logout-all-btn">
+                  @if (isUpdating()) {
+                    <mat-spinner diameter="16"></mat-spinner>
+                  } @else {
+                    <mat-icon>logout</mat-icon>
+                  }
+                  Déconnecter tout
+                </button>
+              }
+            </div>
+
+            @if (sessions().length > 0) {
+              <div class="sessions-list">
+                @for (session of sessions(); track session.id) {
+                  <mat-card class="session-card">
+                    <div class="session-info">
+                      <div class="session-device">
+                        <mat-icon class="device-icon">{{ session.device_type === 'mobile' ? 'smartphone' : 'computer' }}</mat-icon>
+                        <div class="device-details">
+                          <div class="device-name">{{ session.browser || 'Navigateur inconnu' }} - {{ session.os || 'OS inconnu' }}</div>
+                          <div class="device-ip">IP: {{ session.ip_address }}</div>
+                        </div>
+                      </div>
+
+                      <div class="session-location">
+                        <mat-icon>location_on</mat-icon>
+                        <span>{{ session.city || 'Ville inconnue' }}, {{ session.country || 'Pays inconnu' }}</span>
+                      </div>
+
+                      <div class="session-time">
+                        <span class="session-label">Connexion:</span>
+                        <span>{{ formatDate(session.login_at) }}</span>
+                      </div>
+
+                      <div class="session-status">
+                        @if (session.is_active) {
+                          <mat-chip class="active-chip">
+                            <mat-icon>check_circle</mat-icon>
+                            Active
+                          </mat-chip>
+                        } @else {
+                          <mat-chip class="inactive-chip">
+                            <mat-icon>cancel</mat-icon>
+                            Inactive
+                          </mat-chip>
+                        }
+                      </div>
+                    </div>
+                  </mat-card>
+                }
+              </div>
+            } @else {
+              <div class="no-data">
+                <mat-icon>devices_off</mat-icon>
+                <p>Aucune session active</p>
+                <span>L'utilisateur n'est connecté sur aucun appareil</span>
+              </div>
+            }
+          </div>
+        </mat-tab>
+
+        <!-- =============================================== -->
+        <!-- TAB 4: HISTORIQUE SONDAGES -->
+        <!-- =============================================== -->
+        <mat-tab label="Sondages">
+          <div class="tab-content">
+            <div class="section-header">
+              <mat-icon class="section-icon">poll</mat-icon>
+              <h3>Historique des sondages ({{ surveys().length }})</h3>
+            </div>
+
+            @if (surveys().length > 0) {
+              <div class="table-container">
+                <table mat-table [dataSource]="surveys()" class="surveys-table">
+
+                  <ng-container matColumnDef="title">
+                    <th mat-header-cell *matHeaderCellDef>Titre du sondage</th>
+                    <td mat-cell *matCellDef="let survey">
+                      <div class="survey-cell">
+                        <span class="survey-title">{{ survey.survey?.title || 'Titre non disponible' }}</span>
+                        <div class="survey-meta">
+                          <span class="survey-points">{{ survey.survey?.points || 0 }} pts max</span>
+                          @if (survey.quality_score) {
+                            <span class="survey-quality">Qualité: {{ survey.quality_score }}%</span>
+                          }
+                          @if (survey.time_spent) {
+                            <span class="survey-duration">{{ formatDuration(survey.time_spent) }}</span>
+                          }
+                        </div>
+                      </div>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="points">
+                    <th mat-header-cell *matHeaderCellDef>Points gagnés</th>
+                    <td mat-cell *matCellDef="let survey">
+                      <mat-chip class="points-chip">
+                        <mat-icon>stars</mat-icon>
+                        {{ survey.points_earned || 0 }}
+                      </mat-chip>
+                    </td>
+                  </ng-container>
+
+                  <ng-container matColumnDef="date">
+                    <th mat-header-cell *matHeaderCellDef>Date de completion</th>
+                    <td mat-cell *matCellDef="let survey">{{ formatDate(survey.completed_at) }}</td>
+                  </ng-container>
+
+                  <tr mat-header-row *matHeaderRowDef="['title', 'points', 'date']"></tr>
+                  <tr mat-row *matRowDef="let row; columns: ['title', 'points', 'date'];"></tr>
+                </table>
+              </div>
+            } @else {
+              <div class="no-data">
+                <mat-icon>poll</mat-icon>
+                <p>Aucun sondage complété</p>
+                <span>L'utilisateur n'a encore participé à aucun sondage</span>
+              </div>
+            }
+          </div>
+        </mat-tab>
+
+        <!-- =============================================== -->
+        <!-- TAB 5: PAIEMENTS -->
+        <!-- =============================================== -->
+        <mat-tab label="Paiements">
+          <div class="tab-content">
+            <div class="section-header">
+              <mat-icon class="section-icon">payment</mat-icon>
+              <h3>Historique des paiements ({{ payments().length }})</h3>
+            </div>
+
+            @if (payments().length > 0) {
+              <div class="payments-list">
+                @for (payment of payments(); track payment.id) {
+                  <mat-card class="payment-card">
+                    <div class="payment-header">
+                      <div class="payment-amount">
+                        <strong>{{ payment.amount }} FCFA</strong>
+                        <span class="payment-points">({{ payment.points_used }} points)</span>
+                        @if (payment.reference) {
+                          <span class="payment-reference">Réf: {{ payment.reference }}</span>
+                        }
+                      </div>
+                      <mat-chip class="payment-status" [class]="payment.status">
+                        {{ getPaymentStatusText(payment.status) }}
+                      </mat-chip>
+                    </div>
+
+                    <div class="payment-details">
+                      <div class="payment-method">
+                        <mat-icon>payment</mat-icon>
+                        <span>{{ payment.method || 'Méthode non spécifiée' }}</span>
+                      </div>
+                      <div class="payment-date">
+                        <mat-icon>schedule</mat-icon>
+                        <span>Demandé le {{ formatDate(payment.requested_at) }}</span>
+                      </div>
+                      @if (payment.processed_at) {
+                        <div class="payment-processed">
+                          <mat-icon>done</mat-icon>
+                          <span>Traité le {{ formatDate(payment.processed_at) }}</span>
+                        </div>
+                      }
+                      @if (payment.paid_at) {
+                        <div class="payment-paid">
+                          <mat-icon>account_balance_wallet</mat-icon>
+                          <span>Payé le {{ formatDate(payment.paid_at) }}</span>
+                        </div>
+                      }
+                    </div>
+
+                    @if (payment.notes) {
+                      <div class="payment-notes">
+                        <mat-icon>note</mat-icon>
+                        <span>{{ payment.notes }}</span>
+                      </div>
+                    }
+                  </mat-card>
+                }
+              </div>
+            } @else {
+              <div class="no-data">
+                <mat-icon>payment</mat-icon>
+                <p>Aucun paiement effectué</p>
+                <span>L'utilisateur n'a encore demandé aucun paiement</span>
+              </div>
+            }
+          </div>
+        </mat-tab>
+
+      </mat-tab-group>
+    </mat-card>
+
+    <!-- ================================================================ -->
+      <!-- ACTION MENU -->
+      <!-- ================================================================ -->
+    <mat-menu #menu="matMenu" class="user-actions-menu">
+      <button mat-menu-item (click)="toggleUserStatus()" [disabled]="isUpdating()">
+        <mat-icon>{{ user()!.status === 'active' ? 'block' : 'check_circle' }}</mat-icon>
+        {{ user()!.status === 'active' ? 'Désactiver' : 'Activer' }}
+      </button>
+
+      <button mat-menu-item (click)="suspendUser()" [disabled]="isUpdating()">
+        <mat-icon>pause_circle</mat-icon>
+        Suspendre temporairement
+      </button>
+
+      <mat-divider></mat-divider>
+
+      <button mat-menu-item (click)="banUser()" class="danger-item" [disabled]="isUpdating()">
+        <mat-icon>block</mat-icon>
+        Bannir définitivement
+      </button>
+
+      <button mat-menu-item (click)="deleteUser()" class="danger-item" [disabled]="isUpdating()">
+        <mat-icon>delete</mat-icon>
+        Supprimer le compte
+      </button>
+    </mat-menu>
+
+  }
+</div>

@@ -1,0 +1,233 @@
+.rules-container {
+  background: var(--bg-gray-50);
+  min-height: 100vh;
+  padding: 1.5rem;
+
+  // Header
+  .page-header {
+    &.orange-header {
+      background: linear-gradient(135deg, #f97316 0%, #ea580c 50%, #dc2626 100%);
+      color: white;
+      padding: 32px;
+      margin-bottom: 24px;
+
+      .header-content {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        max-width: 1400px;
+        margin: 0 auto;
+
+        .header-right {
+          display: flex;
+          align-items: center;
+          gap: 16px;
+
+          .stats-chip {
+            background: rgba(255, 255, 255, 0.2);
+            backdrop-filter: blur(10px);
+            padding: 8px 16px;
+            border-radius: 24px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+
+            &.active {
+              background: rgba(16, 185, 129, 0.3);
+              border: 1px solid rgba(255, 255, 255, 0.4);
+            }
+          }
+        }
+      }
+    }
+  }
+
+  // Form Card
+  .rule-form-card {
+    margin: 0 auto 24px;
+    border-radius: 16px;
+
+    .rule-form {
+      padding: 16px 0;
+
+      .form-row {
+        display: grid;
+        grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+        gap: 16px;
+        margin-bottom: 16px;
+      }
+
+      .full-width {
+        width: 100%;
+      }
+
+      .slider-field {
+        margin-bottom: 24px;
+
+        label {
+          display: block;
+          margin-bottom: 8px;
+          color: var(--text-secondary);
+          font-weight: 500;
+        }
+
+        mat-slider {
+          width: 100%;
+        }
+      }
+
+      .config-section {
+        padding: 16px 0;
+      }
+
+      mat-expansion-panel {
+        margin: 16px 0;
+        border-radius: 8px;
+      }
+
+      mat-slide-toggle {
+        margin-top: 16px;
+      }
+    }
+  }
+
+  // Rules Grid
+  .rules-grid {
+    margin: 0 auto;
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+    gap: 24px;
+    padding: 0 24px;
+
+    .rule-card {
+      border-radius: 16px;
+      transition: all 0.3s ease;
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: 0 8px 24px rgba(0, 0, 0, 0.12);
+      }
+
+      &.inactive {
+        opacity: 0.7;
+
+        .rule-icon {
+          background: var(--text-secondary) !important;
+        }
+      }
+
+      .rule-icon {
+        background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+        color: white;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+      }
+
+      mat-card-header {
+        margin-bottom: 16px;
+      }
+
+      mat-card-subtitle {
+        display: flex;
+        gap: 8px;
+        margin-top: 8px;
+
+        mat-chip {
+          font-size: 11px;
+          min-height: 24px;
+          line-height: 24px;
+        }
+      }
+
+      .rule-details {
+        margin-top: 16px;
+        padding: 12px;
+        background: var(--bg-gray-50);
+        border-radius: 8px;
+
+        .detail-item {
+          display: flex;
+          justify-content: space-between;
+          margin: 4px 0;
+
+          .label {
+            color: var(--text-secondary);
+            font-weight: 500;
+          }
+
+          .value {
+            font-weight: 600;
+          }
+        }
+      }
+
+      mat-card-actions {
+        padding: 8px;
+        display: flex;
+        justify-content: space-around;
+      }
+    }
+  }
+
+  // Empty State
+  .empty-state {
+    grid-column: 1 / -1;
+    padding: 64px;
+    text-align: center;
+    background: white;
+    border-radius: 16px;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+
+    mat-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      margin-bottom: 16px;
+      color: var(--text-secondary);
+      opacity: 0.5;
+    }
+
+    h3 {
+      margin: 16px 0 8px;
+      color: var(--text-primary);
+      font-size: 20px;
+    }
+
+    p {
+      color: var(--text-secondary);
+      margin-bottom: 24px;
+    }
+  }
+
+  // Loading
+  .loading-overlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0.3);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 1000;
+  }
+
+  // Responsive
+  @media (max-width: 768px) {
+    .page-header .header-content {
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .rules-grid {
+      grid-template-columns: 1fr;
+      padding: 0 16px;
+    }
+
+    .rule-form .form-row {
+      grid-template-columns: 1fr;
+    }
+  }
+}

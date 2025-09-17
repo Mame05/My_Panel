@@ -1,0 +1,663 @@
+<!-- ================================================================ -->
+<!-- INTERFACE STYLE SURVEYS LIST - AFRIK SURVEY V2 -->
+<!-- ================================================================ -->
+<div class="comments-container">
+
+  <!-- ================================================================ -->
+  <!-- HEADER SECTION ULTRA MODERNE AFRIK -->
+  <!-- ================================================================ -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <div class="header-left">
+        <div class="header-icon-container">
+          <mat-icon class="header-icon">forum</mat-icon>
+          <div class="icon-glow"></div>
+        </div>
+        <div class="header-info">
+          <h1 class="page-title">Gestion des Commentaires</h1>
+          <p class="page-description">
+            Modération et administration des commentaires de la plateforme
+          </p>
+          <div class="header-meta">
+            <div class="meta-item">
+              <span class="live-dot"></span>
+              <span>{{ totalComments() | number }} commentaires</span>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <mat-icon>trending_up</mat-icon>
+              <span>{{ todayComments() }} aujourd'hui</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button mat-stroked-button class="action-btn secondary" (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+          <span>Actualiser</span>
+        </button>
+        <button mat-stroked-button class="action-btn secondary" [matMenuTriggerFor]="exportMenu">
+          <mat-icon>download</mat-icon>
+          <span>Exporter</span>
+        </button>
+        <mat-menu #exportMenu="matMenu">
+          <button mat-menu-item (click)="exportComments('csv')">
+            <mat-icon>table_chart</mat-icon>
+            Exporter CSV
+          </button>
+          <button mat-menu-item (click)="exportComments('json')">
+            <mat-icon>code</mat-icon>
+            Exporter JSON
+          </button>
+        </mat-menu>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- STATS CARDS ULTRA MODERNES AFRIK -->
+  <!-- ================================================================ -->
+  <div class="stats-grid">
+    <!-- Card 1: Total Comments -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon primary">
+          <mat-icon>chat_bubble</mat-icon>
+        </div>
+        <mat-icon class="stat-menu" [matMenuTriggerFor]="statsMenu">more_vert</mat-icon>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ totalComments() | number }}</div>
+        <div class="stat-label">Commentaires Total</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-trend up">
+          <mat-icon>arrow_upward</mat-icon>
+          <span>{{ todayComments() }}</span>
+        </div>
+        <div class="stat-chart">
+          <svg viewBox="0 0 80 30" class="mini-sparkline">
+            <polyline points="0,25 10,20 20,22 30,15 40,18 50,10 60,12 70,8 80,5"
+                      fill="none"
+                      stroke="var(--primary-500)"
+                      stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Pending Comments -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon warning">
+          <mat-icon>pending</mat-icon>
+        </div>
+        <div class="stat-badge warning">En attente</div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ getPendingCount() | number }}</div>
+        <div class="stat-label">En Modération</div>
+      </div>
+      <div class="stat-footer">
+        <mat-progress-bar mode="determinate"
+                          [value]="getPendingPercentage()"
+                          class="stat-progress warning">
+        </mat-progress-bar>
+        <span class="stat-percentage">
+          {{ getPendingPercentage() | number:'1.0-0' }}%
+        </span>
+      </div>
+    </div>
+
+    <!-- Card 3: Total Likes -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon success">
+          <mat-icon>favorite</mat-icon>
+        </div>
+        <span class="stat-period">Total</span>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ getTotalLikes() | number }}</div>
+        <div class="stat-label">Likes Totaux</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-comparison">
+          <span class="comparison-value up">{{ averageLikes() | number:'1.1-1' }}</span>
+          <span class="comparison-label">moy. par commentaire</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Unique Contributors -->
+    <div class="stat-card highlight" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon info">
+          <mat-icon>people</mat-icon>
+        </div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ getUniqueAuthors() | number }}</div>
+        <div class="stat-label">Contributeurs Uniques</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-live">
+          <span class="live-indicator"></span>
+          <span>{{ getTopContributors().length }} actifs</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- FILTERS SECTION AVANCÉE -->
+  <!-- ================================================================ -->
+  <mat-card class="filters-card">
+    <div class="filters-header">
+      <div class="filters-title">
+        <mat-icon class="filter-icon">tune</mat-icon>
+        <h3>Filtres Avancés</h3>
+        <mat-chip *ngIf="getActiveFiltersCount() > 0" class="filter-count">
+          {{ getActiveFiltersCount() }}
+        </mat-chip>
+      </div>
+
+      <div class="filter-actions">
+        <button *ngIf="getActiveFiltersCount() > 0" mat-icon-button
+                (click)="resetFilters()"
+                matTooltip="Réinitialiser">
+          <mat-icon>clear</mat-icon>
+        </button>
+        <button mat-icon-button [matMenuTriggerFor]="filterPresets" matTooltip="Filtres rapides">
+          <mat-icon>bookmark</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="filters-body">
+      <!-- Search Bar -->
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Contenu, auteur...</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput
+               [ngModel]="searchQuery()"
+               (ngModelChange)="updateSearchQuery($event)"
+               autocomplete="off">
+        <button *ngIf="searchQuery()" mat-icon-button matSuffix (click)="clearSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <!-- Filter Grid -->
+      <div class="filter-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Type de contenu</mat-label>
+          <mat-icon matPrefix>category</mat-icon>
+          <mat-select [value]="selectedStatus()" (selectionChange)="updateSelectedStatus($event.value)">
+            <mat-option value="">
+              <span class="option-all">Tous les types</span>
+            </mat-option>
+            <mat-option value="survey">
+              <span class="option-content">
+                <span class="status-indicator survey"></span>
+                <span>Sondages</span>
+                <span class="option-count">{{ getCommentsCountByType('survey') }}</span>
+              </span>
+            </mat-option>
+            <mat-option value="survey_analysis">
+              <span class="option-content">
+                <span class="status-indicator analysis"></span>
+                <span>Analyses</span>
+                <span class="option-count">{{ getCommentsCountByType('survey_analysis') }}</span>
+              </span>
+            </mat-option>
+            <mat-option value="user_survey">
+              <span class="option-content">
+                <span class="status-indicator participation"></span>
+                <span>Participations</span>
+                <span class="option-count">{{ getCommentsCountByType('user_survey') }}</span>
+              </span>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-icon matPrefix>toggle_on</mat-icon>
+          <mat-select [(ngModel)]="statusFilter" (ngModelChange)="onFilterChange()">
+            <mat-option value="">Tous les statuts</mat-option>
+            <mat-option value="approved">
+              <span class="option-content">
+                <span class="status-indicator approved"></span>
+                <span>Approuvés</span>
+                <span class="option-count">{{ getApprovedCount() }}</span>
+              </span>
+            </mat-option>
+            <mat-option value="pending">
+              <span class="option-content">
+                <span class="status-indicator pending"></span>
+                <span>En attente</span>
+                <span class="option-count">{{ getPendingCount() }}</span>
+              </span>
+            </mat-option>
+            <mat-option value="flagged">
+              <span class="option-content">
+                <span class="status-indicator flagged"></span>
+                <span>Signalés</span>
+                <span class="option-count">{{ getFlaggedCount() }}</span>
+              </span>
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Tri</mat-label>
+          <mat-icon matPrefix>sort</mat-icon>
+          <mat-select [(ngModel)]="sortOrder" (ngModelChange)="onFilterChange()">
+            <mat-option value="newest">Plus récents</mat-option>
+            <mat-option value="oldest">Plus anciens</mat-option>
+            <mat-option value="most_liked">Plus likés</mat-option>
+            <mat-option value="most_replies">Plus de réponses</mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Active Filters Display -->
+      <div *ngIf="getActiveFiltersCount() > 0" class="active-filters">
+        <span class="filters-label">Filtres actifs:</span>
+        <mat-chip *ngIf="searchQuery()" [removable]="true" (removed)="clearSearch()">
+          <mat-icon>search</mat-icon>
+          {{ searchQuery() }}
+          <mat-icon matChipRemove>cancel</mat-icon>
+        </mat-chip>
+        <mat-chip *ngIf="selectedStatus()" [removable]="true" (removed)="updateSelectedStatus('')">
+          Type: {{ getTargetLabel(selectedStatus()) }}
+          <mat-icon matChipRemove>cancel</mat-icon>
+        </mat-chip>
+        <mat-chip *ngIf="statusFilter" [removable]="true" (removed)="statusFilter = ''; onFilterChange()">
+          Statut: {{ statusFilter }}
+          <mat-icon matChipRemove>cancel</mat-icon>
+        </mat-chip>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- ================================================================ -->
+  <!-- MAIN CONTENT - TABLE PRINCIPALE SANS SIDEBAR -->
+  <!-- ================================================================ -->
+  <mat-card class="table-card">
+    <div class="table-toolbar">
+      <div class="toolbar-left">
+        <h3 class="table-title">
+          <mat-icon>{{ viewMode === 'table' ? 'list' : 'grid_view' }}</mat-icon>
+          Liste des Commentaires
+        </h3>
+        <mat-chip class="result-count">
+          <mat-icon>tag</mat-icon>
+          {{ filteredComments().length | number }} résultats
+        </mat-chip>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- View Toggle -->
+        <mat-button-toggle-group [(value)]="viewMode" class="view-toggle">
+          <mat-button-toggle value="table" matTooltip="Vue tableau">
+            <mat-icon>view_list</mat-icon>
+          </mat-button-toggle>
+          <mat-button-toggle value="cards" matTooltip="Vue cartes">
+            <mat-icon>grid_view</mat-icon>
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <button mat-icon-button [matMenuTriggerFor]="analyticsMenu" matTooltip="Analytics">
+          <mat-icon>analytics</mat-icon>
+        </button>
+
+        <button mat-icon-button (click)="refreshData()" class="refresh-btn" matTooltip="Actualiser">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Content Wrapper -->
+    <div class="content-wrapper">
+      <!-- Loading Overlay -->
+      <div *ngIf="isLoading()" class="loading-overlay">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>Chargement des commentaires...</p>
+      </div>
+
+      <!-- TABLE VIEW -->
+      <div *ngIf="viewMode === 'table' && !isLoading()" class="table-wrapper">
+        <table mat-table [dataSource]="paginatedComments()" class="modern-table" matSort>
+
+          <!-- Checkbox Column -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox></mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let comment">
+              <mat-checkbox></mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- Author Column -->
+          <ng-container matColumnDef="author">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <span class="th-content">
+                    <mat-icon>person</mat-icon>
+                    Auteur
+                  </span>
+            </th>
+            <td mat-cell *matCellDef="let comment">
+              <div class="author-cell">
+                <div class="author-icon-container">
+                  <div class="author-icon" [style.background]="getAvatarColor(comment.user_id)">
+                    <span>{{ getAuthorInitials(comment.author.name || 'U') }}</span>
+                  </div>
+                </div>
+                <div class="author-details">
+                  <span class="author-name">{{ comment.author.name || 'Utilisateur #' + comment.user_id }}</span>
+                  <span class="author-level" *ngIf="comment.author?.level">
+                        Niveau {{ comment.author.level }}
+                      </span>
+                  <div class="author-meta">
+                    <span class="author-id">ID: {{ comment.user_id }}</span>
+                  </div>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Content Column -->
+          <ng-container matColumnDef="content">
+            <th mat-header-cell *matHeaderCellDef>
+                  <span class="th-content">
+                    <mat-icon>chat_bubble</mat-icon>
+                    Commentaire
+                  </span>
+            </th>
+            <td mat-cell *matCellDef="let comment">
+              <div class="content-cell">
+                <p class="comment-text">{{ comment.content | slice:0:120 }}{{ comment.content.length > 120 ? '...' : '' }}</p>
+                <div class="content-meta">
+                  <div class="content-target">
+                    <mat-icon>{{ getTargetIcon(comment.target_type) }}</mat-icon>
+                    <span>{{ getTargetLabel(comment.target_type) }} #{{ comment.target_id }}</span>
+                  </div>
+                  <span *ngIf="comment.reply_count > 0" class="reply-indicator">
+                        {{ comment.reply_count }} réponse(s)
+                      </span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>
+                  <span class="th-content">
+                    <mat-icon>toggle_on</mat-icon>
+                    Statut
+                  </span>
+            </th>
+            <td mat-cell *matCellDef="let comment">
+              <div class="status-display">
+                <div class="status-badge" [class]="'status-' + getCommentStatus(comment)">
+                  <span class="status-dot"></span>
+                  <span>{{ getCommentStatusLabel(comment) }}</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Engagement Column -->
+          <ng-container matColumnDef="engagement">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <span class="th-content">
+                    <mat-icon>trending_up</mat-icon>
+                    Engagement
+                  </span>
+            </th>
+            <td mat-cell *matCellDef="let comment">
+              <div class="engagement-display">
+                <div class="engagement-main">
+                  <span class="likes-count">{{ comment.like_count || 0 }}</span>
+                  <mat-icon class="like-icon">favorite</mat-icon>
+                </div>
+                <div class="engagement-score">{{ calculateEngagementScore(comment) }}% eng.</div>
+                <mat-progress-bar mode="determinate"
+                                  [value]="calculateEngagementScore(comment)"
+                                  class="engagement-progress">
+                </mat-progress-bar>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Date Column -->
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>
+                  <span class="th-content">
+                    <mat-icon>schedule</mat-icon>
+                    Date
+                  </span>
+            </th>
+            <td mat-cell *matCellDef="let comment">
+              <div class="date-info">
+                <span class="date-main">{{ comment.created_at | date:'dd/MM/yyyy' }}</span>
+                <span class="time-ago">{{ comment.created_at | date:'HH:mm' }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef>Actions</th>
+            <td mat-cell *matCellDef="let comment">
+              <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+
+              <mat-menu #menu="matMenu" class="actions-menu">
+                <button mat-menu-item (click)="viewCommentTarget(comment)">
+                  <mat-icon>visibility</mat-icon>
+                  <span>Voir le contenu</span>
+                </button>
+                <button mat-menu-item (click)="viewAuthorProfile(comment.author)">
+                  <mat-icon>person</mat-icon>
+                  <span>Profil auteur</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button *ngIf="!comment.is_approved" mat-menu-item (click)="approveComment(comment)">
+                  <mat-icon>check</mat-icon>
+                  <span>Approuver</span>
+                </button>
+                <button mat-menu-item (click)="toggleCommentLike(comment)">
+                  <mat-icon [class.liked]="comment.isLikedByUser">favorite</mat-icon>
+                  <span>{{ comment.isLikedByUser ? 'Unlike' : 'Liker' }}</span>
+                </button>
+                <button *ngIf="!comment.is_flagged" mat-menu-item (click)="flagComment(comment)">
+                  <mat-icon>flag</mat-icon>
+                  <span>Signaler</span>
+                </button>
+                <button *ngIf="comment.is_flagged" mat-menu-item (click)="unflagComment(comment)">
+                  <mat-icon>flag_off</mat-icon>
+                  <span>Retirer signalement</span>
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item class="danger-item" (click)="deleteComment(comment)">
+                  <mat-icon>delete</mat-icon>
+                  <span>Supprimer</span>
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let comment; columns: displayedColumns;"
+              class="data-row"
+              [class.flagged-row]="comment.is_flagged"
+              [class.pending-row]="!comment.is_approved"
+              (click)="selectComment(comment)"
+              matRipple>
+          </tr>
+        </table>
+      </div>
+
+      <!-- Empty State -->
+      <div *ngIf="!isLoading() && filteredComments().length === 0" class="empty-state">
+        <mat-icon class="empty-icon">comment_bank</mat-icon>
+        <h3>Aucun commentaire trouvé</h3>
+        <p>{{ getEmptyStateMessage() }}</p>
+        <button mat-raised-button color="primary" (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+      </div>
+
+      <!-- CARDS VIEW -->
+      <div *ngIf="viewMode === 'cards' && !isLoading()" class="cards-view">
+        <div class="comments-grid-cards">
+          <mat-card *ngFor="let comment of paginatedComments(); trackBy: trackByCommentId"
+                    class="comment-card-compact"
+                    [class.flagged]="comment.is_flagged"
+                    [class.pending]="!comment.is_approved"
+                    matRipple>
+
+            <div class="card-header">
+              <div class="author-info">
+                <div class="author-avatar" [style.background]="getAvatarColor(comment.user_id)">
+                  {{ getAuthorInitials(comment.author.name || 'U') }}
+                </div>
+                <div class="author-details">
+                  <div class="author-name">{{ comment.author.name || 'Utilisateur #' + comment.user_id }}</div>
+                  <div class="comment-date">{{ comment.created_at | date:'dd/MM/yyyy HH:mm' }}</div>
+                </div>
+              </div>
+              <div class="card-status">
+                <mat-chip *ngIf="comment.is_flagged" class="status-chip flagged">Signalé</mat-chip>
+                <mat-chip *ngIf="!comment.is_approved" class="status-chip pending">En attente</mat-chip>
+                <mat-chip *ngIf="comment.is_approved && !comment.is_flagged" class="status-chip approved">Approuvé</mat-chip>
+              </div>
+            </div>
+
+            <div class="card-content">
+              <p>{{ comment.content | slice:0:150 }}{{ comment.content.length > 150 ? '...' : '' }}</p>
+              <div class="content-target">
+                <mat-icon>{{ getTargetIcon(comment.target_type) }}</mat-icon>
+                <span>{{ getTargetLabel(comment.target_type) }} #{{ comment.target_id }}</span>
+              </div>
+            </div>
+
+            <div class="card-footer">
+              <div class="metrics">
+                <span class="metric">
+                  <mat-icon>favorite</mat-icon>
+                  {{ comment.like_count || 0 }}
+                </span>
+                <span class="metric" *ngIf="comment.reply_count && comment.reply_count > 0">
+                  <mat-icon>reply</mat-icon>
+                  {{ comment.reply_count }}
+                </span>
+                <span class="metric engagement">
+                  <mat-icon>trending_up</mat-icon>
+                  {{ calculateEngagementScore(comment) }}%
+                </span>
+              </div>
+              <button mat-icon-button [matMenuTriggerFor]="cardMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #cardMenu="matMenu">
+                <button mat-menu-item (click)="viewCommentTarget(comment)">
+                  <mat-icon>visibility</mat-icon>
+                  Voir le contenu
+                </button>
+                <button mat-menu-item (click)="approveComment(comment)" *ngIf="!comment.is_approved">
+                  <mat-icon>check</mat-icon>
+                  Approuver
+                </button>
+                <button mat-menu-item (click)="flagComment(comment)" *ngIf="!comment.is_flagged">
+                  <mat-icon>flag</mat-icon>
+                  Signaler
+                </button>
+                <button mat-menu-item (click)="unflagComment(comment)" *ngIf="comment.is_flagged">
+                  <mat-icon>flag_off</mat-icon>
+                  Retirer signalement
+                </button>
+                <button mat-menu-item (click)="deleteComment(comment)" class="danger-item">
+                  <mat-icon>delete</mat-icon>
+                  Supprimer
+                </button>
+              </mat-menu>
+            </div>
+          </mat-card>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pagination -->
+    <mat-paginator *ngIf="filteredComments().length > pageSize()"
+                   [length]="filteredComments().length"
+                   [pageSize]="pageSize()"
+                   [pageSizeOptions]="[20, 50, 100, 200]"
+                   [pageIndex]="currentPage()"
+                   (page)="onPageChange($event)"
+                   showFirstLastButtons>
+    </mat-paginator>
+  </mat-card>
+
+  <!-- ================================================================ -->
+  <!-- MENUS -->
+  <!-- ================================================================ -->
+  <mat-menu #statsMenu="matMenu">
+    <button mat-menu-item>
+      <mat-icon>visibility</mat-icon>
+      <span>Voir détails</span>
+    </button>
+    <button mat-menu-item>
+      <mat-icon>download</mat-icon>
+      Exporter stats
+    </button>
+  </mat-menu>
+
+  <mat-menu #analyticsMenu="matMenu">
+    <button mat-menu-item (click)="openTopContributors()">
+      <mat-icon>emoji_events</mat-icon>
+      Top contributeurs
+    </button>
+    <button mat-menu-item (click)="openEngagementAnalytics()">
+      <mat-icon>trending_up</mat-icon>
+      Analytics d'engagement
+    </button>
+    <button mat-menu-item (click)="openContentAnalytics()">
+      <mat-icon>analytics</mat-icon>
+      Analyse de contenu
+    </button>
+    <button mat-menu-item (click)="generateReport()">
+      <mat-icon>assessment</mat-icon>
+      Générer rapport
+    </button>
+  </mat-menu>
+
+  <mat-menu #filterPresets="matMenu">
+    <button mat-menu-item (click)="applyQuickFilter('pending')">
+      <mat-icon>pending</mat-icon>
+      En attente de modération
+    </button>
+    <button mat-menu-item (click)="applyQuickFilter('flagged')">
+      <mat-icon>flag</mat-icon>
+      Commentaires signalés
+    </button>
+    <button mat-menu-item (click)="applyQuickFilter('popular')">
+      <mat-icon>trending_up</mat-icon>
+      Plus populaires
+    </button>
+    <button mat-menu-item (click)="applyQuickFilter('recent')">
+      <mat-icon>new_releases</mat-icon>
+      Récents (24h)
+    </button>
+  </mat-menu>
+
+</div>

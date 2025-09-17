@@ -1,0 +1,339 @@
+<!-- ================================================================ -->
+<!-- FRAUD DETECTION COMPONENT TEMPLATE -->
+<!-- ================================================================ -->
+
+<div class="fraud-detection">
+
+  <!-- Header Orange -->
+  <div class="page-header orange-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1>Détection de Fraude</h1>
+        <p>Surveillance en temps réel des activités suspectes</p>
+      </div>
+      <div class="header-right">
+        <div class="stats-badges">
+          <div class="stat-badge critical">
+            <span>{{ multiAccounts().length }}</span>
+            <label>Multi-comptes</label>
+          </div>
+          <div class="stat-badge warning">
+            <span>{{ suspiciousIPs().length }}</span>
+            <label>IPs suspectes</label>
+          </div>
+        </div>
+        <button mat-raised-button color="primary" (click)="exportData()">
+          <mat-icon>download</mat-icon>
+          Exporter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters Section -->
+  <mat-card class="filters-card">
+    <form [formGroup]="filterForm" class="filters-form">
+      <mat-form-field appearance="outline">
+        <mat-label>Période</mat-label>
+        <mat-select formControlName="dateRange">
+          <mat-option value="last_1h">Dernière heure</mat-option>
+          <mat-option value="last_24h">24 dernières heures</mat-option>
+          <mat-option value="last_7d">7 derniers jours</mat-option>
+          <mat-option value="last_30d">30 derniers jours</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline">
+        <mat-label>Niveau de risque</mat-label>
+        <mat-select formControlName="riskLevel">
+          <mat-option value="all">Tous</mat-option>
+          <mat-option value="critical">Critique</mat-option>
+          <mat-option value="high">Élevé</mat-option>
+          <mat-option value="medium">Moyen</mat-option>
+          <mat-option value="low">Faible</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>IP, email, device</mat-label>
+        <input matInput formControlName="searchTerm" >
+        <mat-icon matPrefix>search</mat-icon>
+      </mat-form-field>
+
+      <button mat-button type="button" (click)="loadFraudData()">
+        <mat-icon>refresh</mat-icon>
+        Actualiser
+      </button>
+    </form>
+  </mat-card>
+
+  <!-- Tabs Content -->
+  <mat-tab-group (selectedTabChange)="onTabChange($event.index)" [selectedIndex]="selectedTab()">
+
+    <!-- Tab 1: Multi-Comptes -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>group</mat-icon>
+        Multi-Comptes
+        @if (multiAccounts().length > 0) {
+          <span class="tab-badge">{{ multiAccounts().length }}</span>
+        }
+      </ng-template>
+
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            @if (multiAccounts().length > 0) {
+              <table mat-table [dataSource]="multiAccounts()" class="full-width">
+
+                <!-- Device ID Column -->
+                <ng-container matColumnDef="device_id">
+                  <th mat-header-cell *matHeaderCellDef>Device ID</th>
+                  <td mat-cell *matCellDef="let item">
+                    <code>{{ item.device_fingerprint_id }}</code>
+                  </td>
+                </ng-container>
+
+                <!-- Accounts Count Column -->
+                <ng-container matColumnDef="accounts_count">
+                  <th mat-header-cell *matHeaderCellDef>Nombre de comptes</th>
+                  <td mat-cell *matCellDef="let item">
+                    <mat-chip color="warn">
+                      {{ item.account_count }} comptes
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <!-- User IDs Column -->
+                <ng-container matColumnDef="user_ids">
+                  <th mat-header-cell *matHeaderCellDef>IDs Utilisateurs</th>
+                  <td mat-cell *matCellDef="let item">
+                    <div class="user-ids-list">
+                      @for (userId of item.user_ids; track userId) {
+                        <button mat-button (click)="viewUserDetails(userId)">
+                          #{{ userId }}
+                        </button>
+                      }
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Actions Column -->
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let item">
+                    <button mat-icon-button [matTooltip]="'Investiguer'"
+                            (click)="investigateDevice(item.device_fingerprint_id)">
+                      <mat-icon>search</mat-icon>
+                    </button>
+                    <button mat-icon-button [matTooltip]="'Bloquer appareil'" color="warn">
+                      <mat-icon>block</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="multiAccountColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: multiAccountColumns;"></tr>
+              </table>
+            } @else {
+              <div class="empty-state">
+                <mat-icon>check_circle</mat-icon>
+                <h3>Aucun multi-compte détecté</h3>
+                <p>Aucun appareil n'est associé à plusieurs comptes</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Tab 2: IPs Suspectes -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>router</mat-icon>
+        IPs Suspectes
+        @if (suspiciousIPs().length > 0) {
+          <span class="tab-badge">{{ suspiciousIPs().length }}</span>
+        }
+      </ng-template>
+
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            @if (suspiciousIPs().length > 0) {
+              <table mat-table [dataSource]="suspiciousIPs()" class="full-width">
+
+                <!-- IP Address Column -->
+                <ng-container matColumnDef="ip_address">
+                  <th mat-header-cell *matHeaderCellDef>Adresse IP</th>
+                  <td mat-cell *matCellDef="let item">
+                    <div class="ip-cell">
+                      <mat-icon>router</mat-icon>
+                      <code>{{ item.ip_address }}</code>
+                    </div>
+                  </td>
+                </ng-container>
+
+                <!-- Attempts Count Column -->
+                <ng-container matColumnDef="attempts_count">
+                  <th mat-header-cell *matHeaderCellDef>Tentatives</th>
+                  <td mat-cell *matCellDef="let item">
+                    <strong>{{ item._count.id }}</strong> tentatives
+                  </td>
+                </ng-container>
+
+                <!-- Last Attempt Column -->
+                <ng-container matColumnDef="last_attempt">
+                  <th mat-header-cell *matHeaderCellDef>Dernière tentative</th>
+                  <td mat-cell *matCellDef="let item">
+                    {{ 'Il y a 2 heures' }}
+                  </td>
+                </ng-container>
+
+                <!-- Risk Level Column -->
+                <ng-container matColumnDef="risk_level">
+                  <th mat-header-cell *matHeaderCellDef>Niveau de risque</th>
+                  <td mat-cell *matCellDef="let item">
+                    <mat-chip [color]="getRiskColor(getRiskLevel(item._count.id))">
+                      {{ getRiskLevel(item._count.id) | uppercase }}
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <!-- Actions Column -->
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let item">
+                    <button mat-button color="warn"
+                            (click)="blockIP(item.ip_address)">
+                      <mat-icon>block</mat-icon>
+                      Bloquer
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="suspiciousIPColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: suspiciousIPColumns;"></tr>
+              </table>
+            } @else {
+              <div class="empty-state">
+                <mat-icon>check_circle</mat-icon>
+                <h3>Aucune IP suspecte</h3>
+                <p>Toutes les connexions semblent normales</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+    <!-- Tab 3: Tentatives de Fraude -->
+    <mat-tab>
+      <ng-template mat-tab-label>
+        <mat-icon>warning</mat-icon>
+        Tentatives de Fraude
+        @if (fraudAttempts().length > 0) {
+          <span class="tab-badge">{{ fraudAttempts().length }}</span>
+        }
+      </ng-template>
+
+      <div class="tab-content">
+        <mat-card>
+          <mat-card-content>
+            @if (fraudAttempts().length > 0) {
+              <table mat-table [dataSource]="fraudAttempts()" class="full-width">
+
+                <!-- Timestamp Column -->
+                <ng-container matColumnDef="timestamp">
+                  <th mat-header-cell *matHeaderCellDef>Date/Heure</th>
+                  <td mat-cell *matCellDef="let item">
+                    {{ item.created_at | date:'dd/MM/yyyy HH:mm' }}
+                  </td>
+                </ng-container>
+
+                <!-- Email Column -->
+                <ng-container matColumnDef="email">
+                  <th mat-header-cell *matHeaderCellDef>Email</th>
+                  <td mat-cell *matCellDef="let item">
+                    {{ item.email || '-' }}
+                  </td>
+                </ng-container>
+
+                <!-- IP Address Column -->
+                <ng-container matColumnDef="ip_address">
+                  <th mat-header-cell *matHeaderCellDef>IP</th>
+                  <td mat-cell *matCellDef="let item">
+                    <code>{{ item.ip_address }}</code>
+                  </td>
+                </ng-container>
+
+                <!-- Device Column -->
+                <ng-container matColumnDef="device">
+                  <th mat-header-cell *matHeaderCellDef>Appareil</th>
+                  <td mat-cell *matCellDef="let item">
+                    @if (item.device_fingerprint) {
+                      <mat-icon>devices</mat-icon>
+                      {{ item.device_fingerprint.platform || 'Unknown' }}
+                    } @else {
+                      <span class="text-muted">-</span>
+                    }
+                  </td>
+                </ng-container>
+
+                <!-- Reason Column -->
+                <ng-container matColumnDef="reason">
+                  <th mat-header-cell *matHeaderCellDef>Raison</th>
+                  <td mat-cell *matCellDef="let item">
+                    <mat-chip color="warn">
+                      {{ item.block_reason || 'Activité suspecte' }}
+                    </mat-chip>
+                  </td>
+                </ng-container>
+
+                <!-- Actions Column -->
+                <ng-container matColumnDef="actions">
+                  <th mat-header-cell *matHeaderCellDef>Actions</th>
+                  <td mat-cell *matCellDef="let item">
+                    <button mat-icon-button [matTooltip]="'Marquer comme faux positif'"
+                            (click)="markAsFalsePositive(item)">
+                      <mat-icon>check</mat-icon>
+                    </button>
+                    <button mat-icon-button [matTooltip]="'Bloquer IP'" color="warn"
+                            (click)="blockIP(item.ip_address)">
+                      <mat-icon>block</mat-icon>
+                    </button>
+                  </td>
+                </ng-container>
+
+                <tr mat-header-row *matHeaderRowDef="fraudAttemptsColumns"></tr>
+                <tr mat-row *matRowDef="let row; columns: fraudAttemptsColumns;"></tr>
+              </table>
+
+              <!-- Pagination -->
+              <mat-paginator [length]="totalItems()"
+                             [pageSize]="pageSize()"
+                             [pageSizeOptions]="[10, 20, 50, 100]"
+                             (page)="onPageChange($event)"
+                             showFirstLastButtons>
+              </mat-paginator>
+            } @else {
+              <div class="empty-state">
+                <mat-icon>security</mat-icon>
+                <h3>Aucune tentative de fraude détectée</h3>
+                <p>Le système n'a détecté aucune activité frauduleuse</p>
+              </div>
+            }
+          </mat-card-content>
+        </mat-card>
+      </div>
+    </mat-tab>
+
+  </mat-tab-group>
+
+  <!-- Loading Overlay -->
+  @if (isLoading()) {
+    <div class="loading-overlay">
+      <mat-spinner></mat-spinner>
+    </div>
+  }
+</div>

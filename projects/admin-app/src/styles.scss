@@ -1,0 +1,277 @@
+/* ================================================================
+   STYLES ADMIN APP - AFRIK SURVEY V2 (SASS MODERNE)
+   ================================================================
+   Fichier: projects/admin-app/src/styles.scss
+*/
+
+// ✅ Import moderne @use au lieu de @import (Sass 3.0 compatible)
+@use 'material-theme' as *;
+
+// ===== RESET ET BASE =====
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+html,
+body {
+  height: 100%;
+  font-family: 'Inter', 'Helvetica Neue', Arial, sans-serif;
+  background: var(--bg-gray-50);
+  color: var(--text-primary);
+  font-size: 14px;
+  line-height: 1.5;
+}
+
+// ===== CORRECTIONS MATERIAL GLOBALES =====
+.mat-mdc-form-field {
+  width: 100%;
+
+  // Correction couleur texte inputs - ✅ PLUS DE TEXTE BLANC !
+  .mdc-text-field__input {
+    color: var(--text-primary) !important;
+    font-weight: 500;
+
+    &::placeholder {
+      color: var(--text-light) !important;
+      opacity: 1;
+    }
+
+    &:focus {
+      color: var(--text-primary) !important;
+    }
+
+    &:disabled {
+      color: var(--text-secondary) !important;
+      opacity: 0.7;
+    }
+  }
+
+  // Labels
+  .mdc-floating-label {
+    color: var(--text-secondary) !important;
+    font-weight: 500;
+  }
+
+  &.mat-focused .mdc-floating-label {
+    color: var(--primary-500) !important;
+  }
+
+  // Outline avec style moderne
+  .mdc-notched-outline {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--border-light);
+      border-radius: var(--radius-lg);
+      transition: border-color 0.2s ease;
+    }
+  }
+
+  &.mat-focused .mdc-notched-outline {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--primary-500) !important;
+      border-width: 2px;
+    }
+  }
+
+  // Hover effet
+  &:hover:not(.mat-focused) .mdc-notched-outline {
+    .mdc-notched-outline__leading,
+    .mdc-notched-outline__notch,
+    .mdc-notched-outline__trailing {
+      border-color: var(--border-medium);
+    }
+  }
+}
+
+// ===== CORRECTION MAT-SELECT =====
+.mat-mdc-select {
+  .mat-mdc-select-value {
+    color: var(--text-primary) !important;
+    font-weight: 500;
+  }
+
+  .mat-mdc-select-placeholder {
+    color: var(--text-light) !important;
+  }
+
+  .mat-mdc-select-arrow {
+    color: var(--text-secondary);
+  }
+}
+
+// ===== CORRECTION MAT-SLIDE-TOGGLE =====
+.mat-mdc-slide-toggle {
+  .mdc-switch__track {
+    border-radius: 12px;
+  }
+
+  &.mat-checked .mdc-switch__track {
+    background-color: var(--primary-500) !important;
+    opacity: 0.54;
+  }
+
+  &.mat-checked .mdc-switch__thumb {
+    background-color: var(--primary-500) !important;
+  }
+}
+
+// ===== CORRECTION MAT-EXPANSION-PANEL =====
+.mat-expansion-panel {
+  background: var(--bg-white) !important;
+  border-radius: var(--radius-xl) !important;
+  box-shadow: var(--shadow-sm);
+  margin-bottom: 1rem;
+  border: 1px solid var(--border-light);
+
+  .mat-expansion-panel-header {
+    background: var(--bg-white) !important;
+    border-radius: var(--radius-xl) !important;
+    padding: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    transition: background-color 0.2s ease;
+
+    &:hover {
+      background: var(--bg-gray-50) !important;
+    }
+
+    .mat-expansion-indicator {
+      color: var(--primary-500);
+    }
+  }
+
+  .mat-expansion-panel-body {
+    background: var(--bg-white) !important;
+    padding: 0 1.5rem 1.5rem;
+  }
+
+  &.mat-expanded {
+    box-shadow: var(--shadow-md);
+  }
+}
+
+// ===== MAT-BUTTON STYLES =====
+.mat-mdc-button,
+.mat-mdc-outlined-button,
+.mat-mdc-raised-button {
+  border-radius: var(--radius-lg) !important;
+  font-weight: 500;
+  text-transform: none;
+
+  &.mat-primary {
+    background: linear-gradient(135deg, var(--primary-500), var(--primary-600)) !important;
+    color: white !important;
+
+    &:hover {
+      background: linear-gradient(135deg, var(--primary-600), var(--primary-700)) !important;
+      box-shadow: var(--shadow-md);
+    }
+  }
+}
+
+// ===== UTILITIES CSS MODERNE =====
+.text-primary { color: var(--text-primary) !important; }
+.text-secondary { color: var(--text-secondary) !important; }
+.text-light { color: var(--text-light) !important; }
+.text-white { color: var(--text-white) !important; }
+
+.bg-white { background: var(--bg-white) !important; }
+.bg-gray-50 { background: var(--bg-gray-50) !important; }
+.bg-primary { background: var(--primary-500) !important; }
+
+.rounded-sm { border-radius: var(--radius-sm) !important; }
+.rounded-md { border-radius: var(--radius-md) !important; }
+.rounded-lg { border-radius: var(--radius-lg) !important; }
+.rounded-xl { border-radius: var(--radius-xl) !important; }
+
+.shadow-sm { box-shadow: var(--shadow-sm) !important; }
+.shadow-md { box-shadow: var(--shadow-md) !important; }
+.shadow-lg { box-shadow: var(--shadow-lg) !important; }
+
+// ===== LAYOUT HELPERS =====
+.container {
+  width: 100%;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+.grid {
+  display: grid;
+  gap: 1rem;
+}
+
+.grid-cols-1 { grid-template-columns: repeat(1, 1fr); }
+.grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
+.grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
+.grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
+
+// Responsive
+@media (max-width: 768px) {
+  .grid-cols-2,
+  .grid-cols-3,
+  .grid-cols-4 {
+    grid-template-columns: 1fr;
+  }
+}
+
+// Flexbox utilities
+.flex { display: flex; }
+.flex-col { flex-direction: column; }
+.items-center { align-items: center; }
+.justify-center { justify-content: center; }
+.justify-between { justify-content: space-between; }
+.gap-1 { gap: 0.25rem; }
+.gap-2 { gap: 0.5rem; }
+.gap-4 { gap: 1rem; }
+.gap-6 { gap: 1.5rem; }
+
+// Spacing
+.p-4 { padding: 1rem; }
+.p-6 { padding: 1.5rem; }
+.p-8 { padding: 2rem; }
+.px-4 { padding-left: 1rem; padding-right: 1rem; }
+.py-4 { padding-top: 1rem; padding-bottom: 1rem; }
+.m-4 { margin: 1rem; }
+.mb-4 { margin-bottom: 1rem; }
+.mt-4 { margin-top: 1rem; }
+
+// Sizing
+.w-full { width: 100%; }
+.h-full { height: 100%; }
+.min-h-screen { min-height: 100vh; }
+
+// ===== ANIMATIONS =====
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(10px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.fade-in {
+  animation: fadeIn 0.3s ease-out;
+}
+
+// ===== SCROLLBAR CUSTOM =====
+::-webkit-scrollbar {
+  width: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-gray-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--border-medium);
+  border-radius: 3px;
+
+  &:hover {
+    background: var(--primary-500);
+  }
+}

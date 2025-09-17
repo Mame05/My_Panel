@@ -1,0 +1,144 @@
+/* ================================================================
+   MATERIAL THEME V20 - AFRIK SURVEY (CORRIGÉ)
+   ================================================================
+   Fichier: projects/admin-app/src/material-theme.scss
+   Compatible Angular Material v20+
+*/
+
+@use '@angular/material' as mat;
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
+
+// ===== THÈME SIMPLE AVEC DESIGN TOKENS V20 =====
+$afrik-theme: mat.define-theme((
+  color: (
+    theme-type: light,
+    primary: mat.$orange-palette,
+    tertiary: mat.$green-palette,
+  ),
+  typography: (
+    brand-family: 'Inter, "Helvetica Neue", Arial, sans-serif',
+    plain-family: 'Inter, "Helvetica Neue", Arial, sans-serif',
+    bold-weight: 600,
+    medium-weight: 500,
+    regular-weight: 400,
+  ),
+  density: (
+    scale: 0
+  )
+));
+
+// ===== APPLICATION DU THÈME =====
+:root {
+  @include mat.all-component-themes($afrik-theme);
+}
+
+// ===== VARIABLES CSS AFRIK SURVEY =====
+:root {
+  // Couleurs principales Afrik (Orange)
+  --primary-50: #fff8f1;
+  --primary-100: #ffecd4;
+  --primary-200: #ffd4a8;
+  --primary-300: #ffb571;
+  --primary-400: #ff8838;
+  --primary-500: #f97316;  // Orange principal Afrik
+  --primary-600: #ea580c;
+  --primary-700: #c2410c;
+  --primary-800: #9a3412;
+  --primary-900: #7c2d12;
+
+  // Couleurs système
+  --success: #10b981;
+  --warning: #f59e0b;
+  --error: #ef4444;
+  --info: #3b82f6;
+
+  // Couleurs texte
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --text-light: #9ca3af;
+  --text-white: #ffffff;
+
+  // Backgrounds
+  --bg-white: #ffffff;
+  --bg-gray-50: #f9fafb;
+  --bg-gray-100: #f3f4f6;
+  --bg-gray-200: #e5e7eb;
+
+  // Bordures
+  --border-light: #e5e7eb;
+  --border-medium: #d1d5db;
+  --border-dark: #9ca3af;
+
+  // Shadows
+  --shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.05);
+  --shadow-md: 0 4px 6px rgba(0, 0, 0, 0.1);
+  --shadow-lg: 0 10px 15px rgba(0, 0, 0, 0.1);
+
+  // Radius
+  --radius-sm: 0.375rem;
+  --radius-md: 0.5rem;
+  --radius-lg: 0.75rem;
+  --radius-xl: 1rem;
+
+  // ===== OVERRIDE TOKENS MATERIAL V20 POUR INPUTS =====
+  --mdc-outlined-text-field-input-text-color: var(--text-primary);
+  --mdc-outlined-text-field-focus-input-text-color: var(--text-primary);
+  --mdc-outlined-text-field-label-text-color: var(--text-secondary);
+  --mdc-outlined-text-field-focus-label-text-color: var(--primary-500);
+  --mdc-outlined-text-field-outline-color: var(--border-light);
+  --mdc-outlined-text-field-focus-outline-color: var(--primary-500);
+  --mdc-outlined-text-field-container-shape: var(--radius-lg);
+
+  // Select tokens
+  --mdc-filled-text-field-input-text-color: var(--text-primary);
+  --mdc-filled-text-field-focus-input-text-color: var(--text-primary);
+
+  // Button tokens
+  --mdc-text-button-label-text-color: var(--primary-500);
+  --mdc-filled-button-container-color: var(--primary-500);
+  --mdc-filled-button-label-text-color: var(--text-white);
+}
+
+// ===== CORRECTIONS SPÉCIFIQUES POUR ÉVITER LE TEXTE BLANC =====
+.mat-mdc-form-field {
+  // Force la couleur du texte dans tous les cas
+  input,
+  textarea,
+  .mdc-text-field__input {
+    color: var(--text-primary) !important;
+    -webkit-text-fill-color: var(--text-primary) !important;
+
+    &::placeholder {
+      color: var(--text-light) !important;
+      opacity: 1 !important;
+    }
+
+    &:focus,
+    &:active {
+      color: var(--text-primary) !important;
+      -webkit-text-fill-color: var(--text-primary) !important;
+    }
+
+    &:autofill,
+    &:-webkit-autofill {
+      -webkit-text-fill-color: var(--text-primary) !important;
+      -webkit-box-shadow: 0 0 0 30px var(--bg-white) inset !important;
+    }
+  }
+}
+
+// Select values
+.mat-mdc-select-value,
+.mat-mdc-select-value-text {
+  color: var(--text-primary) !important;
+}
+
+// Slide toggle
+.mat-mdc-slide-toggle.mat-checked .mdc-switch__track {
+  background-color: var(--primary-500) !important;
+  opacity: 0.54;
+}
+
+.mat-mdc-slide-toggle.mat-checked .mdc-switch__thumb {
+  background-color: var(--primary-500) !important;
+}

@@ -1,0 +1,124 @@
+<!-- ================================================================ -->
+<!-- USERS IMPORT/EXPORT COMPONENT TEMPLATE -->
+<!-- ================================================================ -->
+
+<div class="import-export-container">
+
+  <!-- Header avec gradient orange -->
+  <div class="page-header orange-header">
+    <div class="header-content">
+      <div>
+        <h1>Import / Export</h1>
+        <p>Exporter les données des utilisateurs</p>
+      </div>
+      <div class="header-stats">
+        <div class="stat-chip">
+          <mat-icon>people</mat-icon>
+          <span>{{ totalUsers() }} utilisateurs</span>
+        </div>
+        <div class="stat-chip">
+          <mat-icon>view_column</mat-icon>
+          <span>{{ selectedColumnsCount() }} colonnes sélectionnées</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div class="content-wrapper">
+
+    <!-- Section Export -->
+    <mat-card class="export-card">
+      <mat-card-header>
+        <mat-icon class="section-icon">download</mat-icon>
+        <mat-card-title>Export des utilisateurs</mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+
+        <!-- Options d'export -->
+        <div class="export-options">
+          <h3>Options d'export</h3>
+
+          <form [formGroup]="exportForm" class="options-form">
+            <div class="option-group">
+              <label>Format :</label>
+              <mat-radio-group formControlName="format">
+                <mat-radio-button value="excel">
+                  <mat-icon>table_chart</mat-icon> Excel (.xlsx)
+                </mat-radio-button>
+                <mat-radio-button value="csv">
+                  <mat-icon>text_snippet</mat-icon> CSV (.csv)
+                </mat-radio-button>
+              </mat-radio-group>
+            </div>
+          </form>
+        </div>
+
+        <mat-divider class="my-4"></mat-divider>
+
+        <!-- Sélection des colonnes -->
+        <div class="columns-selection">
+          <div class="selection-header">
+            <h3>Colonnes à exporter</h3>
+            <div class="selection-actions">
+              <button mat-button (click)="selectAll()">
+                <mat-icon>check_box</mat-icon> Tout sélectionner
+              </button>
+              <button mat-button (click)="deselectAll()">
+                <mat-icon>check_box_outline_blank</mat-icon> Tout désélectionner
+              </button>
+            </div>
+          </div>
+
+          <!-- Colonnes par catégorie -->
+          @for (category of ['personal', 'account', 'activity', 'demographic']; track category) {
+            <div class="column-category">
+              <div class="category-header" (click)="toggleCategory(category)">
+                <mat-checkbox
+                  [checked]="isCategorySelected(category)"
+                  [indeterminate]="isCategoryPartiallySelected(category)"
+                  (click)="$event.stopPropagation()">
+                </mat-checkbox>
+                <mat-icon>{{ getCategoryIcon(category) }}</mat-icon>
+                <span class="category-name">{{ getCategoryLabel(category) }}</span>
+              </div>
+
+              <div class="category-columns">
+                @for (column of getColumnsByCategory(category); track column.key) {
+                  <div class="column-item" (click)="toggleColumn(column)">
+                    <mat-checkbox
+                      [checked]="column.selected"
+                      (click)="$event.stopPropagation()">
+                    </mat-checkbox>
+                    <span>{{ column.label }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Progress bar -->
+        @if (isExporting()) {
+          <div class="export-progress">
+            <p>Export en cours...</p>
+            <mat-progress-bar mode="determinate" [value]="exportProgress()"></mat-progress-bar>
+          </div>
+        }
+
+      </mat-card-content>
+
+      <mat-card-actions>
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="exportUsers()"
+          [disabled]="isExporting() || selectedColumnsCount() === 0">
+          <mat-icon>download</mat-icon>
+          Exporter {{ totalUsers() }} utilisateurs
+        </button>
+      </mat-card-actions>
+    </mat-card>
+
+  </div>
+</div>

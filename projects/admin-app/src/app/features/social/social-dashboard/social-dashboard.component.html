@@ -1,0 +1,568 @@
+<!-- ================================================================ -->
+<!-- SOCIAL DASHBOARD - INTERFACE MODERNE AFRIK SURVEY V2 -->
+<!-- ================================================================ -->
+<div class="social-container">
+
+  <!-- ================================================================ -->
+  <!-- HEADER SECTION IDENTIQUE USERS LIST -->
+  <!-- ================================================================ -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <div class="header-left">
+        <div class="header-icon-container">
+          <mat-icon class="header-icon">forum</mat-icon>
+          <div class="icon-glow"></div>
+        </div>
+        <div class="header-info">
+          <h1 class="page-title">Dashboard Social</h1>
+          <p class="page-description">
+            Vue d'ensemble des interactions et engagement sur Afrik Survey V2
+          </p>
+          <div class="header-meta">
+            <div class="meta-item">
+              <span class="live-dot"></span>
+              <span>{{ realTimeStats().onlineUsers || realTimeStats().totalComments | number }} {{ realTimeStats().onlineUsers ? 'en ligne' : 'commentaires' }}</span>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <mat-icon>schedule</mat-icon>
+              <span>Mis à jour: {{ lastUpdate | date:'HH:mm:ss' }}</span>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <mat-icon>pending</mat-icon>
+              <span>{{ realTimeStats().pendingModeration || 0 }} en attente</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button mat-stroked-button class="action-btn secondary" (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+          <span>Actualiser</span>
+        </button>
+        <button mat-raised-button color="primary" class="action-btn primary" routerLink="/admin/social/comments">
+          <mat-icon>comment</mat-icon>
+          <span>Gérer Commentaires</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- STATS CARDS IDENTIQUE USERS LIST -->
+  <!-- ================================================================ -->
+  <div class="stats-grid">
+    <!-- Card 1: Total Comments -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon primary">
+          <mat-icon>chat_bubble</mat-icon>
+        </div>
+        <mat-icon class="stat-menu" [matMenuTriggerFor]="statsMenu">more_vert</mat-icon>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ realTimeStats().totalComments | number }}</div>
+        <div class="stat-label">Total Commentaires</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-trend" [ngClass]="todayGrowth().comments > 0 ? 'up' : 'neutral'">
+          <mat-icon>{{ todayGrowth().comments > 0 ? 'arrow_upward' : 'trending_flat' }}</mat-icon>
+          <span>{{ todayGrowth().comments > 0 ? '+' : '' }}{{ todayGrowth().comments }}</span>
+        </div>
+        <div class="stat-chart">
+          <svg viewBox="0 0 80 30" class="mini-sparkline">
+            <polyline points="0,25 10,20 20,22 30,15 40,18 50,10 60,12 70,8 80,5"
+                      fill="none"
+                      stroke="var(--primary-500)"
+                      stroke-width="2"/>
+          </svg>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Total Likes -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon success">
+          <mat-icon>favorite</mat-icon>
+        </div>
+        <div class="stat-badge success">Engagés</div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ realTimeStats().totalLikes | number }}</div>
+        <div class="stat-label">Total Likes</div>
+      </div>
+      <div class="stat-footer">
+        <mat-progress-bar mode="determinate"
+                          [value]="engagementRate()"
+                          class="stat-progress">
+        </mat-progress-bar>
+        <span class="stat-percentage">
+          {{ engagementRate() | number:'1.1-1' }}%
+        </span>
+      </div>
+    </div>
+
+    <!-- Card 3: Engagement Rate -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon warning">
+          <mat-icon>trending_up</mat-icon>
+        </div>
+        <span class="stat-period">Engagement</span>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ realTimeStats().avgLikesPerComment | number:'1.1-1' }}</div>
+        <div class="stat-label">Likes par Commentaire</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-comparison">
+          <span class="comparison-value up">{{ todayGrowth().likes > 0 ? '+' : '' }}{{ todayGrowth().likes }}</span>
+          <span class="comparison-label">aujourd'hui</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Unique Contributors -->
+    <div class="stat-card highlight" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon info">
+          <mat-icon>people</mat-icon>
+        </div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ realTimeStats().uniqueContributors | number }}</div>
+        <div class="stat-label">Contributeurs Uniques</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-live">
+          <span class="live-indicator"></span>
+          <span>Cette semaine</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- CONTENU PRINCIPAL AVEC TABS -->
+  <!-- ================================================================ -->
+  <mat-card class="content-card">
+    <div class="content-toolbar">
+      <div class="toolbar-left">
+        <h3 class="content-title">
+          <mat-icon>dashboard</mat-icon>
+          Activité & Analytics
+        </h3>
+      </div>
+      <div class="toolbar-right">
+        <button mat-icon-button (click)="refreshData()" class="refresh-btn" matTooltip="Actualiser">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <mat-tab-group class="dashboard-tabs" [selectedIndex]="selectedTab()" (selectedIndexChange)="onTabChange($event)">
+
+      <!-- Tab 1: Activité Récente -->
+      <mat-tab label="Activité Récente">
+        <div class="tab-content">
+          <div class="section-header">
+            <h4>Derniers Commentaires</h4>
+            <button mat-stroked-button routerLink="/admin/social/comments" class="view-all-btn">
+              Voir tous
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+
+          @if (isLoading()) {
+            <div class="loading-content">
+              <mat-spinner diameter="32"></mat-spinner>
+              <p>Chargement des commentaires...</p>
+            </div>
+          } @else {
+            <div class="comments-list">
+              @for (comment of recentComments(); track trackByCommentId($index, comment)) {
+                <div class="comment-item" matRipple>
+                  <div class="comment-avatar" [style.background]="getAvatarColor(comment.user_id)">
+                    {{ getAuthorInitials(comment.author?.name || 'U') }}
+                  </div>
+
+                  <div class="comment-content">
+                    <div class="comment-header">
+                      <span class="author-name">{{ comment.author?.name || 'Utilisateur #' + comment.user_id }}</span>
+                      <span class="comment-time">{{ comment.created_at | date:'dd/MM HH:mm' }}</span>
+                    </div>
+
+                    <p class="comment-text">{{ comment.content | slice:0:120 }}{{ comment.content.length > 120 ? '...' : '' }}</p>
+
+                    <div class="comment-meta">
+                      <div class="target-info">
+                        <mat-icon>{{ getTargetIcon(comment.target_type) }}</mat-icon>
+                        <span>{{ getTargetLabel(comment.target_type) }} #{{ comment.target_id }}</span>
+                      </div>
+                      <div class="engagement-info">
+                        <span class="likes">
+                          <mat-icon>favorite</mat-icon>
+                          {{ comment.like_count || 0 }}
+                        </span>
+                        @if (comment.reply_count > 0) {
+                          <span class="replies">
+                            <mat-icon>reply</mat-icon>
+                            {{ comment.reply_count }}
+                          </span>
+                        }
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="comment-status">
+                    @if (comment.is_flagged) {
+                      <div class="status-badge flagged">
+                        <span class="status-dot"></span>
+                        <span>Signalé</span>
+                      </div>
+                    } @else if (!comment.is_approved) {
+                      <div class="status-badge pending">
+                        <span class="status-dot"></span>
+                        <span>En attente</span>
+                      </div>
+                    } @else {
+                      <div class="status-badge approved">
+                        <span class="status-dot"></span>
+                        <span>Approuvé</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+
+            @if (recentComments().length === 0) {
+              <div class="empty-state">
+                <mat-icon class="empty-icon">comment</mat-icon>
+                <h4>Aucun commentaire récent</h4>
+                <p>Les nouveaux commentaires apparaîtront ici</p>
+              </div>
+            }
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Tab 2: Top Contributeurs -->
+      <mat-tab label="Top Contributeurs">
+        <div class="tab-content">
+          <div class="section-header">
+            <h4>Contributeurs les Plus Actifs</h4>
+            <div class="period-filters">
+              <button mat-stroked-button
+                      [class.active]="contributorsPeriod() === 'week'"
+                      (click)="setContributorsPeriod('week')">
+                Semaine
+              </button>
+              <button mat-stroked-button
+                      [class.active]="contributorsPeriod() === 'month'"
+                      (click)="setContributorsPeriod('month')">
+                Mois
+              </button>
+              <button mat-stroked-button
+                      [class.active]="contributorsPeriod() === 'all'"
+                      (click)="setContributorsPeriod('all')">
+                Tout temps
+              </button>
+            </div>
+          </div>
+
+          <div class="contributors-grid">
+            @for (contributor of topContributors(); let i = $index; track trackByContributorId(i, contributor)) {
+              <div class="contributor-card" matRipple>
+                <div class="contributor-rank">
+                  <span class="rank-number" [class]="'rank-' + (i + 1)">{{ i + 1 }}</span>
+                </div>
+
+                <div class="contributor-avatar">
+                  <div class="avatar-large" [style.background]="getContributorGradient(i)">
+                    {{ getAuthorInitials(contributor.author?.name || 'U') }}
+                  </div>
+                </div>
+
+                <div class="contributor-info">
+                  <h5 class="contributor-name">{{ contributor.author?.name || 'Utilisateur #' + contributor.user_id }}</h5>
+
+                  <div class="contributor-stats">
+                    <div class="stat-row">
+                      <span class="stat-label">
+                        <mat-icon>chat_bubble</mat-icon>
+                        Commentaires
+                      </span>
+                      <span class="stat-value">{{ contributor.commentCount }}</span>
+                    </div>
+
+                    <div class="stat-row">
+                      <span class="stat-label">
+                        <mat-icon>favorite</mat-icon>
+                        Likes reçus
+                      </span>
+                      <span class="stat-value">{{ contributor.totalLikes }}</span>
+                    </div>
+
+                    <div class="stat-row">
+                      <span class="stat-label">
+                        <mat-icon>trending_up</mat-icon>
+                        Score
+                      </span>
+                      <span class="stat-value highlight">{{ contributor.engagementScore }}</span>
+                    </div>
+                  </div>
+
+                  <div class="engagement-bar">
+                    <div class="bar-info">
+                      <span>Engagement</span>
+                      <span>{{ contributor.engagementPercentage }}%</span>
+                    </div>
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="contributor.engagementPercentage">
+                    </mat-progress-bar>
+                  </div>
+                </div>
+
+                <div class="contributor-actions">
+                  <button mat-icon-button [routerLink]="['/admin/users/detail', contributor.user_id]" matTooltip="Voir profil">
+                    <mat-icon>person</mat-icon>
+                  </button>
+                  <button mat-icon-button matTooltip="Récompenser">
+                    <mat-icon>card_giftcard</mat-icon>
+                  </button>
+                </div>
+              </div>
+            }
+          </div>
+
+          @if (topContributors().length === 0) {
+            <div class="empty-state">
+              <mat-icon class="empty-icon">people_outline</mat-icon>
+              <h4>Aucun contributeur actif</h4>
+              <p>Les contributeurs apparaîtront ici une fois qu'il y aura des interactions</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Tab 3: Analytics -->
+      <mat-tab label="Analytics">
+        <div class="tab-content">
+          <div class="section-header">
+            <h4>Répartition par Type de Contenu</h4>
+          </div>
+
+          <div class="analytics-grid">
+            <div class="analytics-card">
+              <div class="analytics-header">
+                <mat-icon class="analytics-icon survey">poll</mat-icon>
+                <h5>Sondages</h5>
+              </div>
+              <div class="analytics-body">
+                <div class="analytics-value">{{ getCommentsByType('user_survey') }}</div>
+                <div class="analytics-percentage">{{ getTypePercentage('user_survey') }}%</div>
+              </div>
+              <div class="analytics-bar">
+                <div class="bar" [style.width.%]="getTypePercentage('user_survey')"></div>
+              </div>
+            </div>
+
+            <div class="analytics-card">
+              <div class="analytics-header">
+                <mat-icon class="analytics-icon analysis">analytics</mat-icon>
+                <h5>Analyses</h5>
+              </div>
+              <div class="analytics-body">
+                <div class="analytics-value">{{ getCommentsByType('survey_analysis') }}</div>
+                <div class="analytics-percentage">{{ getTypePercentage('survey_analysis') }}%</div>
+              </div>
+              <div class="analytics-bar">
+                <div class="bar" [style.width.%]="getTypePercentage('survey_analysis')"></div>
+              </div>
+            </div>
+
+            <div class="analytics-card">
+              <div class="analytics-header">
+                <mat-icon class="analytics-icon moderation">shield</mat-icon>
+                <h5>État Modération</h5>
+              </div>
+              <div class="analytics-body">
+                <div class="analytics-value">{{ getModerationStats().pending }}</div>
+                <div class="analytics-percentage">En attente</div>
+              </div>
+              <div class="analytics-bar">
+                <div class="bar" [style.width.%]="getModerationPercentage()"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 4: Monitoring Temps Réel -->
+      <mat-tab label="Temps Réel">
+        <div class="tab-content">
+          <div class="section-header">
+            <h4>Monitoring en Temps Réel</h4>
+            <div class="realtime-indicator">
+              <span class="live-dot"></span>
+              <span>Live - Mis à jour toutes les 30s</span>
+            </div>
+          </div>
+
+          <div class="realtime-grid">
+            <!-- Users Online -->
+            <div class="realtime-card users-online">
+              <div class="realtime-header">
+                <mat-icon class="realtime-icon">people</mat-icon>
+                <h5>Utilisateurs Actifs</h5>
+              </div>
+              <div class="realtime-value">{{ onlineUsers() }}</div>
+              <div class="realtime-subtitle">En ligne maintenant</div>
+              <div class="realtime-chart">
+                <!-- Simulation d'une mini-courbe d'activité -->
+                <div class="activity-dots">
+                  @for (i of [1,2,3,4,5,6,7,8,9,10]; track i) {
+                    <div class="dot active"></div>
+                  }
+                </div>
+              </div>
+            </div>
+
+            <!-- Today's Activity -->
+            <div class="realtime-card todays-activity">
+              <div class="realtime-header">
+                <mat-icon class="realtime-icon">today</mat-icon>
+                <h5>Activité Aujourd'hui</h5>
+              </div>
+              <div class="realtime-metrics">
+                <div class="metric">
+                  <span class="metric-value">{{ realtimeStats().commentsToday || todayGrowth().comments }}</span>
+                  <span class="metric-label">Commentaires</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-value">{{ realtimeStats().likesToday || todayGrowth().likes }}</span>
+                  <span class="metric-label">Likes</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Moderation Queue -->
+            <div class="realtime-card moderation-queue">
+              <div class="realtime-header">
+                <mat-icon class="realtime-icon">pending_actions</mat-icon>
+                <h5>File de Modération</h5>
+              </div>
+              <div class="realtime-value pending">{{ realtimeStats().pendingModeration || getModerationStats().pending }}</div>
+              <div class="realtime-subtitle">En attente de validation</div>
+              @if (realtimeStats().pendingModeration > 0) {
+                <button mat-stroked-button routerLink="/admin/social/comments" [queryParams]="{filter: 'pending'}" class="quick-action-small">
+                  <mat-icon>arrow_forward</mat-icon>
+                  Modérer
+                </button>
+              }
+            </div>
+
+            <!-- System Status -->
+            <div class="realtime-card system-status">
+              <div class="realtime-header">
+                <mat-icon class="realtime-icon">monitor_heart</mat-icon>
+                <h5>État Système</h5>
+              </div>
+              <div class="status-indicators">
+                <div class="status-item">
+                  <div class="status-dot healthy"></div>
+                  <span>API Social</span>
+                </div>
+                <div class="status-item">
+                  <div class="status-dot healthy"></div>
+                  <span>Base de données</span>
+                </div>
+                <div class="status-item">
+                  <div class="status-dot healthy"></div>
+                  <span>Notifications</span>
+                </div>
+              </div>
+              <div class="system-uptime">
+                <span class="uptime-label">Uptime:</span>
+                <span class="uptime-value">99.9%</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Recent Activity Stream -->
+          <div class="activity-stream">
+            <h5>Flux d'Activité Récente</h5>
+            <div class="activity-items">
+              @for (comment of recentComments().slice(0, 5); track trackByCommentId($index, comment)) {
+                <div class="activity-item">
+                  <div class="activity-time">{{ comment.created_at | date:'HH:mm' }}</div>
+                  <div class="activity-content">
+                    <strong>{{ comment.author?.name || 'Utilisateur' }}</strong>
+                    a commenté sur
+                    <span class="activity-target">{{ getTargetLabel(comment.target_type) }} #{{ comment.target_id }}</span>
+                  </div>
+                  <div class="activity-actions">
+                    @if (!comment.is_approved) {
+                      <mat-chip class="status-chip pending-mini">En attente</mat-chip>
+                    }
+                    @if (comment.is_flagged) {
+                      <mat-chip class="status-chip flagged-mini">Signalé</mat-chip>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </mat-card>
+
+  <!-- Actions Rapides -->
+  <mat-card class="actions-card">
+    <div class="actions-header">
+      <h3>Actions Rapides</h3>
+    </div>
+    <div class="actions-grid">
+      <button mat-stroked-button routerLink="/admin/social/comments" class="action-item">
+        <mat-icon>comment</mat-icon>
+        <span>Modérer</span>
+        @if (getModerationStats().pending > 0) {
+          <mat-chip class="action-badge">{{ getModerationStats().pending }}</mat-chip>
+        }
+      </button>
+      <button mat-stroked-button routerLink="/admin/social/analytics" class="action-item">
+        <mat-icon>analytics</mat-icon>
+        <span>Analytics</span>
+      </button>
+      <button mat-stroked-button (click)="exportData()" class="action-item">
+        <mat-icon>download</mat-icon>
+        <span>Exporter</span>
+      </button>
+      <button mat-stroked-button routerLink="/admin/users" class="action-item">
+        <mat-icon>people</mat-icon>
+        <span>Utilisateurs</span>
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- Menus -->
+  <mat-menu #statsMenu="matMenu">
+    <button mat-menu-item>
+      <mat-icon>visibility</mat-icon>
+      <span>Voir détails</span>
+    </button>
+    <button mat-menu-item>
+      <mat-icon>download</mat-icon>
+      <span>Exporter stats</span>
+    </button>
+  </mat-menu>
+
+</div>

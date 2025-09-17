@@ -1,0 +1,400 @@
+<!-- ================================================================ -->
+<!-- USERS DASHBOARD TEMPLATE - VERSION AMÉLIORÉE -->
+<!-- ================================================================ -->
+<!-- Fichier: projects/admin-app/src/app/features/users/users-dashboard/users-dashboard.component.html -->
+
+<div class="users-dashboard">
+  <!-- Header Orange selon charte graphique -->
+  <div class="dashboard-header orange-header">
+    <div class="header-overlay"></div>
+    <div class="header-content">
+      <div class="title-section">
+        <h1 class="text-white">Gestion des Utilisateurs</h1>
+        <p class="subtitle">Vue d'ensemble et statistiques en temps réel</p>
+      </div>
+
+      <div class="header-actions">
+        <button mat-stroked-button class="white-button" (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+
+        <button mat-stroked-button class="white-button" [matMenuTriggerFor]="exportMenu">
+          <mat-icon>file_download</mat-icon>
+          Exporter
+        </button>
+
+        <button mat-raised-button class="accent-button" routerLink="/users/new">
+          <mat-icon>person_add</mat-icon>
+          Nouvel utilisateur
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Menu Export -->
+  <mat-menu #exportMenu="matMenu">
+    <button mat-menu-item (click)="exportData('pdf')">
+      <mat-icon>picture_as_pdf</mat-icon>
+      Export PDF
+    </button>
+    <button mat-menu-item (click)="exportData('excel')">
+      <mat-icon>table_chart</mat-icon>
+      Export Excel
+    </button>
+    <button mat-menu-item (click)="exportData('csv')">
+      <mat-icon>csv</mat-icon>
+      Export CSV
+    </button>
+  </mat-menu>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p>Chargement des données...</p>
+    </div>
+  }
+
+  <!-- Content -->
+  @if (!isLoading()) {
+    <!-- Section Filtres -->
+    <div class="filters-section">
+      <mat-card>
+        <mat-card-content>
+          <div class="filters-row">
+            <!-- Sélecteur de période -->
+            <mat-button-toggle-group
+              [(value)]="selectedPeriod"
+              (change)="onPeriodChange($event.value)">
+              @for (filter of timeFilters; track filter.value) {
+                <mat-button-toggle [value]="filter.value">
+                  {{ filter.label }}
+                </mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+
+            <!-- Bouton type de graphique -->
+            <button mat-stroked-button (click)="toggleChartType()">
+              <mat-icon>{{ chartType() === 'line' ? 'show_chart' : 'bar_chart' }}</mat-icon>
+              {{ chartType() === 'line' ? 'Courbes' : 'Barres' }}
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- KPIs Cards -->
+    <div class="kpi-grid">
+      <!-- Total Users Card -->
+      <mat-card class="kpi-card total-card">
+        <mat-card-content>
+          <div class="kpi-content">
+            <div class="kpi-icon">
+              <mat-icon>people</mat-icon>
+            </div>
+            <div class="kpi-data">
+              <h3>{{ userStats().total_users | number }}</h3>
+              <p>Total utilisateurs</p>
+              <div class="kpi-trend positive">
+                <mat-icon>trending_up</mat-icon>
+                <span>+{{ userStats().new_users_month }} ce mois</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Active Users Card -->
+      <mat-card class="kpi-card active-card">
+        <mat-card-content>
+          <div class="kpi-content">
+            <div class="kpi-icon">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+            <div class="kpi-data">
+              <h3>{{ userStats().active_users | number }}</h3>
+              <p>Utilisateurs actifs</p>
+              <div class="kpi-percentage">
+                <mat-progress-bar
+                  mode="determinate"
+                  [value]="activePercentage()">
+                </mat-progress-bar>
+                <span>{{ activePercentage() | number:'1.0-0' }}%</span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- New Users Card -->
+      <mat-card class="kpi-card new-card">
+        <mat-card-content>
+          <div class="kpi-content">
+            <div class="kpi-icon">
+              <mat-icon>person_add</mat-icon>
+            </div>
+            <div class="kpi-data">
+              <h3>{{ userStats().new_users_today | number }}</h3>
+              <p>Nouveaux aujourd'hui</p>
+              <div class="kpi-details">
+                <span class="detail-item">
+                  <mat-icon>calendar_today</mat-icon>
+                  {{ userStats().new_users_week }} cette semaine
+                </span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Banned Users Card -->
+      <mat-card class="kpi-card banned-card">
+        <mat-card-content>
+          <div class="kpi-content">
+            <div class="kpi-icon">
+              <mat-icon>block</mat-icon>
+            </div>
+            <div class="kpi-data">
+              <h3>{{ userStats().banned_users | number }}</h3>
+              <p>Utilisateurs bannis</p>
+              <div class="kpi-details">
+                <span class="detail-item">
+                  <mat-icon>pause_circle</mat-icon>
+                  {{ userStats().by_status.suspended }} suspendus
+                </span>
+              </div>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Charts Row -->
+    <div class="charts-row">
+      <!-- Role Distribution Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Répartition par Rôle</mat-card-title>
+          <button mat-icon-button [matMenuTriggerFor]="roleMenu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </mat-card-header>
+        <mat-card-content>
+          <canvas id="roleChart" height="300"></canvas>
+
+          <!-- Legend -->
+          <div class="chart-legend">
+            @for (role of roleDistribution(); track role.role) {
+              <div class="legend-item">
+                <span class="legend-color" [style.background-color]="role.color"></span>
+                <span class="legend-label">{{ role.role }}</span>
+                <span class="legend-value">{{ role.count | number }} ({{ role.percentage | number:'1.1-1' }}%)</span>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Activity Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Activité des 30 derniers jours</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <canvas id="activityChart" height="300"></canvas>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Country Distribution Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>Répartition par Pays</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <canvas id="countryChart" height="300"></canvas>
+
+          <!-- Top Countries List -->
+          <div class="country-list">
+            @for (country of topCountries(); track country.country + country.code; let i = $index) {
+              <div class="country-item">
+                <span class="country-rank">#{{ i + 1 }}</span>
+                <span class="country-flag">{{ getCountryFlag(country.code) }}</span>
+                <span class="country-name">{{ country.country }}</span>
+                <span class="country-count">{{ country.count | number }}</span>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Recent Users Table -->
+    <mat-card class="table-card">
+      <mat-card-header>
+        <mat-card-title>
+          <mat-icon>history</mat-icon>
+          Dernières inscriptions
+        </mat-card-title>
+        <button mat-button color="primary" routerLink="/users">
+          Voir tout
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </mat-card-header>
+      <mat-card-content>
+        <table mat-table [dataSource]="recentUsers()" class="users-table">
+
+          <!-- Avatar Column -->
+          <ng-container matColumnDef="avatar">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let user">
+              <div class="user-avatar">
+                {{ getUserInitials(user) }}
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Name Column -->
+          <ng-container matColumnDef="name">
+            <th mat-header-cell *matHeaderCellDef>Utilisateur</th>
+            <td mat-cell *matCellDef="let user">
+              <div class="user-info">
+                <span class="user-name">{{ user.firstname }} {{ user.lastname }}</span>
+                <span class="user-email">{{ user.email }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Country Column -->
+          <ng-container matColumnDef="country">
+            <th mat-header-cell *matHeaderCellDef>Pays</th>
+            <td mat-cell *matCellDef="let user">
+              @if (user.country) {
+                <span class="country-cell">
+                  {{ getCountryFlag(user.country.short_name || '') }}
+                  {{ user.country.name }}
+                </span>
+              } @else {
+                <span class="country-cell">-</span>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Role Column -->
+          <ng-container matColumnDef="role">
+            <th mat-header-cell *matHeaderCellDef>Rôle</th>
+            <td mat-cell *matCellDef="let user">
+              @if (user.role) {
+                <mat-chip [ngClass]="'role-chip-' + user.role.key">
+                  {{ user.role.name }}
+                </mat-chip>
+              } @else {
+                <mat-chip>Panéliste</mat-chip>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Level Column -->
+          <ng-container matColumnDef="level">
+            <th mat-header-cell *matHeaderCellDef>Niveau</th>
+            <td mat-cell *matCellDef="let user">
+              <div class="level-cell">
+                <mat-icon>military_tech</mat-icon>
+                <span>Niv. {{ user.level }}</span>
+                <span class="xp-text">({{ user.xp | number }} XP)</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Date Column -->
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef>Inscription</th>
+            <td mat-cell *matCellDef="let user">
+              {{ formatDate(user.created_at) }}
+            </td>
+          </ng-container>
+
+          <!-- Status Column -->
+          <ng-container matColumnDef="status">
+            <th mat-header-cell *matHeaderCellDef>Statut</th>
+            <td mat-cell *matCellDef="let user">
+              <mat-chip [ngClass]="'status-chip-' + user.status">
+                {{ getStatusBadge(user.status).label }}
+              </mat-chip>
+            </td>
+          </ng-container>
+
+          <!-- Actions Column -->
+          <ng-container matColumnDef="actions">
+            <th mat-header-cell *matHeaderCellDef></th>
+            <td mat-cell *matCellDef="let user">
+              <button mat-icon-button [matMenuTriggerFor]="userMenu">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #userMenu="matMenu">
+                <button mat-menu-item [routerLink]="['/users', user.id]">
+                  <mat-icon>visibility</mat-icon>
+                  Voir détails
+                </button>
+                <button mat-menu-item [routerLink]="['/users', user.id, 'edit']">
+                  <mat-icon>edit</mat-icon>
+                  Modifier
+                </button>
+                <mat-divider></mat-divider>
+                <button mat-menu-item (click)="blockUser(user)">
+                  <mat-icon>block</mat-icon>
+                  Bloquer
+                </button>
+              </mat-menu>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Quick Actions -->
+    <mat-card class="actions-card">
+      <mat-card-header>
+        <mat-card-title>Actions rapides</mat-card-title>
+      </mat-card-header>
+      <mat-card-content>
+        <div class="quick-actions">
+          <button mat-stroked-button routerLink="/users/roles">
+            <mat-icon>admin_panel_settings</mat-icon>
+            Gérer les rôles
+          </button>
+
+          <button mat-stroked-button routerLink="/users/import-export">
+            <mat-icon>cloud_upload</mat-icon>
+            Import en masse
+          </button>
+
+          <button mat-stroked-button (click)="sendBulkNotification()">
+            <mat-icon>notifications</mat-icon>
+            Notification globale
+          </button>
+
+          <button mat-stroked-button (click)="cleanupInactive()">
+            <mat-icon>cleaning_services</mat-icon>
+            Nettoyer inactifs
+          </button>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Menu Role -->
+  <mat-menu #roleMenu="matMenu">
+    <button mat-menu-item routerLink="/users/roles">
+      <mat-icon>settings</mat-icon>
+      Gérer les rôles
+    </button>
+    <button mat-menu-item (click)="exportRoleData()">
+      <mat-icon>file_download</mat-icon>
+      Exporter données
+    </button>
+  </mat-menu>
+</div>

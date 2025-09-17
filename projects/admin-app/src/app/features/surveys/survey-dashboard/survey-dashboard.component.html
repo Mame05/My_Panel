@@ -1,0 +1,435 @@
+<!-- ================================================================ -->
+<!-- SURVEY DASHBOARD - AFRIK SURVEY V2 -->
+<!-- Dashboard complet avec analytics et sélecteur de période -->
+<!-- ================================================================ -->
+
+<div class="dashboard-container">
+
+  <!-- ================================================================ -->
+  <!-- HEADER SECTION -->
+  <!-- ================================================================ -->
+  <div class="dashboard-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <div class="header-left">
+        <div class="header-icon-wrapper">
+          <mat-icon class="header-icon">dashboard</mat-icon>
+          <div class="icon-glow"></div>
+        </div>
+        <div class="header-info">
+          <h1 class="page-title">Dashboard Sondages</h1>
+          <p class="page-description">Vue d'ensemble et analytics en temps réel</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <!-- Sélecteur de période -->
+        <mat-form-field appearance="outline" class="period-selector">
+          <mat-label>Période</mat-label>
+          <mat-select [formControl]="periodControl">
+            @for (option of periodOptions; track option.value) {
+              <mat-option [value]="option.value">
+                <mat-icon>schedule</mat-icon>
+                {{ option.label }}
+              </mat-option>
+            }
+          </mat-select>
+          <mat-icon matPrefix>date_range</mat-icon>
+        </mat-form-field>
+
+        <!-- Date range personnalisé -->
+        @if (periodControl.value === 'custom') {
+          <mat-form-field appearance="outline" class="date-field">
+            <mat-label>Date de début</mat-label>
+            <input matInput [matDatepicker]="startPicker" [formControl]="customDateRange.start">
+            <mat-datepicker-toggle matSuffix [for]="startPicker"></mat-datepicker-toggle>
+            <mat-datepicker #startPicker></mat-datepicker>
+          </mat-form-field>
+
+          <mat-form-field appearance="outline" class="date-field">
+            <mat-label>Date de fin</mat-label>
+            <input matInput [matDatepicker]="endPicker" [formControl]="customDateRange.end">
+            <mat-datepicker-toggle matSuffix [for]="endPicker"></mat-datepicker-toggle>
+            <mat-datepicker #endPicker></mat-datepicker>
+          </mat-form-field>
+        }
+
+        <button mat-icon-button (click)="refreshData()" matTooltip="Actualiser">
+          <mat-icon>refresh</mat-icon>
+        </button>
+
+        <button mat-stroked-button (click)="exportDashboard()">
+          <mat-icon>download</mat-icon>
+          Exporter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- KPI CARDS -->
+  <!-- ================================================================ -->
+  <div class="kpi-grid">
+    <!-- Total Sondages -->
+    <mat-card class="kpi-card">
+      <div class="kpi-header">
+        <div class="kpi-icon primary">
+          <mat-icon>poll</mat-icon>
+        </div>
+        <button mat-icon-button [matMenuTriggerFor]="surveysMenu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ metrics().totalSurveys | number }}</div>
+        <div class="kpi-label">Total Sondages</div>
+      </div>
+      <div class="kpi-footer">
+        <div class="kpi-trend positive">
+          <mat-icon>trending_up</mat-icon>
+          <span>+{{ growthPercentage() }}%</span>
+        </div>
+        <div class="kpi-period">ce mois</div>
+      </div>
+    </mat-card>
+
+    <!-- Sondages Actifs -->
+    <mat-card class="kpi-card">
+      <div class="kpi-header">
+        <div class="kpi-icon success">
+          <mat-icon>play_circle</mat-icon>
+        </div>
+        <mat-chip class="status-badge">Actifs</mat-chip>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ metrics().activeSurveys | number }}</div>
+        <div class="kpi-label">Sondages Actifs</div>
+      </div>
+      <div class="kpi-footer">
+        <mat-progress-bar mode="determinate" [value]="activePercentage()"></mat-progress-bar>
+        <span class="progress-text">{{ activePercentage() }}% du total</span>
+      </div>
+    </mat-card>
+
+    <!-- Réponses Totales -->
+    <mat-card class="kpi-card">
+      <div class="kpi-header">
+        <div class="kpi-icon info">
+          <mat-icon>question_answer</mat-icon>
+        </div>
+        <div class="live-indicator"></div>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ metrics().totalResponses | number }}</div>
+        <div class="kpi-label">Réponses Totales</div>
+      </div>
+      <div class="kpi-footer">
+        <div class="kpi-metric">
+          <mat-icon>today</mat-icon>
+          <span>{{ metrics().todayResponses | number }} aujourd'hui</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Taux de Complétion -->
+    <mat-card class="kpi-card">
+      <div class="kpi-header">
+        <div class="kpi-icon warning">
+          <mat-icon>analytics</mat-icon>
+        </div>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ (metrics().completionRate * 100) | number:'1.1-1' }}%</div>
+        <div class="kpi-label">Taux de Complétion</div>
+      </div>
+      <div class="kpi-footer">
+        <div class="kpi-metric">
+          <mat-icon>timer</mat-icon>
+          <span>~{{ metrics().avgResponseTime | number:'1.0-0' }} min</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Points Distribués -->
+    <mat-card class="kpi-card highlight">
+      <div class="kpi-header">
+        <div class="kpi-icon gradient">
+          <mat-icon>monetization_on</mat-icon>
+        </div>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ formatCurrency(metrics().totalPointsDistributed) }}</div>
+        <div class="kpi-label">Points Distribués</div>
+      </div>
+      <div class="kpi-footer">
+        <div class="kpi-metric">
+          <mat-icon>account_balance_wallet</mat-icon>
+          <span>Budget: {{ formatCurrency(estimatedBudget()) }}</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- MAIN CONTENT - CHARTS & LISTS -->
+  <!-- ================================================================ -->
+  <div class="dashboard-content">
+
+    <!-- Left Column - Charts -->
+    <div class="content-left">
+
+      <!-- Evolution Chart -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>show_chart</mat-icon>
+            Évolution des Réponses
+          </mat-card-title>
+          <button mat-icon-button [matMenuTriggerFor]="chartMenu">
+            <mat-icon>more_vert</mat-icon>
+          </button>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container">
+            <canvas #responseChart></canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Double Charts Row -->
+      <div class="charts-row">
+        <!-- Category Distribution -->
+        <mat-card class="chart-card half">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>donut_large</mat-icon>
+              Par Catégorie
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="chart-container small">
+              <canvas #categoryChart></canvas>
+            </div>
+          </mat-card-content>
+        </mat-card>
+
+        <!-- Completion Distribution -->
+        <mat-card class="chart-card half">
+          <mat-card-header>
+            <mat-card-title>
+              <mat-icon>bar_chart</mat-icon>
+              Taux de Complétion
+            </mat-card-title>
+          </mat-card-header>
+          <mat-card-content>
+            <div class="chart-container small">
+              <canvas #completionChart></canvas>
+            </div>
+          </mat-card-content>
+        </mat-card>
+      </div>
+
+      <!-- Device Distribution -->
+      <mat-card class="chart-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>devices</mat-icon>
+            Répartition par Appareil
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="chart-container small">
+            <canvas #deviceChart></canvas>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Right Column - Lists -->
+    <div class="content-right">
+
+      <!-- Recent Surveys -->
+      <mat-card class="list-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>new_releases</mat-icon>
+            Sondages Récents
+          </mat-card-title>
+          <button mat-button color="primary" routerLink="/admin/surveys">
+            Voir tout
+          </button>
+        </mat-card-header>
+        <mat-card-content>
+          @if (isLoading()) {
+            <div class="loading-placeholder">
+              <mat-spinner diameter="32"></mat-spinner>
+            </div>
+          } @else {
+            <div class="survey-list">
+              @for (survey of recentSurveys(); track survey.id) {
+                <div class="survey-item" (click)="navigateToSurvey(survey.id)">
+                  <div class="survey-icon" [style.background]="'linear-gradient(135deg, #f97316, #fb923c)'">
+                    <mat-icon>poll</mat-icon>
+                  </div>
+                  <div class="survey-info">
+                    <div class="survey-title">{{ survey.title }}</div>
+                    <div class="survey-meta">
+                      <span class="status-chip" [class]="getStatusBadge(survey.status).class">
+                        {{ getStatusBadge(survey.status).label }}
+                      </span>
+                      <span class="participants">
+                        <mat-icon>people</mat-icon>
+                        {{ survey.current_participants }}/{{ survey.max_participants }}
+                      </span>
+                    </div>
+                  </div>
+                  <mat-icon class="survey-arrow">chevron_right</mat-icon>
+                </div>
+              }
+              @empty {
+                <div class="empty-state">
+                  <mat-icon>inbox</mat-icon>
+                  <p>Aucun sondage récent</p>
+                </div>
+              }
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Top Performers -->
+      <mat-card class="list-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>emoji_events</mat-icon>
+            Top Performers
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="performer-list">
+            @for (survey of topPerformers(); track survey.id; let i = $index) {
+              <div class="performer-item">
+                <div class="rank" [class.gold]="i === 0" [class.silver]="i === 1" [class.bronze]="i === 2">
+                  {{ i + 1 }}
+                </div>
+                <div class="performer-info">
+                  <div class="performer-title">{{ survey.title }}</div>
+                  <div class="performer-stats">
+                    <span class="completion">
+                      <mat-icon>check_circle</mat-icon>
+                      {{ formatCompletionRate(survey.completion_rate) }}
+                    </span>
+                    <span class="responses">
+                      {{ survey.current_participants }} réponses
+                    </span>
+                  </div>
+                </div>
+              </div>
+            }
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Needs Attention -->
+      <mat-card class="list-card attention">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>warning</mat-icon>
+            Nécessitent Attention
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          @if (needingAttention().length > 0) {
+            <div class="attention-list">
+              @for (survey of needingAttention(); track survey.id) {
+                <div class="attention-item">
+                  <div class="attention-icon">
+                    <mat-icon>error_outline</mat-icon>
+                  </div>
+                  <div class="attention-info">
+                    <div class="attention-title">{{ survey.title }}</div>
+                    <div class="attention-reason">
+                      @if (survey.completion_rate < 0.3) {
+                        <span class="reason-chip">Faible complétion</span>
+                      }
+                      @if (survey.current_participants < 10) {
+                        <span class="reason-chip">Peu de participants</span>
+                      }
+                      @if (survey.expires_at) {
+                        <span class="reason-chip">Expire bientôt</span>
+                      }
+                    </div>
+                  </div>
+                  <button mat-icon-button (click)="navigateToSurvey(survey.id)">
+                    <mat-icon>arrow_forward</mat-icon>
+                  </button>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="empty-state">
+              <mat-icon>check_circle</mat-icon>
+              <p>Tout est en ordre</p>
+            </div>
+          }
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Quick Actions -->
+      <mat-card class="action-card">
+        <mat-card-header>
+          <mat-card-title>
+            <mat-icon>flash_on</mat-icon>
+            Actions Rapides
+          </mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="actions-grid">
+            <button mat-raised-button color="primary" (click)="createNewSurvey()">
+              <mat-icon>add</mat-icon>
+              Nouveau Sondage
+            </button>
+            <button mat-stroked-button routerLink="/admin/surveys/analytics">
+              <mat-icon>analytics</mat-icon>
+              Analytics
+            </button>
+            <button mat-stroked-button routerLink="/admin/surveys/responses">
+              <mat-icon>question_answer</mat-icon>
+              Réponses
+            </button>
+            <button mat-stroked-button routerLink="/admin/surveys/budget">
+              <mat-icon>account_balance</mat-icon>
+              Budget
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- MENUS -->
+  <!-- ================================================================ -->
+  <mat-menu #surveysMenu="matMenu">
+    <button mat-menu-item routerLink="/admin/surveys">
+      <mat-icon>list</mat-icon>
+      Voir tous les sondages
+    </button>
+    <button mat-menu-item (click)="createNewSurvey()">
+      <mat-icon>add</mat-icon>
+      Créer un sondage
+    </button>
+  </mat-menu>
+
+  <mat-menu #chartMenu="matMenu">
+    <button mat-menu-item>
+      <mat-icon>fullscreen</mat-icon>
+      Plein écran
+    </button>
+    <button mat-menu-item>
+      <mat-icon>download</mat-icon>
+      Télécharger
+    </button>
+  </mat-menu>
+
+</div>

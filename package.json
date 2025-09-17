@@ -1,0 +1,76 @@
+{
+  "name": "afrik-survey-v2",
+  "version": "2.0.0",
+  "description": "Plateforme de sondages rémunérés Afrik Survey - Architecture Multi-App",
+  "scripts": {
+    "ng": "ng",
+    "start": "ng serve panel-app --port 4200",
+    "start:admin": "ng serve admin-app --port 4201",
+    "start:both": "concurrently \"npm run start\" \"npm run start:admin\"",
+    "build": "npm run build:libs && npm run build:apps",
+    "build:libs": "ng build shared-ui && ng build shared-services",
+    "build:apps": "ng build panel-app --configuration production && ng build admin-app --configuration production",
+    "build:panel": "ng build panel-app --configuration production",
+    "build:admin": "ng build admin-app --configuration production",
+    "watch": "ng build --watch --configuration development",
+    "watch:libs": "concurrently \"ng build shared-ui --watch\" \"ng build shared-services --watch\"",
+    "test": "ng test",
+    "test:panel": "ng test panel-app",
+    "test:admin": "ng test admin-app",
+    "test:libs": "ng test shared-ui && ng test shared-services",
+    "lint": "ng lint",
+    "serve:all": "concurrently \"npm run watch:libs\" \"npm run start:both\""
+  },
+  "prettier": {
+    "overrides": [
+      {
+        "files": "*.html",
+        "options": {
+          "parser": "angular"
+        }
+      }
+    ]
+  },
+  "private": true,
+  "dependencies": {
+    "@angular/animations": "^20.1.6",
+    "@angular/cdk": "^20.1.6",
+    "@angular/common": "^20.1.0",
+    "@angular/compiler": "^20.1.0",
+    "@angular/core": "^20.1.0",
+    "@angular/forms": "^20.1.0",
+    "@angular/material": "^20.1.6",
+    "@angular/platform-browser": "^20.1.0",
+    "@angular/platform-browser-dynamic": "^20.1.0",
+    "@angular/router": "^20.1.0",
+    "chart.js": "^4.5.0",
+    "date-fns": "^4.1.0",
+    "rxjs": "~7.8.0",
+    "survey-angular-ui": "^2.3.3",
+    "survey-core": "^2.3.3",
+    "survey-creator-angular": "^2.3.3",
+    "survey-creator-core": "^2.3.3",
+    "tslib": "^2.3.0",
+    "xlsx": "^0.18.5",
+    "zone.js": "~0.15.0"
+  },
+  "devDependencies": {
+    "@angular/build": "^20.1.4",
+    "@angular/cli": "^20.1.4",
+    "@angular/compiler-cli": "^20.1.0",
+    "@types/jasmine": "~5.1.0",
+    "concurrently": "^9.2.0",
+    "jasmine-core": "~5.8.0",
+    "karma": "~6.4.0",
+    "karma-chrome-launcher": "~3.2.0",
+    "karma-coverage": "~2.2.0",
+    "karma-jasmine": "~5.1.0",
+    "karma-jasmine-html-reporter": "~2.1.0",
+    "ng-packagr": "^20.1.0",
+    "typescript": "~5.8.2"
+  },
+  "engines": {
+    "node": ">=18.0.0",
+    "npm": ">=9.0.0"
+  }
+}

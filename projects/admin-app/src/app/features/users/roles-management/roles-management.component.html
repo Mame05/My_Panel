@@ -1,0 +1,416 @@
+<!-- ================================================================ -->
+<!-- ROLES MANAGEMENT TEMPLATE - HTML -->
+<!-- ================================================================ -->
+<!-- Fichier: projects/admin-app/src/app/features/users/roles-management/roles-management.component.html -->
+
+<div class="roles-management">
+  <!-- Header avec style orange -->
+  <div class="page-header orange-header">
+    <div class="header-overlay"></div>
+    <div class="header-content">
+      <div class="title-section">
+        <h1>Gestion des Rôles & Permissions</h1>
+        <p class="subtitle">Configuration du système RBAC (Role-Based Access Control)</p>
+      </div>
+
+      <div class="header-actions">
+        <button mat-stroked-button class="white-button" (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+
+        <button mat-raised-button class="accent-button" (click)="openRoleDialog()">
+          <mat-icon>add</mat-icon>
+          Nouveau rôle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="60"></mat-spinner>
+      <p>Chargement des données RBAC...</p>
+    </div>
+  }
+
+  <!-- Content -->
+  @if (!isLoading()) {
+    <!-- Tabs -->
+    <mat-tab-group>
+      <!-- Tab 1: Rôles -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>groups</mat-icon>
+          Rôles ({{ roles().length }})
+        </ng-template>
+
+        <div class="tab-content">
+          <!-- Roles Grid -->
+          <div class="roles-grid">
+            @for (role of roles(); track role.id) {
+              <mat-card class="role-card" [class.inactive]="!role.is_active">
+                <mat-card-header>
+                  <mat-card-title>
+                    <div class="role-title">
+                      <span class="role-name">{{ role.name }}</span>
+                      <mat-chip class="role-key-chip" [class]="'role-' + role.key">
+                        {{ role.key }}
+                      </mat-chip>
+                    </div>
+                  </mat-card-title>
+                  <mat-card-subtitle>{{ role.description }}</mat-card-subtitle>
+                </mat-card-header>
+
+                <mat-card-content>
+                  <!-- Statistics -->
+                  <div class="role-stats">
+                    <div class="stat-item">
+                      <mat-icon>people</mat-icon>
+                      <span class="stat-value">{{ getUsersCount(role) }}</span>
+                      <span class="stat-label">utilisateurs</span>
+                    </div>
+                    <div class="stat-item">
+                      <mat-icon>priority_high</mat-icon>
+                      <span class="stat-value">{{ role.priority }}</span>
+                      <span class="stat-label">priorité</span>
+                    </div>
+                    <div class="stat-item">
+                      <mat-icon>{{ role.is_active ? 'check_circle' : 'cancel' }}</mat-icon>
+                      <span class="stat-value">{{ role.is_active ? 'Actif' : 'Inactif' }}</span>
+                      <span class="stat-label">statut</span>
+                    </div>
+                  </div>
+
+                  <!-- Toggle Status -->
+                  <div class="status-toggle">
+                    <mat-slide-toggle
+                      [(ngModel)]="role.is_active"
+                      (change)="toggleRoleStatus(role)"
+                      [disabled]="role.key === 'super-admin'">
+                      {{ role.is_active ? 'Activé' : 'Désactivé' }}
+                    </mat-slide-toggle>
+                  </div>
+
+                  <!-- Permissions Summary -->
+                  <div class="permissions-summary">
+                    <h4>
+                      <mat-icon>lock</mat-icon>
+                      Accès aux ressources
+                    </h4>
+                    <div class="permission-chips">
+                      @for (resource of getPermissionsSummary(role); track resource) {
+                        <mat-chip>
+                          <mat-icon>{{ getResourceIcon(resource) }}</mat-icon>
+                          {{ getResourceLabel(resource) }}
+                        </mat-chip>
+                      }
+                    </div>
+                  </div>
+                </mat-card-content>
+
+                <mat-card-actions>
+                  <button mat-button (click)="editRole(role)">
+                    <mat-icon>edit</mat-icon>
+                    Modifier
+                  </button>
+                  <button mat-button (click)="managePermissions(role)">
+                    <mat-icon>lock_open</mat-icon>
+                    Permissions
+                  </button>
+                  <button mat-button color="warn"
+                          [disabled]="role.key === 'super-admin' || role.key === 'admin'"
+                          (click)="deleteRole(role)">
+                    <mat-icon>delete</mat-icon>
+                    Supprimer
+                  </button>
+                </mat-card-actions>
+              </mat-card>
+            }
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 2: Matrice des Permissions -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>grid_on</mat-icon>
+          Matrice des Permissions
+        </ng-template>
+
+        <div class="tab-content">
+          <div class="matrix-container">
+            <!-- Filtres -->
+            <mat-card class="matrix-filters">
+              <mat-card-content>
+                <div class="filters-row">
+                  <mat-form-field appearance="outline">
+                    <mat-label>Filtrer par ressource</mat-label>
+                    <mat-select [(ngModel)]="selectedResource">
+                      <mat-option value="">Toutes les ressources</mat-option>
+                      @for (resource of resources(); track resource) {
+                        <mat-option [value]="resource">
+                          <mat-icon>{{ getResourceIcon(resource) }}</mat-icon>
+                          {{ getResourceLabel(resource) }}
+                        </mat-option>
+                      }
+                    </mat-select>
+                    <mat-icon matPrefix>filter_list</mat-icon>
+                  </mat-form-field>
+
+                  <mat-form-field appearance="outline">
+                    <mat-label>Rechercher</mat-label>
+                    <input matInput [(ngModel)]="searchTerm" placeholder="Nom ou clé...">
+                    <mat-icon matPrefix>search</mat-icon>
+                  </mat-form-field>
+
+                  <button mat-button (click)="resetFilters()">
+                    <mat-icon>clear</mat-icon>
+                    Réinitialiser
+                  </button>
+
+                  <div class="spacer"></div>
+
+                  <button mat-raised-button color="primary"
+                          (click)="saveMatrixChanges()"
+                          [disabled]="!hasMatrixChanges">
+                    <mat-icon>save</mat-icon>
+                    Sauvegarder les modifications
+                  </button>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <!-- Matrix Table -->
+            <div class="matrix-table-wrapper">
+              <table class="matrix-table">
+                <thead>
+                <tr class="main-header">
+                  <th class="resource-header" rowspan="2">Ressource / Permission</th>
+                  @for (role of roles(); track role.id) {
+                    <th class="role-header" colspan="7">
+                      <div class="role-header-content">
+                        <span class="role-name">{{ role.name }}</span>
+                        <span class="role-key-small">{{ role.key }}</span>
+                      </div>
+                    </th>
+                  }
+                </tr>
+                <tr class="actions-header">
+                  @for (role of roles(); track role.id) {
+                    <th class="action-header" title="Create">C</th>
+                    <th class="action-header" title="Read">R</th>
+                    <th class="action-header" title="Update">U</th>
+                    <th class="action-header" title="Delete">D</th>
+                    <th class="action-header" title="Export">Ex</th>
+                    <th class="action-header" title="Approve">Ap</th>
+                    <th class="action-header" title="Publish">Pu</th>
+                  }
+                </tr>
+                </thead>
+                <tbody>
+                  @for (group of getFilteredPermissionGroups(); track group.resource) {
+                    <!-- Resource Group Header -->
+                    <tr class="resource-group-row">
+                      <td class="resource-group-name" [attr.colspan]="1 + (roles().length * 7)">
+                        <mat-icon>{{ getResourceIcon(group.resource) }}</mat-icon>
+                        <span>{{ getResourceLabel(group.resource) | uppercase }}</span>
+                      </td>
+                    </tr>
+
+                    <!-- Permissions for this resource -->
+                    @for (permission of group.permissions; track permission.id) {
+                      <tr class="permission-row">
+                        <td class="permission-name">
+                          <div class="permission-info">
+                            <span class="permission-label">{{ permission.name }}</span>
+                            <code class="permission-key">{{ permission.key }}</code>
+                          </div>
+                        </td>
+
+                        @for (role of roles(); track role.id) {
+                          <td class="action-cell">
+                            <mat-checkbox
+                              [checked]="hasPermission(role, permission, 'create')"
+                              (change)="updatePermission(role, permission, 'create', $event)"
+                              [disabled]="role.key === 'super-admin'">
+                            </mat-checkbox>
+                          </td>
+                          <td class="action-cell">
+                            <mat-checkbox
+                              [checked]="hasPermission(role, permission, 'read')"
+                              (change)="updatePermission(role, permission, 'read', $event)"
+                              [disabled]="role.key === 'super-admin'">
+                            </mat-checkbox>
+                          </td>
+                          <td class="action-cell">
+                            <mat-checkbox
+                              [checked]="hasPermission(role, permission, 'update')"
+                              (change)="updatePermission(role, permission, 'update', $event)"
+                              [disabled]="role.key === 'super-admin'">
+                            </mat-checkbox>
+                          </td>
+                          <td class="action-cell">
+                            <mat-checkbox
+                              [checked]="hasPermission(role, permission, 'delete')"
+                              (change)="updatePermission(role, permission, 'delete', $event)"
+                              [disabled]="role.key === 'super-admin'">
+                            </mat-checkbox>
+                          </td>
+                          <td class="action-cell">
+                            <mat-checkbox
+                              [checked]="hasPermission(role, permission, 'export')"
+                              (change)="updatePermission(role, permission, 'export', $event)"
+                              [disabled]="role.key === 'super-admin'">
+                            </mat-checkbox>
+                          </td>
+                          <td class="action-cell">
+                            <mat-checkbox
+                              [checked]="hasPermission(role, permission, 'approve')"
+                              (change)="updatePermission(role, permission, 'approve', $event)"
+                              [disabled]="role.key === 'super-admin'">
+                            </mat-checkbox>
+                          </td>
+                          <td class="action-cell">
+                            <mat-checkbox
+                              [checked]="hasPermission(role, permission, 'publish')"
+                              (change)="updatePermission(role, permission, 'publish', $event)"
+                              [disabled]="role.key === 'super-admin'">
+                            </mat-checkbox>
+                          </td>
+                        }
+                      </tr>
+                    }
+                  }
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Legend -->
+            <mat-card class="matrix-legend">
+              <mat-card-content>
+                <h4>Légende des permissions</h4>
+                <div class="legend-items">
+                  <div class="legend-item">
+                    <strong>C</strong> = Create
+                    <span class="legend-desc">Créer de nouvelles entrées</span>
+                  </div>
+                  <div class="legend-item">
+                    <strong>R</strong> = Read
+                    <span class="legend-desc">Lire et consulter</span>
+                  </div>
+                  <div class="legend-item">
+                    <strong>U</strong> = Update
+                    <span class="legend-desc">Modifier les entrées existantes</span>
+                  </div>
+                  <div class="legend-item">
+                    <strong>D</strong> = Delete
+                    <span class="legend-desc">Supprimer des entrées</span>
+                  </div>
+                  <div class="legend-item">
+                    <strong>Ex</strong> = Export
+                    <span class="legend-desc">Exporter les données</span>
+                  </div>
+                  <div class="legend-item">
+                    <strong>Ap</strong> = Approve
+                    <span class="legend-desc">Approuver ou valider</span>
+                  </div>
+                  <div class="legend-item">
+                    <strong>Pu</strong> = Publish
+                    <span class="legend-desc">Publier du contenu</span>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab 3: Vue détaillée des Permissions -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>lock</mat-icon>
+          Permissions ({{ permissions().length }})
+        </ng-template>
+
+        <div class="tab-content">
+          <!-- Permissions par ressource -->
+          <mat-accordion>
+            @for (group of permissionGroups(); track group.resource) {
+              <mat-expansion-panel>
+                <mat-expansion-panel-header>
+                  <mat-panel-title>
+                    <mat-icon>{{ getResourceIcon(group.resource) }}</mat-icon>
+                    {{ getResourceLabel(group.resource) | uppercase }}
+                  </mat-panel-title>
+                  <mat-panel-description>
+                    {{ group.permissions.length }} permission(s)
+                  </mat-panel-description>
+                </mat-expansion-panel-header>
+
+                <div class="permissions-table-container">
+                  <table class="permissions-table">
+                    <thead>
+                    <tr>
+                      <th>Nom</th>
+                      <th>Clé système</th>
+                      <th>Description</th>
+                      <th>Utilisée par</th>
+                      <th>Statut</th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                      @for (permission of group.permissions; track permission.id) {
+                        <tr>
+                          <td>{{ permission.name }}</td>
+                          <td>
+                            <code class="permission-code">{{ permission.key }}</code>
+                          </td>
+                          <td>{{ permission.description }}</td>
+                          <td>
+                            <div class="roles-using">
+                              @for (roleName of getRolesUsingPermission(permission); track roleName) {
+                                <mat-chip>{{ roleName }}</mat-chip>
+                              }
+                              @if (getRolesUsingPermission(permission).length === 0) {
+                                <span class="no-roles">Aucun rôle</span>
+                              }
+                            </div>
+                          </td>
+                          <td>
+                            <mat-chip [class.active]="permission.is_active">
+                              {{ permission.is_active ? 'Active' : 'Inactive' }}
+                            </mat-chip>
+                          </td>
+                        </tr>
+                      }
+                    </tbody>
+                  </table>
+                </div>
+              </mat-expansion-panel>
+            }
+          </mat-accordion>
+
+          <!-- Info Card -->
+          <mat-card class="info-card">
+            <mat-card-content>
+              <div class="info-content">
+                <mat-icon>info</mat-icon>
+                <div>
+                  <h4>À propos des permissions</h4>
+                  <p>
+                    Les permissions définissent les actions autorisées sur chaque ressource du système.
+                    Chaque permission peut être attribuée à un ou plusieurs rôles via la matrice des permissions.
+                    Le système RBAC garantit que seuls les utilisateurs avec les rôles appropriés peuvent
+                    effectuer certaines actions.
+                  </p>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  }
+</div>

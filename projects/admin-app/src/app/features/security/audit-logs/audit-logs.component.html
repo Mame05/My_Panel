@@ -1,0 +1,280 @@
+<!-- ================================================================ -->
+<!-- AUDIT LOGS COMPONENT TEMPLATE -->
+<!-- ================================================================ -->
+
+<div class="audit-logs-container">
+
+  <!-- Header Orange -->
+  <div class="page-header orange-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1>Logs d'Audit</h1>
+        <p>Journal détaillé de toutes les actions effectuées dans le système</p>
+      </div>
+      <div class="header-right">
+        <div class="header-stats">
+          <div class="stat-badge">
+            <mat-icon>history</mat-icon>
+            <span>{{ totalItems() }} entrées</span>
+          </div>
+        </div>
+        <button mat-raised-button color="primary" (click)="exportLogs()">
+          <mat-icon>download</mat-icon>
+          Exporter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Filters -->
+  <mat-card class="filters-card">
+    <form [formGroup]="filterForm" class="filters-form">
+      <div class="filter-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Action</mat-label>
+          <mat-select formControlName="action">
+            <mat-option value="all">Toutes les actions</mat-option>
+            @for (action of availableActions; track action) {
+              <mat-option [value]="action">
+                <mat-icon>{{ getActionIcon(action) }}</mat-icon>
+                {{ action }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ressource</mat-label>
+          <mat-select formControlName="resource">
+            <mat-option value="all">Toutes les ressources</mat-option>
+            @for (resource of availableResources; track resource) {
+              <mat-option [value]="resource">
+                <mat-icon>{{ getResourceIcon(resource) }}</mat-icon>
+                {{ resource }}
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>ID Utilisateur</mat-label>
+          <input matInput type="number" formControlName="userId" placeholder="Ex: 123">
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher</mat-label>
+          <input matInput formControlName="search" placeholder="IP, détails...">
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </div>
+
+      <div class="filter-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Date début</mat-label>
+          <input matInput [matDatepicker]="pickerFrom" formControlName="dateFrom">
+          <mat-datepicker-toggle matIconSuffix [for]="pickerFrom"></mat-datepicker-toggle>
+          <mat-datepicker #pickerFrom></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Date fin</mat-label>
+          <input matInput [matDatepicker]="pickerTo" formControlName="dateTo">
+          <mat-datepicker-toggle matIconSuffix [for]="pickerTo"></mat-datepicker-toggle>
+          <mat-datepicker #pickerTo></mat-datepicker>
+        </mat-form-field>
+
+        <div class="filter-actions">
+          <button mat-button (click)="clearFilters()">
+            <mat-icon>clear</mat-icon>
+            Réinitialiser
+          </button>
+          <button mat-button (click)="loadAuditLogs()">
+            <mat-icon>refresh</mat-icon>
+            Actualiser
+          </button>
+        </div>
+      </div>
+    </form>
+  </mat-card>
+
+  <!-- Logs Table -->
+  <mat-card class="logs-table-card">
+    <mat-card-content>
+      @if (logs().length > 0) {
+        <table mat-table [dataSource]="logs()" class="full-width">
+
+          <!-- Action Column -->
+          <ng-container matColumnDef="action">
+            <th mat-header-cell *matHeaderCellDef>Action</th>
+            <td mat-cell *matCellDef="let log">
+              <div class="action-cell">
+                <mat-chip [color]="getActionColor(log.action)">
+                  <mat-icon>{{ getActionIcon(log.action) }}</mat-icon>
+                  {{ log.action }}
+                </mat-chip>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- User Column -->
+          <ng-container matColumnDef="user">
+            <th mat-header-cell *matHeaderCellDef>Utilisateur</th>
+            <td mat-cell *matCellDef="let log">
+              @if (log.user) {
+                <div class="user-cell">
+                  <div class="user-avatar">
+                    {{ (log.user.firstname?.[0] || 'U') + (log.user.lastname?.[0] || '') }}
+                  </div>
+                  <div>
+                    <div class="user-name">
+                      {{ log.user.firstname }} {{ log.user.lastname }}
+                    </div>
+                    <div class="user-email">{{ log.user.email }}</div>
+                  </div>
+                </div>
+              } @else {
+                <span class="text-muted">Système</span>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Resource Column -->
+          <ng-container matColumnDef="resource">
+            <th mat-header-cell *matHeaderCellDef>Ressource</th>
+            <td mat-cell *matCellDef="let log">
+              <div class="resource-cell">
+                <mat-icon>{{ getResourceIcon(log.resource) }}</mat-icon>
+                <div>
+                  <div>{{ log.resource }}</div>
+                  @if (log.resource_id) {
+                    <div class="resource-id">#{{ log.resource_id }}</div>
+                  }
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Details Column -->
+          <ng-container matColumnDef="details">
+            <th mat-header-cell *matHeaderCellDef>Détails</th>
+            <td mat-cell *matCellDef="let log">
+              <div class="details-cell">
+                <span>{{ formatDetails(log.details) }}</span>
+                @if (log.details && typeof log.details === 'object') {
+                  <button mat-icon-button (click)="viewDetails(log)" matTooltip="Voir détails">
+                    <mat-icon>info</mat-icon>
+                  </button>
+                }
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- IP Column -->
+          <ng-container matColumnDef="ip_address">
+            <th mat-header-cell *matHeaderCellDef>IP</th>
+            <td mat-cell *matCellDef="let log">
+              @if (log.ip_address) {
+                <code>{{ log.ip_address }}</code>
+              } @else {
+                <span class="text-muted">-</span>
+              }
+            </td>
+          </ng-container>
+
+          <!-- Timestamp Column -->
+          <ng-container matColumnDef="timestamp">
+            <th mat-header-cell *matHeaderCellDef>Date/Heure</th>
+            <td mat-cell *matCellDef="let log">
+              <div class="timestamp-cell">
+                <div>{{ log.created_at | date:'dd/MM/yyyy' }}</div>
+                <div class="time">{{ log.created_at | date:'HH:mm:ss' }}</div>
+              </div>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+        </table>
+
+        <!-- Pagination -->
+        <mat-paginator [length]="totalItems()"
+                       [pageSize]="pageSize()"
+                       [pageIndex]="currentPage() - 1"
+                       [pageSizeOptions]="[20, 50, 100]"
+                       (page)="onPageChange($event)"
+                       showFirstLastButtons>
+        </mat-paginator>
+      } @else {
+        <div class="empty-state">
+          <mat-icon>history</mat-icon>
+          <h3>Aucun log trouvé</h3>
+          <p>Aucune entrée ne correspond à vos critères de recherche</p>
+        </div>
+      }
+    </mat-card-content>
+  </mat-card>
+
+  <!-- Details Panel -->
+  @if (selectedLog()) {
+    <mat-card class="details-panel">
+      <mat-card-header>
+        <mat-card-title>Détails du log #{{ selectedLog()!.id }}</mat-card-title>
+        <button mat-icon-button (click)="selectedLog.set(null)">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-card-header>
+
+      <mat-card-content>
+        <div class="detail-row">
+          <label>Action:</label>
+          <span>{{ selectedLog()!.action }}</span>
+        </div>
+
+        <div class="detail-row">
+          <label>Ressource:</label>
+          <span>{{ selectedLog()!.resource }} #{{ selectedLog()!.resource_id }}</span>
+        </div>
+
+        <div class="detail-row">
+          <label>Utilisateur:</label>
+          <span>
+            @if (selectedLog()!.user) {
+              {{ selectedLog()!.user.email }} (ID: {{ selectedLog()!.user_id }})
+            } @else {
+              Système
+            }
+          </span>
+        </div>
+
+        <div class="detail-row">
+          <label>IP:</label>
+          <span>{{ selectedLog()!.ip_address || '-' }}</span>
+        </div>
+
+        <div class="detail-row">
+          <label>User Agent:</label>
+          <span class="user-agent">{{ selectedLog()!.user_agent || '-' }}</span>
+        </div>
+
+        <div class="detail-row">
+          <label>Date/Heure:</label>
+          <span>{{ selectedLog()!.created_at | date:'dd/MM/yyyy HH:mm:ss' }}</span>
+        </div>
+
+        @if (selectedLog()!.details) {
+          <div class="detail-row">
+            <label>Détails complets:</label>
+            <pre>{{ selectedLog()!.details | json }}</pre>
+          </div>
+        }
+      </mat-card-content>
+    </mat-card>
+  }
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-overlay">
+      <mat-spinner></mat-spinner>
+    </div>
+  }
+</div>

@@ -1,0 +1,7 @@
+<!-- Layout avec sidebar pour les routes protégées -->
+<admin-main-layout *ngIf="showLayout$ | async">
+  <!-- Le contenu sera affiché via router-outlet dans le layout -->
+</admin-main-layout>
+
+<!-- Pas de layout pour login/unauthorized/404 -->
+<router-outlet *ngIf="!(showLayout$ | async)"></router-outlet>

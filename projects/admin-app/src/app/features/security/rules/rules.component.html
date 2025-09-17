@@ -1,0 +1,230 @@
+<!-- ================================================================ -->
+<!-- RULES COMPONENT TEMPLATE -->
+<!-- ================================================================ -->
+
+<div class="rules-container">
+
+  <!-- Header Orange -->
+  <div class="page-header orange-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1>Règles Anti-fraude</h1>
+        <p>Configuration des règles de détection et prévention de fraude</p>
+      </div>
+      <div class="header-right">
+        <div class="stats-chip">
+          <mat-icon>rule</mat-icon>
+          <span>{{ rules().length }} règles</span>
+        </div>
+        <div class="stats-chip active">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ activeRulesCount() }} actives</span>
+        </div>
+        <button mat-raised-button color="primary" (click)="createRule()">
+          <mat-icon>add</mat-icon>
+          Nouvelle règle
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Edit/Create Form -->
+  @if (editMode()) {
+    <mat-card class="rule-form-card">
+      <mat-card-header>
+        <mat-card-title>
+          {{ selectedRule() ? 'Modifier la règle' : 'Créer une règle' }}
+        </mat-card-title>
+      </mat-card-header>
+
+      <mat-card-content>
+        <form [formGroup]="ruleForm" class="rule-form">
+          <div class="form-row">
+            <mat-form-field appearance="outline">
+              <mat-label>Nom de la règle</mat-label>
+              <input matInput formControlName="name" placeholder="Ex: Limite tentatives connexion">
+              <mat-error>Le nom est requis</mat-error>
+            </mat-form-field>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Type de règle</mat-label>
+              <mat-select formControlName="rule_type">
+                @for (type of ruleTypes; track type.value) {
+                  <mat-option [value]="type.value">
+                    <mat-icon>{{ type.icon }}</mat-icon>
+                    {{ type.label }}
+                  </mat-option>
+                }
+              </mat-select>
+            </mat-form-field>
+          </div>
+
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Description</mat-label>
+            <textarea matInput formControlName="description" rows="3"
+                      placeholder="Décrivez le comportement de cette règle"></textarea>
+            <mat-error>La description est requise</mat-error>
+          </mat-form-field>
+
+          <div class="form-row">
+            <div class="slider-field">
+              <label>Seuil de déclenchement: {{ ruleForm.get('threshold')?.value }}</label>
+              <mat-slider min="0" max="100" step="1">
+                <input matSliderThumb formControlName="threshold">
+              </mat-slider>
+            </div>
+
+            <div class="slider-field">
+              <label>Score de pénalité: {{ ruleForm.get('penalty_score')?.value }}</label>
+              <mat-slider min="0" max="1" step="0.1">
+                <input matSliderThumb formControlName="penalty_score">
+              </mat-slider>
+            </div>
+
+            <mat-form-field appearance="outline">
+              <mat-label>Priorité</mat-label>
+              <input matInput type="number" formControlName="priority" min="0">
+            </mat-form-field>
+          </div>
+
+          <!-- Configuration spécifique selon le type -->
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>Configuration avancée</mat-panel-title>
+            </mat-expansion-panel-header>
+
+            <div formGroupName="config" class="config-section">
+              @switch (ruleForm.get('rule_type')?.value) {
+                @case ('ip_limit') {
+                  <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Max tentatives</mat-label>
+                      <input matInput type="number" formControlName="max_attempts">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                      <mat-label>Fenêtre de temps (secondes)</mat-label>
+                      <input matInput type="number" formControlName="time_window">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                      <mat-label>Durée blocage (secondes)</mat-label>
+                      <input matInput type="number" formControlName="block_duration">
+                    </mat-form-field>
+                  </div>
+                }
+                @case ('email_pattern') {
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Patterns (séparés par virgule)</mat-label>
+                    <textarea matInput formControlName="patterns"
+                              placeholder="@temp-mail.com, @guerrillamail.com"></textarea>
+                  </mat-form-field>
+                }
+                @case ('geo_restriction') {
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Pays autorisés (codes ISO)</mat-label>
+                    <input matInput formControlName="countries" placeholder="SN, CI, ML, BF">
+                  </mat-form-field>
+                }
+                @case ('time_restriction') {
+                  <div class="form-row">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Heure début</mat-label>
+                      <input matInput type="time" formControlName="start_time">
+                    </mat-form-field>
+                    <mat-form-field appearance="outline">
+                      <mat-label>Heure fin</mat-label>
+                      <input matInput type="time" formControlName="end_time">
+                    </mat-form-field>
+                  </div>
+                }
+              }
+            </div>
+          </mat-expansion-panel>
+
+          <mat-slide-toggle formControlName="is_active">
+            Règle active
+          </mat-slide-toggle>
+        </form>
+      </mat-card-content>
+
+      <mat-card-actions align="end">
+        <button mat-button (click)="cancelEdit()">Annuler</button>
+        <button mat-raised-button color="primary" (click)="saveRule()">
+          {{ selectedRule() ? 'Mettre à jour' : 'Créer' }}
+        </button>
+      </mat-card-actions>
+    </mat-card>
+  }
+
+  <!-- Rules List -->
+  <div class="rules-grid">
+    @for (rule of rules(); track rule.id) {
+      <mat-card class="rule-card" [class.inactive]="!rule.is_active">
+        <mat-card-header>
+          <div mat-card-avatar class="rule-icon">
+            <mat-icon>{{ getRuleTypeIcon(rule.rule_type) }}</mat-icon>
+          </div>
+          <mat-card-title>{{ rule.name }}</mat-card-title>
+          <mat-card-subtitle>
+            <mat-chip [color]="getPriorityColor(rule.priority)">
+              Priorité: {{ rule.priority }}
+            </mat-chip>
+            <mat-chip [color]="rule.is_active ? 'primary' : ''">
+              {{ rule.is_active ? 'Active' : 'Inactive' }}
+            </mat-chip>
+          </mat-card-subtitle>
+        </mat-card-header>
+
+        <mat-card-content>
+          <p>{{ rule.description }}</p>
+
+          <div class="rule-details">
+            <div class="detail-item">
+              <span class="label">Type:</span>
+              <span class="value">{{ getRuleTypeLabel(rule.rule_type) }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Seuil:</span>
+              <span class="value">{{ rule.threshold }}</span>
+            </div>
+            <div class="detail-item">
+              <span class="label">Pénalité:</span>
+              <span class="value">{{ rule.penalty_score }}</span>
+            </div>
+          </div>
+        </mat-card-content>
+
+        <mat-card-actions>
+          <button mat-button (click)="toggleRuleStatus(rule)">
+            <mat-icon>{{ rule.is_active ? 'pause' : 'play_arrow' }}</mat-icon>
+            {{ rule.is_active ? 'Désactiver' : 'Activer' }}
+          </button>
+          <button mat-button (click)="editRule(rule)">
+            <mat-icon>edit</mat-icon>
+            Modifier
+          </button>
+          <button mat-button color="warn" (click)="deleteRule(rule)">
+            <mat-icon>delete</mat-icon>
+            Supprimer
+          </button>
+        </mat-card-actions>
+      </mat-card>
+    } @empty {
+      <div class="empty-state">
+        <mat-icon>rule_folder</mat-icon>
+        <h3>Aucune règle configurée</h3>
+        <p>Créez votre première règle anti-fraude pour protéger votre plateforme</p>
+        <button mat-raised-button color="primary" (click)="createRule()">
+          <mat-icon>add</mat-icon>
+          Créer une règle
+        </button>
+      </div>
+    }
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-overlay">
+      <mat-spinner></mat-spinner>
+    </div>
+  }
+</div>

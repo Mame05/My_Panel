@@ -1,0 +1,437 @@
+<!-- survey-responses.component.html - VERSION SIMPLIFIÉE -->
+
+<div class="responses-container">
+
+  <!-- Header avec stats -->
+  <div class="responses-header">
+    <div class="header-left">
+      <h2 class="section-title">
+        <mat-icon>assignment</mat-icon>
+        Réponses collectées
+      </h2>
+      <div class="header-stats">
+        <mat-chip class="stat-chip completed">
+          <mat-icon>check_circle</mat-icon>
+          {{ totalCompleted() }} complétées
+        </mat-chip>
+        <mat-chip class="stat-chip quality">
+          <mat-icon>grade</mat-icon>
+          {{ (averageQuality() * 100).toFixed(1) }}% qualité moy.
+        </mat-chip>
+        <mat-chip class="stat-chip time">
+          <mat-icon>timer</mat-icon>
+          {{ averageTime() }}min moy.
+        </mat-chip>
+      </div>
+    </div>
+
+    <div class="header-actions">
+      <button mat-stroked-button [matMenuTriggerFor]="viewMenu">
+        <mat-icon>{{ viewMode() === 'table' ? 'view_list' : 'view_module' }}</mat-icon>
+        Vue
+      </button>
+
+      <button mat-raised-button color="primary" (click)="exportAllResponses()">
+        <mat-icon>file_download</mat-icon>
+        Exporter tout (Excel)
+      </button>
+    </div>
+  </div>
+
+  <!-- Filtres SIMPLIFIÉS -->
+  <mat-card class="filters-card">
+    <div class="filters-row">
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Rechercher un participant</mat-label>
+        <input matInput
+               [value]="searchQuery()"
+               (input)="onSearchChange($any($event.target).value)"
+             >
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
+
+      <mat-form-field appearance="outline" class="filter-field">
+        <mat-label>Statut</mat-label>
+        <mat-select [value]="statusFilter()"
+                    (selectionChange)="onStatusChange($event.value)">
+          <mat-option value="all">Tous</mat-option>
+          <mat-option value="completed">
+            <mat-icon class="status-icon success">check_circle</mat-icon>
+            Complétées
+          </mat-option>
+          <mat-option value="in_progress">
+            <mat-icon class="status-icon warning">pending</mat-icon>
+            En cours
+          </mat-option>
+          <mat-option value="abandoned">
+            <mat-icon class="status-icon error">cancel</mat-icon>
+            Abandonnées
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Bouton reset -->
+      <button mat-stroked-button (click)="resetFilters()" class="reset-button">
+        <mat-icon>filter_alt_off</mat-icon>
+        Réinitialiser
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- Vue Table -->
+  @if (viewMode() === 'table' && !isLoading()) {
+    <mat-card class="table-card">
+      <table mat-table [dataSource]="filteredResponses()" class="responses-table">
+
+        <!-- Colonne Sélection -->
+        <ng-container matColumnDef="select">
+          <th mat-header-cell *matHeaderCellDef class="checkbox-column">
+            <mat-checkbox></mat-checkbox>
+          </th>
+          <td mat-cell *matCellDef="let response" class="checkbox-column">
+            <mat-checkbox></mat-checkbox>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Utilisateur -->
+        <ng-container matColumnDef="user">
+          <th mat-header-cell *matHeaderCellDef>Participant</th>
+          <td mat-cell *matCellDef="let response">
+            <div class="user-cell">
+              <div class="user-avatar">
+                {{ response.user?.firstname?.[0] }}{{ response.user?.lastname?.[0] }}
+              </div>
+              <div class="user-info">
+                <div class="user-name">
+                  {{ response.user?.firstname }} {{ response.user?.lastname }}
+                </div>
+                <div class="user-email">{{ response.user?.email }}</div>
+              </div>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Statut -->
+        <ng-container matColumnDef="status">
+          <th mat-header-cell *matHeaderCellDef>Statut</th>
+          <td mat-cell *matCellDef="let response">
+            <mat-chip [class]="'status-chip ' + response.status">
+              <mat-icon>{{ getStatusIcon(response.status) }}</mat-icon>
+              {{ getStatusLabel(response.status) }}
+            </mat-chip>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Progression -->
+        <ng-container matColumnDef="progress">
+          <th mat-header-cell *matHeaderCellDef>Progression</th>
+          <td mat-cell *matCellDef="let response">
+            <div class="progress-cell">
+              <mat-progress-bar mode="determinate"
+                                [value]="response.completion_percent * 100"
+                                [color]="response.status === 'completed' ? 'primary' : 'warn'">
+              </mat-progress-bar>
+              <span class="progress-label">
+                {{ (response.completion_percent * 100).toFixed(0) }}%
+              </span>
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Qualité -->
+        <ng-container matColumnDef="quality">
+          <th mat-header-cell *matHeaderCellDef>Qualité</th>
+          <td mat-cell *matCellDef="let response">
+            @if (response.quality_score !== null && response.quality_score !== undefined) {
+              <div class="quality-cell">
+                <mat-icon [class]="'quality-icon ' + getQualityColor(response.quality_score)">
+                  {{ response.quality_score >= 0.9 ? 'star' :
+                  response.quality_score >= 0.7 ? 'star_half' : 'star_outline' }}
+                </mat-icon>
+                <span>{{ (response.quality_score * 100).toFixed(0) }}%</span>
+              </div>
+            } @else {
+              <span class="na-text">N/A</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Colonne Durée -->
+        <ng-container matColumnDef="duration">
+          <th mat-header-cell *matHeaderCellDef>Durée</th>
+          <td mat-cell *matCellDef="let response">
+            <div class="duration-cell">
+              <mat-icon class="duration-icon">timer</mat-icon>
+              {{ formatDuration(response.duration_seconds) }}
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Date -->
+        <ng-container matColumnDef="date">
+          <th mat-header-cell *matHeaderCellDef>Date</th>
+          <td mat-cell *matCellDef="let response">
+            <div class="date-cell">
+              <div class="date-started">
+                <mat-icon class="small-icon">play_arrow</mat-icon>
+                {{ formatDate(response.started_at) }}
+              </div>
+              @if (response.completed_at) {
+                <div class="date-completed">
+                  <mat-icon class="small-icon">done</mat-icon>
+                  {{ formatDate(response.completed_at) }}
+                </div>
+              }
+            </div>
+          </td>
+        </ng-container>
+
+        <!-- Colonne Récompenses -->
+        <ng-container matColumnDef="rewards">
+          <th mat-header-cell *matHeaderCellDef>Récompenses</th>
+          <td mat-cell *matCellDef="let response">
+            @if (response.status === 'completed') {
+              <div class="rewards-cell">
+                @if (response.xp_awarded) {
+                  <mat-chip class="reward-chip xp">
+                    <mat-icon>star</mat-icon>
+                    {{ response.xp_awarded }} XP
+                  </mat-chip>
+                }
+                @if (response.points_awarded) {
+                  <mat-chip class="reward-chip points">
+                    <mat-icon>monetization_on</mat-icon>
+                    {{ response.points_awarded }} pts
+                  </mat-chip>
+                }
+              </div>
+            } @else {
+              <span class="na-text">-</span>
+            }
+          </td>
+        </ng-container>
+
+        <!-- Colonne Actions -->
+        <ng-container matColumnDef="actions">
+          <th mat-header-cell *matHeaderCellDef>Actions</th>
+          <td mat-cell *matCellDef="let response">
+            <div class="actions-cell">
+              <button mat-icon-button
+                      matTooltip="Voir les réponses détaillées"
+                      (click)="viewResponseDetails(response)"
+                      class="action-view">
+                <mat-icon>visibility</mat-icon>
+              </button>
+
+              <button mat-icon-button
+                      matTooltip="Exporter cette réponse"
+                      (click)="exportResponse(response)">
+                <mat-icon>file_download</mat-icon>
+              </button>
+
+              <button mat-icon-button
+                      matTooltip="Supprimer"
+                      (click)="deleteResponse(response)"
+                      class="action-delete">
+                <mat-icon>delete</mat-icon>
+              </button>
+            </div>
+          </td>
+        </ng-container>
+
+        <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+        <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+            class="response-row"
+            [class.selected]="selectedResponse()?.id === row.id"></tr>
+      </table>
+
+      <!-- Pagination -->
+      <mat-paginator [length]="totalResponses()"
+                     [pageSize]="pageSize()"
+                     [pageIndex]="currentPage()"
+                     [pageSizeOptions]="[5, 10, 25, 50]"
+                     (page)="onPageChange($event)"
+                     showFirstLastButtons>
+      </mat-paginator>
+    </mat-card>
+  }
+
+  <!-- Vue Cards (simplifiée aussi) -->
+  @if (viewMode() === 'cards' && !isLoading()) {
+    <div class="responses-grid">
+      @for (response of filteredResponses(); track response.id) {
+        <mat-card class="response-card" [class.selected]="selectedResponse()?.id === response.id">
+
+          <!-- Header Card -->
+          <div class="card-header">
+            <div class="user-section">
+              <div class="user-avatar large">
+                {{ response.user?.firstname?.[0] }}{{ response.user?.lastname?.[0] }}
+              </div>
+              <div class="user-details">
+                <div class="user-name">
+                  {{ response.user?.firstname }} {{ response.user?.lastname }}
+                </div>
+                <div class="user-meta">
+                  <mat-icon class="tiny-icon">email</mat-icon>
+                  {{ response.user?.email }}
+                </div>
+                @if (response.user?.city) {
+                  <div class="user-meta">
+                    <mat-icon class="tiny-icon">location_on</mat-icon>
+                    {{ response.user?.city }}, {{ response.user?.country?.name }}
+                  </div>
+                }
+              </div>
+            </div>
+
+            <mat-chip [class]="'status-chip ' + response.status">
+              <mat-icon>{{ getStatusIcon(response.status) }}</mat-icon>
+              {{ getStatusLabel(response.status) }}
+            </mat-chip>
+          </div>
+
+          <mat-divider></mat-divider>
+
+          <!-- Body Card -->
+          <div class="card-body">
+            <!-- Progression -->
+            <div class="metric-row">
+              <span class="metric-label">Progression</span>
+              <div class="metric-value">
+                <mat-progress-bar mode="determinate"
+                                  [value]="response.completion_percent * 100">
+                </mat-progress-bar>
+                <span class="progress-text">{{ (response.completion_percent * 100).toFixed(0) }}%</span>
+              </div>
+            </div>
+
+            <!-- Qualité -->
+            @if (response.quality_score !== null && response.quality_score !== undefined) {
+              <div class="metric-row">
+                <span class="metric-label">Qualité</span>
+                <div class="metric-value quality">
+                  @for (i of [1,2,3,4,5]; track i) {
+                    <mat-icon class="star-icon"
+                              [class.filled]="response.quality_score >= (i * 0.2)">
+                      {{ response.quality_score >= (i * 0.2) ? 'star' : 'star_outline' }}
+                    </mat-icon>
+                  }
+                  <span class="quality-text">{{ (response.quality_score * 100).toFixed(0) }}%</span>
+                </div>
+              </div>
+            }
+
+            <!-- Temps -->
+            <div class="metric-row">
+              <span class="metric-label">Temps passé</span>
+              <div class="metric-value">
+                <mat-icon class="tiny-icon">timer</mat-icon>
+                {{ formatDuration(response.duration_seconds) }}
+              </div>
+            </div>
+
+            <!-- Dates -->
+            <div class="dates-section">
+              <div class="date-item">
+                <mat-icon class="tiny-icon">play_arrow</mat-icon>
+                Commencé {{ formatDate(response.started_at) }}
+              </div>
+              @if (response.completed_at) {
+                <div class="date-item">
+                  <mat-icon class="tiny-icon success">check_circle</mat-icon>
+                  Terminé {{ formatDate(response.completed_at) }}
+                </div>
+              }
+            </div>
+
+            <!-- Récompenses -->
+            @if (response.status === 'completed' && (response.xp_awarded || response.points_awarded)) {
+              <div class="rewards-section">
+                <div class="rewards-title">Récompenses obtenues</div>
+                <div class="rewards-list">
+                  @if (response.xp_awarded) {
+                    <div class="reward-item xp">
+                      <mat-icon>star</mat-icon>
+                      <span>{{ response.xp_awarded }} XP</span>
+                    </div>
+                  }
+                  @if (response.points_awarded) {
+                    <div class="reward-item points">
+                      <mat-icon>monetization_on</mat-icon>
+                      <span>{{ response.points_awarded }} points</span>
+                    </div>
+                  }
+                </div>
+              </div>
+            }
+          </div>
+
+          <!-- Actions Card -->
+          <mat-card-actions>
+            <button mat-button color="primary" (click)="viewResponseDetails(response)">
+              <mat-icon>visibility</mat-icon>
+              Voir détails
+            </button>
+            <button mat-button (click)="exportResponse(response)">
+              <mat-icon>file_download</mat-icon>
+              Exporter
+            </button>
+            <button mat-button color="warn" (click)="deleteResponse(response)">
+              <mat-icon>delete</mat-icon>
+              Supprimer
+            </button>
+          </mat-card-actions>
+        </mat-card>
+      }
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-card class="loading-card">
+        <div class="loader">
+          <div class="loader-circle"></div>
+          <div class="loader-circle"></div>
+          <div class="loader-circle"></div>
+        </div>
+        <h3>Chargement des réponses...</h3>
+        <p>Récupération depuis la base de données</p>
+      </mat-card>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!isLoading() && filteredResponses().length === 0) {
+    <mat-card class="empty-state">
+      <mat-icon class="empty-icon">assignment_turned_in</mat-icon>
+      <h3>Aucune réponse trouvée</h3>
+      <p>
+        @if (responses().length > 0) {
+          Essayez de modifier vos filtres
+        } @else {
+          Aucun participant n'a encore répondu à ce sondage
+        }
+      </p>
+      @if (responses().length > 0) {
+        <button mat-stroked-button (click)="resetFilters()">
+          <mat-icon>filter_alt_off</mat-icon>
+          Réinitialiser les filtres
+        </button>
+      }
+    </mat-card>
+  }
+</div>
+
+<!-- Menu Vue -->
+<mat-menu #viewMenu="matMenu">
+  <button mat-menu-item (click)="viewMode.set('table')">
+    <mat-icon>view_list</mat-icon>
+    Vue tableau
+  </button>
+  <button mat-menu-item (click)="viewMode.set('cards')">
+    <mat-icon>view_module</mat-icon>
+    Vue cartes
+  </button>
+</mat-menu>

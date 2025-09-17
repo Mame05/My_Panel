@@ -1,0 +1,530 @@
+<!-- ================================================================ -->
+<!-- SURVEY DETAIL - TEMPLATE AFRIK SURVEY V2 MODERNE -->
+<!-- ================================================================ -->
+
+<div class="survey-detail-container" *ngIf="!isLoading(); else loadingTemplate">
+
+  <!-- Header Premium Afrik Orange -->
+  <div class="detail-header">
+    <div class="header-background"></div>
+
+    <div class="header-content">
+      <div class="header-left">
+        <button mat-icon-button class="back-button" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <div class="header-icon-container">
+          <div class="icon-glow"></div>
+          <mat-icon class="header-icon">{{ getCategoryIcon(survey()?.category) }}</mat-icon>
+        </div>
+
+        <div class="header-info">
+          <div class="breadcrumb">
+            <span>Sondages</span>
+            <mat-icon>chevron_right</mat-icon>
+            <span>{{ survey()?.category || 'Général' }}</span>
+          </div>
+          <h1 class="page-title">{{ survey()?.title }}</h1>
+          <p class="page-description">{{ survey()?.description }}</p>
+
+          <div class="header-meta">
+            <mat-chip class="status-chip" [class]="'status-' + survey()?.status">
+              <mat-icon>{{ getStatusIcon(survey()?.status) }}</mat-icon>
+              {{ getStatusLabel(survey()?.status) }}
+            </mat-chip>
+
+            <div class="meta-item">
+              <mat-icon>person</mat-icon>
+              <span>{{ survey()?.creator?.firstname }} {{ survey()?.creator?.lastname }}</span>
+            </div>
+
+            <div class="meta-item">
+              <mat-icon>schedule</mat-icon>
+              <span>Créé {{ formatDate(survey()?.created_at) }}</span>
+            </div>
+
+            @if (survey()?.expires_at) {
+              <div class="meta-item" [class.warning]="getExpirationStatus() === 'soon'">
+                <mat-icon>event</mat-icon>
+                <span>Expire {{ formatDate(survey()?.expires_at) }}</span>
+              </div>
+            }
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button mat-stroked-button class="action-btn secondary" (click)="refreshData()">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+
+        <button mat-stroked-button class="action-btn secondary" (click)="previewSurvey()">
+          <mat-icon>preview</mat-icon>
+          Aperçu
+        </button>
+
+        <button mat-raised-button class="action-btn primary" (click)="editSurvey()">
+          <mat-icon>edit</mat-icon>
+          Modifier
+        </button>
+
+        <button mat-button class="action-btn secondary" [matMenuTriggerFor]="actionsMenu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards Grid Premium -->
+  <div class="stats-container">
+    <div class="stats-grid">
+
+      <!-- Card Participants -->
+      <div class="stat-card participants">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+          <div class="card-header">
+            <div class="icon-wrapper">
+              <mat-icon>group</mat-icon>
+            </div>
+            <span class="label">Participants</span>
+          </div>
+          <div class="card-body">
+            <div class="main-value">
+              {{ survey()?.current_participants || 0 | number }}
+            </div>
+            <div class="sub-value">
+              sur {{ survey()?.max_participants || 0 | number }}
+            </div>
+            <mat-progress-bar
+              mode="determinate"
+              [value]="participationProgress()"
+              class="custom-progress">
+            </mat-progress-bar>
+            <div class="progress-label">
+              {{ participationProgress() }}% de capacité
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Completion -->
+      <div class="stat-card completion">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+          <div class="card-header">
+            <div class="icon-wrapper">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+            <span class="label">Taux de completion</span>
+          </div>
+          <div class="card-body">
+            <div class="main-value">
+              {{ completionRate() }}%
+            </div>
+            <div class="sub-value">
+              {{ completedParticipants() }} complétés
+            </div>
+            <div class="mini-stats">
+              <div class="mini-stat">
+                <span class="dot active"></span>
+                <span>{{ survey()?.in_progress_participants || 0 }} en cours</span>
+              </div>
+              <div class="mini-stat">
+                <span class="dot abandoned"></span>
+                <span>{{ survey()?.abandoned_participants || 0 }} abandonnés</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Budget -->
+      <div class="stat-card budget">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+          <div class="card-header">
+            <div class="icon-wrapper">
+              <mat-icon>payments</mat-icon>
+            </div>
+            <span class="label">Budget (FCFA)</span>
+          </div>
+          <div class="card-body">
+            <div class="main-value">
+              {{ formatCurrency(totalCost()) }}
+            </div>
+            <div class="sub-value">
+              sur {{ formatCurrency(maxPotentialCost()) }}
+            </div>
+            <mat-progress-bar
+              mode="determinate"
+              [value]="budgetUsage()"
+              [class.warn]="budgetUsage() > 80">
+            </mat-progress-bar>
+            <div class="progress-label">
+              {{ budgetUsage() }}% du budget utilisé
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card Performance -->
+      <div class="stat-card performance">
+        <div class="card-gradient"></div>
+        <div class="card-content">
+          <div class="card-header">
+            <div class="icon-wrapper">
+              <mat-icon>speed</mat-icon>
+            </div>
+            <span class="label">Performance</span>
+          </div>
+          <div class="card-body">
+            <div class="performance-metrics">
+              <div class="metric">
+                <mat-icon>timer</mat-icon>
+                <div class="metric-data">
+                  <span class="value">{{ averageDuration() }}min</span>
+                  <span class="label">Durée moy.</span>
+                </div>
+              </div>
+              <div class="metric">
+                <mat-icon>grade</mat-icon>
+                <div class="metric-data">
+                  <span class="value">{{ qualityScore() }}</span>
+                  <span class="label">Qualité</span>
+                </div>
+              </div>
+              <div class="metric">
+                <mat-icon>visibility</mat-icon>
+                <div class="metric-data">
+                  <span class="value">{{ survey()?.view_count || 0 | number }}</span>
+                  <span class="label">Vues</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- Main Content avec Tabs -->
+  <mat-card class="content-card">
+    <mat-tab-group [(selectedIndex)]="activeTab" class="custom-tabs">
+
+      <!-- Tab Vue d'ensemble -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>dashboard</mat-icon>
+          Vue d'ensemble
+        </ng-template>
+
+        <div class="tab-content overview-tab">
+          <div class="content-grid">
+
+            <!-- Analytics Section -->
+            <div class="analytics-section">
+              <h3 class="section-title">
+                <mat-icon>analytics</mat-icon>
+                Analytics en temps réel
+              </h3>
+
+              @if (analytics()) {
+                <div class="analytics-cards">
+                  <div class="analytics-card">
+                    <div class="analytics-icon">
+                      <mat-icon>visibility</mat-icon>
+                    </div>
+                    <div class="analytics-data">
+                      <span class="value">{{ analytics()?.overview?.total_views || 0 | number }}</span>
+                      <span class="label">Vues totales</span>
+                    </div>
+                  </div>
+
+                  <div class="analytics-card">
+                    <div class="analytics-icon started">
+                      <mat-icon>play_arrow</mat-icon>
+                    </div>
+                    <div class="analytics-data">
+                      <span class="value">{{ analytics()?.overview?.total_started || 0 | number }}</span>
+                      <span class="label">Démarrés</span>
+                    </div>
+                  </div>
+
+                  <div class="analytics-card">
+                    <div class="analytics-icon completed">
+                      <mat-icon>done_all</mat-icon>
+                    </div>
+                    <div class="analytics-data">
+                      <span class="value">{{ analytics()?.overview?.total_completed || 0 | number }}</span>
+                      <span class="label">Terminés</span>
+                    </div>
+                  </div>
+
+                  <div class="analytics-card">
+                    <div class="analytics-icon bounce">
+                      <mat-icon>exit_to_app</mat-icon>
+                    </div>
+                    <div class="analytics-data">
+                      <span class="value">{{ analytics()?.overview?.bounce_rate || 0 }}%</span>
+                      <span class="label">Taux de rebond</span>
+                    </div>
+                  </div>
+                </div>
+
+                <!-- Demographics -->
+                @if (analytics()?.demographics) {
+                  <div class="demographics-section">
+                    <h4>Démographie</h4>
+                    <div class="demo-grid">
+                      @for (item of analytics()?.demographics?.gender; track item.category) {
+                        <div class="demo-card">
+                          <div class="demo-header">
+                            <mat-icon>{{ item.category === 'F' ? 'female' : 'male' }}</mat-icon>
+                            <span>{{ item.category === 'F' ? 'Femmes' : 'Hommes' }}</span>
+                          </div>
+                          <div class="demo-value">{{ item.percentage }}%</div>
+                          <div class="demo-count">{{ item.count }} personnes</div>
+                        </div>
+                      }
+                    </div>
+                  </div>
+                }
+              } @else {
+                <div class="no-data">
+                  <mat-icon>bar_chart</mat-icon>
+                  <p>Analytics en cours de chargement...</p>
+                  <button mat-stroked-button (click)="viewAnalytics()">
+                    Voir les analytics détaillées
+                  </button>
+                </div>
+              }
+            </div>
+
+            <!-- Info Panel -->
+            <div class="info-panel">
+              <!-- Rewards Section -->
+              <div class="info-section rewards">
+                <h4>
+                  <mat-icon>card_giftcard</mat-icon>
+                  Récompenses
+                </h4>
+                <div class="rewards-grid">
+                  <div class="reward-item xp">
+                    <mat-icon>star</mat-icon>
+                    <div class="reward-data">
+                      <span class="value">{{ survey()?.xp_reward || 0 }}</span>
+                      <span class="label">XP</span>
+                    </div>
+                  </div>
+                  <div class="reward-item points">
+                    <mat-icon>monetization_on</mat-icon>
+                    <div class="reward-data">
+                      <span class="value">{{ survey()?.points_reward || 0 }}</span>
+                      <span class="label">Points</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Social Engagement -->
+              <div class="info-section social">
+                <h4>
+                  <mat-icon>thumb_up</mat-icon>
+                  Engagement social
+                </h4>
+                <div class="social-stats">
+                  <div class="social-stat">
+                    <mat-icon>favorite</mat-icon>
+                    <span class="value">{{ totalLikes() }}</span>
+                    <span class="label">Likes</span>
+                  </div>
+                  <div class="social-stat">
+                    <mat-icon>comment</mat-icon>
+                    <span class="value">{{ totalComments() }}</span>
+                    <span class="label">Comments</span>
+                  </div>
+                  <div class="social-stat">
+                    <mat-icon>share</mat-icon>
+                    <span class="value">{{ survey()?._count?.shares || 0 }}</span>
+                    <span class="label">Partages</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Survey Details -->
+              <div class="info-section details">
+                <h4>
+                  <mat-icon>info</mat-icon>
+                  Détails
+                </h4>
+                <div class="details-list">
+                  <div class="detail-item">
+                    <span class="label">ID</span>
+                    <span class="value">#{{ survey()?.id }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="label">Version</span>
+                    <span class="value">v{{ survey()?.version || 1 }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="label">Priorité</span>
+                    <span class="value">{{ survey()?.priority || 0 }}</span>
+                  </div>
+                  <div class="detail-item">
+                    <span class="label">Durée estimée</span>
+                    <span class="value">{{ survey()?.estimated_duration || 0 }}min</span>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Tags -->
+              @if (survey()?.tags?.length) {
+                <div class="info-section tags">
+                  <h4>
+                    <mat-icon>label</mat-icon>
+                    Tags
+                  </h4>
+                  <div class="tags-list">
+                    @for (tag of survey()?.tags; track tag) {
+                      <mat-chip class="custom-chip">{{ tag }}</mat-chip>
+                    }
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab Réponses -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>assignment</mat-icon>
+          Réponses
+        </ng-template>
+
+        <div class="tab-content responses-tab">
+          <div class="responses-header">
+            <h3>{{ survey()?.current_participants || 0 }} réponses collectées</h3>
+            <button mat-raised-button color="primary" (click)="exportData('xlsx')">
+              <mat-icon>file_download</mat-icon>
+              Exporter Excel
+            </button>
+          </div>
+
+          <app-survey-responses
+            [surveyId]="surveyId()"
+            [surveyDefinition]="survey()?.definition">
+          </app-survey-responses>
+        </div>
+      </mat-tab>
+
+      <!-- Tab Commentaires -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon [matBadge]="totalComments()" matBadgeColor="accent" [matBadgeHidden]="!totalComments()">
+            comment
+          </mat-icon>
+          Commentaires
+        </ng-template>
+
+        <div class="tab-content comments-tab">
+          @if (comments().length > 0) {
+            <div class="comments-list">
+              @for (comment of comments(); track comment.id) {
+                <div class="comment-item">
+                  <div class="comment-avatar">
+                    {{ comment.user?.firstname?.[0] || 'U' }}{{ comment.user?.lastname?.[0] || '' }}
+                  </div>
+                  <div class="comment-content">
+                    <div class="comment-header">
+                      <span class="author">{{ comment.user?.firstname! }} {{ comment.user?.lastname! }}</span>
+                      <span class="date">{{ formatDate(comment.created_at) }}</span>
+                    </div>
+                    <div class="comment-text">{{ comment.content }}</div>
+                    <div class="comment-actions">
+                      <button mat-icon-button>
+                        <mat-icon>thumb_up</mat-icon>
+                      </button>
+                      <span>{{ comment.like_count || 0 }}</span>
+                    </div>
+                  </div>
+                </div>
+              }
+            </div>
+          } @else {
+            <div class="no-data">
+              <mat-icon>comment</mat-icon>
+              <p>Aucun commentaire pour le moment</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </mat-card>
+
+  <!-- Actions Menu -->
+  <mat-menu #actionsMenu="matMenu" class="actions-menu">
+    <button mat-menu-item (click)="toggleSurveyStatus()" [disabled]="isUpdating()">
+      <mat-icon>{{ survey()?.status === 'active' ? 'pause' : 'play_arrow' }}</mat-icon>
+      {{ survey()?.status === 'active' ? 'Suspendre' : 'Activer' }}
+    </button>
+
+    <button mat-menu-item (click)="duplicateSurvey()">
+      <mat-icon>content_copy</mat-icon>
+      Dupliquer
+    </button>
+
+    <mat-divider></mat-divider>
+
+    <button mat-menu-item (click)="exportData('xlsx')">
+      <mat-icon>file_download</mat-icon>
+      Exporter Excel
+    </button>
+
+    <button mat-menu-item (click)="exportData('csv')">
+      <mat-icon>file_download</mat-icon>
+      Exporter CSV
+    </button>
+
+    <button mat-menu-item (click)="exportData('json')">
+      <mat-icon>code</mat-icon>
+      Exporter JSON
+    </button>
+
+    <mat-divider></mat-divider>
+
+    <button mat-menu-item (click)="viewAnalytics()" class="analytics-item">
+      <mat-icon>analytics</mat-icon>
+      Analytics détaillées
+    </button>
+
+    <mat-divider></mat-divider>
+
+    <button mat-menu-item (click)="deleteSurvey()" class="danger-item">
+      <mat-icon>delete</mat-icon>
+      Supprimer
+    </button>
+  </mat-menu>
+
+</div>
+
+<!-- Loading Template -->
+<ng-template #loadingTemplate>
+  <div class="loading-container">
+    <div class="loading-card">
+      <div class="loader">
+        <div class="loader-circle"></div>
+        <div class="loader-circle"></div>
+        <div class="loader-circle"></div>
+      </div>
+      <h3>Chargement des détails...</h3>
+      <p>Veuillez patienter</p>
+    </div>
+  </div>
+</ng-template>
