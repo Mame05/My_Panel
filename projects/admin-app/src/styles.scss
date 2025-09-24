@@ -6,6 +6,8 @@
 
 // ✅ Import moderne @use au lieu de @import (Sass 3.0 compatible)
 @use 'material-theme' as *;
+@import 'sweetalert2/src/sweetalert2.scss';
+
 
 // ===== RESET ET BASE =====
 *,
@@ -273,5 +275,21 @@ body {
 
   &:hover {
     background: var(--primary-500);
+  }
+}
+
+// Personnalisation pour Afrik Survey
+.swal2-popup {
+  border-radius: var(--radius-xl);
+  font-family: 'Inter', sans-serif;
+}
+
+.swal2-confirm {
+  background: linear-gradient(135deg, var(--primary-500), var(--primary-600)) !important;
+  border-radius: var(--radius-lg) !important;
+  font-weight: 500;
+
+  &:hover {
+    background: linear-gradient(135deg, var(--primary-600), var(--primary-700)) !important;
   }
 }

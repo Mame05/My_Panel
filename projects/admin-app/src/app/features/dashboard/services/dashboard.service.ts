@@ -1,67 +1,187 @@
 // ================================================================
-// DASHBOARD SERVICE - FRONTEND
+// DASHBOARD SERVICE - FRONTEND ANGULAR
 // ================================================================
 // Fichier: projects/admin-app/src/app/features/dashboard/services/dashboard.service.ts
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, BehaviorSubject, interval, switchMap } from 'rxjs';
-import {environment} from '@env/admin';
+import { Observable, BehaviorSubject, interval, switchMap, tap, map } from 'rxjs';
+import { environment } from '@env/admin';
 
-export interface DashboardStats {
-  users: {
-    total: number;
-    active: number;
-    new_today: number;
-    new_week: number;
-    online_now: number;
-    by_role: { role: string; count: number }[];
-    growth_percentage: number;
+// ================================================================
+// INTERFACES - ALIGNÉES AVEC LE BACKEND
+// ================================================================
+
+export interface OverviewMetrics {
+  period: string;
+  generated_at: Date;
+  metrics: {
+    traffic: TrafficUsage;
+    production: ProductionQuality;
+    economy: EconomyPayments;
+    security: SecurityFraud;
+    health: SystemHealth;
   };
+  trends: any;
+  alerts: Alert[];
+}
+
+export interface TrafficUsage {
+  dau: number;
+  wau: number;
+  mau: number;
+  dau_wau_ratio: number;
+  wau_mau_ratio: number;
+  activation_rate: number;
+  retention: {
+    day_1: number;
+    day_7: number;
+  };
+  active_sessions: number;
+  new_users_today: number;
+}
+
+export interface ProductionQuality {
   surveys: {
-    total: number;
     active: number;
-    completed_today: number;
-    response_rate: number;
-    avg_completion_time: number;
-    total_responses: number;
-    pending_validation: number;
+    draft: number;
+    completed: number;
+    total: number;
   };
-  financial: {
-    total_revenue: number;
-    revenue_today: number;
-    revenue_month: number;
-    pending_payments: number;
-    avg_payment: number;
-    total_paid: number;
+  completion_rate: number;
+  avg_duration_seconds: number;
+  abandon_rate: number;
+  quality_score_avg: number;
+  top_surveys: Survey[];
+}
+
+export interface EconomyPayments {
+  points_liability: number;
+  payments: {
+    pending: any;
+    processing: any;
+    completed: any;
   };
-  security: {
-    active_sessions: number;
-    failed_attempts: number;
-    blocked_ips: number;
-    fraud_alerts: number;
-    critical_events: number;
+  payout_by_method: PayoutMethod[];
+  median_processing_hours: number;
+  total_fees: number;
+}
+
+export interface SecurityFraud {
+  registration_attempts: {
+    success: number;
+    failed: number;
+    blocked: number;
   };
-  performance: {
-    avg_response_time: number;
-    uptime_percentage: number;
-    error_rate: number;
-    api_calls_today: number;
+  fraud_score_avg: number;
+  critical_events: number;
+  suspicious_accounts: number;
+  blocked_ips: number;
+}
+
+export interface SystemHealth {
+  api_calls_last_hour: number;
+  error_rate: number;
+  latency_ms: number;
+  uptime_percentage: number;
+  delayed_queues: {
+    payments: number;
   };
 }
 
-export interface RealtimeData {
-  online_users: any[];
-  recent_activities: any[];
-  active_surveys: any[];
-  system_alerts: any[];
+export interface Alert {
+  id: string;
+  type: string;
+  severity: 'low' | 'medium' | 'high' | 'critical';
+  title: string;
+  message: string;
+  created_at: Date;
 }
 
-export interface ChartData {
-  userGrowth: any;
-  surveyCompletion: any;
-  revenue: any;
+export interface Survey {
+  id: number;
+  title: string;
+  completion_rate: number;
+  current_participants: number;
+  max_participants: number;
 }
+
+export interface PayoutMethod {
+  method: string;
+  provider: string;
+  count: number;
+  amount: number;
+  fees: number;
+}
+
+export interface SurveyFunnel {
+  survey_id: number;
+  title: string;
+  funnel: {
+    views: number;
+    started: number;
+    completed: number;
+    abandoned: number;
+    conversion_rate: number;
+    completion_rate: number;
+  };
+  drop_off_by_step: Array<{
+    completion_percent: number;
+    count: number;
+  }>;
+}
+
+export interface PaymentForecast {
+  historical: any[];
+  projections: Array<{
+    month: Date;
+    estimated_amount: number;
+    confidence: number;
+  }>;
+  trend: {
+    direction: string;
+    monthly_change: number;
+  };
+  conversion_rate: number;
+}
+
+export interface BudgetSimulation {
+  additional_users: number;
+  estimated_active_users: number;
+  estimated_points_cost: number;
+  estimated_payout_cost: number;
+  monthly_impact: number;
+  assumptions: {
+    avg_points_per_user: number;
+    participation_rate: number;
+    payout_conversion_rate: number;
+  };
+}
+
+export interface AnomaliesReport {
+  timestamp: Date;
+  anomalies: {
+    surveys: any[];
+    payments: any[];
+    fraud: any[];
+  };
+  total_anomalies: number;
+}
+
+export interface RealtimeMetrics {
+  timestamp: Date;
+  metrics: {
+    online_users: number;
+    active_responses: number;
+    responses_per_minute: number;
+    new_registrations: number;
+  };
+  alerts: Alert[];
+}
+
+// ================================================================
+// SERVICE PRINCIPAL
+// ================================================================
 
 @Injectable({
   providedIn: 'root'
@@ -71,191 +191,327 @@ export class DashboardService {
   private apiUrl = `${environment.apiUrl}/dashboard`;
 
   // Cache des données
-  private statsCache$ = new BehaviorSubject<DashboardStats | null>(null);
-  private realtimeCache$ = new BehaviorSubject<RealtimeData | null>(null);
+  private overviewCache$ = new BehaviorSubject<OverviewMetrics | null>(null);
+  private realtimeCache$ = new BehaviorSubject<RealtimeMetrics | null>(null);
+  private alertsCache$ = new BehaviorSubject<Alert[]>([]);
 
-  // Observable publics
-  stats$ = this.statsCache$.asObservable();
+  // Observables publics
+  overview$ = this.overviewCache$.asObservable();
   realtime$ = this.realtimeCache$.asObservable();
+  alerts$ = this.alertsCache$.asObservable();
 
-  // Méthode principale pour récupérer les stats
-  getStats(filters?: any): Observable<any> {
-    let params = new HttpParams();
+  // ================================================================
+  // 1. OVERVIEW
+  // ================================================================
 
-    if (filters?.period) params = params.set('period', filters.period);
-    if (filters?.dateFrom) params = params.set('dateFrom', filters.dateFrom.toISOString());
-    if (filters?.dateTo) params = params.set('dateTo', filters.dateTo.toISOString());
-
-    return this.http.get<any>(`${this.apiUrl}/main`, { params })
-      .pipe(
-        switchMap(response => {
-          // Mettre à jour le cache
-          if (response.stats) {
-            this.statsCache$.next(response.stats);
-          }
-          if (response.realtime) {
-            this.realtimeCache$.next(response.realtime);
-          }
-          return [response];
-        })
-      );
-  }
-
-  // Récupérer les données pour les graphiques
-  getChartData(filters?: any): Observable<ChartData> {
-    let params = new HttpParams();
-
-    if (filters?.period) params = params.set('period', filters.period);
-    if (filters?.chartType) params = params.set('chartType', filters.chartType);
-
-    return this.http.get<ChartData>(`${this.apiUrl}/charts`, { params });
-  }
-
-  // Récupérer les données temps réel
-  getRealtimeData(): Observable<RealtimeData> {
-    return this.http.get<RealtimeData>(`${this.apiUrl}/realtime`)
-      .pipe(
-        switchMap(data => {
-          this.realtimeCache$.next(data);
-          return [data];
-        })
-      );
-  }
-
-  // Récupérer les activités récentes
-  getRecentActivities(limit: number = 20, resource?: string): Observable<any[]> {
-    let params = new HttpParams().set('limit', limit.toString());
-    if (resource) params = params.set('resource', resource);
-
-    return this.http.get<any[]>(`${this.apiUrl}/activities`, { params });
-  }
-
-  // Stats détaillées des utilisateurs
-  getUserDetailedStats(groupBy?: string): Observable<any> {
-    let params = new HttpParams();
-    if (groupBy) params = params.set('groupBy', groupBy);
-
-    return this.http.get<any>(`${this.apiUrl}/user-stats`, { params });
-  }
-
-  // Stats détaillées des sondages
-  getSurveyDetailedStats(period: string = 'month'): Observable<any> {
-    const params = new HttpParams().set('period', period);
-    return this.http.get<any>(`${this.apiUrl}/survey-stats`, { params });
-  }
-
-  // Stats financières détaillées
-  getFinancialDetailedStats(period: string = 'month', groupBy: string = 'day'): Observable<any> {
-    const params = new HttpParams()
-      .set('period', period)
-      .set('groupBy', groupBy);
-
-    return this.http.get<any>(`${this.apiUrl}/financial-stats`, { params });
-  }
-
-  // Métriques de performance
-  getPerformanceMetrics(): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/performance`);
-  }
-
-  // Auto-refresh - à appeler depuis le composant
-  startAutoRefresh(intervalMs: number = 30000): Observable<any> {
-    return interval(intervalMs).pipe(
-      switchMap(() => this.getStats())
+  getOverview(period: 'today' | 'week' | 'month' | 'quarter' | 'year' = 'today'): Observable<OverviewMetrics> {
+    return this.http.get<OverviewMetrics>(`${this.apiUrl}/overview`, {
+      params: { period }
+    }).pipe(
+      tap(data => this.overviewCache$.next(data))
     );
   }
 
-  // Export dashboard
-  exportDashboard(format: 'pdf' | 'excel' = 'pdf', filters?: any): Observable<Blob> {
-    let params = new HttpParams().set('format', format);
-
-    if (filters?.period) params = params.set('period', filters.period);
-    if (filters?.dateFrom) params = params.set('dateFrom', filters.dateFrom.toISOString());
-    if (filters?.dateTo) params = params.set('dateTo', filters.dateTo.toISOString());
-
-    return this.http.get(`${this.apiUrl}/export`, {
-      params,
-      responseType: 'blob'
+  getTrafficUsage(period: string = 'today'): Observable<TrafficUsage> {
+    return this.http.get<TrafficUsage>(`${this.apiUrl}/overview/traffic`, {
+      params: { period }
     });
   }
 
-  // Méthodes utilitaires pour formater les données
-  formatCurrency(amount: number): string {
+  getProductionQuality(period: string = 'today'): Observable<ProductionQuality> {
+    return this.http.get<ProductionQuality>(`${this.apiUrl}/overview/production`, {
+      params: { period }
+    });
+  }
+
+  getEconomyPayments(period: string = 'today'): Observable<EconomyPayments> {
+    return this.http.get<EconomyPayments>(`${this.apiUrl}/overview/economy`, {
+      params: { period }
+    });
+  }
+
+  getSecurityFraud(period: string = 'today'): Observable<SecurityFraud> {
+    return this.http.get<SecurityFraud>(`${this.apiUrl}/overview/security`, {
+      params: { period }
+    });
+  }
+
+  getSystemHealth(): Observable<SystemHealth> {
+    return this.http.get<SystemHealth>(`${this.apiUrl}/overview/health`);
+  }
+
+  // ================================================================
+  // 2. SURVEYS ANALYTICS
+  // ================================================================
+
+  getSurveyFunnel(surveyId: number): Observable<SurveyFunnel> {
+    return this.http.get<SurveyFunnel>(`${this.apiUrl}/surveys/funnel/${surveyId}`);
+  }
+
+  getSurveyCompletionHeatmap(surveyId?: number): Observable<any> {
+    let params = new HttpParams();
+    if (surveyId) params = params.set('surveyId', surveyId.toString());
+
+    return this.http.get<any>(`${this.apiUrl}/surveys/completion-heatmap`, { params });
+  }
+
+  getSurveyAudience(surveyId: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/surveys/${surveyId}/audience`);
+  }
+
+  getSurveyQuality(surveyId: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/surveys/${surveyId}/quality`);
+  }
+
+  // ================================================================
+  // 3. PANÉLISTES (UTILISATEURS)
+  // ================================================================
+
+  getUserOnboardingFunnel(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/users/onboarding-funnel`);
+  }
+
+  getUserSegmentation(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/users/segmentation`);
+  }
+
+  getUserRetentionCohorts(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/users/retention-cohorts`);
+  }
+
+  getUserValue(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/users/value`);
+  }
+
+  // ================================================================
+  // 4. PAIEMENTS
+  // ================================================================
+
+  getPaymentBacklog(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/payments/backlog`);
+  }
+
+  getPaymentSLA(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/payments/sla`);
+  }
+
+  getPaymentRisk(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/payments/risk`);
+  }
+
+  getPaymentCosts(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/payments/costs`);
+  }
+
+  // ================================================================
+  // 5. FRAUDE & SÉCURITÉ
+  // ================================================================
+
+  getFraudAnomalies(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/fraud/anomalies`);
+  }
+
+  getFraudHeatmap(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/fraud/heatmap`);
+  }
+
+  getUserFraudScores(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/fraud/user-scores`);
+  }
+
+  // ================================================================
+  // 6. TEMPS RÉEL
+  // ================================================================
+
+  getRealtimeMetrics(): Observable<RealtimeMetrics> {
+    return this.http.get<RealtimeMetrics>(`${this.apiUrl}/realtime`).pipe(
+      tap(data => {
+        this.realtimeCache$.next(data);
+        if (data.alerts && data.alerts.length > 0) {
+          this.alertsCache$.next(data.alerts);
+        }
+      })
+    );
+  }
+
+  getRealtimeAlerts(): Observable<Alert[]> {
+    return this.http.get<Alert[]>(`${this.apiUrl}/realtime/alerts`).pipe(
+      tap(alerts => this.alertsCache$.next(alerts))
+    );
+  }
+
+  // Auto-refresh avec intervalle
+  startAutoRefresh(intervalMs: number = 30000): Observable<RealtimeMetrics> {
+    return interval(intervalMs).pipe(
+      switchMap(() => this.getRealtimeMetrics())
+    );
+  }
+
+  // ================================================================
+  // 7. PRÉDICTIONS & PROJECTIONS
+  // ================================================================
+
+  getPaymentForecast(months: number = 6): Observable<PaymentForecast> {
+    return this.http.get<PaymentForecast>(`${this.apiUrl}/predictions/payment-forecast`, {
+      params: { months: months.toString() }
+    });
+  }
+
+  getPointsProjection(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/predictions/points-projection`);
+  }
+
+  simulateBudgetImpact(additionalUsers: number): Observable<BudgetSimulation> {
+    return this.http.get<BudgetSimulation>(`${this.apiUrl}/predictions/budget-simulation`, {
+      params: { users: additionalUsers.toString() }
+    });
+  }
+
+  // ================================================================
+  // 8. DÉTECTION D'ANOMALIES
+  // ================================================================
+
+  detectAnomalies(): Observable<AnomaliesReport> {
+    return this.http.get<AnomaliesReport>(`${this.apiUrl}/anomalies/detect`);
+  }
+
+  detectSurveyAnomalies(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/anomalies/surveys`);
+  }
+
+  detectPaymentAnomalies(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/anomalies/payments`);
+  }
+
+  detectFraudPatterns(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/anomalies/fraud`);
+  }
+
+  // ================================================================
+  // DASHBOARDS SPÉCIALISÉS PAR RÔLE
+  // ================================================================
+
+  getAdminDashboard(period: string = 'today'): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/admin/summary`, {
+      params: { period }
+    });
+  }
+
+  getOpsDashboard(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/ops/payment-dashboard`);
+  }
+
+  getGrowthDashboard(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/growth/acquisition-dashboard`);
+  }
+
+  getSecurityDashboard(): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/security/threat-dashboard`);
+  }
+
+  // ================================================================
+  // MÉTHODES UTILITAIRES
+  // ================================================================
+
+  // Formater en FCFA (tolère null/undefined/NaN)
+  formatCurrency(amount: number | null | undefined): string {
+    const n = Number(amount);
+    if (!isFinite(n)) return '0 XOF';
     return new Intl.NumberFormat('fr-FR', {
       style: 'currency',
       currency: 'XOF',
       minimumFractionDigits: 0,
       maximumFractionDigits: 0
-    }).format(amount);
+    }).format(n);
   }
 
-  formatPercentage(value: number): string {
-    return `${value.toFixed(1)}%`;
+  // Formater en pourcentage (tolère null/undefined/NaN, clamp 0–100)
+  formatPercentage(value: number | null | undefined): string {
+    let n = Number(value);
+    if (!isFinite(n)) n = 0;
+    if (n > 100) n = 100;
+    if (n < 0) n = 0;
+    return `${n.toFixed(1)}%`;
   }
 
-  formatNumber(value: number): string {
-    return new Intl.NumberFormat('fr-FR').format(value);
+  // Formater les nombres (tolère null/undefined/NaN et les négatifs)
+  formatNumber(value: number | null | undefined): string {
+    const n = Number(value);
+    if (!isFinite(n)) return '0';
+    const abs = Math.abs(n);
+    const sign = n < 0 ? '- ' : '';
+
+    if (abs >= 1_000_000_000) return `${sign}${(abs / 1_000_000_000).toFixed(1)}B`;
+    if (abs >= 1_000_000)     return `${sign}${(abs / 1_000_000).toFixed(1)}M`;
+    if (abs >= 1_000)         return `${sign}${(abs / 1_000).toFixed(1)}K`;
+
+    // Pour les “petits” nombres, garde le séparateur français
+    return `${sign}${new Intl.NumberFormat('fr-FR', { maximumFractionDigits: 0 }).format(abs)}`;
   }
 
-  // Calcul du statut système basé sur les métriques
-  calculateSystemHealth(performance: any): 'excellent' | 'good' | 'warning' | 'critical' {
-    if (performance.uptime_percentage >= 99.9 && performance.error_rate < 0.1) {
+  // Obtenir la couleur selon le statut
+  getStatusColor(status: string): string {
+    const colors: Record<string, string> = {
+      excellent: '#4CAF50',
+      good: '#8BC34A',
+      warning: '#FF9800',
+      critical: '#F44336',
+      up: '#4CAF50',
+      down: '#F44336',
+      stable: '#2196F3'
+    };
+    return colors[status] || '#9E9E9E';
+  }
+
+  // Obtenir l'icône selon le statut
+  getStatusIcon(status: string): string {
+    const icons: Record<string, string> = {
+      excellent: 'check_circle',
+      good: 'thumb_up',
+      warning: 'warning',
+      critical: 'error',
+      up: 'trending_up',
+      down: 'trending_down',
+      stable: 'trending_flat'
+    };
+    return icons[status] || 'help';
+  }
+
+  // Calculer le score de santé système
+  calculateSystemHealth(health: SystemHealth): 'excellent' | 'good' | 'warning' | 'critical' {
+    if (health.uptime_percentage >= 99.9 && health.error_rate < 0.1) {
       return 'excellent';
-    } else if (performance.uptime_percentage >= 99 && performance.error_rate < 1) {
+    } else if (health.uptime_percentage >= 99 && health.error_rate < 1) {
       return 'good';
-    } else if (performance.uptime_percentage >= 95 && performance.error_rate < 5) {
+    } else if (health.uptime_percentage >= 95 && health.error_rate < 5) {
       return 'warning';
     }
     return 'critical';
   }
 
-  // Générer des données mock pour les tests (à supprimer en production)
-  generateMockData(): DashboardStats {
-    return {
-      users: {
-        total: 6102,
-        active: 4851,
-        new_today: 127,
-        new_week: 892,
-        online_now: 342,
-        by_role: [
-          { role: 'Panéliste', count: 5800 },
-          { role: 'Modérateur', count: 250 },
-          { role: 'Admin', count: 50 },
-          { role: 'Super Admin', count: 2 }
-        ],
-        growth_percentage: 12.5
-      },
-      surveys: {
-        total: 142,
-        active: 28,
-        completed_today: 456,
-        response_rate: 68.5,
-        avg_completion_time: 12,
-        total_responses: 28450,
-        pending_validation: 234
-      },
-      financial: {
-        total_revenue: 45600000,
-        revenue_today: 1250000,
-        revenue_month: 8900000,
-        pending_payments: 2340000,
-        avg_payment: 5000,
-        total_paid: 4521
-      },
-      security: {
-        active_sessions: 342,
-        failed_attempts: 23,
-        blocked_ips: 5,
-        fraud_alerts: 2,
-        critical_events: 0
-      },
-      performance: {
-        avg_response_time: 250,
-        uptime_percentage: 99.95,
-        error_rate: 0.05,
-        api_calls_today: 125430
-      }
+  // Obtenir la couleur de sévérité
+  getSeverityColor(severity: string): string {
+    const colors: Record<string, string> = {
+      low: '#4CAF50',
+      medium: '#FF9800',
+      high: '#FF5722',
+      critical: '#F44336'
     };
+    return colors[severity] || '#9E9E9E';
   }
+
+  // Export du dashboard
+  exportDashboard(format: 'pdf' | 'csv' | 'excel' = 'pdf', data: any): void {
+    // Implémentation de l'export côté client
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = window.URL.createObjectURL(blob);
+    const a = document.createElement('a');
+    a.href = url;
+    a.download = `dashboard_${new Date().toISOString()}.json`;
+    a.click();
+    window.URL.revokeObjectURL(url);
+  }
+
+
+
 }

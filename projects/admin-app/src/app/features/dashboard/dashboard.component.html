@@ -1,87 +1,494 @@
-<!-- ================================================================ -->
-<!-- MAIN DASHBOARD TEMPLATE -->
-<!-- ================================================================ -->
+<!-- ================================================================
+     DASHBOARD TEMPLATE COMPLET - AFRIK SURVEY (corrigé)
+     ================================================================ -->
 
 <div class="dashboard-container">
 
-  <!-- Header avec statistiques principales -->
-  <div class="dashboard-header">
-    <div class="header-content">
-      <div class="header-left">
-        <h1>Tableau de Bord Général</h1>
-        <p class="header-subtitle">Vue d'ensemble du système Afrik Survey</p>
-        <div class="last-update">
-          <mat-icon>schedule</mat-icon>
-          Dernière mise à jour : {{ lastUpdated ? (lastUpdated | date:'HH:mm:ss') : '—' }}
-        </div>
+  <!-- ============== HERO HEADER ORANGE ============== -->
+  <section class="dashboard-hero">
+    <div class="hero-left">
+      <div class="hero-icon">
+        <mat-icon>dashboard</mat-icon>
       </div>
 
-      <div class="header-right">
-        <div class="header-actions">
-          <!-- Filtre de période -->
-          <mat-form-field appearance="outline" class="period-selector">
-            <mat-select [value]="filterForm.get('period')?.value" (selectionChange)="changePeriod($event.value)">
-              <mat-option value="today">Aujourd'hui</mat-option>
-              <mat-option value="week">Cette semaine</mat-option>
-              <mat-option value="month">Ce mois</mat-option>
-              <mat-option value="quarter">Ce trimestre</mat-option>
-              <mat-option value="year">Cette année</mat-option>
-            </mat-select>
-          </mat-form-field>
+      <div class="hero-texts">
+        <h1 class="hero-title">
+          {{
+            selectedDashboard() === 'admin' ? 'Dashboard Administrateur' :
+              selectedDashboard() === 'ops' ? 'Dashboard Opérations' :
+                selectedDashboard() === 'growth' ? 'Dashboard Growth' :
+                  selectedDashboard() === 'security' ? 'Dashboard Sécurité' : 'Tableau de Bord'
+          }}
+        </h1>
 
-          <!-- Actions rapides -->
-          <button mat-icon-button [matMenuTriggerFor]="menu" matTooltip="Options">
-            <mat-icon>more_vert</mat-icon>
-          </button>
+        <p class="hero-subtitle">
+          Bienvenue{{ getUserFirstname() ? ', ' + getUserFirstname() + ' ' + getUserLastname() : '' }}
+          <mat-chip class="role-chip" [disableRipple]="true">{{ userRole() }}</mat-chip>
+        </p>
 
-          <button mat-icon-button (click)="toggleAutoRefresh()"
-                  [matTooltip]="autoRefresh() ? 'Désactiver auto-refresh' : 'Activer auto-refresh'">
-            <mat-icon [class.spinning]="autoRefresh()">
-              {{ autoRefresh() ? 'sync' : 'sync_disabled' }}
-            </mat-icon>
-          </button>
-
-          <button mat-raised-button color="primary" (click)="exportDashboard()">
-            <mat-icon>download</mat-icon>
-            Exporter
-          </button>
+        <div class="hero-metrics">
+          <span><strong>{{ formatNumber(getDAU()) }}</strong> en ligne</span>
+          <span class="sep">|</span>
+          <span>
+            <mat-icon>insights</mat-icon>
+            <strong>{{ formatPercentage(getActivationRate()) }}</strong> ce mois
+          </span>
         </div>
       </div>
     </div>
+
+    <div class="hero-actions">
+      <!-- Switch de dashboard pour Admin -->
+      <mat-button-toggle-group
+        *ngIf="isAdmin()"
+        [formControl]="dashboardTypeControl"
+        class="dashboard-selector">
+        <mat-button-toggle value="overview">Vue d'ensemble</mat-button-toggle>
+        <mat-button-toggle value="admin">Admin</mat-button-toggle>
+        <mat-button-toggle value="ops">Opérations</mat-button-toggle>
+        <mat-button-toggle value="growth">Growth</mat-button-toggle>
+        <mat-button-toggle value="security">Sécurité</mat-button-toggle>
+      </mat-button-toggle-group>
+
+
+      <!-- Période -->
+      <mat-form-field class="period-selector" appearance="outline">
+        <mat-label>Période</mat-label>
+        <mat-select [formControl]="periodControl">
+          <mat-option value="today">Aujourd'hui</mat-option>
+          <mat-option value="week">Cette semaine</mat-option>
+          <mat-option value="month">Ce mois</mat-option>
+          <mat-option value="quarter">Ce trimestre</mat-option>
+          <mat-option value="year">Cette année</mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Auto refresh -->
+      <mat-slide-toggle
+        class="auto-refresh"
+        [checked]="autoRefresh()"
+        (change)="toggleAutoRefresh()"
+        color="primary">
+        Auto ({{ refreshInterval() }}s)
+      </mat-slide-toggle>
+
+      <!-- Actions -->
+      <div class="hero-buttons">
+        <button mat-stroked-button color="basic" (click)="refreshDashboard()" [disabled]="isLoading()">
+          <mat-icon>refresh</mat-icon> Actualiser
+        </button>
+
+        <button mat-stroked-button color="basic" [matMenuTriggerFor]="menu">
+          <mat-icon>more_vert</mat-icon> Options
+        </button>
+        <mat-menu #menu="matMenu">
+          <button mat-menu-item *ngIf="canSimulateBudget()" (click)="simulateBudget()">
+            <mat-icon>calculate</mat-icon>
+            <span>Simuler budget</span>
+          </button>
+          <button mat-menu-item (click)="simulateBudgetWithUsers(500)">
+            <mat-icon>groups</mat-icon>
+            <span>Impact +500 users</span>
+          </button>
+          <button mat-menu-item (click)="simulateBudgetWithUsers(1000)">
+            <mat-icon>groups_3</mat-icon>
+            <span>Impact +1000 users</span>
+          </button>
+          <mat-divider></mat-divider>
+          <button mat-menu-item>
+            <mat-icon>settings</mat-icon>
+            <span>Paramètres</span>
+          </button>
+        </mat-menu>
+
+        <button mat-flat-button color="primary" *ngIf="canExport()" (click)="exportDashboard()">
+          <mat-icon>download</mat-icon> Exporter
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Bar niveau de menace (sécurité) -->
+  <div class="threat-level-bar"
+       *ngIf="selectedDashboard() === 'security' && threatLevel()"
+       [class.critical]="threatLevel() === 'CRITICAL'"
+       [class.high]="threatLevel() === 'HIGH'"
+       [class.medium]="threatLevel() === 'MEDIUM'"
+       [class.low]="threatLevel() === 'LOW'">
+    <mat-icon>security</mat-icon>
+    <span>Niveau de menace: {{ threatLevel() }}</span>
   </div>
 
+  <!-- ============== LOADING ============== -->
+  <div class="loading-container" *ngIf="isLoading()">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p class="loading-text">Chargement complet des données...</p>
+  </div>
 
-  <!-- Loading overlay -->
-  @if (isLoading()) {
-    <div class="loading-overlay">
-      <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+  <!-- ============== ALERTES CRITIQUES ============== -->
+  <div class="alerts-section mb-5" id="alerts-section" *ngIf="criticalAlerts().length > 0 && !isLoading()">
+    <mat-expansion-panel class="critical-alerts-panel" [expanded]="criticalAlerts().length > 2">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <div class="alerts-header">
+            <mat-icon class="alert-icon pulse">warning</mat-icon>
+            <span>Alertes Critiques</span>
+            <mat-chip class="alert-count" color="warn">{{ criticalAlerts().length }}</mat-chip>
+          </div>
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <div class="alerts-list">
+        <div class="alert-item" *ngFor="let alert of criticalAlerts()">
+          <mat-icon [style.color]="getSeverityColor(alert.severity)">
+            {{ alert.severity === 'critical' ? 'error' : 'warning' }}
+          </mat-icon>
+          <div class="alert-content">
+            <h4 class="alert-title">{{ alert.title }}</h4>
+            <p class="alert-message">{{ alert.message }}</p>
+            <span class="alert-time">{{ alert.created_at | date:'short' }}</span>
+          </div>
+          <div class="alert-actions">
+            <button mat-icon-button (click)="viewAlertDetails(alert)" matTooltip="Voir détails">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button (click)="acknowledgeAlert(alert)" matTooltip="Confirmer">
+              <mat-icon>check</mat-icon>
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-expansion-panel>
+  </div>
+
+  <!-- ============== CONTENU ============== -->
+  <div class="dashboard-content mt-4" *ngIf="!isLoading()">
+
+    <!-- KPIs -->
+    <div class="kpi-grid">
+      <!-- Points -->
+      <mat-card class="kpi-card orange-card">
+        <mat-card-content>
+          <div class="kpi-header">
+            <div class="kpi-icon">
+              <mat-icon>account_balance_wallet</mat-icon>
+            </div>
+            <button mat-icon-button [matMenuTriggerFor]="pointsMenu">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #pointsMenu="matMenu">
+              <button mat-menu-item (click)="loadCompleteData()">Rafraîchir</button>
+              <button mat-menu-item>Voir projections</button>
+            </mat-menu>
+          </div>
+          <div class="kpi-value">{{ formatCurrency(totalPointsLiability()) }}</div>
+          <div class="kpi-label">Points en circulation</div>
+          <div class="kpi-footer">
+            <mat-icon class="trend-icon">
+              {{ getPaymentForecastTrend() === 'increasing' ? 'trending_up'
+              : getPaymentForecastTrend() === 'decreasing' ? 'trending_down'
+                : 'trending_flat' }}
+            </mat-icon>
+            <span class="trend-value">{{ getPointsProjectionNext30Days() | number }} pts</span>
+            <span class="trend-period">projection 30j</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Utilisateurs -->
+      <mat-card class="kpi-card">
+        <mat-card-content>
+          <div class="kpi-header">
+            <div class="kpi-icon blue"><mat-icon>people</mat-icon></div>
+          </div>
+          <div class="kpi-value">{{ formatNumber(getDAU()) }}</div>
+          <div class="kpi-label">Utilisateurs Actifs (DAU)</div>
+          <mat-progress-bar mode="determinate" [value]="activeUsersPercentage()" color="accent"></mat-progress-bar>
+          <div class="kpi-footer">
+            <span class="metric-label">WAU: {{ formatNumber(getWAU()) }}</span>
+            <span class="metric-label">MAU: {{ formatNumber(getMAU()) }}</span>
+            <span class="metric-label">Activation: {{ formatPercentage(getActivationRate()) }}</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Sondages -->
+      <mat-card class="kpi-card">
+        <mat-card-content>
+          <div class="kpi-header">
+            <div class="kpi-icon green"><mat-icon>poll</mat-icon></div>
+          </div>
+          <div class="kpi-value">{{ getActiveSurveys() }}/{{ getTotalSurveys() }}</div>
+          <div class="kpi-label">Sondages Actifs</div>
+          <div class="kpi-stats">
+            <div class="stat-item">
+              <span class="stat-value">{{ formatPercentage(getCompletionRate()) }}</span>
+              <span class="stat-label">Complétion</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ formatPercentage(getAbandonRate()) }}</span>
+              <span class="stat-label">Abandon</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ getAvgDuration() }}s</span>
+              <span class="stat-label">Durée moy.</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Santé -->
+      <mat-card class="kpi-card"
+                [class.warning]="systemHealthStatus() === 'warning' || totalAnomalies() > 5"
+                [class.critical]="systemHealthStatus() === 'critical' || totalAnomalies() > 10">
+        <mat-card-content>
+          <div class="kpi-header">
+            <div class="kpi-icon" [class]="systemHealthStatus()">
+              <mat-icon>{{ getStatusIcon(systemHealthStatus()) }}</mat-icon>
+            </div>
+            <mat-chip *ngIf="totalAnomalies() > 0" color="warn">{{ totalAnomalies() }} anomalies</mat-chip>
+          </div>
+          <div class="kpi-value">{{ systemHealthScore() }}%</div>
+          <div class="kpi-label">Santé Système</div>
+          <div class="health-metrics">
+            <div class="metric"><mat-icon>speed</mat-icon><span>{{ getLatency() }}ms</span></div>
+            <div class="metric"><mat-icon>cloud_done</mat-icon><span>{{ formatPercentage(getUptime()) }}</span></div>
+            <div class="metric"><mat-icon>api</mat-icon><span>{{ formatNumber(getApiCalls()) }}/h</span></div>
+          </div>
+        </mat-card-content>
+      </mat-card>
     </div>
-  }
+
+    <!-- Bandeau temps réel -->
+    <div class="realtime-bar" *ngIf="realtime()">
+      <div class="realtime-item"><mat-icon>person</mat-icon><span>{{ realtime()!.metrics.online_users }} en ligne</span></div>
+      <div class="realtime-item"><mat-icon>trending_up</mat-icon><span>{{ realtime()!.metrics.responses_per_minute }} réponses/min</span></div>
+      <div class="realtime-item"><mat-icon>person_add</mat-icon><span>{{ realtime()!.metrics.new_registrations }} inscriptions</span></div>
+      <div class="realtime-item"><mat-icon>assignment</mat-icon><span>{{ realtime()!.metrics.active_responses }} en cours</span></div>
+      <div class="realtime-item" *ngIf="getCriticalEvents() > 0"><mat-icon color="warn">error</mat-icon><span class="text-warn">{{ getCriticalEvents() }} événements critiques</span></div>
+    </div>
+
+    <!-- Onglets -->
+    <div class="charts-section">
+      <mat-tab-group class="dashboard-tabs"
+                     animationDuration="0ms"
+                     [selectedIndex]="0"
+                     (selectedTabChange)="onTabChanged($event)">
+
+        <!-- 1. Vue d'ensemble -->
+        <mat-tab label="Vue d'ensemble">
+          <div class="tab-content">
+
+            <mat-card class="section-card" *ngIf="productionQuality()?.top_surveys?.length">
+              <mat-card-header>
+                <mat-card-title>Top Sondages Actifs</mat-card-title>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="surveys-list">
+                  <div class="survey-item"
+                       *ngFor="let survey of productionQuality()!.top_surveys"
+                       (click)="loadSurveyAnalytics(survey.id)">
+                    <div class="survey-info">
+                      <h4>{{ survey.title }}</h4>
+                      <mat-progress-bar mode="determinate"
+                                        [value]="(survey.current_participants / survey.max_participants) * 100"></mat-progress-bar>
+                    </div>
+                    <div class="survey-stats">
+                      <span>{{ survey.current_participants }}/{{ survey.max_participants }}</span>
+                      <mat-chip>{{ formatPercentage(survey.completion_rate) }}</mat-chip>
+                    </div>
+                  </div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <div class="charts-grid">
+              <mat-card class="chart-card">
+                <mat-card-header>
+                  <mat-card-title>Évolution des Coûts</mat-card-title>
+                  <button mat-icon-button (click)="refreshDashboard()"><mat-icon>refresh</mat-icon></button>
+                </mat-card-header>
+                <mat-card-content>
+                  <div class="chart-viewport lg"><canvas #revenueChart></canvas></div>
+                </mat-card-content>
+              </mat-card>
+
+              <mat-card class="chart-card">
+                <mat-card-header><mat-card-title>Croissance Utilisateurs</mat-card-title></mat-card-header>
+                <mat-card-content><div class="chart-viewport lg"><canvas #userGrowthChart></canvas></div></mat-card-content>
+              </mat-card>
+
+              <mat-card class="chart-card">
+                <mat-card-header><mat-card-title>Distribution Sondages</mat-card-title></mat-card-header>
+                <mat-card-content><div class="chart-viewport md"><canvas #surveyChart></canvas></div></mat-card-content>
+              </mat-card>
+
+              <mat-card class="chart-card">
+                <mat-card-header><mat-card-title>Courbe de Rétention</mat-card-title></mat-card-header>
+                <mat-card-content><div class="chart-viewport md"><canvas #retentionChart></canvas></div></mat-card-content>
+              </mat-card>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- 2. Utilisateurs -->
+        <mat-tab label="Utilisateurs" [disabled]="!canViewGrowth() && !isAdmin()">
+          <div class="tab-content">
+
+            <mat-card class="section-card" *ngIf="userOnboardingFunnel()">
+              <mat-card-header><mat-card-title>Entonnoir d'Onboarding (30 jours)</mat-card-title></mat-card-header>
+              <mat-card-content>
+                <div class="funnel-stats">
+                  <div class="funnel-step"><mat-icon>person_add</mat-icon><span class="value">{{ userOnboardingFunnel()!.funnel.registrations }}</span><span class="label">Inscriptions</span></div>
+                  <mat-icon class="arrow">arrow_forward</mat-icon>
+                  <div class="funnel-step"><mat-icon>email</mat-icon><span class="value">{{ userOnboardingFunnel()!.funnel.email_verified }}</span><span class="label">Email vérifié</span><mat-chip>{{ formatPercentage(userOnboardingFunnel()!.conversion_rates.registration_to_email) }}</mat-chip></div>
+                  <mat-icon class="arrow">arrow_forward</mat-icon>
+                  <div class="funnel-step"><mat-icon>phone</mat-icon><span class="value">{{ userOnboardingFunnel()!.funnel.phone_verified }}</span><span class="label">Tél vérifié</span><mat-chip>{{ formatPercentage(userOnboardingFunnel()!.conversion_rates.email_to_phone) }}</mat-chip></div>
+                  <mat-icon class="arrow">arrow_forward</mat-icon>
+                  <div class="funnel-step"><mat-icon>poll</mat-icon><span class="value">{{ userOnboardingFunnel()!.funnel.first_survey_completed }}</span><span class="label">1er sondage</span><mat-chip color="primary">{{ formatPercentage(getOnboardingConversionRate()) }}</mat-chip></div>
+                </div>
+
+                <!-- ✅ Fix conteneur -->
+                <div class="chart-viewport md">
+                  <canvas #onboardingFunnel></canvas>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <div class="charts-grid">
+              <mat-card class="chart-card" *ngIf="userSegmentation()">
+                <mat-card-header><mat-card-title>Segmentation</mat-card-title></mat-card-header>
+                <mat-card-content>
+                  <div class="chart-viewport md">
+                    <canvas #userSegmentChart></canvas>
+                  </div>
+                  <div class="segment-stats">
+                    <div class="segment" *ngFor="let segment of userSegmentation()!.by_level">
+                      <span class="level">Niveau {{ segment.level }}</span>
+                      <mat-chip>{{ segment.count }} users</mat-chip>
+                      <span class="points">Moy: {{ formatNumber(segment.avg_points) }} pts</span>
+                    </div>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+
+              <mat-card class="chart-card" *ngIf="userRetentionCohorts()">
+                <mat-card-header><mat-card-title>Cohortes de Rétention</mat-card-title></mat-card-header>
+                <mat-card-content>
+                  <div class="chart-viewport md">
+                    <canvas #cohortHeatmap></canvas>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+
+            <mat-card class="section-card" *ngIf="userValue()">
+              <mat-card-header><mat-card-title>Valeur des Utilisateurs</mat-card-title></mat-card-header>
+              <mat-card-content>
+                <div class="value-metrics">
+                  <div class="metric-card"><h3>{{ formatNumber(userValue()!.total_points_earned) }}</h3><p>Points totaux distribués</p></div>
+                  <div class="metric-card"><h3>{{ formatNumber(userValue()!.total_points_available) }}</h3><p>Points disponibles</p></div>
+                  <div class="metric-card"><h3>{{ formatNumber(getUserLTV()) }}</h3><p>LTV moyen (points)</p></div>
+                  <div class="metric-card"><h3>{{ formatNumber(userValue()!.avg_points_per_user) }}</h3><p>Moyenne par utilisateur</p></div>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+        <!-- 3. Paiements -->
+        <mat-tab label="Paiements"
+                 [matBadge]="getPendingPayments()._count"
+                 matBadgeColor="warn"
+                 [matBadgeHidden]="getPendingPayments()._count === 0"
+                 [disabled]="!canViewPayments()">
+          <div class="tab-content">
+            <!-- (contenu identique à ta version, avec chart-viewport ajouté autour des canvas) -->
+            <mat-card class="section-card">
+              <mat-card-header><mat-card-title>Conformité SLA</mat-card-title>
+                <mat-chip [color]="slaComplianceRate() >= 90 ? 'primary' : 'warn'">{{ formatPercentage(slaComplianceRate()) }}</mat-chip>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="chart-viewport sm"><canvas #slaChart></canvas></div>
+                <div class="sla-details">
+                  <p>Cible: {{ getSLATargetHours() }}h</p>
+                  <p>Demandes en retard: {{ paymentSLA()!.breached_requests?.length || 0 }}</p>
+                </div>
+              </mat-card-content>
+            </mat-card>
+
+            <mat-card class="section-card" *ngIf="paymentForecast()">
+              <mat-card-header><mat-card-title>Prévisions de Paiements</mat-card-title>
+                <mat-chip>Tendance: {{ getPaymentForecastTrend() }}</mat-chip>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="chart-viewport md"><canvas #paymentForecastChart></canvas></div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+        <!-- 4. Sécurité -->
+        <mat-tab label="Sécurité"
+                 [matBadge]="highPriorityAlerts().length + getCriticalEvents()"
+                 matBadgeColor="warn"
+                 [matBadgeHidden]="highPriorityAlerts().length === 0 && getCriticalEvents() === 0"
+                 [disabled]="!canViewSecurity()">
+          <div class="tab-content">
+            <mat-card class="section-card" *ngIf="fraudHeatmapData()">
+              <mat-card-header><mat-card-title>Heatmap des Tentatives de Fraude</mat-card-title>
+                <mat-chip>Pic: {{ getPeakFraudHour() }}</mat-chip>
+              </mat-card-header>
+              <mat-card-content>
+                <div class="chart-viewport lg"><canvas #fraudHeatmap></canvas></div>
+                <div class="heatmap-legend"><span>Faible</span><div class="gradient-bar"></div><span>Élevé</span></div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+        <!-- 5. Analytics & Projections (Admin) -->
+        <mat-tab label="Analytics & Projections" *ngIf="isAdmin()">
+          <div class="tab-content">
+            <mat-card class="section-card" *ngIf="pointsProjection()">
+              <mat-card-header><mat-card-title>Projection des Points</mat-card-title></mat-card-header>
+              <mat-card-content>
+                <div class="chart-viewport md"><canvas #pointsProjectionChart></canvas></div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+        <!-- 6. Analyse Sondage -->
+        <mat-tab label="Analyse Sondage" *ngIf="selectedSurveyId()">
+          <div class="tab-content">
+            <mat-card class="section-card" *ngIf="surveyCompletionHeatmap()">
+              <mat-card-header><mat-card-title>Heatmap de Complétion</mat-card-title></mat-card-header>
+              <mat-card-content>
+                <div class="chart-viewport lg"><canvas #surveyHeatmapChart></canvas></div>
+              </mat-card-content>
+            </mat-card>
+          </div>
+        </mat-tab>
+
+      </mat-tab-group>
+    </div>
+
+    <!-- Actions rapides -->
+    <div class="quick-actions">
+      <h3 class="section-title">Actions Rapides</h3>
+      <div class="actions-grid">
+        <button mat-raised-button color="primary" routerLink="/surveys/new"><mat-icon>add</mat-icon>Nouveau Sondage</button>
+        <button mat-raised-button routerLink="/payments" *ngIf="canViewPayments()">
+          <mat-icon>payment</mat-icon> Gérer Paiements
+          <mat-chip *ngIf="getPendingPayments()._count > 0">{{ getPendingPayments()._count }}</mat-chip>
+        </button>
+        <button mat-raised-button routerLink="/users"><mat-icon>people</mat-icon> Voir Utilisateurs</button>
+        <button mat-raised-button routerLink="/reports" *ngIf="isAdmin()"><mat-icon>assessment</mat-icon> Rapports Complets</button>
+        <button mat-raised-button (click)="loadCompleteData()" color="accent"><mat-icon>sync</mat-icon> Rafraîchir Tout</button>
+        <button mat-raised-button *ngIf="totalAnomalies() > 0" color="warn"><mat-icon>warning</mat-icon> Voir {{ totalAnomalies() }} Anomalies</button>
+      </div>
+    </div>
+
+  </div>
 </div>
-
-<!-- Menus -->
-<mat-menu #menu="matMenu">
-  <button mat-menu-item (click)="exportDashboard()">
-    <mat-icon>picture_as_pdf</mat-icon>
-    Exporter en PDF
-  </button>
-  <button mat-menu-item>
-    <mat-icon>table_chart</mat-icon>
-    Exporter en Excel
-  </button>
-  <button mat-menu-item>
-    <mat-icon>settings</mat-icon>
-    Personnaliser
-  </button>
-</mat-menu>
-
-<mat-menu #chartMenu="matMenu">
-  <button mat-menu-item>
-    <mat-icon>fullscreen</mat-icon>
-    Plein écran
-  </button>
-  <button mat-menu-item>
-    <mat-icon>download</mat-icon>
-    Télécharger
-  </button>
-</mat-menu>

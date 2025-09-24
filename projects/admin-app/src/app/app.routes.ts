@@ -126,5 +126,24 @@ export const routes: Routes = [
     }
   },
 
+  // Ajoutez cette route dans votre app.routes.ts
+  {
+    path: 'payments',
+    loadChildren: () =>
+      import('./features/payments/payments.routes').then(m => m.PAYMENTS_ROUTES),
+    canActivate: [RouteDebugGuard, AuthGuard, AdminGuard, PermissionGuard],
+    data: {
+      breadcrumb: 'Paiements',
+      description: 'Gestion des paiements et transactions',
+      requiredPermissions: [
+        {
+          resource: 'payments',
+          actions: ['read'],
+          operator: 'OR'
+        }
+      ]
+    }
+  },
+
 
 ];

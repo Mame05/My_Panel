@@ -14,6 +14,7 @@ import { MatRippleModule } from '@angular/material/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { Subject, takeUntil } from 'rxjs';
 import { AuthService, User } from '../../../../../../shared-services/src/lib/auth/auth.service';
+import {PaymentsService} from 'shared-services';
 
 // Vos interfaces restent identiques...
 interface SubMenuItem {
@@ -309,6 +310,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   private authService = inject(AuthService);
   private destroy$ = new Subject<void>();
+  private paymentsService = inject(PaymentsService);
 
   // Signals
   currentUserSignal = signal<User | null>(null);
@@ -351,6 +353,48 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Réponses', icon: 'question_answer', route: '/surveys/all-responses', badge: 127 },
       ],
       requiredPermissions: [{ resource: 'survey', actions: ['read'] }]
+    },
+// Dans sidebar.component.ts, mettez à jour le menu Paiements :
+    {
+      label: 'Paiements',
+      icon: 'payments',
+      badge: 29, // À mettre à jour dynamiquement
+      expanded: false,
+      subItems: [
+        {
+          label: 'Dashboard',
+          icon: 'dashboard',
+          route: '/payments/dashboard'
+        },
+        {
+          label: 'En attente',
+          icon: 'schedule',
+          route: '/payments/pending',
+          badge: 0, // Nombre de paiements en attente
+          badgeColor: 'warn' as const
+        },
+        {
+          label: 'Tous les paiements',
+          icon: 'list_alt',
+          route: '/payments/all'
+        },
+        {
+          label: 'Validation groupée',
+          icon: 'done_all',
+          route: '/payments/bulk'
+        },
+        {
+          label: 'Vérifier statuts',
+          icon: 'sync',
+          route: '/payments/check'
+        },
+        {
+          label: 'Rapports',
+          icon: 'assessment',
+          route: '/payments/reports'
+        }
+      ],
+      requiredPermissions: [{ resource: 'payments', actions: ['read'] }]
     },
     {
       label: 'Social',
@@ -406,6 +450,28 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
     this.currentUserSignal.set(this.authService.currentUser);
     this.updateVisibleNavItems();
+
+   // this.loadPaymentsPendingCount();
+  }
+
+  // Nouvelle méthode
+  private loadPaymentsPendingCount(): void {
+    // Injectez PaymentsService
+    this.paymentsService.getPendingPayments(1, 1)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(response => {
+        const paymentsMenu = this.navigationItems.find(item => item.label === 'Paiements');
+        if (paymentsMenu) {
+          paymentsMenu.badge = response.meta?.total || 0;
+
+          const pendingSubItem = paymentsMenu.subItems?.find(sub => sub.label === 'En attente');
+          if (pendingSubItem) {
+            pendingSubItem.badge = response.meta?.total || 0;
+          }
+
+          this.updateVisibleNavItems();
+        }
+      });
   }
 
   ngOnDestroy(): void {
