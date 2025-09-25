@@ -1,0 +1,299 @@
+<!-- projects/admin-app/src/app/features/payments/components/payment-check-status/payment-check-status.component.html -->
+<div class="payment-check-status fade-in">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1 class="page-title">
+          <mat-icon class="title-icon">sync</mat-icon>
+          Vérification des Statuts PayDunya
+        </h1>
+        <p class="page-subtitle">Synchroniser les statuts des paiements avec PayDunya</p>
+      </div>
+
+      <div class="header-actions">
+        <button mat-button class="action-btn" [class.active]="autoCheckEnabled()"
+                (click)="toggleAutoCheck()">
+          <mat-icon>{{ autoCheckEnabled() ? 'pause' : 'play_arrow' }}</mat-icon>
+          {{ autoCheckEnabled() ? 'Arrêter' : 'Démarrer' }} Auto-Check
+        </button>
+        <button mat-button class="action-btn secondary" (click)="loadProcessingPayments()">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+        <button mat-button class="action-btn secondary" routerLink="/payments/pending">
+          <mat-icon>arrow_back</mat-icon>
+          Retour
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-grid">
+    <mat-card class="stat-card processing">
+      <div class="stat-content">
+        <mat-icon>sync</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">En traitement</span>
+          <span class="stat-value">{{ stats().totalProcessing }}</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card checked">
+      <div class="stat-content">
+        <mat-icon>fact_check</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">Vérifiés aujourd'hui</span>
+          <span class="stat-value">{{ stats().checkedToday }}</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card completed">
+      <div class="stat-content">
+        <mat-icon>check_circle</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">Complétés</span>
+          <span class="stat-value">{{ stats().completedToday }}</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card failed">
+      <div class="stat-content">
+        <mat-icon>error</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">Échoués</span>
+          <span class="stat-value">{{ stats().failedToday }}</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Quick Check -->
+  <mat-card class="quick-check-card">
+    <h2 class="section-title">
+      <mat-icon>search</mat-icon>
+      Vérification rapide
+    </h2>
+
+    <div class="quick-check-content">
+      <mat-form-field appearance="outline" class="id-field">
+        <mat-label>ID du paiement</mat-label>
+        <input matInput [formControl]="paymentIdControl"
+               placeholder="Ex: 1234" type="number">
+        <mat-icon matPrefix>tag</mat-icon>
+      </mat-form-field>
+
+      <button mat-raised-button color="primary"
+              [disabled]="!paymentIdControl.value || checking()"
+              (click)="checkByIdInput()">
+        <mat-icon>search</mat-icon>
+        Vérifier
+      </button>
+
+      <div class="or-divider">
+        <span>ou</span>
+      </div>
+
+      <button mat-raised-button class="check-all-btn"
+              [disabled]="checking() || processingPayments().length === 0"
+              (click)="checkAllPending()">
+        <mat-icon>sync</mat-icon>
+        Vérifier tous les paiements ({{ processingPayments().length }})
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- Main Content Tabs -->
+  <mat-card class="content-card">
+    <mat-tab-group>
+
+      <!-- Processing Payments Tab -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">hourglass_empty</mat-icon>
+          Paiements en traitement
+          <span class="tab-badge">{{ processingPayments().length }}</span>
+        </ng-template>
+
+        <div class="tab-content">
+          <div class="table-container" *ngIf="!loading()">
+            <table mat-table [dataSource]="dataSource" class="payments-table">
+
+              <!-- ID Column -->
+              <ng-container matColumnDef="id">
+                <th mat-header-cell *matHeaderCellDef>ID</th>
+                <td mat-cell *matCellDef="let payment">
+                  #{{ payment.id }}
+                </td>
+              </ng-container>
+
+              <!-- User Column -->
+              <ng-container matColumnDef="user">
+                <th mat-header-cell *matHeaderCellDef>Utilisateur</th>
+                <td mat-cell *matCellDef="let payment">
+                  <div class="user-cell">
+                    <div class="user-avatar">
+                      {{ payment.user?.firstname?.[0] }}{{ payment.user?.lastname?.[0] }}
+                    </div>
+                    <div class="user-info">
+                      <span class="user-name">
+                        {{ payment.user?.firstname }} {{ payment.user?.lastname }}
+                      </span>
+                      <span class="user-email">{{ payment.user?.email }}</span>
+                    </div>
+                  </div>
+                </td>
+              </ng-container>
+
+              <!-- Amount Column -->
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef>Montant</th>
+                <td mat-cell *matCellDef="let payment">
+                  <span class="amount-cell">{{ formatAmount(payment.amount_requested) }}</span>
+                </td>
+              </ng-container>
+
+              <!-- Method Column -->
+              <ng-container matColumnDef="method">
+                <th mat-header-cell *matHeaderCellDef>Méthode</th>
+                <td mat-cell *matCellDef="let payment">
+                  <mat-chip [style.background]="getProviderBadge(payment.payment_method?.provider).bgColor">
+                    {{ payment.payment_method?.name }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <!-- Status Column -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Statut</th>
+                <td mat-cell *matCellDef="let payment">
+                  <mat-chip [class]="getStatusBadge(payment.status).class">
+                    <mat-icon>{{ getStatusBadge(payment.status).icon }}</mat-icon>
+                    {{ getStatusBadge(payment.status).label }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <!-- Date Column -->
+              <ng-container matColumnDef="date">
+                <th mat-header-cell *matHeaderCellDef>Date demande</th>
+                <td mat-cell *matCellDef="let payment">
+                  {{ formatDate(payment.requested_at) }}
+                </td>
+              </ng-container>
+
+              <!-- Token Column -->
+              <ng-container matColumnDef="token">
+                <th mat-header-cell *matHeaderCellDef>Token PayDunya</th>
+                <td mat-cell *matCellDef="let payment">
+                  <span class="token-cell" *ngIf="hasPayDunyaToken(payment)"
+                        [matTooltip]="getPayDunyaToken(payment)">
+                    {{ getPayDunyaToken(payment).substring(0, 10) }}...
+                  </span>
+                  <span class="no-token" *ngIf="!hasPayDunyaToken(payment)">
+                    Pas de token
+                  </span>
+                </td>
+              </ng-container>
+
+              <!-- Actions Column -->
+              <ng-container matColumnDef="actions">
+                <th mat-header-cell *matHeaderCellDef>Actions</th>
+                <td mat-cell *matCellDef="let payment">
+                  <button mat-icon-button color="primary"
+                          [disabled]="checking() && currentCheckingId() === payment.id"
+                          (click)="checkSinglePayment(payment.id)"
+                          matTooltip="Vérifier le statut">
+                    <mat-icon *ngIf="currentCheckingId() !== payment.id">sync</mat-icon>
+                    <mat-spinner *ngIf="currentCheckingId() === payment.id"
+                                 diameter="20"></mat-spinner>
+                  </button>
+                  <button mat-icon-button (click)="viewPaymentDetails(payment)"
+                          matTooltip="Voir les détails">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+
+              <!-- No Data -->
+              <tr class="mat-row no-data" *ngIf="dataSource.data.length === 0">
+                <td class="mat-cell" [attr.colspan]="displayedColumns.length">
+                  <div class="empty-state">
+                    <mat-icon>check_circle</mat-icon>
+                    <p>Aucun paiement en traitement</p>
+                    <button mat-button color="primary" (click)="goToPending()">
+                      Voir les paiements en attente
+                    </button>
+                  </div>
+                </td>
+              </tr>
+            </table>
+          </div>
+
+          <!-- Loading State -->
+          <div *ngIf="loading()" class="loading-container">
+            <mat-spinner diameter="50"></mat-spinner>
+            <p>Chargement des paiements...</p>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Check History Tab -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">history</mat-icon>
+          Historique des vérifications
+          <span class="tab-badge">{{ checkResults().length }}</span>
+        </ng-template>
+
+        <div class="tab-content">
+          <div class="history-header" *ngIf="checkResults().length > 0">
+            <button mat-button (click)="clearResults()">
+              <mat-icon>clear</mat-icon>
+              Effacer l'historique
+            </button>
+          </div>
+
+          <div class="results-list" *ngIf="checkResults().length > 0">
+            <div class="result-item" *ngFor="let result of checkResults()"
+                 [class.success]="result.success"
+                 [class.error]="!result.success">
+              <div class="result-icon">
+                <mat-icon>{{ result.success ? 'check_circle' : 'error' }}</mat-icon>
+              </div>
+              <div class="result-content">
+                <div class="result-header">
+                  <span class="payment-id">Paiement #{{ result.id }}</span>
+                  <span class="result-time">{{ formatDate(result.timestamp) }}</span>
+                </div>
+                <div class="result-status">
+                  <span class="status-change">
+                    {{ result.previousStatus }} → {{ result.newStatus }}
+                  </span>
+                </div>
+                <div class="result-message" *ngIf="result.message">
+                  {{ result.message }}
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="empty-state" *ngIf="checkResults().length === 0">
+            <mat-icon>history</mat-icon>
+            <p>Aucune vérification effectuée</p>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </mat-card>
+
+</div>

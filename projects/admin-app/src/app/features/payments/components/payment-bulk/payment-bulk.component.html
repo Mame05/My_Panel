@@ -1,0 +1,440 @@
+<!-- projects/admin-app/src/app/features/payments/components/payment-bulk/payment-bulk.component.html -->
+<div class="payment-bulk fade-in">
+
+  <!-- Header Section -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1 class="page-title">
+          <mat-icon class="title-icon">done_all</mat-icon>
+          Validation Groupée
+        </h1>
+        <p class="page-subtitle">Traitez plusieurs paiements en une seule opération</p>
+      </div>
+
+      <div class="header-actions">
+        <button mat-button class="action-btn secondary" (click)="loadPayments()">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+        <button mat-button class="action-btn secondary" routerLink="/payments/pending">
+          <mat-icon>arrow_back</mat-icon>
+          Retour
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Operation Steps -->
+  <mat-card class="steps-indicator" *ngIf="bulkOperation()">
+    <div class="steps">
+      <div class="step" [class.active]="operationStep() === 'selection'"
+           [class.completed]="operationStep() !== 'selection'">
+        <div class="step-icon">
+          <mat-icon>check_box</mat-icon>
+        </div>
+        <span>Sélection</span>
+      </div>
+
+      <div class="step-divider"></div>
+
+      <div class="step" [class.active]="operationStep() === 'confirmation'"
+           [class.completed]="operationStep() === 'processing' || operationStep() === 'result'">
+        <div class="step-icon">
+          <mat-icon>fact_check</mat-icon>
+        </div>
+        <span>Confirmation</span>
+      </div>
+
+      <div class="step-divider"></div>
+
+      <div class="step" [class.active]="operationStep() === 'processing'"
+           [class.completed]="operationStep() === 'result'">
+        <div class="step-icon">
+          <mat-icon>sync</mat-icon>
+        </div>
+        <span>Traitement</span>
+      </div>
+
+      <div class="step-divider"></div>
+
+      <div class="step" [class.active]="operationStep() === 'result'">
+        <div class="step-icon">
+          <mat-icon>assignment_turned_in</mat-icon>
+        </div>
+        <span>Résultat</span>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- Selection Step -->
+  <div *ngIf="operationStep() === 'selection'">
+
+    <!-- Stats Overview -->
+    <div class="stats-cards" *ngIf="selectedCount() > 0">
+      <mat-card class="stat-card selected">
+        <div class="stat-content">
+          <mat-icon>check_circle</mat-icon>
+          <div class="stat-info">
+            <span class="stat-label">Sélectionnés</span>
+            <span class="stat-value">{{ selectedCount() }}</span>
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card amount">
+        <div class="stat-content">
+          <mat-icon>payments</mat-icon>
+          <div class="stat-info">
+            <span class="stat-label">Montant total</span>
+            <span class="stat-value">{{ formatAmount(selectedAmount()) }}</span>
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card average">
+        <div class="stat-content">
+          <mat-icon>analytics</mat-icon>
+          <div class="stat-info">
+            <span class="stat-label">Moyenne</span>
+            <span class="stat-value">{{ formatAmount(stats().averageAmount) }}</span>
+          </div>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card range">
+        <div class="stat-content">
+          <mat-icon>unfold_more</mat-icon>
+          <div class="stat-info">
+            <span class="stat-label">Min - Max</span>
+            <span class="stat-value">
+              {{ formatAmount(stats().minAmount) }} - {{ formatAmount(stats().maxAmount) }}
+            </span>
+          </div>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Quick Actions Bar -->
+    <mat-card class="actions-bar">
+      <div class="actions-content">
+        <div class="quick-select">
+          <span class="label">Sélection rapide:</span>
+          <button mat-button (click)="selectAll()">
+            <mat-icon>select_all</mat-icon>
+            Tout sélectionner
+          </button>
+          <button mat-button [matMenuTriggerFor]="providerMenu">
+            <mat-icon>account_balance_wallet</mat-icon>
+            Par provider
+          </button>
+          <button mat-button [matMenuTriggerFor]="amountMenu">
+            <mat-icon>attach_money</mat-icon>
+            Par montant
+          </button>
+          <button mat-button (click)="selection.clear()">
+            <mat-icon>clear</mat-icon>
+            Effacer
+          </button>
+        </div>
+
+        <div class="bulk-actions" *ngIf="selectedCount() > 0">
+          <button mat-raised-button color="primary" (click)="startBulkApprove()">
+            <mat-icon>check_circle</mat-icon>
+            Approuver ({{ selectedCount() }})
+          </button>
+          <button mat-button color="warn" (click)="startBulkReject()">
+            <mat-icon>cancel</mat-icon>
+            Rejeter ({{ selectedCount() }})
+          </button>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Filters -->
+    <mat-expansion-panel class="filters-panel">
+      <mat-expansion-panel-header>
+        <mat-panel-title>
+          <mat-icon>filter_list</mat-icon>
+          Filtres et options
+        </mat-panel-title>
+      </mat-expansion-panel-header>
+
+      <div class="filters-content">
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-select [formControl]="statusFilter">
+            <mat-option value="pending">En attente</mat-option>
+            <mat-option value="processing">En cours</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Méthode de paiement</mat-label>
+          <mat-select [formControl]="methodFilter">
+            <mat-option [value]="null">Toutes</mat-option>
+            <mat-option *ngFor="let method of paymentMethods()" [value]="method.id">
+              {{ method.name }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Montant</mat-label>
+          <mat-select [formControl]="amountFilter">
+            <mat-option value="all">Tous</mat-option>
+            <mat-option value="small">< 5 000 FCFA</mat-option>
+            <mat-option value="medium">5 000 - 20 000 FCFA</mat-option>
+            <mat-option value="large">> 20 000 FCFA</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Rechercher</mat-label>
+          <input matInput [formControl]="searchControl" placeholder="Nom, email, téléphone...">
+          <mat-icon matPrefix>search</mat-icon>
+        </mat-form-field>
+      </div>
+    </mat-expansion-panel>
+
+    <!-- Table -->
+    <mat-card class="table-card">
+      <div class="table-container" *ngIf="!loading()">
+        <table mat-table [dataSource]="dataSource" matSort class="payments-table">
+
+          <!-- Checkbox Column -->
+          <ng-container matColumnDef="select">
+            <th mat-header-cell *matHeaderCellDef>
+              <mat-checkbox
+                (change)="$event ? masterToggle() : null"
+                [checked]="selection.hasValue() && isAllSelected()"
+                [indeterminate]="selection.hasValue() && !isAllSelected()">
+              </mat-checkbox>
+            </th>
+            <td mat-cell *matCellDef="let row">
+              <mat-checkbox
+                (click)="$event.stopPropagation()"
+                (change)="$event ? selection.toggle(row) : null"
+                [checked]="selection.isSelected(row)">
+              </mat-checkbox>
+            </td>
+          </ng-container>
+
+          <!-- User Column -->
+          <ng-container matColumnDef="user">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Utilisateur</th>
+            <td mat-cell *matCellDef="let payment">
+              <div class="user-cell">
+                <div class="user-avatar">
+                  {{ payment.user?.firstname?.[0] }}{{ payment.user?.lastname?.[0] }}
+                </div>
+                <div class="user-info">
+                  <span class="user-name">
+                    {{ payment.user?.firstname }} {{ payment.user?.lastname }}
+                  </span>
+                  <span class="user-email">{{ payment.user?.email }}</span>
+                </div>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Amount Column -->
+          <ng-container matColumnDef="amount">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Montant</th>
+            <td mat-cell *matCellDef="let payment">
+              <span class="amount-cell">{{ formatAmount(payment.amount_requested) }}</span>
+            </td>
+          </ng-container>
+
+          <!-- Method Column -->
+          <ng-container matColumnDef="method">
+            <th mat-header-cell *matHeaderCellDef>Méthode</th>
+            <td mat-cell *matCellDef="let payment">
+              <div class="provider-badge"
+                   [style.background]="getProviderBadge(payment.payment_method?.provider).bgColor">
+                <mat-icon>{{ getProviderBadge(payment.payment_method?.provider).icon }}</mat-icon>
+                <span>{{ payment.payment_method?.name }}</span>
+              </div>
+            </td>
+          </ng-container>
+
+          <!-- Phone Column -->
+          <ng-container matColumnDef="phone">
+            <th mat-header-cell *matHeaderCellDef>Téléphone</th>
+            <td mat-cell *matCellDef="let payment">
+              {{ payment.user?.phone || 'Non renseigné' }}
+            </td>
+          </ng-container>
+
+          <!-- Date Column -->
+          <ng-container matColumnDef="date">
+            <th mat-header-cell *matHeaderCellDef mat-sort-header>Date</th>
+            <td mat-cell *matCellDef="let payment">
+              {{ formatDate(payment.requested_at) }}
+            </td>
+          </ng-container>
+
+          <!-- Days Column -->
+          <ng-container matColumnDef="days">
+            <th mat-header-cell *matHeaderCellDef>Jours</th>
+            <td mat-cell *matCellDef="let payment">
+              <span class="days-badge" [class.urgent]="getDaysSince(payment.requested_at) > 3">
+                {{ getDaysSince(payment.requested_at) }} j
+              </span>
+            </td>
+          </ng-container>
+
+          <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
+          <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+              [class.selected-row]="selection.isSelected(row)"></tr>
+        </table>
+      </div>
+
+      <!-- Loading -->
+      <div *ngIf="loading()" class="loading-container">
+        <mat-spinner diameter="50"></mat-spinner>
+        <p>Chargement des paiements...</p>
+      </div>
+
+      <!-- Pagination -->
+      <mat-paginator
+        [length]="totalPayments()"
+        [pageSize]="pageSize"
+        [pageSizeOptions]="pageSizeOptions"
+        (page)="onPageChange($event)"
+        showFirstLastButtons>
+      </mat-paginator>
+    </mat-card>
+  </div>
+
+  <!-- Confirmation Step -->
+  <div *ngIf="operationStep() === 'confirmation'">
+    <mat-card class="confirmation-card">
+      <h2 class="confirmation-title">
+        <mat-icon [color]="bulkOperation()?.type === 'approve' ? 'primary' : 'warn'">
+          {{ bulkOperation()?.type === 'approve' ? 'check_circle' : 'cancel' }}
+        </mat-icon>
+        Confirmer l'opération
+      </h2>
+
+      <div class="operation-summary">
+        <div class="summary-item">
+          <span class="label">Type d'opération:</span>
+          <span class="value" [class.approve]="bulkOperation()?.type === 'approve'"
+                [class.reject]="bulkOperation()?.type === 'reject'">
+            {{ bulkOperation()?.type === 'approve' ? 'Approbation' : 'Rejet' }}
+          </span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Nombre de paiements:</span>
+          <span class="value">{{ getSelectedIdsLength() }}</span>
+        </div>
+        <div class="summary-item">
+          <span class="label">Montant total:</span>
+          <span class="value amount">{{ formatAmount(bulkOperation()?.totalAmount || 0) }}</span>
+        </div>
+      </div>
+
+      <div class="reject-reason" *ngIf="bulkOperation()?.type === 'reject'">
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Raison du rejet</mat-label>
+          <mat-select [formControl]="rejectReason" required>
+            <mat-option *ngFor="let reason of rejectReasons" [value]="reason">
+              {{ reason }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <div class="confirmation-actions">
+        <button mat-button (click)="resetOperation()">
+          <mat-icon>arrow_back</mat-icon>
+          Retour
+        </button>
+        <button mat-raised-button
+                [color]="bulkOperation()?.type === 'approve' ? 'primary' : 'warn'"
+                (click)="confirmOperation()">
+          <mat-icon>{{ bulkOperation()?.type === 'approve' ? 'check' : 'block' }}</mat-icon>
+          Confirmer {{ bulkOperation()?.type === 'approve' ? 'l\'approbation' : 'le rejet' }}
+        </button>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Processing Step -->
+  <div *ngIf="operationStep() === 'processing'">
+    <mat-card class="processing-card">
+      <div class="processing-content">
+        <mat-spinner diameter="60"></mat-spinner>
+        <h2>Traitement en cours...</h2>
+        <p>Veuillez patienter pendant le traitement des paiements</p>
+        <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Result Step -->
+  <div *ngIf="operationStep() === 'result'">
+    <mat-card class="result-card">
+      <div class="result-header" [class.success]="isOperationSuccess()"
+           [class.partial]="hasFailedResults()">
+        <mat-icon>
+          {{ isOperationSuccess() ? 'check_circle' : 'warning' }}
+        </mat-icon>
+        <h2>
+          {{ isOperationSuccess() ? 'Opération réussie' : 'Opération partiellement réussie' }}
+        </h2>
+      </div>
+
+      <div class="result-stats">
+        <div class="stat success">
+          <mat-icon>check_circle</mat-icon>
+          <div class="stat-info">
+            <span class="value">{{ getSuccessLength() }}</span>
+            <span class="label">Succès</span>
+          </div>
+        </div>
+
+        <div class="stat failed" *ngIf="hasFailedResults()">
+          <mat-icon>error</mat-icon>
+          <div class="stat-info">
+            <span class="value">{{ getFailedLength() }}</span>
+            <span class="label">Échecs</span>
+          </div>
+        </div>
+      </div>
+
+      <div class="failed-list" *ngIf="hasFailedResults()">
+        <h3>Paiements échoués:</h3>
+        <div class="failed-item" *ngFor="let fail of getFailedResults()">
+          <span>ID: {{ fail.id }}</span>
+          <span class="error">{{ fail.error }}</span>
+        </div>
+      </div>
+
+      <div class="result-actions">
+        <button mat-raised-button color="primary" (click)="resetOperation()">
+          <mat-icon>done</mat-icon>
+          Terminer
+        </button>
+      </div>
+    </mat-card>
+  </div>
+
+</div>
+
+<!-- Context Menus -->
+<mat-menu #providerMenu="matMenu">
+  <button mat-menu-item *ngFor="let method of paymentMethods()"
+          (click)="selectByProvider(method.provider)">
+    {{ method.name }}
+  </button>
+</mat-menu>
+
+<mat-menu #amountMenu="matMenu">
+  <button mat-menu-item (click)="selectByAmount('small')">< 5 000 FCFA</button>
+  <button mat-menu-item (click)="selectByAmount('medium')">5 000 - 20 000 FCFA</button>
+  <button mat-menu-item (click)="selectByAmount('large')">> 20 000 FCFA</button>
+</mat-menu>

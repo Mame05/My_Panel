@@ -1,0 +1,322 @@
+<!-- projects/admin-app/src/app/features/payments/components/payment-reports/payment-reports.component.html -->
+<div class="payment-reports fade-in">
+
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1 class="page-title">
+          <mat-icon class="title-icon">assessment</mat-icon>
+          Rapports et Analyses
+        </h1>
+        <p class="page-subtitle">Analyse détaillée des paiements et performances</p>
+      </div>
+
+      <div class="header-actions">
+        <button mat-button class="action-btn primary" (click)="exportCSV()" [disabled]="generating()">
+          <mat-icon>download</mat-icon>
+          Export CSV
+        </button>
+        <button mat-button class="action-btn primary" (click)="exportExcel()" [disabled]="generating()">
+          <mat-icon>table_chart</mat-icon>
+          Export Excel
+        </button>
+        <button mat-button class="action-btn secondary" (click)="printReport()">
+          <mat-icon>print</mat-icon>
+          Imprimer
+        </button>
+        <button mat-button class="action-btn secondary" routerLink="/payments/dashboard">
+          <mat-icon>arrow_back</mat-icon>
+          Retour
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Period Selection -->
+  <mat-card class="period-card">
+    <div class="period-buttons">
+      <button mat-button [class.active]="currentPeriod() === 'day'" (click)="setPeriod('day')">
+        Aujourd'hui
+      </button>
+      <button mat-button [class.active]="currentPeriod() === 'week'" (click)="setPeriod('week')">
+        7 derniers jours
+      </button>
+      <button mat-button [class.active]="currentPeriod() === 'month'" (click)="setPeriod('month')">
+        30 derniers jours
+      </button>
+      <button mat-button [class.active]="currentPeriod() === 'year'" (click)="setPeriod('year')">
+        Cette année
+      </button>
+      <button mat-button [class.active]="currentPeriod() === 'custom'" (click)="currentPeriod.set('custom')">
+        Personnalisé
+      </button>
+    </div>
+  </mat-card>
+
+  <!-- Filters -->
+  <mat-expansion-panel class="filters-panel" [expanded]="currentPeriod() === 'custom'">
+    <mat-expansion-panel-header>
+      <mat-panel-title>
+        <mat-icon>filter_list</mat-icon>
+        Filtres avancés
+      </mat-panel-title>
+    </mat-expansion-panel-header>
+
+    <form [formGroup]="reportForm" class="filters-form">
+      <div class="filters-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Date début</mat-label>
+          <input matInput [matDatepicker]="startPicker" formControlName="dateFrom">
+          <mat-datepicker-toggle matIconSuffix [for]="startPicker"></mat-datepicker-toggle>
+          <mat-datepicker #startPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Date fin</mat-label>
+          <input matInput [matDatepicker]="endPicker" formControlName="dateTo">
+          <mat-datepicker-toggle matIconSuffix [for]="endPicker"></mat-datepicker-toggle>
+          <mat-datepicker #endPicker></mat-datepicker>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-select formControlName="status">
+            <mat-option *ngFor="let status of statuses" [value]="status.value">
+              {{ status.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Provider</mat-label>
+          <mat-select formControlName="provider">
+            <mat-option *ngFor="let provider of providers" [value]="provider.value">
+              {{ provider.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <div class="filters-row">
+        <mat-form-field appearance="outline">
+          <mat-label>Montant minimum</mat-label>
+          <input matInput type="number" formControlName="minAmount" placeholder="0">
+          <span matPrefix>FCFA&nbsp;</span>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Montant maximum</mat-label>
+          <input matInput type="number" formControlName="maxAmount" placeholder="1000000">
+          <span matPrefix>FCFA&nbsp;</span>
+        </mat-form-field>
+      </div>
+    </form>
+  </mat-expansion-panel>
+
+  <!-- Stats Overview -->
+  <div class="stats-overview">
+    <mat-card class="stat-card total">
+      <div class="stat-content">
+        <mat-icon>payment</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">Total Paiements</span>
+          <span class="stat-value">{{ reportStats().totalPayments }}</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card amount">
+      <div class="stat-content">
+        <mat-icon>account_balance</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">Montant Total</span>
+          <span class="stat-value">{{ formatAmount(reportStats().totalAmount) }}</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card average">
+      <div class="stat-content">
+        <mat-icon>trending_up</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">Montant Moyen</span>
+          <span class="stat-value">{{ formatAmount(reportStats().averageAmount) }}</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card success">
+      <div class="stat-content">
+        <mat-icon>check_circle</mat-icon>
+        <div class="stat-info">
+          <span class="stat-label">Taux de Succès</span>
+          <span class="stat-value">{{ reportStats().successRate.toFixed(1) }}%</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Charts Section -->
+  <mat-card class="charts-card">
+    <mat-tab-group>
+
+      <!-- Trend Analysis Tab -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">show_chart</mat-icon>
+          Évolution
+        </ng-template>
+
+        <div class="chart-container">
+          <h3 class="chart-title">Évolution des paiements</h3>
+          <div class="chart-wrapper">
+            <canvas #trendChart></canvas>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Provider Analysis Tab -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">pie_chart</mat-icon>
+          Providers
+        </ng-template>
+
+        <div class="chart-grid">
+          <div class="chart-container">
+            <h3 class="chart-title">Répartition par Provider</h3>
+            <div class="chart-wrapper small">
+              <canvas #providerChart></canvas>
+            </div>
+          </div>
+
+          <div class="provider-stats">
+            <h3 class="chart-title">Statistiques Détaillées</h3>
+            <table mat-table [dataSource]="providerDataSource" class="provider-table">
+
+              <ng-container matColumnDef="provider">
+                <th mat-header-cell *matHeaderCellDef>Provider</th>
+                <td mat-cell *matCellDef="let stat">
+                  <mat-chip [style.background]="getProviderBadge(stat.provider).bgColor">
+                    {{ stat.provider }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="count">
+                <th mat-header-cell *matHeaderCellDef>Nombre</th>
+                <td mat-cell *matCellDef="let stat">{{ stat.count }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="amount">
+                <th mat-header-cell *matHeaderCellDef>Montant Total</th>
+                <td mat-cell *matCellDef="let stat">{{ formatAmount(stat.amount) }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="avgAmount">
+                <th mat-header-cell *matHeaderCellDef>Montant Moyen</th>
+                <td mat-cell *matCellDef="let stat">{{ formatAmount(stat.avgAmount) }}</td>
+              </ng-container>
+
+              <ng-container matColumnDef="successRate">
+                <th mat-header-cell *matHeaderCellDef>Taux Succès</th>
+                <td mat-cell *matCellDef="let stat">
+                  <span class="success-rate" [class.high]="stat.successRate > 80"
+                        [class.medium]="stat.successRate > 50 && stat.successRate <= 80"
+                        [class.low]="stat.successRate <= 50">
+                    {{ stat.successRate.toFixed(1) }}%
+                  </span>
+                </td>
+              </ng-container>
+
+              <ng-container matColumnDef="fees">
+                <th mat-header-cell *matHeaderCellDef>Frais Total</th>
+                <td mat-cell *matCellDef="let stat">{{ formatAmount(stat.fees) }}</td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="providerColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: providerColumns;"></tr>
+            </table>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Status Analysis Tab -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">bar_chart</mat-icon>
+          Statuts
+        </ng-template>
+
+        <div class="chart-container">
+          <h3 class="chart-title">Répartition par Statut</h3>
+          <div class="chart-wrapper">
+            <canvas #statusChart></canvas>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Time Analysis Tab -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon class="tab-icon">schedule</mat-icon>
+          Analyse Temporelle
+        </ng-template>
+
+        <div class="chart-container">
+          <h3 class="chart-title">Distribution Horaire</h3>
+          <div class="chart-wrapper">
+            <canvas #hourlyChart></canvas>
+          </div>
+
+          <div class="time-stats">
+            <mat-chip class="time-chip">
+              <mat-icon>timer</mat-icon>
+              Temps de traitement moyen: {{ reportStats().processingTime.toFixed(1) }}h
+            </mat-chip>
+          </div>
+        </div>
+      </mat-tab>
+
+    </mat-tab-group>
+  </mat-card>
+
+  <!-- Top Performers -->
+  <div class="top-performers">
+    <mat-card class="performer-card">
+      <h3 class="card-title">
+        <mat-icon>star</mat-icon>
+        Top Provider
+      </h3>
+      <div class="performer-info">
+        <span class="performer-name">{{ reportStats().topProvider.name }}</span>
+        <div class="performer-stats">
+          <span>{{ formatAmount(reportStats().topProvider.amount) }}</span>
+          <span class="count">({{ reportStats().topProvider.count }} paiements)</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="performer-card">
+      <h3 class="card-title">
+        <mat-icon>person</mat-icon>
+        Top Utilisateur
+      </h3>
+      <div class="performer-info">
+        <span class="performer-name">{{ reportStats().topUser.name }}</span>
+        <div class="performer-stats">
+          <span>{{ formatAmount(reportStats().topUser.amount) }}</span>
+          <span class="count">({{ reportStats().topUser.count }} paiements)</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading-overlay">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Génération du rapport...</p>
+  </div>
+
+</div>

@@ -1,0 +1,289 @@
+<!-- projects/admin-app/src/app/features/payments/components/payment-detail/payment-detail.component.html -->
+<div class="payment-detail fade-in">
+
+  <!-- Loading State -->
+  <div *ngIf="loading()" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Chargement des détails...</p>
+  </div>
+
+  <!-- Content -->
+  <div *ngIf="!loading() && payment()">
+
+    <!-- Header -->
+    <div class="detail-header">
+      <div class="header-content">
+        <div class="header-left">
+          <button mat-icon-button (click)="goBack()" class="back-btn">
+            <mat-icon>arrow_back</mat-icon>
+          </button>
+          <div class="header-info">
+            <h1 class="page-title">Paiement #{{ payment()?.id }}</h1>
+            <mat-chip [class]="getStatusBadge(payment()!.status).class">
+              <mat-icon>{{ getStatusBadge(payment()!.status).icon }}</mat-icon>
+              {{ getStatusBadge(payment()!.status).label }}
+            </mat-chip>
+          </div>
+        </div>
+
+        <div class="header-actions" *ngIf="payment()?.status === 'pending'">
+          <button mat-raised-button color="primary" (click)="approvePayment()"
+                  [disabled]="processing()">
+            <mat-icon>check_circle</mat-icon>
+            Approuver
+          </button>
+          <button mat-button color="warn" (click)="rejectPayment()"
+                  [disabled]="processing()">
+            <mat-icon>cancel</mat-icon>
+            Rejeter
+          </button>
+        </div>
+
+        <div class="header-actions" *ngIf="payment()?.status === 'processing'">
+          <button mat-button (click)="checkStatus()" [disabled]="processing()">
+            <mat-icon>sync</mat-icon>
+            Vérifier le statut
+          </button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="detail-content">
+
+      <!-- Left Column - Main Info -->
+      <div class="content-left">
+
+        <!-- Payment Info Card -->
+        <mat-card class="info-card">
+          <h2 class="card-title">
+            <mat-icon>payment</mat-icon>
+            Informations du paiement
+          </h2>
+
+          <div class="info-grid">
+            <div class="info-item">
+              <span class="label">Référence</span>
+              <div class="value">
+                <span>{{ payment()?.reference || 'N/A' }}</span>
+                <button mat-icon-button *ngIf="payment()?.reference"
+                        (click)="copyToClipboard(payment()!.reference!, 'Référence')"
+                        matTooltip="Copier">
+                  <mat-icon>content_copy</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <span class="label">Référence externe</span>
+              <div class="value">
+                <span>{{ payment()?.external_ref || 'N/A' }}</span>
+                <button mat-icon-button *ngIf="payment()?.external_ref"
+                        (click)="copyToClipboard(payment()!.external_ref!, 'Référence externe')"
+                        matTooltip="Copier">
+                  <mat-icon>content_copy</mat-icon>
+                </button>
+              </div>
+            </div>
+
+            <div class="info-item">
+              <span class="label">Montant demandé</span>
+              <span class="value amount">{{ formatAmount(payment()!.amount_requested) }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="label">Frais</span>
+              <span class="value">{{ formatAmount(payment()!.fees) }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="label">Montant final</span>
+              <span class="value amount">
+                {{ formatAmount((payment()?.amount_final || payment()!.amount_requested) - payment()!.fees) }}
+              </span>
+            </div>
+
+            <div class="info-item">
+              <span class="label">Méthode de paiement</span>
+              <mat-chip [style.background]="getProviderBadge(getProviderSafe()).bgColor">
+                <mat-icon>{{ getProviderBadge(getProviderSafe()).icon }}</mat-icon>
+                {{ payment()?.payment_method?.name }}
+              </mat-chip>
+            </div>
+
+            <div class="info-item">
+              <span class="label">Date de demande</span>
+              <span class="value">{{ formatDate(payment()!.requested_at) }}</span>
+            </div>
+
+            <div class="info-item">
+              <span class="label">Date de traitement</span>
+              <span class="value">
+               {{ formatDateSafe(payment()?.processed_at) !== 'Non défini' ? formatDateSafe(payment()?.processed_at) : 'Non traité' }}
+              </span>
+            </div>
+
+            <div class="info-item">
+              <span class="label">Date de complétion</span>
+              <span class="value">
+                {{ formatDateSafe(payment()?.completed_at) !== 'Non défini' ? formatDateSafe(payment()?.completed_at) : 'Non complété' }}
+              </span>
+            </div>
+
+            <div class="info-item">
+              <span class="label">Temps de traitement</span>
+              <span class="value">{{ getProcessingTime() }}</span>
+            </div>
+          </div>
+
+          <div class="failure-reason" *ngIf="payment()?.failure_reason">
+            <mat-icon color="warn">warning</mat-icon>
+            <div>
+              <strong>Raison de l'échec/rejet:</strong>
+              <p>{{ payment()?.failure_reason }}</p>
+            </div>
+          </div>
+        </mat-card>
+
+        <!-- User Info Card -->
+        <mat-card class="info-card">
+          <h2 class="card-title">
+            <mat-icon>person</mat-icon>
+            Informations utilisateur
+          </h2>
+
+          <div class="user-section">
+            <div class="user-header">
+              <div class="user-avatar">
+                {{ payment()?.user?.firstname?.[0] }}{{ payment()?.user?.lastname?.[0] }}
+              </div>
+              <div class="user-details">
+                <h3>{{ payment()?.user?.firstname }} {{ payment()?.user?.lastname }}</h3>
+                <p>{{ payment()?.user?.email }}</p>
+                <p>{{ payment()?.user?.phone || 'Pas de téléphone' }}</p>
+                <mat-chip *ngIf="payment()?.user?.country">
+                  <mat-icon>location_on</mat-icon>
+                  {{ payment()?.user?.country?.name }}
+                </mat-chip>
+              </div>
+            </div>
+
+            <button mat-stroked-button (click)="viewUser()" class="view-user-btn">
+              <mat-icon>visibility</mat-icon>
+              Voir le profil complet
+            </button>
+          </div>
+        </mat-card>
+
+        <!-- Metadata Card (if exists) -->
+        <mat-card class="info-card" *ngIf="hasMetadata()">
+          <h2 class="card-title">
+            <mat-icon>code</mat-icon>
+            Métadonnées
+          </h2>
+
+          <mat-expansion-panel>
+            <mat-expansion-panel-header>
+              <mat-panel-title>
+                Données techniques
+              </mat-panel-title>
+            </mat-expansion-panel-header>
+            <pre class="metadata-content">{{ payment()?.metadata | json }}</pre>
+          </mat-expansion-panel>
+        </mat-card>
+
+      </div>
+
+      <!-- Right Column - Timeline & Actions -->
+      <div class="content-right">
+
+        <!-- Quick Stats -->
+        <mat-card class="stats-card">
+          <div class="quick-stats">
+            <div class="stat">
+              <mat-icon>schedule</mat-icon>
+              <div>
+                <span class="stat-value">{{ getDaysSince(payment()!.requested_at) }}</span>
+                <span class="stat-label">jours</span>
+              </div>
+            </div>
+            <div class="stat">
+              <mat-icon>payments</mat-icon>
+              <div>
+                <span class="stat-value">{{ formatAmount(payment()!.amount_requested) }}</span>
+                <span class="stat-label">Montant</span>
+              </div>
+            </div>
+          </div>
+        </mat-card>
+
+        <!-- Timeline -->
+        <mat-card class="timeline-card">
+          <h2 class="card-title">
+            <mat-icon>timeline</mat-icon>
+            Historique
+          </h2>
+
+          <div class="timeline">
+            <div class="timeline-event" *ngFor="let event of timeline()">
+              <div class="timeline-icon" [class]="event.color">
+                <mat-icon>{{ event.icon }}</mat-icon>
+              </div>
+              <div class="timeline-content">
+                <h4>{{ event.event }}</h4>
+                <p class="timeline-date">{{ formatRelativeDate(event.date) }}</p>
+                <p class="timeline-description" *ngIf="event.description">
+                  {{ event.description }}
+                </p>
+              </div>
+            </div>
+          </div>
+        </mat-card>
+
+        <!-- Actions Card -->
+        <mat-card class="actions-card">
+          <h2 class="card-title">
+            <mat-icon>settings</mat-icon>
+            Actions
+          </h2>
+
+          <div class="action-buttons">
+            <button mat-stroked-button [matMenuTriggerFor]="menu" class="full-width">
+              <mat-icon>more_vert</mat-icon>
+              Plus d'actions
+            </button>
+          </div>
+
+          <mat-menu #menu="matMenu">
+            <button mat-menu-item (click)="checkStatus()">
+              <mat-icon>sync</mat-icon>
+              Vérifier le statut PayDunya
+            </button>
+            <button mat-menu-item (click)="copyToClipboard(payment()!.id.toString(), 'ID du paiement')">
+              <mat-icon>content_copy</mat-icon>
+              Copier l'ID
+            </button>
+            <button mat-menu-item onclick="window.print()">
+              <mat-icon>print</mat-icon>
+              Imprimer
+            </button>
+          </mat-menu>
+        </mat-card>
+
+      </div>
+    </div>
+  </div>
+
+  <!-- No Payment Found -->
+  <div *ngIf="!loading() && !payment()" class="no-payment">
+    <mat-card>
+      <mat-icon>error_outline</mat-icon>
+      <h2>Paiement non trouvé</h2>
+      <p>Le paiement demandé n'existe pas ou a été supprimé.</p>
+      <button mat-raised-button color="primary" routerLink="/payments/all">
+        Retour aux paiements
+      </button>
+    </mat-card>
+  </div>
+
+</div>

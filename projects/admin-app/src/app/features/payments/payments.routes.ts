@@ -44,5 +44,52 @@ export const PAYMENTS_ROUTES: Routes = [
     },
     canActivate: [PermissionGuard]
   },
-
+  {
+    path: 'bulk',
+    loadComponent: () =>
+      import('./components/payment-bulk/payment-bulk.component')
+        .then(m => m.PaymentBulkComponent),
+    title: 'Validation Groupée - Afrik Survey',
+    data: {
+      breadcrumb: 'Validation Groupée',
+      requiredPermissions: [{ resource: 'payments', actions: ['update'] }]
+    },
+    canActivate: [PermissionGuard]
+  },
+  {
+    path: 'check',
+    loadComponent: () =>
+      import('./components/payment-check-status/payment-check-status.component')
+        .then(m => m.PaymentCheckStatusComponent),
+    title: 'Vérification Statuts - Afrik Survey',
+    data: {
+      breadcrumb: 'Vérification Statuts',
+      requiredPermissions: [{ resource: 'payments', actions: ['update'] }]
+    },
+    canActivate: [PermissionGuard]
+  },
+  {
+    path: 'reports',
+    loadComponent: () =>
+      import('./components/payment-reports/payment-reports.component')
+        .then(m => m.PaymentReportsComponent),
+    title: 'Rapports Paiements - Afrik Survey',
+    data: {
+      breadcrumb: 'Rapports',
+      requiredPermissions: [{ resource: 'payments', actions: ['read'] }]
+    },
+    canActivate: [PermissionGuard]
+  },
+  {
+    path: ':id',
+    loadComponent: () =>
+      import('./components/payment-detail/payment-detail.component')
+        .then(m => m.PaymentDetailComponent),
+    title: 'Détail Paiement - Afrik Survey',
+    data: {
+      breadcrumb: 'Détail',
+      requiredPermissions: [{ resource: 'payments', actions: ['read'] }]
+    },
+    canActivate: [PermissionGuard]
+  }
 ];
