@@ -1,0 +1,215 @@
+<!-- dashboard.component.html -->
+<div class="dashboard-container">
+  <!-- Loading State -->
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner></mat-spinner>
+      <p>Chargement du tableau de bord...</p>
+    </div>
+  }
+
+  <!-- Dashboard Content -->
+  @if (!loading() && stats()) {
+    <!-- Header Section -->
+    <header class="dashboard-header">
+      <div class="welcome-section">
+        <h1>Bonjour {{ currentUser()?.firstname || 'Panéliste' }} ! 👋</h1>
+        <p class="subtitle">
+          @if (stats()!.profile.daysSinceLastLogin === 0) {
+            Première connexion aujourd'hui
+          } @else {
+            Dernière connexion il y a {{ stats()!.profile.daysSinceLastLogin }} jour(s)
+          }
+        </p>
+      </div>
+
+      <!-- Profile Completion -->
+      <div class="profile-card">
+        <div class="profile-header">
+          <span>Profil complété à {{ profileProgress() }}%</span>
+          @if (profileProgress() < 100) {
+            <button mat-button color="primary" (click)="goToProfile()">
+              Compléter
+            </button>
+          }
+        </div>
+        <mat-progress-bar
+          mode="determinate"
+          [value]="profileProgress()"
+          [color]="profileProgress() === 100 ? 'accent' : 'primary'">
+        </mat-progress-bar>
+      </div>
+    </header>
+
+    <!-- Main Stats Grid -->
+    <div class="stats-grid">
+      <!-- Points Card -->
+      <mat-card class="stat-card points-card">
+        <mat-card-header>
+          <mat-icon class="card-icon">account_balance_wallet</mat-icon>
+          <mat-card-title>Points & Gains</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="main-value">
+            <span class="value">{{ formatNumber(stats()!.earnings.availablePoints) }}</span>
+            <span class="label">Points disponibles</span>
+          </div>
+          <div class="sub-stats">
+            <div class="sub-stat">
+              <span>Total gagné</span>
+              <strong>{{ formatNumber(stats()!.earnings.totalEarned) }}</strong>
+            </div>
+            <div class="sub-stat">
+              <span>Retiré</span>
+              <strong>{{ formatNumber(stats()!.earnings.totalWithdrawn) }} CFA</strong>
+            </div>
+          </div>
+          <mat-card-actions>
+            <button mat-raised-button color="primary"
+                    [disabled]="stats()!.earnings.availablePoints < 5000"
+                    (click)="goToPayments()">
+              <mat-icon>payment</mat-icon>
+              Demander un paiement
+            </button>
+          </mat-card-actions>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Surveys Card -->
+      <mat-card class="stat-card surveys-card">
+        <mat-card-header>
+          <mat-icon class="card-icon">poll</mat-icon>
+          <mat-card-title>Sondages</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="circular-progress">
+            <div class="progress-ring">
+              <svg>
+                <circle [style.stroke-dashoffset]="440 - (440 * stats()!.surveys.completionPercentage / 100)"></circle>
+              </svg>
+              <div class="progress-text">
+                <span class="percentage">{{ stats()!.surveys.completionPercentage }}%</span>
+                <span class="label">Complétés</span>
+              </div>
+            </div>
+          </div>
+          <div class="survey-stats">
+            <div class="stat">
+              <mat-icon>assignment_turned_in</mat-icon>
+              <span>{{ stats()!.surveys.completed }} terminés</span>
+            </div>
+            <div class="stat">
+              <mat-icon>pending</mat-icon>
+              <span>{{ stats()!.surveys.pending }} en cours</span>
+            </div>
+            <div class="stat">
+              <mat-icon>schedule</mat-icon>
+              <span>~{{ stats()!.surveys.averageTimeMinutes }} min/sondage</span>
+            </div>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Gamification Card -->
+      <mat-card class="stat-card level-card">
+        <mat-card-header>
+          <mat-icon class="card-icon">emoji_events</mat-icon>
+          <mat-card-title>Progression</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="level-info">
+            <div class="level-badge">
+              <span class="level">{{ stats()!.gamification.level }}</span>
+            </div>
+            <div class="level-details">
+              <span class="level-text">Niveau {{ stats()!.gamification.level }}</span>
+              <span class="rank">Rang #{{ stats()!.gamification.rank }}</span>
+            </div>
+          </div>
+          <div class="xp-progress">
+            <div class="xp-header">
+              <span>{{ stats()!.gamification.xp }} / {{ stats()!.gamification.nextLevelXp }} XP</span>
+            </div>
+            <mat-progress-bar mode="determinate" [value]="xpProgress()" color="accent">
+            </mat-progress-bar>
+          </div>
+          <div class="badges-info">
+            <mat-icon>military_tech</mat-icon>
+            <span>{{ stats()!.gamification.badges }} badges obtenus</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <!-- Referral Card -->
+      <mat-card class="stat-card referral-card">
+        <mat-card-header>
+          <mat-icon class="card-icon">group_add</mat-icon>
+          <mat-card-title>Parrainage</mat-card-title>
+        </mat-card-header>
+        <mat-card-content>
+          <div class="referral-code-section">
+            <span class="label">Votre code</span>
+            <div class="code-box">
+              <span class="code">{{ stats()!.referral.code }}</span>
+              <button mat-icon-button (click)="copyReferralCode()" matTooltip="Copier">
+                <mat-icon>content_copy</mat-icon>
+              </button>
+            </div>
+          </div>
+          <div class="referral-stats">
+            <div class="stat">
+              <strong>{{ stats()!.referral.affiliatesCount }}</strong>
+              <span>Filleuls actifs</span>
+            </div>
+            <div class="stat">
+              <strong>+{{ formatNumber(stats()!.referral.bonusEarned) }}</strong>
+              <span>Points bonus</span>
+            </div>
+          </div>
+          <button mat-stroked-button color="primary" (click)="goToReferral()">
+            <mat-icon>share</mat-icon>
+            Inviter des amis
+          </button>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- Available Surveys Section -->
+    @if (stats()!.eligibleSurveys.length > 0) {
+      <section class="surveys-section">
+        <div class="section-header">
+          <h2>Sondages disponibles</h2>
+          <button mat-button (click)="goToSurveys()">
+            Voir tout
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+
+        <div class="surveys-list">
+          @for (survey of stats()!.eligibleSurveys; track survey.id) {
+            <mat-card class="survey-card" (click)="startSurvey(survey.id)">
+              <mat-card-content>
+                <h3>{{ survey.title }}</h3>
+                <p>{{ survey.description }}</p>
+                <div class="survey-meta">
+                  <mat-chip>
+                    <mat-icon>schedule</mat-icon>
+                    {{ survey.estimated_duration }} min
+                  </mat-chip>
+                  <mat-chip color="primary">
+                    <mat-icon>paid</mat-icon>
+                    {{ survey.points_reward }} pts
+                  </mat-chip>
+                  <mat-chip color="accent">
+                    <mat-icon>star</mat-icon>
+                    +{{ survey.xp_reward }} XP
+                  </mat-chip>
+                </div>
+              </mat-card-content>
+            </mat-card>
+          }
+        </div>
+      </section>
+    }
+  }
+</div>

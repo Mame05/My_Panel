@@ -1,0 +1,96 @@
+// components/bottom-navigation/bottom-navigation.component.scss
+.bottom-nav {
+  position: fixed;
+  bottom: 0;
+  left: 0;
+  right: 0;
+  background: white;
+  display: flex;
+  justify-content: space-around;
+  align-items: center;
+  padding: 8px 0;
+  padding-bottom: calc(8px + env(safe-area-inset-bottom));
+  box-shadow: 0 -2px 12px rgba(0, 0, 0, 0.08);
+  z-index: 100;
+  transition: transform 0.3s ease;
+
+  &.hidden {
+    transform: translateY(100%);
+  }
+
+  .nav-item {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 4px;
+    padding: 8px;
+    text-decoration: none;
+    color: var(--text-secondary);
+    transition: all 0.2s ease;
+
+    &.active {
+      color: var(--primary-500);
+
+      mat-icon {
+        color: var(--primary-500);
+      }
+    }
+
+    mat-icon {
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+
+    .nav-label {
+      font-size: 11px;
+      font-weight: 500;
+    }
+
+    &:active {
+      transform: scale(0.95);
+    }
+  }
+
+  .fab-button {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    bottom: 20px;
+    bottom: calc(20px + env(safe-area-inset-bottom));
+    box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
+
+    &:active {
+      transform: translateX(-50%) scale(0.95);
+    }
+  }
+}
+
+.safe-area-bottom {
+  height: env(safe-area-inset-bottom);
+}
+
+/* Assure un bon rendu vertical des icônes */
+.sidebar-nav .nav-item mat-icon {
+  line-height: 1;
+}
+
+/* Badge Material sur l'icône (mode collapssé) */
+.sidebar-nav .nav-item mat-icon.mat-badge .mat-badge-content {
+  background: var(--primary-500);
+  color: #fff;
+  font-weight: 700;
+  font-size: 10px;     /* petit, net */
+  min-width: 16px;
+  height: 16px;
+  line-height: 16px;
+  padding: 0 4px;
+  border-radius: 8px;
+  box-shadow: 0 0 0 2px #fff; /* petit liseré pour détacher du fond */
+}
+
+/* Un peu d’espace quand badge sur l’icône */
+.sidebar-nav .nav-item mat-icon.mat-badge {
+  margin-right: 4px;
+}

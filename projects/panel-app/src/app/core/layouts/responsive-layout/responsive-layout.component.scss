@@ -1,0 +1,138 @@
+// responsive-layout.component.scss - SANS DARK MODE
+
+.responsive-layout {
+  min-height: 100vh;
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background: var(--bg-gray-50);
+  position: relative;
+  width: 100%;
+  overflow-x: hidden;
+
+  &.desktop {
+    flex-direction: row;
+
+    .main-content {
+      margin-left: 260px;
+      padding: 0;
+      transition: margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      width: calc(100% - 260px);
+
+      &.sidebar-collapsed {
+        margin-left: 80px;
+        width: calc(100% - 80px);
+      }
+    }
+  }
+}
+
+.main-content {
+  flex: 1;
+  width: 100%;
+  transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+
+  // Mobile styles
+  padding-top: 72px;
+  padding-bottom: 72px;
+  min-height: calc(100vh - 144px);
+
+  &.has-points-bar {
+    padding-top: 130px;
+  }
+
+  &.has-sidebar {
+    padding: 24px;
+    padding-bottom: 24px;
+    min-height: 100vh;
+    overflow-y: auto;
+
+    > * {
+      max-width: 1400px;
+      margin: 0 auto;
+    }
+  }
+}
+
+// Mobile
+@media (max-width: 767px) {
+  .responsive-layout {
+    .main-content {
+      padding-left: 0;
+      padding-right: 0;
+
+      > * {
+        padding: 16px;
+      }
+    }
+  }
+}
+
+// Tablet
+@media (min-width: 768px) and (max-width: 1023px) {
+  .responsive-layout:not(.desktop) {
+    .main-content {
+      padding: 20px;
+      padding-top: 92px;
+      padding-bottom: 80px;
+
+      > * {
+        max-width: 768px;
+        margin: 0 auto;
+        padding: 20px;
+        background: white;
+        border-radius: var(--radius-xl);
+        box-shadow: var(--shadow-sm);
+      }
+    }
+  }
+}
+
+// Desktop
+@media (min-width: 1024px) {
+  .responsive-layout.desktop {
+    .main-content {
+      padding: 32px;
+
+      > * {
+        max-width: 1200px;
+      }
+    }
+  }
+}
+
+// Print
+@media print {
+  .responsive-layout {
+    .desktop-sidebar,
+    .mobile-header,
+    .bottom-navigation {
+      display: none !important;
+    }
+
+    .main-content {
+      margin: 0 !important;
+      padding: 0 !important;
+      width: 100% !important;
+    }
+  }
+}
+
+/* Hauteur de la topbar sur desktop */
+:root { --topbar-h: 64px; }
+
+.responsive-layout.desktop {
+  .main-content {
+    padding-top: var(--topbar-h); /* espace sous la top-bar */
+  }
+}
+
+/* Déjà présent: gestion des largeurs avec sidebar */
+.responsive-layout.desktop .main-content {
+  margin-left: 260px;
+  width: calc(100% - 260px);
+  &.sidebar-collapsed {
+    margin-left: 80px;
+    width: calc(100% - 80px);
+  }
+}

@@ -1,12 +1,15 @@
-import { Component, signal } from '@angular/core';
+// projects/panel-app/src/app/app.component.ts
+import { Component } from '@angular/core';
+import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterOutlet],
-  templateUrl: './app.html',
-  styleUrl: './app.scss'
+  standalone: true,
+  imports: [CommonModule, RouterOutlet], // PAS ResponsiveLayoutComponent ici
+  template: '<router-outlet></router-outlet>',
+  styles: []
 })
 export class App {
-  protected readonly title = signal('panel-app');
+  title = 'panel-app';
 }
