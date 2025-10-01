@@ -622,7 +622,10 @@ export class AuthService {
   private handleError = (error: HttpErrorResponse): Observable<never> => {
     console.error('🚨 AUTH SERVICE ERROR:', error);
 
-    let errorMessage = 'Une erreur est survenue';
+     // On renvoie l'objet complet, le composant pourra analyser le status et le message
+    return throwError(() => error);
+
+    /*let errorMessage = 'Une erreur est survenue';
 
     if (error.status === 401) {
       errorMessage = 'Identifiants incorrects';
@@ -633,7 +636,7 @@ export class AuthService {
       errorMessage = error.error.message;
     }
 
-    return throwError(errorMessage);
+    return throwError(errorMessage);*/
   }
 
 
