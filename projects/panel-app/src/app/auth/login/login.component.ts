@@ -202,7 +202,7 @@ import { HttpErrorResponse } from '@angular/common/http';
         <!-- Lien vers inscription --> 
         <p class="register-text"> 
           Pas encore de compte ? 
-          <a routerLink="/auth/register">Inscrivez-vous</a> 
+          <a routerLink="/register">Inscrivez-vous</a> 
         </p> 
       </form> 
     </div> 

@@ -17,6 +17,13 @@ export const AUTH_ROUTES: Routes = [
       },
 
       {
+        path: 'register',
+        loadComponent: () => import('./register/register.component')
+          .then(m => m.RegisterComponent),
+        title: 'Inscription - Afrik Survey'
+      },
+
+      {
         path: '',
         redirectTo: 'login',
         pathMatch: 'full'

@@ -154,6 +154,13 @@ export class AuthService {
   // ==========================================
   // AUTHENTIFICATION
   // ==========================================
+   
+   /**
+   * Inscription utilisateur
+   */
+  register(userData: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/register`, userData);
+  }
 
   /**
    * Connexion utilisateur

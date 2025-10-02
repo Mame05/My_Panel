@@ -22,6 +22,12 @@ export const routes: Routes = [
       .then(m => m.LoginComponent),
     title: 'Connexion - Afrik Survey Panel'
   },
+  {
+    path: 'register',
+    loadComponent: () => import('./auth/register/register.component')
+      .then(m => m.RegisterComponent),
+    title: 'Inscription - Afrik Survey Panel'
+  },
 
   // Routes protégées avec layout
   {
