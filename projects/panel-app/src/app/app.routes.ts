@@ -29,6 +29,22 @@ export const routes: Routes = [
     title: 'Inscription - Afrik Survey Panel'
   },
 
+        // Mot de passe oublié
+      {
+        path: 'forgot-password',
+        loadComponent: () => import('./auth/forgot-password/forgot-password')
+          .then(m => m.ForgotPassword ),
+        title: 'Mot de passe oublié - Afrik Survey'
+      },
+
+      // Initialisation mot de passe
+      {
+        path: 'reset-password',
+        loadComponent: () => import('./auth/reset-password/reset-password')
+          .then(m => m.ResetPassword ),
+        title: 'Initialisation mot de passe oublié - Afrik Survey'
+      },
+
   // Routes protégées avec layout
   {
     path: '',

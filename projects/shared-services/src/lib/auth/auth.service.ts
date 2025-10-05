@@ -188,6 +188,23 @@ export class AuthService {
   }
 
   /**
+   * Mot de passe oublié
+   */
+  forgotPassword(data: { login: string }) {
+  return this.http.post(`${this.apiUrl}/forgot-password`, data)
+    .pipe(catchError(this.handleError));
+}
+
+/**
+   * Initialiser Mot de passe
+   */
+resetPassword(data: { resetCode: string, newPassword: string, confirmPassword: string }) {
+  return this.http.post(`${this.apiUrl}/reset-password`, data)
+    .pipe(catchError(this.handleError));
+}
+
+
+  /**
    * Déconnexion
    */
   logout(): Observable<any> {

@@ -136,7 +136,7 @@ import { HttpErrorResponse } from '@angular/common/http';
             <span class="checkmark"></span> 
             <span class="label-text">Se souvenir de moi</span> 
           </label> 
-          <a routerLink="/auth/forgot-password" class="forgot-link">Mot de passe oublié?</a> 
+          <a routerLink="/forgot-password" class="forgot-link">Mot de passe oublié?</a> 
         </div> 
         
         <!-- Message de blocage temporaire -->

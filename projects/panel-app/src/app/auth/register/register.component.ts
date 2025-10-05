@@ -199,10 +199,6 @@ export class RegisterComponent implements OnInit {
         icon: 'success',
         title: 'Inscription réussie 🎉',
         text: 'Votre compte a été créé avec succès !',
-        imageUrl: '/images/logo_panel_orange.png', // chemin vers ton logo
-        imageWidth: 80,
-        imageHeight: 80,
-        imageAlt: 'Logo',
         timer: 3000, // durée en ms (2,5s)
         timerProgressBar: true,
         showConfirmButton: false, // pas besoin de bouton
