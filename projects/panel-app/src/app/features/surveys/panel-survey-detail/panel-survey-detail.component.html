@@ -1,0 +1,211 @@
+<!-- panel-survey-detail.component.html -->
+<div class="survey-detail-container safe-top safe-bottom">
+
+  <!-- Header avec retour -->
+  <div class="detail-header">
+    <button mat-icon-button class="back-button" (click)="goBack()">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+    <h1 class="header-title">Détails du sondage</h1>
+    <div class="header-spacer"></div>
+  </div>
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p class="loading-text">Chargement...</p>
+    </div>
+  }
+
+  <!-- Content -->
+  @if (!isLoading() && survey()) {
+    <div class="detail-content">
+
+      <!-- Hero Card -->
+      <div class="hero-card">
+        <div class="hero-background">
+          <div class="gradient-overlay"></div>
+        </div>
+
+        <div class="hero-content">
+          <!-- Category Badge -->
+          <div class="category-badge">
+            <mat-icon>{{ getCategoryIcon(survey().category) }}</mat-icon>
+            <span>{{ survey().category || 'Général' }}</span>
+          </div>
+
+          <!-- Title -->
+          <h2 class="survey-title">{{ survey().title }}</h2>
+
+          <!-- Meta Info -->
+          <div class="meta-info">
+            <div class="meta-item">
+              <mat-icon>schedule</mat-icon>
+              <span>{{ formatDuration(survey().estimated_duration) }}</span>
+            </div>
+            <div class="meta-item">
+              <mat-icon>people</mat-icon>
+              <span>{{ survey().completed_count || 0 }} participants</span>
+            </div>
+          </div>
+
+          <!-- Status Badge -->
+          @if (survey().my_status === 'completed') {
+            <div class="status-badge completed">
+              <mat-icon>check_circle</mat-icon>
+              <span>Déjà complété</span>
+            </div>
+          } @else if (survey().my_status === 'in_progress') {
+            <div class="status-badge in-progress">
+              <mat-icon>pending</mat-icon>
+              <span>En cours ({{ survey().my_progress * 100 | number:'1.0-0' }}%)</span>
+            </div>
+          } @else if (survey().is_new) {
+            <div class="status-badge new">
+              <mat-icon>new_releases</mat-icon>
+              <span>Nouveau</span>
+            </div>
+          }
+        </div>
+      </div>
+
+      <!-- Description -->
+      <div class="info-card">
+        <h3 class="section-title">
+          <mat-icon>description</mat-icon>
+          Description
+        </h3>
+        <p class="description-text">{{ survey().description }}</p>
+      </div>
+
+      <!-- Rewards Card -->
+      <div class="rewards-card">
+        <h3 class="section-title">
+          <mat-icon>card_giftcard</mat-icon>
+          Récompenses
+        </h3>
+
+        <div class="rewards-grid">
+          <div class="reward-item">
+            <div class="reward-icon points">
+              <mat-icon>account_balance_wallet</mat-icon>
+            </div>
+            <div class="reward-info">
+              <span class="reward-value">{{ survey().points_reward || 0 }}</span>
+              <span class="reward-label">Points</span>
+            </div>
+          </div>
+
+          <div class="reward-item">
+            <div class="reward-icon xp">
+              <mat-icon>emoji_events</mat-icon>
+            </div>
+            <div class="reward-info">
+              <span class="reward-value">{{ survey().xp_reward || 0 }}</span>
+              <span class="reward-label">XP</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Availability Info -->
+      @if (survey().slots_remaining !== null) {
+        <div class="info-card availability-card">
+          <div class="availability-header">
+            <mat-icon [class.warning]="survey().slots_remaining < 10">
+              {{ survey().slots_remaining > 0 ? 'people' : 'block' }}
+            </mat-icon>
+            <h3 class="section-title">Disponibilité</h3>
+          </div>
+
+          @if (survey().slots_remaining > 0) {
+            <p class="availability-text">
+              <span class="highlight">{{ survey().slots_remaining }}</span> places restantes
+            </p>
+            @if (survey().slots_remaining < 10) {
+              <p class="warning-text">
+                <mat-icon>warning</mat-icon>
+                Dépêchez-vous, il reste peu de places !
+              </p>
+            }
+          } @else {
+            <p class="availability-text error">
+              Ce sondage est complet
+            </p>
+          }
+        </div>
+      }
+
+      <!-- Expiration -->
+      @if (survey().expires_at) {
+        <div class="info-card expiration-card">
+          <div class="expiration-header">
+            <mat-icon>event</mat-icon>
+            <h3 class="section-title">Expiration</h3>
+          </div>
+          <p class="expiration-text">
+            Se termine le {{ survey().expires_at | date:'d MMMM y':'':'fr' }}
+          </p>
+        </div>
+      }
+
+      <!-- Tags -->
+      @if (survey().tags && survey().tags.length > 0) {
+        <div class="info-card tags-card">
+          <h3 class="section-title">
+            <mat-icon>label</mat-icon>
+            Catégories
+          </h3>
+          <div class="tags-list">
+            @for (tag of survey().tags; track tag) {
+              <mat-chip class="tag-chip">{{ tag }}</mat-chip>
+            }
+          </div>
+        </div>
+      }
+
+      <!-- CTA Button (Fixed at bottom) -->
+      <div class="cta-container">
+        @if (survey().my_status === 'completed') {
+          <button mat-raised-button
+                  class="cta-button completed"
+                  disabled>
+            <mat-icon>check_circle</mat-icon>
+            Sondage complété
+          </button>
+        } @else if (survey().my_status === 'in_progress') {
+          <button mat-raised-button
+                  color="primary"
+                  class="cta-button"
+                  (click)="startSurvey()">
+            <mat-icon>play_arrow</mat-icon>
+            Continuer le sondage
+          </button>
+        } @else {
+          <button mat-raised-button
+                  color="primary"
+                  class="cta-button"
+                  [disabled]="!survey().can_participate || survey().slots_remaining === 0"
+                  (click)="startSurvey()">
+            <mat-icon>play_arrow</mat-icon>
+            Commencer le sondage
+          </button>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- Empty State -->
+  @if (!isLoading() && !survey()) {
+    <div class="empty-state">
+      <mat-icon class="empty-icon">poll_outline</mat-icon>
+      <h3>Sondage introuvable</h3>
+      <p>Ce sondage n'existe pas ou n'est plus disponible.</p>
+      <button mat-raised-button color="primary" (click)="goBack()">
+        Retour aux sondages
+      </button>
+    </div>
+  }
+
+</div>

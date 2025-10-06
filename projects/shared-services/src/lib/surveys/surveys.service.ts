@@ -59,14 +59,18 @@ export class SurveysService {
       if (params.limit !== undefined) httpParams = httpParams.set('limit', params.limit.toString());
       if (params.search) httpParams = httpParams.set('search', params.search);
       if (params.status) httpParams = httpParams.set('status', params.status);
-      if (params.category) httpParams = httpParams.set('category', params.category);
+
+      // ✅ CORRECTION: utiliser category_id
+      if (params.category_id) httpParams = httpParams.set('category_id', params.category_id.toString());
+
       if (params.creator_id) httpParams = httpParams.set('creator_id', params.creator_id.toString());
       if (params.sort) httpParams = httpParams.set('sort', params.sort);
       if (params.order) httpParams = httpParams.set('order', params.order);
       if (params.date_from) httpParams = httpParams.set('date_from', params.date_from);
       if (params.date_to) httpParams = httpParams.set('date_to', params.date_to);
       if (params.has_responses !== undefined) httpParams = httpParams.set('has_responses', params.has_responses.toString());
-      if (params.priority_min !== undefined) httpParams = httpParams.set('priority_min', params.priority_min.toString());
+
+      // ❌ SUPPRIMER priority_min
     }
 
     return this.http.get<SurveysResponse>(this.apiUrl, { params: httpParams });
@@ -121,6 +125,30 @@ export class SurveysService {
    */
   pauseSurvey(id: number): Observable<Survey> {
     return this.http.post<Survey>(`${this.apiUrl}/${id}/pause`, {});
+  }
+
+  /**
+   * Réactiver un sondage en pause (ADMIN)
+   */
+  resumeSurvey(id: number): Observable<Survey> {
+    return this.http.post<Survey>(`${this.apiUrl}/${id}/resume`, {});
+  }
+
+  /**
+   * Désactiver définitivement un sondage (ADMIN)
+   */
+  deactivateSurvey(id: number): Observable<Survey> {
+    return this.http.post<Survey>(`${this.apiUrl}/${id}/deactivate`, {});
+  }
+
+  /**
+   * Basculer entre active et paused (ADMIN)
+   */
+  toggleSurveyStatus(id: number): Observable<Survey & { previous_status: string }> {
+    return this.http.patch<Survey & { previous_status: string }>(
+      `${this.apiUrl}/${id}/toggle-status`,
+      {}
+    );
   }
 
   /**
@@ -181,8 +209,8 @@ export class SurveysService {
   /**
    * Estimer l'audience potentielle (ADMIN)
    */
-  estimateAudience(id: number, criteria: TargetingCriteriaDto): Observable<{ estimated_participants: number; criteria_applied: any }> {
-    return this.http.post<any>(`${this.apiUrl}/${id}/estimate-audience`, criteria);
+  estimateAudience(criteria: TargetingCriteriaDto): Observable<{ estimated_participants: number; criteria_applied: any }> {
+    return this.http.post<any>(`${this.apiUrl}/estimate-audience`, criteria);
   }
 
   /**

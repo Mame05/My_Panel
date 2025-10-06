@@ -190,7 +190,7 @@ export class PaymentCheckStatusComponent implements OnInit, OnDestroy {
 
         this.checkResults.update(results => [result, ...results]);
 
-        // Update payment status in list
+        // Update payment status in panel-survey-list
         if (response.status && response.status !== payment.status) {
           payment.status = response.status as any;
           this.dataSource.data = [...this.processingPayments()];

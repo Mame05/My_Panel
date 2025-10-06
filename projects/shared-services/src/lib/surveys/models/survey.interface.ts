@@ -5,8 +5,8 @@
 
 export interface Survey {
   id: number;
-  title: string;
-  description?: string;
+  title: string;        // ✅ Extrait de definition côté backend
+  description?: string; // ✅ Extrait de definition côté backend
 
   // SurveyJS Definition
   definition: any;
@@ -16,8 +16,6 @@ export interface Survey {
   target_criteria: any;
   max_participants: number;
   current_participants: number;
-
-  // ✅ AJOUTEZ CES PROPRIÉTÉS (optionnelles car viennent du backend)
   completed_participants?: number;
   in_progress_participants?: number;
   abandoned_participants?: number;
@@ -33,7 +31,14 @@ export interface Survey {
 
   // Metadata
   estimated_duration?: number;
-  category?: string;
+  category_id?: number;  // ✅ AJOUTÉ: ID de la catégorie
+  category?: {           // ✅ AJOUTÉ: Relation avec Category
+    id: number;
+    key: string;
+    name: string;
+    icon?: string;
+    color?: string;
+  };
   tags: string[];
   priority: number;
 
@@ -41,8 +46,6 @@ export interface Survey {
   view_count: number;
   completion_rate: number;
   avg_duration: number;
-
-  // ✅ AJOUTEZ CES PROPRIÉTÉS (pour les interactions sociales)
   like_count?: number;
   comment_count?: number;
   share_count?: number;
@@ -53,19 +56,19 @@ export interface Survey {
     id: number;
     firstname: string;
     lastname: string;
-    email?: string;  // ✅ Optionnel
+    email?: string;
   };
 
   // Timestamps
   created_at: string;
   updated_at: string;
 
-  // Relations count (pour les stats)
+  // Relations count
   _count?: {
     user_surveys: number;
-    comments?: number;  // ✅ Optionnel
-    likes?: number;     // ✅ Optionnel
-    shares?: number;    // ✅ Optionnel
+    comments?: number;
+    likes?: number;
+    shares?: number;
   };
 }
 

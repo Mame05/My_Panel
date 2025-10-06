@@ -1,0 +1,159 @@
+// projects/shared-services/src/lib/reference-data/reference-data.service.ts
+
+import { Injectable } from '@angular/core';
+import { HttpClient } from '@angular/common/http';
+import { Observable, of, shareReplay } from 'rxjs';
+import { environment } from '@env/admin';
+
+export interface Country {
+  id: number;
+  code: string;
+  name: string;
+  flag?: string;
+  user_count?: number;
+}
+
+export interface Region {
+  id: number;
+  name: string;
+  code: string;
+  country_id: number;
+  country?: Country;
+}
+
+export interface City {
+  id: number;
+  name: string;
+  code: string;
+  region_id: number;
+  region?: Region;
+}
+
+export interface Category {
+  id: number;
+  key: string;
+  name: string;
+  icon: string;
+  description?: string;
+}
+
+export interface Profession {
+  id: number;
+  key: string;
+  name: string;
+  icon?: string;
+  user_count?: number;
+}
+
+export interface EducationLevel {
+  id: number;
+  key: string;
+  name: string;
+  level_order: number;
+}
+
+@Injectable({
+  providedIn: 'root'
+})
+export class ReferenceDataService {
+  private readonly apiUrl = environment.apiUrl;
+
+  // Cache les données référentielles
+  private countries$?: Observable<Country[]>;
+  private categories$?: Observable<Category[]>;
+  private professions$?: Observable<Profession[]>;
+  private educationLevels$?: Observable<EducationLevel[]>;
+
+  constructor(private http: HttpClient) {}
+
+  // ================================================================
+  // PAYS
+  // ================================================================
+
+  getCountries(): Observable<Country[]> {
+    if (!this.countries$) {
+      this.countries$ = this.http.get<Country[]>(`${this.apiUrl}/countries`)
+        .pipe(shareReplay(1));
+    }
+    return this.countries$;
+  }
+
+  getCountryById(id: number): Observable<Country> {
+    return this.http.get<Country>(`${this.apiUrl}/countries/${id}`);
+  }
+
+  // ================================================================
+  // RÉGIONS
+  // ================================================================
+
+  getRegionsByCountry(countryId: number): Observable<Region[]> {
+    return this.http.get<Region[]>(`${this.apiUrl}/countries/${countryId}/regions`);
+  }
+
+  getAllRegions(): Observable<Region[]> {
+    return this.http.get<Region[]>(`${this.apiUrl}/regions`);
+  }
+
+  // ================================================================
+  // VILLES
+  // ================================================================
+
+  getCitiesByRegion(regionId: number): Observable<City[]> {
+    return this.http.get<City[]>(`${this.apiUrl}/regions/${regionId}/cities`);
+  }
+
+  getCitiesByCountry(countryId: number): Observable<City[]> {
+    return this.http.get<City[]>(`${this.apiUrl}/countries/${countryId}/cities`);
+  }
+
+  // ================================================================
+  // CATÉGORIES
+  // ================================================================
+
+  getCategories(): Observable<Category[]> {
+    if (!this.categories$) {
+      this.categories$ = this.http.get<Category[]>(`${this.apiUrl}/categories`)
+        .pipe(shareReplay(1));
+    }
+    return this.categories$;
+  }
+
+  getCategoryById(id: number): Observable<Category> {
+    return this.http.get<Category>(`${this.apiUrl}/categories/${id}`);
+  }
+
+  // ================================================================
+  // PROFESSIONS
+  // ================================================================
+
+  getProfessions(): Observable<Profession[]> {
+    if (!this.professions$) {
+      this.professions$ = this.http.get<Profession[]>(`${this.apiUrl}/professions`)
+        .pipe(shareReplay(1));
+    }
+    return this.professions$;
+  }
+
+  // ================================================================
+  // NIVEAUX D'ÉDUCATION
+  // ================================================================
+
+  getEducationLevels(): Observable<EducationLevel[]> {
+    if (!this.educationLevels$) {
+      this.educationLevels$ = this.http.get<EducationLevel[]>(`${this.apiUrl}/education-levels`)
+        .pipe(shareReplay(1));
+    }
+    return this.educationLevels$;
+  }
+
+  // ================================================================
+  // CACHE INVALIDATION
+  // ================================================================
+
+  clearCache() {
+    this.countries$ = undefined;
+    this.categories$ = undefined;
+    this.professions$ = undefined;
+    this.educationLevels$ = undefined;
+  }
+}

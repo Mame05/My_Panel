@@ -1,5 +1,4 @@
 // projects/panel-app/src/app/features/dashboard/dashboard.component.ts
-
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -11,9 +10,19 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import {DashboardService, DashboardStats} from '@services/dashboard/dashboard.service';
-import {AuthService} from '@services/auth/auth.service';
 
+import {
+  DashboardService,
+  DashboardStats,
+  OverviewDto,
+  SurveyListsDto,
+  BannerProfileDto,
+  BannerInfoDto,
+  ProfilingCheckDto,
+  PublicInformationDto
+} from '@services/dashboard/dashboard.service';
+import { AuthService } from '@services/auth/auth.service';
+import { forkJoin } from 'rxjs';
 
 @Component({
   selector: 'app-dashboard',
@@ -38,58 +47,109 @@ export class DashboardComponent implements OnInit {
   private authService = inject(AuthService);
   private snackBar = inject(MatSnackBar);
 
-  // Signals pour la réactivité
+  // State
   loading = signal(true);
   stats = signal<DashboardStats | null>(null);
+  overview = signal<OverviewDto | null>(null);
+  lists = signal<SurveyListsDto | null>(null);
+  bannerProfile = signal<BannerProfileDto | null>(null);
+  bannerInfo = signal<BannerInfoDto | null>(null);
+  profiling = signal<ProfilingCheckDto | null>(null);
+  publicInfo = signal<PublicInformationDto | null>(null);
+  recentActivity = signal<any[] | null>(null);
+  pointsHistory = signal<Array<{ month: string; points: number }> | null>(null);
 
-  // FIX: Correction pour currentUser - sans parenthèses car c'est un getter
+  // Getter currentUser (viens de ton AuthService)
   currentUser = computed(() => this.authService.currentUser);
 
-  // Computed values
+  // Computed
   xpProgress = computed(() => {
     const s = this.stats();
     if (!s) return 0;
-    return (s.gamification.xp / s.gamification.nextLevelXp) * 100;
+    const denom = s.gamification.nextLevelXp || 1;
+    return Math.min(100, (s.gamification.xp / denom) * 100);
   });
 
   profileProgress = computed(() => this.stats()?.profile.completionRate || 0);
 
+  canWithdraw = computed(() => (this.stats()?.earnings.availablePoints || 0) >= 5000);
+
   ngOnInit(): void {
-    this.loadDashboard();
+    this.loadAll();
   }
 
-  loadDashboard(): void {
+  private loadAll(): void {
     this.loading.set(true);
 
-    this.dashboardService.getDashboardStats().subscribe({
-      next: (data) => {
-        if (data) {  // Vérification que data n'est pas null
-          this.stats.set(data);
-        }
+    // 1) on garde le cache des KPIs via getDashboardStats()
+    // 2) on tire le reste en parallèle
+    forkJoin({
+      stats: this.dashboardService.getDashboardStats(),
+      overview: this.dashboardService.getOverview(),
+      lists: this.dashboardService.getSurveyLists(),
+      bannerProfile: this.dashboardService.getBannerProfile(),
+      bannerInfo: this.dashboardService.getBannerInfo(),
+      profiling: this.dashboardService.getProfilingCheck(),
+      publicInfo: this.dashboardService.getPublicInformation(),
+      recentActivity: this.dashboardService.getRecentActivity(),
+      pointsHistory: this.dashboardService.getPointsHistory()
+    }).subscribe({
+      next: (res) => {
+        if (res.stats) this.stats.set(res.stats);
+        this.overview.set(res.overview);
+        this.lists.set(res.lists);
+        this.bannerProfile.set(res.bannerProfile);
+        this.bannerInfo.set(res.bannerInfo);
+        this.profiling.set(res.profiling);
+        this.publicInfo.set(res.publicInfo);
+        this.recentActivity.set(res.recentActivity as any[]);
+        this.pointsHistory.set(res.pointsHistory);
         this.loading.set(false);
       },
-      error: (error) => {
-        console.error('Erreur chargement dashboard:', error);
+      error: (err) => {
+        console.error('Erreur chargement dashboard:', err);
         this.loading.set(false);
-        this.snackBar.open('Erreur lors du chargement', 'Fermer', { duration: 3000 });
+        this.snackBar.open('Erreur lors du chargement du tableau de bord', 'Fermer', { duration: 3000 });
       }
     });
   }
 
   refresh(): void {
-    this.loadDashboard();
+    // force refresh /stats et recharge tout
+    this.dashboardService.refreshDashboard();
+    this.loadAll();
   }
 
+  // Actions
   copyReferralCode(): void {
     const code = this.stats()?.referral.code;
-    if (code) {
-      navigator.clipboard.writeText(code);
-      this.snackBar.open('Code copié !', 'OK', { duration: 2000 });
-    }
+    if (!code) return;
+    navigator.clipboard.writeText(code);
+    this.snackBar.open('Code copié !', 'OK', { duration: 2000 });
   }
 
   startSurvey(surveyId: number): void {
     this.router.navigate(['/surveys', surveyId, 'take']);
+  }
+
+  accept(userSurveyId: number) {
+    this.dashboardService.acceptSurvey(userSurveyId).subscribe({
+      next: () => {
+        this.snackBar.open('Sondage accepté', 'OK', { duration: 2000 });
+        this.refresh();
+      },
+      error: () => this.snackBar.open('Échec de l’acceptation', 'Fermer', { duration: 3000 })
+    });
+  }
+
+  decline(userSurveyId: number) {
+    this.dashboardService.declineSurvey(userSurveyId).subscribe({
+      next: () => {
+        this.snackBar.open('Sondage décliné', 'OK', { duration: 2000 });
+        this.refresh();
+      },
+      error: () => this.snackBar.open('Échec du déclin', 'Fermer', { duration: 3000 })
+    });
   }
 
   goToPayments(): void {
@@ -111,4 +171,6 @@ export class DashboardComponent implements OnInit {
   formatNumber(num: number): string {
     return new Intl.NumberFormat('fr-FR').format(num);
   }
+
+  trackById = (_: number, item: any) => item?.id ?? item;
 }
