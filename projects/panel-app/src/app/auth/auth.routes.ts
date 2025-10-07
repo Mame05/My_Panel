@@ -25,6 +25,14 @@ export const AUTH_ROUTES: Routes = [
           .then(m => m.RegisterComponent),
         title: 'Inscription - Afrik Survey'
       },
+      
+       // Code otp
+      {
+        path: 'otp',
+        loadComponent: () => import('./otp/otp')
+          .then(m => m.Otp),
+        title: 'Code OTP - Afrik Survey'
+      },
 
       // Mot de passe oublié
       {

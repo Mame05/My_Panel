@@ -94,8 +94,7 @@
           .input-icon {
             position: absolute;
             left: 14px;
-            top: 50%;
-            transform: translateY(-50%);
+            top: 14px; // Position fixe au lieu de 50%
             color: var(--text-secondary);
             display: flex;
             align-items: center;
@@ -146,8 +145,7 @@
           .toggle-password {
             position: absolute;
             right: 12px;
-            top: 50%;
-            transform: translateY(-50%);
+            top: 12px; // Position fixe au lieu de 50%
             background: none;
             border: none;
             color: var(--text-secondary);
@@ -185,8 +183,8 @@
           font-weight: 500;
           border-left: 3px solid var(--error);
           animation: slideIn 0.3s ease;
-          line-height: 1.4;
-
+          line-height: 1.4;left: 0;
+          
           svg {
             flex-shrink: 0;
             width: 16px;
@@ -208,6 +206,7 @@
           align-items: center;
           margin-bottom: 22px;
           margin-top: 18px;
+          flex-direction: row !important;
 
           .checkbox-container {
             display: flex;
@@ -282,6 +281,7 @@
         .error-message {
           display: flex;
           align-items: flex-start;
+          justify-content: space-between;
           gap: 10px;
           background: #fef2f2;
           color: var(--error);
@@ -294,11 +294,51 @@
           animation: slideIn 0.3s ease;
           line-height: 1.5;
 
-          svg {
+          .error-content {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            flex: 1;
+
+            svg {
+              flex-shrink: 0;
+              width: 18px;
+              height: 18px;
+              margin-top: 1px;
+            }
+
+            span {
+              flex: 1;
+            }
+          }
+
+          .close-error {
+            background: none;
+            border: none;
+            color: var(--error);
+            cursor: pointer;
+            padding: 2px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: var(--radius-sm);
+            transition: all 0.2s ease;
             flex-shrink: 0;
-            width: 18px;
-            height: 18px;
-            margin-top: 1px;
+            opacity: 0.7;
+
+            &:hover {
+              opacity: 1;
+              background: rgba(239, 68, 68, 0.1);
+            }
+
+            &:active {
+              transform: scale(0.95);
+            }
+
+            svg {
+              width: 16px;
+              height: 16px;
+            }
           }
         }
 
@@ -437,6 +477,7 @@
         .social-login {
           display: flex;
           gap: 12px;
+          flex-direction: row !important;
 
           .btn-social {
             flex: 1;
@@ -614,9 +655,13 @@
             font-size: 12px;
             padding: 10px 12px;
 
-            svg {
+            .error-content svg {
               width: 16px;
               height: 16px;
+            }
+            .close-error svg {
+              width: 14px;
+              height: 14px;
             }
           }
 
@@ -647,7 +692,7 @@
           }
 
           .social-login {
-            flex-direction: column;
+            flex-direction: column !important;
             gap: 10px;
 
             .btn-social {
@@ -656,7 +701,7 @@
           }
 
           .form-options {
-            flex-direction: column;
+            flex-direction: column !important;
             align-items: flex-start;
             gap: 12px;
           }

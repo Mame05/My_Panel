@@ -203,8 +203,10 @@ export class RegisterComponent implements OnInit {
         timerProgressBar: true,
         showConfirmButton: false, // pas besoin de bouton
         didClose: () => {
-        // Redirection vers la page de connexion
-        this.router.navigate(['/login']);
+         /*// Redirection vers la page de connexion
+        this.router.navigate(['/login']); */
+           // Redirection vers la page OTP
+        this.router.navigate(['/otp']);
          }
        });
       },

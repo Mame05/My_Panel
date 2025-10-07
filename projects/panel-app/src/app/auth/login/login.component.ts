@@ -102,12 +102,8 @@ import { HttpErrorResponse } from '@angular/common/http';
             [class.error]="showPasswordError()" 
           > 
           
-          <button 
-            type="button" 
-            class="toggle-password" 
-            (click)="togglePasswordVisibility()" 
-            aria-label="Toggle password visibility"
-          >
+          <button type="button" class="toggle-password" (click)="togglePasswordVisibility()" 
+            aria-label="Toggle password visibility">
             <svg *ngIf="hidePassword()" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
               <circle cx="12" cy="12" r="3"></circle> 
@@ -151,14 +147,22 @@ import { HttpErrorResponse } from '@angular/common/http';
             <p>Veuillez réessayer dans {{ remainingTime() }}</p>
           </div>
         </div>
-        <!-- Message d'erreur global (erreurs serveur) -->
+        <!-- Message d'erreur global (erreurs serveur) avec bouton de fermeture -->
         <div class="error-message" *ngIf="!!errorMessage()"> 
-          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <circle cx="12" cy="12" r="10"></circle>
-            <line x1="15" y1="9" x2="9" y2="15"></line>
-            <line x1="9" y1="9" x2="15" y2="15"></line>
-          </svg>
-          {{ errorMessage() }} 
+          <div class="error-content">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <circle cx="12" cy="12" r="10"></circle>
+              <line x1="12" y1="8" x2="12" y2="12"></line>
+              <line x1="12" y1="16" x2="12.01" y2="16"></line>
+            </svg>
+            <span>{{ errorMessage() }}</span>
+          </div>
+          <button type="button" class="close-error" (click)="closeErrorMessage()" aria-label="Fermer le message d'erreur">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="18" y1="6" x2="6" y2="18"></line>
+              <line x1="6" y1="6" x2="18" y2="18"></line>
+            </svg>
+          </button>
         </div> 
         
         <!-- Bouton de connexion --> 
@@ -363,6 +367,13 @@ export class LoginComponent implements OnInit {
   // ================================================================
   togglePasswordVisibility(): void {
     this.hidePassword.set(!this.hidePassword());
+  }
+
+   // ================================================================
+  // FERMETURE DU MESSAGE D'ERREUR GLOBAL
+  // ================================================================
+  closeErrorMessage(): void {
+    this.errorMessage.set('');
   }
 
   // ================================================================
