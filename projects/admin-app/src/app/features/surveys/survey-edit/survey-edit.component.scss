@@ -1,1258 +1,292 @@
-// ================================================================
-// SURVEY EDIT COMPONENT - STYLES SIMPLIFIÉS AFRIK SURVEY V2
-// ================================================================
+/* ================================================================
+   INTERFACE SIMPLE & MODERNE
+   ================================================================ */
 
-:host {
-  display: block;
-  width: 100%;
-  height: 200vh;
-  background: #f8fafc;
-  overflow: hidden;
-}
-
-// ================================================================
-// CONTAINER PRINCIPAL
-// ================================================================
 .survey-edit-container {
+  min-height: 100vh;
+  background: #f5f5f5;
   display: flex;
   flex-direction: column;
-  height: 150vh;
-  background: #f8fafc;
-  padding: 1.5rem;
+}
+
+/* HEADER */
+.edit-header {
+  background: white;
+  border-bottom: 1px solid #e0e0e0;
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+
+  .header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 1rem 2rem;
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+  }
+
+  .title-area {
+    flex: 1;
+
+    h1 {
+      font-size: 1.5rem;
+      font-weight: 600;
+      margin: 0;
+      color: #1a1a1a;
+    }
+
+    .save-status {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.25rem;
+      font-size: 0.75rem;
+      color: #10b981;
+      margin-left: 1rem;
+
+      mat-icon {
+        font-size: 1rem;
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+  }
+
+  .actions {
+    display: flex;
+    gap: 0.75rem;
+  }
+
+  .progress-track {
+    max-width: 1400px;
+    margin: 0 auto;
+    padding: 0 2rem 1rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0;
+
+    .step {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: #e0e0e0;
+      color: #666;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 0.875rem;
+      font-weight: 600;
+      transition: all 0.3s;
+
+      &.active {
+        background: #f97316;
+        color: white;
+        transform: scale(1.15);
+      }
+
+      &.done {
+        background: #10b981;
+        color: white;
+      }
+    }
+
+    .line {
+      width: 80px;
+      height: 2px;
+      background: #e0e0e0;
+    }
+  }
+}
+
+/* MAIN CONTENT */
+.edit-main {
+  flex: 1;
+  max-width: 1400px;
+  margin: 0 auto;
+  width: 100%;
+  padding: 2rem;
+}
+
+.tab-content {
+  padding: 2rem 0;
+  display: flex;
+  flex-direction: column;
   gap: 1.5rem;
 }
 
-// ================================================================
-// HEADER ORANGE MODERNE AVEC BORDER RADIUS
-// ================================================================
-.edit-header {
-  background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);
-  color: white;
+/* CARDS */
+.card {
+  background: white;
+  border-radius: 12px;
   padding: 2rem;
-  box-shadow:
-    0 10px 30px rgba(249, 115, 22, 0.2),
-    0 4px 20px rgba(0, 0, 0, 0.1);
-  border-radius: 16px;
-  position: relative;
-  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
 
-  // Effet glassmorphism subtil
-  &::before {
-    content: '';
-    position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    bottom: 0;
-    background: rgba(255, 255, 255, 0.1);
-    backdrop-filter: blur(10px);
-    border-radius: 16px;
+  h2 {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0 0 1.5rem 0;
+    color: #1a1a1a;
+  }
+}
+
+/* FORMS */
+.form-clean {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+
+  .row {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.25rem;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  mat-form-field {
+    width: 100%;
+  }
+}
+
+/* RANGE */
+.range-group {
+  label {
+    display: block;
+    font-size: 0.875rem;
+    font-weight: 500;
+    color: #374151;
+    margin-bottom: 0.75rem;
+  }
+
+  mat-slider {
+    width: 100%;
+  }
+}
+
+/* STATS BAR */
+.stats-bar {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+
+  .stat {
+    background: white;
+    border-radius: 12px;
+    padding: 1.5rem;
+    text-align: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+
+    strong {
+      display: block;
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: #f97316;
+      margin-bottom: 0.25rem;
+    }
+
+    span {
+      font-size: 0.875rem;
+      color: #6b7280;
+    }
+  }
+}
+
+/* PREVIEW */
+.preview-controls {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 2rem;
+}
+
+.preview-frame {
+  background: white;
+  border-radius: 12px;
+  padding: 2rem;
+  min-height: 500px;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+
+  &.tablet {
+    max-width: 800px;
+    margin: 0 auto;
+  }
+
+  &.mobile {
+    max-width: 375px;
+    margin: 0 auto;
+  }
+}
+
+.empty-state {
+  text-align: center;
+  padding: 4rem 2rem;
+
+  mat-icon {
+    font-size: 4rem;
+    width: 4rem;
+    height: 4rem;
+    color: #d1d5db;
+    margin-bottom: 1rem;
+  }
+
+  p {
+    color: #6b7280;
+    margin-bottom: 1.5rem;
+  }
+}
+
+/* CREATOR */
+.creator-wrapper {
+  background: white;
+  border-radius: 12px;
+  overflow: hidden;
+  box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+}
+
+/* TABS */
+::ng-deep .clean-tabs {
+  .mat-mdc-tab-labels {
+    background: white;
+    border-radius: 12px;
+    margin-bottom: 2rem;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+  }
+
+  .mat-mdc-tab {
+    min-width: 140px;
+    font-weight: 500;
+  }
+
+  .mdc-tab-indicator__content--underline {
+    border-color: #f97316;
+    border-width: 3px;
+  }
+}
+
+/* RESPONSIVE */
+@media (max-width: 768px) {
+  .edit-main {
+    padding: 1rem;
+  }
+
+  .card {
+    padding: 1.5rem;
   }
 
   .header-content {
-    position: relative;
-    z-index: 2;
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    max-width: 1400px;
-    margin: 0 auto;
-  }
+    flex-wrap: wrap;
 
-  .header-left {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-
-    .back-btn {
-      background: rgba(255, 255, 255, 0.25);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      border-radius: 12px;
-      width: 48px;
-      height: 48px;
-      backdrop-filter: blur(12px);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-      &:hover {
-        background: rgba(255, 255, 255, 0.35);
-        transform: translateY(-2px) scale(1.05);
-        box-shadow: 0 8px 25px rgba(0, 0, 0, 0.15);
-      }
-
-      mat-icon {
-        font-size: 1.3rem;
-      }
-    }
-
-    .title-section {
-      h1 {
-        font-size: 1.875rem;
-        font-weight: 700;
-        margin: 0;
-        text-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-        letter-spacing: -0.025em;
-      }
-
-      .survey-id {
-        display: inline-block;
-        background: rgba(255, 255, 255, 0.25);
-        backdrop-filter: blur(12px);
-        padding: 0.375rem 1rem;
-        border-radius: 20px;
-        font-size: 0.875rem;
-        font-weight: 600;
-        margin-left: 1rem;
-        border: 1px solid rgba(255, 255, 255, 0.2);
-      }
-    }
-  }
-
-  .header-actions {
-    display: flex;
-    align-items: center;
-    gap: 1rem;
-
-    .save-status {
-      display: flex;
-      align-items: center;
-      gap: 0.5rem;
-      background: rgba(255, 255, 255, 0.2);
-      backdrop-filter: blur(12px);
-      padding: 0.625rem 1.25rem;
-      border-radius: 24px;
-      font-size: 0.875rem;
-      font-weight: 500;
-      border: 1px solid rgba(255, 255, 255, 0.15);
-
-      mat-icon {
-        color: #4ade80;
-        font-size: 1.1rem;
-      }
-    }
-
-    .save-btn {
-      background: rgba(255, 255, 255, 0.25) !important;
-      color: white !important;
-      border: 1px solid rgba(255, 255, 255, 0.3) !important;
-      border-radius: 12px;
-      padding: 0.75rem 1.75rem;
-      font-weight: 600;
-      backdrop-filter: blur(12px);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-      &:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.35) !important;
-        transform: translateY(-1px);
-        box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-      }
-
-      mat-icon {
-        margin-right: 0.5rem;
-      }
-    }
-
-    .publish-btn {
-      background: white !important;
-      color: #f97316 !important;
-      border-radius: 12px;
-      padding: 0.75rem 2rem;
-      font-weight: 700;
-      box-shadow: 0 6px 20px rgba(0, 0, 0, 0.15);
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-      &:hover:not(:disabled) {
-        transform: translateY(-2px);
-        box-shadow: 0 10px 30px rgba(0, 0, 0, 0.2);
-      }
-
-      mat-icon {
-        margin-right: 0.5rem;
-      }
-    }
-  }
-}
-
-// ================================================================
-// CONTENU PRINCIPAL - HAUTEUR MAXIMISÉE POUR TOUS LES ONGLETS
-// ================================================================
-.edit-content {
-  flex: 1;
-  overflow: hidden;
-  background: white;
-  border-radius: 16px;
-  box-shadow:
-    0 10px 30px rgba(0, 0, 0, 0.08),
-    0 4px 20px rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.05);
-  min-height: calc(100vh - 200px); // Hauteur minimum généreuse
-
-  .main-tabs {
-    height: 100%;
-    min-height: calc(100vh - 200px); // Même hauteur minimum
-    display: flex;
-    flex-direction: column;
-
-    // IMPORTANT: Header des onglets bien visible et moderne
-    ::ng-deep .mat-mdc-tab-header {
-      background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-      border-bottom: 1px solid #e2e8f0;
-      z-index: 10;
-      position: relative;
-      border-radius: 16px 16px 0 0;
-      padding: 0 1rem;
-      min-height: 72px; // Hauteur minimum pour les onglets
-
-      .mat-mdc-tab-labels {
-        display: flex;
-        width: 100%;
-        min-height: 72px; // Hauteur minimum
-      }
-
-      .mat-mdc-tab {
-        min-width: 160px;
-        min-height: 72px; // Hauteur fixe pour chaque onglet
-        padding: 1.5rem 1rem; // Plus de padding vertical
-        opacity: 1 !important;
-        pointer-events: all !important;
-        margin: 0 0.25rem;
-        border-radius: 12px 12px 0 0;
-        transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-        display: flex;
-        align-items: center; // Centrer verticalement
-
-        &:hover {
-          background: rgba(249, 115, 22, 0.05);
-          transform: translateY(-1px);
-        }
-
-        .mdc-tab__content {
-          display: flex;
-          align-items: center;
-          justify-content: center;
-          gap: 0.5rem;
-          height: 100%;
-          padding: 0.5rem 0; // Padding vertical supplémentaire
-        }
-
-        .mdc-tab__text-label {
-          display: flex;
-          align-items: center;
-          gap: 0.5rem;
-          font-weight: 600;
-          font-size: 1rem; // Taille de police légèrement plus grande
-          line-height: 1.2;
-          white-space: nowrap; // Éviter le retour à la ligne
-        }
-
-        &.mdc-tab--active {
-          background: rgba(249, 115, 22, 0.1);
-
-          .mdc-tab__text-label {
-            color: #f97316;
-          }
-
-          .mdc-tab__content {
-            transform: translateY(-1px);
-          }
-        }
-
-        .tab-check {
-          color: #10b981;
-          margin-left: 0.5rem;
-          animation: checkBounce 0.6s cubic-bezier(0.68, -0.55, 0.265, 1.55);
-          font-size: 1.1rem; // Icône légèrement plus grande
-        }
-
-        mat-icon {
-          font-size: 1.2rem; // Icônes plus grandes
-          width: 1.2rem;
-          height: 1.2rem;
-        }
-      }
-
-      .mdc-tab-indicator__content--underline {
-        background: linear-gradient(90deg, #f97316, #fb923c);
-        height: 3px;
-        border-radius: 2px;
-        box-shadow: 0 2px 8px rgba(249, 115, 22, 0.4);
-      }
-    }
-
-    // Corps des onglets avec plus de hauteur pour TOUS
-    ::ng-deep .mat-mdc-tab-body-wrapper {
-      flex: 1;
-      overflow: hidden;
-      min-height: calc(100vh - 280px); // Hauteur généreuse pour tous les onglets
-
-      .mat-mdc-tab-body {
-        height: 100%;
-        min-height: calc(100vh - 280px); // Chaque onglet a cette hauteur minimum
-
-        .mat-mdc-tab-body-content {
-          height: 100%;
-          min-height: calc(100vh - 280px);
-          overflow: auto;
-        }
-      }
-    }
-  }
-}
-
-// ================================================================
-// CONTENU DES ONGLETS - HAUTEUR MAXIMISÉE POUR TOUS
-// ================================================================
-.tab-content {
-  padding: 2rem;
-  height: 100%;
-  min-height: calc(100vh - 320px); // Hauteur minimum très généreuse pour tous
-  overflow-y: auto;
-}
-
-// ================================================================
-// ONGLET INFORMATIONS - DESIGN MODERNE
-// ================================================================
-.form-card {
-  background: white;
-  border-radius: 20px;
-  box-shadow:
-    0 8px 30px rgba(0, 0, 0, 0.08),
-    0 4px 20px rgba(0, 0, 0, 0.05);
-  border: 1px solid rgba(0, 0, 0, 0.02);
-  margin: 0 auto;
-  overflow: hidden;
-  transition: all 0.3s ease;
-
-  &:hover {
-    transform: translateY(-2px);
-    box-shadow:
-      0 12px 40px rgba(0, 0, 0, 0.12),
-      0 8px 30px rgba(0, 0, 0, 0.08);
-  }
-
-  ::ng-deep .mat-mdc-card-header {
-    background: linear-gradient(135deg, #f8fafc 0%, #f1f5f9 100%);
-    padding: 2rem;
-    border-radius: 20px 20px 0 0;
-    border-bottom: 1px solid #e2e8f0;
-
-    .mat-mdc-card-title {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #1e293b;
-      margin-bottom: 0.5rem;
-      letter-spacing: -0.025em;
-    }
-
-    .mat-mdc-card-subtitle {
-      color: #64748b;
-      font-size: 1rem;
-      font-weight: 500;
-    }
-  }
-
-  ::ng-deep .mat-mdc-card-content {
-    padding: 2.5rem;
-  }
-}
-
-.survey-form {
-  .full-width {
-    width: 100%;
-    margin-bottom: 1.5rem;
-  }
-
-  .form-row {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 1.5rem;
-    margin-bottom: 1.5rem;
-  }
-
-  .rewards-section {
-    margin-top: 2.5rem;
-    padding-top: 2.5rem;
-    border-top: 2px solid #f1f5f9;
-    background: linear-gradient(135deg, #fef7ed 0%, #fff7ed 100%);
-    border-radius: 16px;
-    padding: 2rem;
-    margin-left: -2.5rem;
-    margin-right: -2.5rem;
-    margin-bottom: -2.5rem;
-
-    h3 {
-      color: #1e293b;
-      font-size: 1.25rem;
-      font-weight: 700;
-      margin: 0 0 2rem 0;
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-
-      &::before {
-        content: '🎁';
-        font-size: 1.5rem;
-        background: linear-gradient(135deg, #f97316, #fb923c);
-        padding: 0.5rem;
-        border-radius: 12px;
-        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
-      }
-    }
-
-    .form-row {
-      gap: 2rem;
-    }
-  }
-
-  // Styles des champs Material améliorés
-  ::ng-deep .mat-mdc-form-field {
-    margin-bottom: 0.5rem;
-
-    .mdc-text-field {
-      border-radius: 16px;
-      background: #f8fafc;
-      transition: all 0.3s ease;
-
-      &:hover {
-        background: #f1f5f9;
-      }
-
-      &--focused {
-        background: white;
-        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
-
-        .mdc-floating-label {
-          color: #f97316;
-          font-weight: 600;
-        }
-
-        .mdc-line-ripple::before {
-          border-bottom-color: #f97316;
-          border-bottom-width: 2px;
-        }
-      }
-    }
-
-    .mat-mdc-select {
-      .mat-mdc-select-trigger {
-        border-radius: 16px;
-        background: #f8fafc;
-        transition: all 0.3s ease;
-
-        &:hover {
-          background: #f1f5f9;
-        }
-      }
-
-      &.mat-focused .mat-mdc-select-trigger {
-        background: white;
-        box-shadow: 0 4px 12px rgba(249, 115, 22, 0.15);
-      }
-    }
-
-    .mat-icon {
-      color: #f97316;
-      font-size: 1.25rem;
-    }
-
-    .mdc-floating-label {
-      font-weight: 500;
-    }
-  }
-}
-
-// ================================================================
-// ONGLET CREATOR SURVEYJS - HAUTEUR AGRANDIE
-// ================================================================
-.creator-tab {
-  padding: 0;
-  height: 100%;
-  display: flex;
-  flex-direction: column;
-
-  .creator-header {
-    background: white;
-    padding: 1.5rem 2rem;
-    border-bottom: 1px solid #e2e8f0;
-    text-align: center;
-    flex-shrink: 0;
-
-    h2 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #1e293b;
-      margin: 0 0 0.5rem 0;
-    }
-
-    p {
-      color: #64748b;
-      margin: 0;
-    }
-  }
-
-  .creator-container {
-    flex: 1;
-    min-height: 700px; // Hauteur minimum plus généreuse
-    height: calc(100vh - 250px); // Ajusté pour plus d'espace
-    background: white;
-
-    ::ng-deep survey-creator {
-      height: 100%;
+    .actions {
       width: 100%;
-
-      .svc-creator {
-        height: 100% !important;
-        min-height: 700px !important; // Hauteur minimum plus élevée
-        border: none;
-        --primary-color: #f97316;
-        --primary-background-500: #f97316;
-
-        .svc-creator__area {
-          height: 100% !important;
-          min-height: 650px !important; // Zone de travail plus grande
-        }
-
-        .svc-tab-designer {
-          height: 100% !important;
-          min-height: 650px !important;
-
-          .svc-toolbox {
-            background: #f8fafc;
-            border-right: 1px solid #e2e8f0;
-          }
-
-          .svc-surface {
-            background: white;
-            height: 100% !important;
-            min-height: 600px !important; // Surface de design plus grande
-          }
-
-          .svc-creator-tab__content {
-            height: 100% !important;
-            min-height: 650px !important;
-          }
-        }
-
-        .svc-property-panel {
-          background: #f8fafc;
-          border-left: 1px solid #e2e8f0;
-          min-height: 650px !important;
-        }
-      }
-    }
-  }
-}
-
-// ================================================================
-// ONGLET CIBLAGE SIMPLIFIÉ - HAUTEUR AUGMENTÉE
-// ================================================================
-.targeting-tab {
-  min-height: calc(100vh - 320px); // Hauteur minimum pour le ciblage
-
-  .targeting-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-start;
-    margin-bottom: 2rem;
-    gap: 2rem;
-
-    .targeting-title {
-      h2 {
-        font-size: 1.5rem;
-        font-weight: 600;
-        color: #1e293b;
-        margin: 0 0 0.5rem 0;
-      }
-
-      p {
-        color: #64748b;
-        margin: 0;
-      }
-    }
-
-    .audience-preview {
-      display: flex;
-      gap: 1rem;
-
-      .preview-card {
-        background: white;
-        border-radius: 12px;
-        padding: 1.5rem;
-        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.05);
-        border: 1px solid #e2e8f0;
-        display: flex;
-        align-items: center;
-        gap: 1rem;
-        min-width: 200px;
-
-        .preview-icon {
-          width: 48px;
-          height: 48px;
-          background: rgba(249, 115, 22, 0.1);
-          border-radius: 12px;
-          display: flex;
-          align-items: center;
-          justify-content: center;
-
-          mat-icon {
-            color: #f97316;
-            font-size: 24px;
-          }
-        }
-
-        .preview-content {
-          .preview-number {
-            font-size: 1.5rem;
-            font-weight: 700;
-            color: #1e293b;
-          }
-
-          .preview-label {
-            font-size: 0.875rem;
-            color: #64748b;
-          }
-        }
-
-        &.cost-card .preview-icon {
-          background: rgba(39, 174, 96, 0.1);
-
-          mat-icon {
-            color: #27AE60;
-          }
-        }
-      }
-    }
-  }
-
-  .targeting-section {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
-    border: 1px solid #e2e8f0;
-    margin-bottom: 2rem;
-
-    ::ng-deep .mat-mdc-card-header {
-      background: #f8fafc;
-      padding: 1.5rem;
-      border-radius: 12px 12px 0 0;
-
-      .mat-mdc-card-title {
-        display: flex;
-        align-items: center;
-        gap: 0.5rem;
-        font-weight: 600;
-
-        mat-icon {
-          color: #f97316;
-        }
-      }
-    }
-
-    ::ng-deep .mat-mdc-card-content {
-      padding: 2rem;
-    }
-
-    .targeting-grid {
-      display: grid;
-      gap: 2rem;
-      grid-template-columns: 1fr;
-
-      @media (min-width: 768px) {
-        grid-template-columns: repeat(2, 1fr);
-      }
-
-      .targeting-field {
-        &.age-range,
-        &.level-range,
-        &.exclusion-field {
-          grid-column: 1 / -1;
-        }
-      }
-    }
-  }
-
-  .field-label,
-  .range-label {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-weight: 500;
-    color: #1e293b;
-    margin-bottom: 1rem;
-
-    mat-icon {
-      color: #f97316;
-    }
-  }
-
-  .dual-range {
-    margin-bottom: 1rem;
-
-    ::ng-deep .mat-mdc-slider {
-      --mdc-slider-active-track-color: #f97316;
-      --mdc-slider-handle-color: #f97316;
-    }
-  }
-
-  .range-values {
-    display: flex;
-    justify-content: space-between;
-    font-size: 0.875rem;
-    color: #64748b;
-  }
-
-  .range-info {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    font-size: 0.875rem;
-    color: #64748b;
-    margin-top: 0.5rem;
-    padding: 0.75rem;
-    background: rgba(249, 115, 22, 0.05);
-    border-radius: 8px;
-  }
-
-  .country-option {
-    display: flex;
-    align-items: center;
-    gap: 0.75rem;
-
-    .country-users {
-      color: #64748b;
-      font-size: 0.875rem;
-      margin-left: auto;
-    }
-  }
-
-  .profession-count {
-    color: #64748b;
-    font-size: 0.875rem;
-    margin-left: auto;
-  }
-
-  .exclusion-info {
-    display: flex;
-    align-items: flex-start;
-    gap: 0.5rem;
-    margin-top: 1rem;
-    padding: 1rem;
-    background: rgba(59, 130, 246, 0.05);
-    border-radius: 8px;
-    font-size: 0.875rem;
-    color: #64748b;
-
-    mat-icon {
-      color: #3b82f6;
-      font-size: 18px;
-    }
-  }
-
-  .estimation-grid {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-    gap: 1rem;
-
-    .estimation-card {
-      background: white;
-      border-radius: 12px;
-      padding: 1.5rem;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-      border: 1px solid #e2e8f0;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-
-      .card-icon {
-        width: 48px;
-        height: 48px;
-        background: rgba(249, 115, 22, 0.1);
-        border-radius: 12px;
-        display: flex;
-        align-items: center;
-        justify-content: center;
-
-        mat-icon {
-          color: #f97316;
-          font-size: 24px;
-        }
-      }
-
-      .card-content {
-        .card-number {
-          font-size: 1.25rem;
-          font-weight: 700;
-          color: #1e293b;
-        }
-
-        .card-label {
-          font-size: 0.875rem;
-          color: #64748b;
-        }
-      }
-
-      &.cost .card-icon {
-        background: rgba(39, 174, 96, 0.1);
-
-        mat-icon {
-          color: #27AE60;
-        }
-      }
-    }
-  }
-
-  .no-estimation {
-    text-align: center;
-    padding: 3rem;
-    color: #64748b;
-
-    mat-icon {
-      font-size: 3rem;
-      width: 3rem;
-      height: 3rem;
-      margin-bottom: 1rem;
-      color: #9ca3af;
-    }
-  }
-}
-
-// ================================================================
-// ONGLET APERÇU - HAUTEUR AUGMENTÉE
-// ================================================================
-.preview-tab {
-  min-height: calc(100vh - 320px); // Hauteur minimum pour l'aperçu
-
-  .preview-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 2rem;
-
-    h2 {
-      font-size: 1.5rem;
-      font-weight: 600;
-      color: #1e293b;
-      margin: 0;
-    }
-
-    ::ng-deep .mat-button-toggle-group {
-      background: white;
-      border-radius: 12px;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
-
-      .mat-button-toggle {
-        border: none;
-        padding: 0.75rem 1rem;
-
-        &.mat-button-toggle-checked {
-          background: #f97316;
-          color: white;
-        }
-      }
-    }
-  }
-
-  .preview-container {
-    max-width: 100%;
-    margin: 0 auto;
-    min-height: 500px; // Hauteur minimum pour le container de preview
-
-    &.preview-desktop { max-width: 1200px; }
-    &.preview-tablet { max-width: 768px; }
-    &.preview-mobile { max-width: 375px; }
-
-    .device-frame {
-      background: white;
-      border-radius: 16px;
-      box-shadow: 0 8px 30px rgba(0, 0, 0, 0.12);
-      overflow: hidden;
-      border: 1px solid #e2e8f0;
-      min-height: 450px; // Hauteur minimum pour le device frame
-
-      ::ng-deep survey {
-        .sv-root {
-          background: white;
-          border: none;
-          padding: 2rem;
-          min-height: 400px; // Hauteur minimum pour le survey
-
-          .sv-btn {
-            background: #f97316;
-            color: white;
-            border: none;
-            border-radius: 8px;
-            padding: 0.75rem 2rem;
-
-            &:hover {
-              background: #ea580c;
-            }
-          }
-        }
-      }
-    }
-
-    .no-preview {
-      text-align: center;
-      padding: 4rem 2rem;
-      color: #64748b;
-
-      mat-icon {
-        font-size: 4rem;
-        width: 4rem;
-        height: 4rem;
-        margin-bottom: 1rem;
-        color: #9ca3af;
-      }
-
-      h3 {
-        font-size: 1.3rem;
-        font-weight: 600;
-        margin: 0 0 0.5rem 0;
-        color: #374151;
-      }
-    }
-  }
-
-  .survey-stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
-    gap: 1rem;
-    margin-top: 2rem;
-
-    .stat-card {
-      background: white;
-      border-radius: 12px;
-      padding: 1.5rem;
-      display: flex;
-      align-items: center;
-      gap: 1rem;
-      box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
-      border: 1px solid #e2e8f0;
-
-      mat-icon {
-        color: #f97316;
-        font-size: 1.5rem;
-      }
-
-      .stat-content {
-        .stat-value {
-          display: block;
-          font-size: 1.5rem;
-          font-weight: 700;
-          color: #1e293b;
-        }
-
-        .stat-label {
-          font-size: 0.875rem;
-          color: #64748b;
-        }
-      }
-    }
-  }
-}
-
-// ================================================================
-// FOOTER MODERNE
-// ================================================================
-.edit-footer {
-  background: white;
-  border: 1px solid #e2e8f0;
-  border-radius: 16px;
-  padding: 2rem;
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.08);
-
-  .footer-left {
-    .unsaved-warning {
-      display: flex;
-      align-items: center;
-      gap: 0.75rem;
-      color: #f59e0b;
-      font-weight: 600;
-      background: rgba(245, 158, 11, 0.1);
-      padding: 0.75rem 1.25rem;
-      border-radius: 12px;
-      border: 1px solid rgba(245, 158, 11, 0.2);
-
-      mat-icon {
-        font-size: 1.25rem;
-      }
-    }
-  }
-
-  .footer-right {
-    display: flex;
-    gap: 1.5rem;
-
-    button {
-      border-radius: 12px;
-      padding: 0.875rem 2rem;
-      font-weight: 600;
-      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-
-      &:hover {
-        transform: translateY(-1px);
-      }
-
-      &[color="primary"] {
-        box-shadow: 0 6px 20px rgba(249, 115, 22, 0.3);
-
-        &:hover {
-          box-shadow: 0 8px 25px rgba(249, 115, 22, 0.4);
-        }
-      }
-
-      mat-icon {
-        margin-right: 0.5rem;
-      }
-    }
-  }
-}
-
-// ================================================================
-// ANIMATIONS MODERNES
-// ================================================================
-@keyframes slideInUp {
-  from {
-    transform: translateY(30px);
-    opacity: 0;
-  }
-  to {
-    transform: translateY(0);
-    opacity: 1;
-  }
-}
-
-@keyframes checkBounce {
-  0% {
-    transform: scale(0);
-  }
-  50% {
-    transform: scale(1.2);
-  }
-  100% {
-    transform: scale(1);
-  }
-}
-
-@keyframes fadeIn {
-  from {
-    opacity: 0;
-  }
-  to {
-    opacity: 1;
-  }
-}
-
-@keyframes shimmer {
-  0% {
-    background-position: -200px 0;
-  }
-  100% {
-    background-position: calc(200px + 100%) 0;
-  }
-}
-
-.tab-content {
-  animation: slideInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.form-card {
-  animation: fadeIn 0.6s ease-out;
-}
-
-.edit-header {
-  animation: slideInUp 0.4s cubic-bezier(0.4, 0, 0.2, 1);
-}
-
-.edit-footer {
-  animation: slideInUp 0.5s cubic-bezier(0.4, 0, 0.2, 1) 0.1s both;
-}
-// ================================================================
-// RESPONSIVITÉ AMÉLIORÉE
-// ================================================================
-@media (max-width: 1024px) {
-  .survey-edit-container {
-    padding: 1rem;
-    gap: 1rem;
-  }
-
-  .edit-header {
-    padding: 1.5rem;
-    border-radius: 12px;
-
-    .header-content {
-      flex-direction: column;
-      gap: 1.5rem;
-      text-align: center;
-    }
-  }
-
-  .edit-content {
-    border-radius: 12px;
-  }
-
-  .edit-footer {
-    padding: 1.5rem;
-    border-radius: 12px;
-  }
-
-  .survey-form .form-row {
-    grid-template-columns: 1fr;
-    gap: 1rem;
-  }
-
-  .targeting-tab .targeting-header {
-    flex-direction: column;
-    align-items: stretch;
-
-    .audience-preview {
-      flex-direction: column;
-    }
-  }
-
-  .targeting-grid {
-    grid-template-columns: 1fr !important;
-  }
-}
-
-@media (max-width: 768px) {
-  .survey-edit-container {
-    padding: 0.75rem;
-    gap: 0.75rem;
-  }
-
-  .tab-content {
-    padding: 1rem;
-  }
-
-  .edit-header {
-    padding: 1rem;
-    border-radius: 12px;
-
-    .header-left .title-section h1 {
-      font-size: 1.5rem;
-    }
-
-    .header-actions {
-      flex-direction: column;
-      gap: 1rem;
-      width: 100%;
-
-      .save-btn,
-      .publish-btn {
-        width: 100%;
-        justify-content: center;
-      }
-    }
-  }
-
-  .form-card {
-    border-radius: 16px;
-    margin: 0;
-
-    ::ng-deep .mat-mdc-card-header {
-      padding: 1.5rem;
-    }
-
-    ::ng-deep .mat-mdc-card-content {
-      padding: 1.5rem;
-    }
-
-    .rewards-section {
-      margin-left: -1.5rem;
-      margin-right: -1.5rem;
-      margin-bottom: -1.5rem;
-      padding: 1.5rem;
-    }
-  }
-
-  .edit-footer {
-    flex-direction: column;
-    gap: 1.5rem;
-    padding: 1.5rem;
-
-    .footer-right {
-      width: 100%;
-      justify-content: center;
+      justify-content: stretch;
 
       button {
         flex: 1;
-        min-width: 120px;
       }
     }
-  }
-
-  .creator-container {
-    height: calc(100vh - 120px);
-    border-radius: 12px;
-  }
-
-  .survey-stats {
-    grid-template-columns: 1fr;
-  }
-
-  // Onglets responsive améliorés avec hauteur préservée
-  ::ng-deep .main-tabs .mat-mdc-tab {
-    min-width: auto;
-    flex: 1;
-    font-size: 0.9rem; // Légèrement plus grand qu'avant
-    padding: 1rem 0.5rem; // Garde un bon padding vertical
-    min-height: 60px; // Hauteur minimum sur mobile
-
-    .mdc-tab__content {
-      flex-direction: column;
-      gap: 0.25rem;
-      justify-content: center;
-      height: 100%;
-    }
-
-    .mdc-tab__text-label {
-      font-size: 0.85rem; // Taille lisible sur mobile
-      gap: 0.25rem;
-      text-align: center;
-    }
-
-    mat-icon {
-      font-size: 1.1rem;
-      width: 1.1rem;
-      height: 1.1rem;
-    }
-  }
-}
-
-@media (max-width: 480px) {
-  .survey-edit-container {
-    padding: 0.5rem;
-    gap: 0.5rem;
-  }
-
-  .edit-header {
-    padding: 1rem;
-
-    .header-left {
-      flex-direction: column;
-      gap: 1rem;
-      text-align: center;
-
-      .title-section .survey-id {
-        margin-left: 0;
-        margin-top: 0.5rem;
-      }
-    }
-  }
-
-  .form-card .rewards-section h3 {
-    font-size: 1.1rem;
-    flex-direction: column;
-    gap: 0.5rem;
-    text-align: center;
-  }
-
-  .footer-right {
-    flex-direction: column;
-    gap: 1rem;
   }
 }

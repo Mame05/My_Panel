@@ -219,7 +219,7 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
         limit: this.pageSize(),
         search: filters.search || undefined,
         status: filters.status || undefined,
-        category: filters.category || undefined
+        category_id: filters.category_id || undefined, // ✅ CORRECTION
       }).toPromise();
 
       if (response?.data) {
@@ -294,7 +294,7 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
       surveyId: survey.id,
       title: survey.title,
       status: survey.status,
-      category: survey.category || 'Autre',
+      category: survey.category?.name || 'Autre', // ✅ CORRECTION: extraire le nom
       pointsPerResponse,
       maxParticipants,
       currentParticipants,

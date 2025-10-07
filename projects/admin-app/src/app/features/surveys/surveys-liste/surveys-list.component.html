@@ -1,4 +1,4 @@
-<!-- surveys-list.component.html - Version avec filtres avancés -->
+<!-- surveys-panel-survey-list.component.html - Version avec filtres avancés -->
 <div class="surveys-container">
 
   <!-- ================================================================ -->
@@ -880,20 +880,51 @@
                       <mat-icon>content_copy</mat-icon>
                       <span>Dupliquer</span>
                     </button>
+
                     <mat-divider></mat-divider>
+
+                    <!-- Actions selon le statut -->
                     @if (survey.status === 'draft') {
                       <button mat-menu-item (click)="publishSurvey(survey)">
-                        <mat-icon>publish</mat-icon>
+                        <mat-icon class="action-icon success">publish</mat-icon>
                         <span>Publier</span>
                       </button>
                     }
+
                     @if (survey.status === 'active') {
                       <button mat-menu-item (click)="pauseSurvey(survey)">
-                        <mat-icon>pause</mat-icon>
+                        <mat-icon class="action-icon warning">pause_circle</mat-icon>
                         <span>Suspendre</span>
                       </button>
                     }
+
+                    @if (survey.status === 'paused') {
+                      <button mat-menu-item (click)="resumeSurvey(survey)">
+                        <mat-icon class="action-icon success">play_circle</mat-icon>
+                        <span>Réactiver</span>
+                      </button>
+                    }
+
+                    <!-- Toggle rapide (pour active et paused) -->
+                    @if (survey.status === 'active' || survey.status === 'paused') {
+                      <button mat-menu-item (click)="toggleSurveyStatus(survey)">
+                        <mat-icon class="action-icon info">swap_horiz</mat-icon>
+                        <span>{{ survey.status === 'active' ? 'Suspendre' : 'Réactiver' }}</span>
+                      </button>
+                    }
+
                     <mat-divider></mat-divider>
+
+                    <!-- Archivage définitif -->
+                    @if (survey.status !== 'archived') {
+                      <button mat-menu-item (click)="deactivateSurvey(survey)">
+                        <mat-icon class="action-icon">archive</mat-icon>
+                        <span>Archiver définitivement</span>
+                      </button>
+                    }
+
+                    <mat-divider></mat-divider>
+
                     <button mat-menu-item class="danger-item" (click)="deleteSurvey(survey)">
                       <mat-icon>delete</mat-icon>
                       <span>Supprimer</span>
@@ -945,20 +976,48 @@
                     <mat-icon>content_copy</mat-icon>
                     Dupliquer
                   </button>
+
                   <mat-divider></mat-divider>
+
                   @if (survey.status === 'draft') {
                     <button mat-menu-item (click)="publishSurvey(survey)">
                       <mat-icon>publish</mat-icon>
                       Publier
                     </button>
                   }
+
                   @if (survey.status === 'active') {
                     <button mat-menu-item (click)="pauseSurvey(survey)">
-                      <mat-icon>pause</mat-icon>
+                      <mat-icon>pause_circle</mat-icon>
                       Suspendre
                     </button>
                   }
+
+                  @if (survey.status === 'paused') {
+                    <button mat-menu-item (click)="resumeSurvey(survey)">
+                      <mat-icon>play_circle</mat-icon>
+                      Réactiver
+                    </button>
+                  }
+
+                  @if (survey.status === 'active' || survey.status === 'paused') {
+                    <button mat-menu-item (click)="toggleSurveyStatus(survey)">
+                      <mat-icon>swap_horiz</mat-icon>
+                      {{ survey.status === 'active' ? 'Suspendre' : 'Réactiver' }}
+                    </button>
+                  }
+
                   <mat-divider></mat-divider>
+
+                  @if (survey.status !== 'archived') {
+                    <button mat-menu-item (click)="deactivateSurvey(survey)">
+                      <mat-icon>archive</mat-icon>
+                      Archiver définitivement
+                    </button>
+                  }
+
+                  <mat-divider></mat-divider>
+
                   <button mat-menu-item class="danger-item" (click)="deleteSurvey(survey)">
                     <mat-icon>delete</mat-icon>
                     Supprimer
@@ -968,7 +1027,7 @@
 
               <div class="card-body">
                 <div class="survey-icon-large" [style.background]="getSurveyGradient(survey)">
-                  <mat-icon>{{ getSurveyIcon(survey) }}</mat-icon>
+
                 </div>
 
                 <h3 class="survey-title">{{ survey.title }}</h3>

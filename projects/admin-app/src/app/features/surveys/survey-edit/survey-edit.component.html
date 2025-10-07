@@ -1,637 +1,261 @@
-<!-- ================================================================ -->
-<!-- SURVEY EDIT COMPONENT - VERSION FONCTIONNELLE AVEC CIBLAGE -->
-<!-- ================================================================ -->
+<!-- survey-edit.component.html - VERSION COMPLÈTE CORRIGÉE -->
 
 <div class="survey-edit-container">
 
-  <!-- Header -->
-  <div class="edit-header">
+  <!-- HEADER SIMPLIFIÉ -->
+  <header class="edit-header">
     <div class="header-content">
-      <div class="header-left">
-        <button mat-icon-button (click)="cancel()" class="back-btn">
-          <mat-icon>arrow_back</mat-icon>
-        </button>
-        <div class="title-section">
-          <h1>{{ isEditMode() ? 'Modifier le sondage' : 'Nouveau sondage' }}</h1>
-          @if (currentSurvey()) {
-            <span class="survey-id">#{{ currentSurvey()!.id }}</span>
-          }
-        </div>
+      <button mat-icon-button (click)="cancel()" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div class="title-area">
+        <h1>{{ isEditMode() ? 'Modifier' : 'Créer' }} un sondage</h1>
+        @if (lastSaved()) {
+          <span class="save-status">
+            <mat-icon>check</mat-icon> Sauvegardé
+          </span>
+        }
       </div>
 
-      <div class="header-actions">
-        @if (lastSaved()) {
-          <div class="save-status">
-            <mat-icon>cloud_done</mat-icon>
-            <span>Sauvegardé {{ lastSaved() | date:'HH:mm' }}</span>
-          </div>
-        }
-
-        <button mat-button
-                (click)="saveDraft()"
-                [disabled]="isSaving()"
-                class="save-btn">
-          @if (isSaving()) {
-            <mat-spinner diameter="16"></mat-spinner>
-          } @else {
-            <mat-icon>save</mat-icon>
-          }
-          Sauvegarder
+      <div class="actions">
+        <button mat-button (click)="saveDraft()" [disabled]="isSaving()">
+          <mat-icon>save</mat-icon> Enregistrer
         </button>
-
-        <button mat-raised-button
-                color="primary"
-                (click)="publish()"
-                [disabled]="!canPublish() || isSaving()"
-                class="publish-btn">
-          @if (!isSaving()) {
-            <ng-container>
-              <mat-icon>publish</mat-icon>
-              Publier
-            </ng-container>
-          } @else {
-            <ng-container>
-              <mat-spinner diameter="16"></mat-spinner>
-              Publication...
-            </ng-container>
-          }
+        <button mat-flat-button color="primary" (click)="publish()"
+                [disabled]="!canPublish() || isSaving()">
+          <mat-icon>send</mat-icon> Publier
         </button>
       </div>
     </div>
-  </div>
 
-  <!-- Content -->
-  <div class="edit-content">
-    <mat-tab-group [(selectedIndex)]="selectedTab" class="main-tabs">
+    <!-- Progress Bar -->
+    <div class="progress-track">
+      <div class="step" [class.active]="selectedTab === 0" [class.done]="infoValid()">1</div>
+      <div class="line"></div>
+      <div class="step" [class.active]="selectedTab === 1" [class.done]="questionsValid()">2</div>
+      <div class="line"></div>
+      <div class="step" [class.active]="selectedTab === 2">3</div>
+      <div class="line"></div>
+      <div class="step" [class.active]="selectedTab === 3">4</div>
+    </div>
+  </header>
 
-      <!-- Tab 1: Informations -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon>info</mat-icon>
-          Informations
-          @if (infoValid()) {
-            <mat-icon class="tab-check">check_circle</mat-icon>
-          }
-        </ng-template>
+  <!-- CONTENU -->
+  <main class="edit-main">
+    <mat-tab-group [(selectedIndex)]="selectedTab" class="clean-tabs">
 
+      <!-- ================================================================ -->
+      <!-- TAB 1: INFORMATIONS -->
+      <!-- ================================================================ -->
+      <mat-tab label="Informations">
         <div class="tab-content">
-          <mat-card class="form-card">
-            <mat-card-header>
-              <mat-card-title>Informations générales</mat-card-title>
-              <mat-card-subtitle>Titre, description et paramètres du sondage</mat-card-subtitle>
-            </mat-card-header>
 
-            <mat-card-content>
-              <form [formGroup]="infoForm" class="survey-form">
+          <form [formGroup]="infoForm" class="form-clean">
 
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-label>Titre du sondage</mat-label>
-                  <input matInput formControlName="title">
-                  <mat-icon matPrefix>title</mat-icon>
-                  @if (infoForm.get('title')?.hasError('required')) {
-                    <mat-error>Le titre est requis</mat-error>
-                  }
-                  @if (infoForm.get('title')?.hasError('minlength')) {
-                    <mat-error>Le titre doit faire au moins 5 caractères</mat-error>
-                  }
+            <!-- Paramètres du sondage -->
+            <div class="card">
+              <h2>Paramètres du sondage</h2>
+
+              <div class="row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Catégorie</mat-label>
+                  <mat-select formControlName="category_id">
+                    @for (cat of availableCategories(); track cat.id) {
+                      <mat-option [value]="cat.id">{{ cat.name }}</mat-option>
+                    }
+                  </mat-select>
+                  <mat-error>Catégorie requise</mat-error>
                 </mat-form-field>
 
-                <mat-form-field appearance="outline" class="full-width">
-                  <mat-label>Description (optionnelle)</mat-label>
-                  <textarea matInput formControlName="description" rows="3"></textarea>
-                  <mat-icon matPrefix>description</mat-icon>
+                <mat-form-field appearance="outline">
+                  <mat-label>Durée estimée (minutes)</mat-label>
+                  <input matInput type="number" formControlName="estimatedDuration" min="1">
+                </mat-form-field>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Participants maximum</mat-label>
+                <input matInput type="number" formControlName="maxParticipants" min="10">
+                <mat-hint>Nombre de réponses attendues</mat-hint>
+              </mat-form-field>
+            </div>
+
+            <!-- Récompenses -->
+            <div class="card rewards">
+              <h2>Récompenses</h2>
+              <div class="row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Points XP</mat-label>
+                  <input matInput type="number" formControlName="xpReward" min="5">
+                  <span matSuffix>XP</span>
                 </mat-form-field>
 
-                <div class="form-row">
-                  <mat-form-field appearance="outline" class="half-width">
-                    <mat-label>Catégorie</mat-label>
-                    <mat-select formControlName="category">
-                      @for (cat of categories; track cat.value) {
-                        <mat-option [value]="cat.value">
-                          <mat-icon>{{ cat.icon }}</mat-icon>
-                          {{ cat.label }}
-                        </mat-option>
-                      }
-                    </mat-select>
-                    <mat-icon matPrefix>category</mat-icon>
-                  </mat-form-field>
+                <mat-form-field appearance="outline">
+                  <mat-label>Points de récompense</mat-label>
+                  <input matInput type="number" formControlName="pointsReward" min="10">
+                  <span matSuffix>pts</span>
+                </mat-form-field>
+              </div>
+            </div>
 
-                  <mat-form-field appearance="outline" class="half-width">
-                    <mat-label>Durée estimée (min)</mat-label>
-                    <input matInput type="number"
-                           formControlName="estimatedDuration"
-                           min="1" max="120">
-                    <mat-icon matPrefix>timer</mat-icon>
-                  </mat-form-field>
-                </div>
+          </form>
 
-                <div class="form-row">
-                  <mat-form-field appearance="outline" class="half-width">
-                    <mat-label>Participants maximum</mat-label>
-                    <input matInput type="number"
-                           formControlName="maxParticipants"
-                           min="10">
-                    <mat-icon matPrefix>group</mat-icon>
-                  </mat-form-field>
-
-                  <mat-form-field appearance="outline" class="half-width">
-                    <mat-label>Priorité (0-10)</mat-label>
-                    <input matInput type="number"
-                           formControlName="priority"
-                           min="0" max="10">
-                    <mat-icon matPrefix>priority_high</mat-icon>
-                  </mat-form-field>
-                </div>
-
-                <div class="rewards-section">
-                  <h3>Récompenses</h3>
-                  <div class="form-row">
-                    <mat-form-field appearance="outline" class="half-width">
-                      <mat-label>Points XP</mat-label>
-                      <input matInput type="number"
-                             formControlName="xpReward"
-                             min="5" max="500">
-                      <span matSuffix>XP</span>
-                      <mat-icon matPrefix>star</mat-icon>
-                    </mat-form-field>
-
-                    <mat-form-field appearance="outline" class="half-width">
-                      <mat-label>Points de récompense</mat-label>
-                      <input matInput type="number"
-                             formControlName="pointsReward"
-                             min="10" max="5000">
-                      <span matSuffix>Points</span>
-                      <mat-icon matPrefix>monetization_on</mat-icon>
-                    </mat-form-field>
-                  </div>
-                </div>
-
-              </form>
-            </mat-card-content>
-          </mat-card>
         </div>
       </mat-tab>
 
-      <!-- Tab 2: Questions (SurveyJS Creator) -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon>quiz</mat-icon>
-          Questions
-          @if (questionsValid()) {
-            <mat-icon class="tab-check">check_circle</mat-icon>
-          }
-        </ng-template>
-
-        <div class="tab-content creator-tab">
-          <div class="creator-header">
-            <h2>Éditeur de questions</h2>
-            <p>Créez vos questions en utilisant l'éditeur SurveyJS</p>
+      <!-- ================================================================ -->
+      <!-- TAB 2: QUESTIONS -->
+      <!-- ================================================================ -->
+      <mat-tab label="Questions">
+        <div class="tab-content">
+          <div class="info-box">
+            <mat-icon>info</mat-icon>
+            <p>Le <strong>titre</strong> et la <strong>description</strong> du sondage sont définis directement dans l'éditeur de questions ci-dessous.</p>
           </div>
-
-          <div class="creator-container">
+          <div class="creator-wrapper">
             <survey-creator [model]="surveyCreator"></survey-creator>
           </div>
         </div>
       </mat-tab>
 
-      <!-- Tab 3: Ciblage (NOUVEAU) -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon>target</mat-icon>
-          Ciblage
-          @if (targetingValid()) {
-            <mat-icon class="tab-check">check_circle</mat-icon>
-          }
-        </ng-template>
+      <!-- ================================================================ -->
+      <!-- TAB 3: CIBLAGE -->
+      <!-- ================================================================ -->
+      <mat-tab label="Ciblage">
+        <div class="tab-content">
 
-        <div class="tab-content targeting-tab">
-          <!-- Header avec estimation en temps réel -->
-          <div class="targeting-header">
-            <div class="targeting-title">
-              <h2>Ciblage de l'audience</h2>
-              <p>Définissez précisément qui peut participer à votre sondage</p>
+          @if (audienceEstimation()) {
+            <div class="stats-bar">
+              <div class="stat">
+                <strong>{{ audienceEstimation()?.estimated_participants | number }}</strong>
+                <span>utilisateurs éligibles</span>
+              </div>
+              <div class="stat">
+                <strong>{{ calculateTotalCost() | number }}</strong>
+                <span>points total</span>
+              </div>
+            </div>
+          }
+
+          <form [formGroup]="targetingForm" class="form-clean">
+
+            <!-- Critères démographiques -->
+            <div class="card">
+              <h2>Critères démographiques</h2>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Pays ciblés</mat-label>
+                <mat-select formControlName="countries" multiple>
+                  <mat-select-trigger>
+                    @if (targetingForm.get('countries')?.value?.length) {
+                      {{ targetingForm.get('countries')?.value?.length }} pays
+                    } @else {
+                      Tous les pays
+                    }
+                  </mat-select-trigger>
+                  @for (country of availableCountries(); track country.id) {
+                    <mat-option [value]="country.id">
+                      {{ country.name }}
+                    </mat-option>
+                  }
+                </mat-select>
+                <mat-hint>Laissez vide pour tous les pays</mat-hint>
+              </mat-form-field>
+
+              <div class="range-group">
+                <label>Tranche d'âge : {{ targetingForm.get('age_min')?.value }} - {{ targetingForm.get('age_max')?.value }} ans</label>
+                <mat-slider min="13" max="80" step="1">
+                  <input matSliderStartThumb formControlName="age_min">
+                  <input matSliderEndThumb formControlName="age_max">
+                </mat-slider>
+              </div>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Genre</mat-label>
+                <mat-select formControlName="genders" multiple>
+                  @for (gender of availableGenders; track gender.value) {
+                    <mat-option [value]="gender.value">{{ gender.label }}</mat-option>
+                  }
+                </mat-select>
+                <mat-hint>Laissez vide pour tous les genres</mat-hint>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Niveaux d'éducation</mat-label>
+                <mat-select formControlName="education_levels" multiple>
+                  @for (level of availableEducationLevels(); track level.key) {
+                    <mat-option [value]="level.key">{{ level.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Professions</mat-label>
+                <mat-select formControlName="professions" multiple>
+                  @for (profession of availableProfessions(); track profession.key) {
+                    <mat-option [value]="profession.key">{{ profession.name }}</mat-option>
+                  }
+                </mat-select>
+              </mat-form-field>
             </div>
 
-            @if (audienceEstimation()) {
-              <div class="audience-preview">
-                <div class="preview-card">
-                  <div class="preview-icon">
-                    <mat-icon>people</mat-icon>
-                  </div>
-                  <div class="preview-content">
-                    <div class="preview-number">~{{ audienceEstimation()?.estimated_participants | number }}</div>
-                    <div class="preview-label">Utilisateurs éligibles</div>
-                  </div>
-                </div>
+            <!-- Critères comportementaux -->
+            <div class="card">
+              <h2>Critères comportementaux</h2>
 
-                <div class="preview-card cost-card">
-                  <div class="preview-icon">
-                    <mat-icon>payments</mat-icon>
-                  </div>
-                  <div class="preview-content">
-                    <div class="preview-number">{{ calculateTotalCost() | number }}</div>
-                    <div class="preview-label">Points total estimé</div>
-                  </div>
-                </div>
+              <div class="range-group">
+                <label>Niveau utilisateur : {{ targetingForm.get('min_level')?.value }} - {{ targetingForm.get('max_level')?.value }}</label>
+                <mat-slider min="1" max="50" step="1">
+                  <input matSliderStartThumb formControlName="min_level">
+                  <input matSliderEndThumb formControlName="max_level">
+                </mat-slider>
               </div>
-            }
-          </div>
-
-          <form [formGroup]="targetingForm" class="targeting-form">
-
-            <!-- SECTION 1: FILTRES DÉMOGRAPHIQUES -->
-            <mat-card class="targeting-section">
-              <mat-card-header>
-                <mat-card-title>
-                  <mat-icon>person</mat-icon>
-                  Critères démographiques
-                </mat-card-title>
-                <mat-card-subtitle>Filtrer par profil utilisateur</mat-card-subtitle>
-              </mat-card-header>
-
-              <mat-card-content>
-                <div class="targeting-grid">
-
-                  <!-- Pays -->
-                  <div class="targeting-field">
-                    <mat-form-field appearance="outline" class="full-width">
-                      <mat-label>Pays ciblés</mat-label>
-                      <mat-select formControlName="countries" multiple>
-                        <mat-select-trigger>
-                          @if (targetingForm.get('countries')?.value?.length) {
-                            {{ targetingForm.get('countries')?.value?.length }} pays sélectionné(s)
-                          } @else {
-                            Tous les pays
-                          }
-                        </mat-select-trigger>
-                        @for (country of availableCountries; track country.code) {
-                          <mat-option [value]="country.code">
-                            <div class="country-option">
-                              <span class="country-flag">{{ country.flag }}</span>
-                              <span>{{ country.name }}</span>
-                              <span class="country-users">({{ country.userCount | number }} utilisateurs)</span>
-                            </div>
-                          </mat-option>
-                        }
-                      </mat-select>
-                      <mat-icon matPrefix>public</mat-icon>
-                    </mat-form-field>
-                  </div>
-
-                  <!-- Tranche d'âge -->
-                  <div class="targeting-field age-range">
-                    <label class="range-label">
-                      <mat-icon>cake</mat-icon>
-                      Tranche d'âge: {{ targetingForm.get('age_min')?.value }} - {{ targetingForm.get('age_max')?.value }} ans
-                    </label>
-                    <div class="dual-range">
-                      <mat-slider class="age-slider" min="13" max="80" step="1">
-                        <input matSliderStartThumb formControlName="age_min">
-                        <input matSliderEndThumb formControlName="age_max">
-                      </mat-slider>
-                    </div>
-                    <div class="range-values">
-                      <span>13 ans</span>
-                      <span>80 ans</span>
-                    </div>
-                  </div>
-
-                  <!-- Genre -->
-                  <div class="targeting-field">
-                    <label class="field-label">
-                      <mat-icon>wc</mat-icon>
-                      Genre
-                    </label>
-                    <mat-form-field appearance="outline" class="full-width">
-                      <mat-label>Genre</mat-label>
-                      <mat-select formControlName="genders" multiple>
-                        @for (gender of availableGenders; track gender.value) {
-                          <mat-option [value]="gender.value">
-                            <mat-icon>{{ gender.icon }}</mat-icon>
-                            {{ gender.label }}
-                          </mat-option>
-                        }
-                      </mat-select>
-                      <mat-icon matPrefix>wc</mat-icon>
-                    </mat-form-field>
-                  </div>
-
-                  <!-- Niveau d'éducation -->
-                  <div class="targeting-field">
-                    <mat-form-field appearance="outline" class="full-width">
-                      <mat-label>Niveau d'éducation</mat-label>
-                      <mat-select formControlName="education_levels" multiple>
-                        @for (level of educationLevels; track level.value) {
-                          <mat-option [value]="level.value">
-                            <mat-icon>{{ level.icon }}</mat-icon>
-                            {{ level.label }}
-                          </mat-option>
-                        }
-                      </mat-select>
-                      <mat-icon matPrefix>school</mat-icon>
-                    </mat-form-field>
-                  </div>
-
-                  <!-- Professions -->
-                  <div class="targeting-field">
-                    <mat-form-field appearance="outline" class="full-width">
-                      <mat-label>Professions</mat-label>
-                      <mat-select formControlName="professions" multiple>
-                        @for (profession of professions; track profession.value) {
-                          <mat-option [value]="profession.value">
-                            <mat-icon>{{ profession.icon }}</mat-icon>
-                            {{ profession.label }}
-                            <span class="profession-count">({{ profession.count }})</span>
-                          </mat-option>
-                        }
-                      </mat-select>
-                      <mat-icon matPrefix>work</mat-icon>
-                    </mat-form-field>
-                  </div>
-
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <!-- SECTION 2: FILTRES COMPORTEMENTAUX -->
-            <mat-card class="targeting-section">
-              <mat-card-header>
-                <mat-card-title>
-                  <mat-icon>psychology</mat-icon>
-                  Critères comportementaux
-                </mat-card-title>
-                <mat-card-subtitle>Filtrer par engagement et activité</mat-card-subtitle>
-              </mat-card-header>
-
-              <mat-card-content>
-                <div class="targeting-grid">
-
-                  <!-- Niveau utilisateur -->
-                  <div class="targeting-field level-range">
-                    <label class="range-label">
-                      <mat-icon>military_tech</mat-icon>
-                      Niveau utilisateur: {{ targetingForm.get('min_level')?.value }} - {{ targetingForm.get('max_level')?.value }}
-                    </label>
-                    <div class="dual-range">
-                      <mat-slider class="level-slider" min="1" max="50" step="1">
-                        <input matSliderStartThumb formControlName="min_level">
-                        <input matSliderEndThumb formControlName="max_level">
-                      </mat-slider>
-                    </div>
-                    <div class="range-values">
-                      <span>Niveau 1 (Débutant)</span>
-                      <span>Niveau 50 (Expert)</span>
-                    </div>
-                    <div class="range-info">
-                      <mat-icon>info</mat-icon>
-                      <span>Basé sur l'XP accumulé par l'utilisateur</span>
-                    </div>
-                  </div>
-
-                  <!-- Sondages complétés -->
-                  <div class="targeting-field">
-                    <mat-form-field appearance="outline" class="full-width">
-                      <mat-label>Sondages complétés minimum</mat-label>
-                      <input matInput type="number"
-                             formControlName="min_surveys_completed"
-                             min="0" max="1000">
-                      <mat-icon matPrefix>quiz</mat-icon>
-                      <mat-hint>Utilisateurs ayant complété au moins X sondages</mat-hint>
-                    </mat-form-field>
-                  </div>
-
-                  <!-- Dernière activité -->
-                  <div class="targeting-field">
-                    <mat-form-field appearance="outline" class="full-width">
-                      <mat-label>Actif dans les derniers (jours)</mat-label>
-                      <mat-select formControlName="last_active_days">
-                        <mat-option [value]="7">7 jours (Très actifs)</mat-option>
-                        <mat-option [value]="30">30 jours (Actifs)</mat-option>
-                        <mat-option [value]="90">90 jours (Occasionnels)</mat-option>
-                        <mat-option [value]="180">180 jours (Peu actifs)</mat-option>
-                        <mat-option [value]="365">1 an (Tous)</mat-option>
-                      </mat-select>
-                      <mat-icon matPrefix>schedule</mat-icon>
-                    </mat-form-field>
-                  </div>
-
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <!-- SECTION 3: FILTRES D'EXCLUSION -->
-            <mat-card class="targeting-section">
-              <mat-card-header>
-                <mat-card-title>
-                  <mat-icon>block</mat-icon>
-                  Filtres d'exclusion
-                </mat-card-title>
-                <mat-card-subtitle>Exclure certains utilisateurs spécifiques</mat-card-subtitle>
-              </mat-card-header>
-
-              <mat-card-content>
-                <div class="targeting-grid">
-
-                  <!-- Utilisateurs spécifiques à exclure -->
-                  <div class="targeting-field exclusion-field">
-                    <mat-form-field appearance="outline" class="full-width">
-                      <mat-label>Exclure utilisateurs spécifiques</mat-label>
-                      <mat-chip-grid #excludeChipGrid>
-                        @for (userId of excludedUserIds(); track userId) {
-                          <mat-chip-row (removed)="removeExcludedUser(userId)">
-                            {{ getUserDisplayName(userId) }}
-                            <button matChipRemove>
-                              <mat-icon>cancel</mat-icon>
-                            </button>
-                          </mat-chip-row>
-                        }
-                        <input
-                               [matChipInputFor]="excludeChipGrid"
-                               (matChipInputTokenEnd)="addExcludedUser($event)">
-                      </mat-chip-grid>
-                      <mat-icon matPrefix>person_remove</mat-icon>
-                      <mat-hint>Tapez l'ID utilisateur (ex: 123) puis Entrée</mat-hint>
-                    </mat-form-field>
-
-                    <div class="exclusion-info">
-                      <mat-icon>info_outline</mat-icon>
-                      <span>Ces utilisateurs ne verront pas le sondage même s'ils correspondent aux autres critères</span>
-                    </div>
-                  </div>
-
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <!-- SECTION 4: APERÇU DÉTAILLÉ -->
-            @if (audienceEstimation()) {
-              <mat-card class="targeting-section preview-section">
-                <mat-card-header>
-                  <mat-card-title>
-                    <mat-icon>analytics</mat-icon>
-                    Estimation détaillée
-                  </mat-card-title>
-                  <mat-card-subtitle>Métriques et prévisions</mat-card-subtitle>
-                </mat-card-header>
-
-                <mat-card-content>
-                  <div class="estimation-grid">
-                    <div class="estimation-card">
-                      <div class="card-icon">
-                        <mat-icon>people</mat-icon>
-                      </div>
-                      <div class="card-content">
-                        <div class="card-number">{{ audienceEstimation()?.estimated_participants | number }}</div>
-                        <div class="card-label">Utilisateurs éligibles</div>
-                      </div>
-                    </div>
-
-                    <div class="estimation-card">
-                      <div class="card-icon">
-                        <mat-icon>trending_up</mat-icon>
-                      </div>
-                      <div class="card-content">
-                        <div class="card-number">{{ getExpectedResponseRate() }}%</div>
-                        <div class="card-label">Taux de réponse attendu</div>
-                      </div>
-                    </div>
-
-                    <div class="estimation-card cost">
-                      <div class="card-icon">
-                        <mat-icon>payments</mat-icon>
-                      </div>
-                      <div class="card-content">
-                        <div class="card-number">{{ calculateTotalCost() | number }}</div>
-                        <div class="card-label">Points totaux requis</div>
-                      </div>
-                    </div>
-                  </div>
-                </mat-card-content>
-              </mat-card>
-            }
+            </div>
 
           </form>
+
         </div>
       </mat-tab>
 
-      <!-- Tab 4: Aperçu -->
-      <mat-tab>
-        <ng-template mat-tab-label>
-          <mat-icon>preview</mat-icon>
-          Aperçu
-        </ng-template>
+      <!-- ================================================================ -->
+      <!-- TAB 4: APERÇU -->
+      <!-- ================================================================ -->
+      <mat-tab label="Aperçu">
+        <div class="tab-content">
 
-        <div class="tab-content preview-tab">
-          <div class="preview-header">
-            <h2>Aperçu du sondage</h2>
-            <mat-button-toggle-group
-              [value]="previewMode()"
-              (change)="changePreviewMode($event.value)">
-              <mat-button-toggle value="desktop">
+          <div class="preview-controls">
+            <mat-button-toggle-group [value]="previewMode()">
+              <mat-button-toggle value="desktop" (click)="changePreviewMode('desktop')">
                 <mat-icon>computer</mat-icon>
-                Desktop
               </mat-button-toggle>
-              <mat-button-toggle value="tablet">
+              <mat-button-toggle value="tablet" (click)="changePreviewMode('tablet')">
                 <mat-icon>tablet</mat-icon>
-                Tablette
               </mat-button-toggle>
-              <mat-button-toggle value="mobile">
+              <mat-button-toggle value="mobile" (click)="changePreviewMode('mobile')">
                 <mat-icon>smartphone</mat-icon>
-                Mobile
               </mat-button-toggle>
             </mat-button-toggle-group>
           </div>
 
-          <div class="preview-container" [class]="'preview-' + previewMode()">
+          <div class="preview-frame" [class]="previewMode()">
             @if (surveyPreviewModel()) {
-              <div class="device-frame">
-                <survey [model]="surveyPreviewModel()!"></survey>
-              </div>
+              <survey [model]="surveyPreviewModel()!"></survey>
             } @else {
-              <div class="no-preview">
-                <mat-icon>visibility_off</mat-icon>
-                <h3>Aucun aperçu disponible</h3>
-                <p>Créez des questions dans l'onglet "Questions" pour voir l'aperçu</p>
+              <div class="empty-state">
+                <mat-icon>quiz</mat-icon>
+                <p>Créez des questions pour voir l'aperçu</p>
+                <button mat-flat-button color="primary" (click)="selectedTab = 1">
+                  Ajouter des questions
+                </button>
               </div>
             }
           </div>
 
-          @if (surveyPreviewModel()) {
-            <div class="survey-stats">
-              <div class="stat-card">
-                <mat-icon>quiz</mat-icon>
-                <div class="stat-content">
-                  <span class="stat-value">{{ getQuestionCount() }}</span>
-                  <span class="stat-label">Questions</span>
-                </div>
-              </div>
-              <div class="stat-card">
-                <mat-icon>timer</mat-icon>
-                <div class="stat-content">
-                  <span class="stat-value">{{ infoForm.get('estimatedDuration')?.value || 0 }}</span>
-                  <span class="stat-label">Minutes</span>
-                </div>
-              </div>
-              <div class="stat-card">
-                <mat-icon>star</mat-icon>
-                <div class="stat-content">
-                  <span class="stat-value">{{ infoForm.get('xpReward')?.value || 0 }}</span>
-                  <span class="stat-label">XP</span>
-                </div>
-              </div>
-              <div class="stat-card">
-                <mat-icon>monetization_on</mat-icon>
-                <div class="stat-content">
-                  <span class="stat-value">{{ infoForm.get('pointsReward')?.value || 0 }}</span>
-                  <span class="stat-label">Points</span>
-                </div>
-              </div>
-            </div>
-          }
         </div>
       </mat-tab>
 
     </mat-tab-group>
-  </div>
+  </main>
 
-  <!-- Footer -->
-  <div class="edit-footer">
-    <div class="footer-left">
-      @if (hasUnsavedChanges()) {
-        <div class="unsaved-warning">
-          <mat-icon>warning</mat-icon>
-          <span>Modifications non sauvegardées</span>
-        </div>
-      }
-    </div>
-
-    <div class="footer-right">
-      <button mat-button (click)="cancel()">
-        Annuler
-      </button>
-
-      <button mat-button
-              (click)="saveDraft()"
-              [disabled]="isSaving()">
-        Sauvegarder brouillon
-      </button>
-
-      <button mat-raised-button
-              color="primary"
-              (click)="publish()"
-              [disabled]="!canPublish() || isSaving()">
-        @if (!isSaving()) {
-          <ng-container>
-            <mat-icon>publish</mat-icon>
-            Publier le sondage
-          </ng-container>
-        } @else {
-          <ng-container>
-            <mat-spinner diameter="16"></mat-spinner>
-            Publication...
-          </ng-container>
-        }
-      </button>
-    </div>
-  </div>
 </div>

@@ -39,7 +39,7 @@ import {MatChipsModule} from '@angular/material/chips';
 
 
 @Component({
-  selector: 'admin-users-list',
+  selector: 'admin-users-panel-survey-list',
   standalone: true,
   imports: [
     CommonModule,

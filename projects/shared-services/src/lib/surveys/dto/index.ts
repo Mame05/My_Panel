@@ -12,14 +12,14 @@ export interface SurveyQueryParams {
   limit?: number;
   search?: string;
   status?: 'draft' | 'active' | 'paused' | 'completed' | 'archived';
-  category?: string;
+  category_id?: number; // ✅ CHANGÉ: category_id au lieu de category
   creator_id?: number;
   sort?: 'created_at' | 'updated_at' | 'title' | 'completion_rate' | 'current_participants';
   order?: 'asc' | 'desc';
   date_from?: string;
   date_to?: string;
   has_responses?: boolean;
-  priority_min?: number;
+  // ❌ SUPPRIMER priority_min si non utilisé
 }
 
 // ================================================================
@@ -27,36 +27,36 @@ export interface SurveyQueryParams {
 // ================================================================
 
 export interface CreateSurveyDto {
-  title: string;
-  description?: string;
-  definition: any; // SurveyJS JSON structure
-  target_criteria?: any;
+  // ❌ SUPPRIMER title et description (extraits de definition côté backend)
+  definition: any; // SurveyJS JSON structure (contient title et description)
+  target_criteria?: TargetingCriteriaDto;
   max_participants?: number;
   xp_reward?: number;
   points_reward?: number;
   estimated_duration?: number;
-  category?: string;
+  category_id?: number; // ✅ CHANGÉ: category_id au lieu de category
   tags?: string[];
-  priority?: number;
+  // ❌ SUPPRIMER priority
   expires_at?: string;
 }
 
+
 export interface UpdateSurveyDto {
-  title?: string;
-  description?: string;
+  // ❌ SUPPRIMER title et description
   definition?: any;
-  target_criteria?: any;
+  target_criteria?: TargetingCriteriaDto;
   max_participants?: number;
   xp_reward?: number;
   points_reward?: number;
   status?: 'draft' | 'active' | 'paused' | 'completed' | 'archived';
   estimated_duration?: number;
-  category?: string;
+  category_id?: number; // ✅ CHANGÉ: category_id au lieu de category
   tags?: string[];
-  priority?: number;
+  // ❌ SUPPRIMER priority
   expires_at?: string;
   published_at?: string;
 }
+
 
 // ================================================================
 // SURVEY RESPONSE DTOs
@@ -82,18 +82,21 @@ export interface UpdateSurveyResponseDto {
 
 export interface TargetingCriteriaDto {
   demographic_filters?: {
-    countries?: string[];
+    countries?: number[];        // ✅ IDs
+    regions?: number[];          // ✅ IDs
+    city_ids?: number[];         // ✅ IDs
     age_min?: number;
     age_max?: number;
-    genders?: string[];
-    education_levels?: string[];
-    professions?: string[];
+    genders?: string[];          // M, F, O
+    education_levels?: string[]; // ✅ Keys: bachelor, master, phd
+    professions?: string[];      // ✅ Keys: student, teacher, engineer
   };
   behavioral_filters?: {
     min_level?: number;
     max_level?: number;
-    min_surveys_completed?: number;
-    last_active_days?: number;
+    // ❌ SUPPRIMER si non utilisés dans votre formulaire
+    // min_surveys_completed?: number;
+    // last_active_days?: number;
   };
   exclusion_filters?: {
     exclude_user_ids?: number[];
