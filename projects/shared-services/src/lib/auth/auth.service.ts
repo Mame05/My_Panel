@@ -154,6 +154,13 @@ export class AuthService {
   // ==========================================
   // AUTHENTIFICATION
   // ==========================================
+   
+   /**
+   * Inscription utilisateur
+   */
+  register(userData: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/register`, userData);
+  }
 
   /**
    * Connexion utilisateur
@@ -179,6 +186,23 @@ export class AuthService {
         })
       );
   }
+
+  /**
+   * Mot de passe oublié
+   */
+  forgotPassword(data: { login: string }) {
+  return this.http.post(`${this.apiUrl}/forgot-password`, data)
+    .pipe(catchError(this.handleError));
+}
+
+/**
+   * Initialiser Mot de passe
+   */
+resetPassword(data: { resetCode: string, newPassword: string, confirmPassword: string }) {
+  return this.http.post(`${this.apiUrl}/reset-password`, data)
+    .pipe(catchError(this.handleError));
+}
+
 
   /**
    * Déconnexion
@@ -622,7 +646,10 @@ export class AuthService {
   private handleError = (error: HttpErrorResponse): Observable<never> => {
     console.error('🚨 AUTH SERVICE ERROR:', error);
 
-    let errorMessage = 'Une erreur est survenue';
+     // On renvoie l'objet complet, le composant pourra analyser le status et le message
+    return throwError(() => error);
+
+    /*let errorMessage = 'Une erreur est survenue';
 
     if (error.status === 401) {
       errorMessage = 'Identifiants incorrects';
@@ -633,7 +660,7 @@ export class AuthService {
       errorMessage = error.error.message;
     }
 
-    return throwError(errorMessage);
+    return throwError(errorMessage);*/
   }
 
 

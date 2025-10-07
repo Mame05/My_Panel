@@ -22,6 +22,36 @@ export const routes: Routes = [
       .then(m => m.LoginComponent),
     title: 'Connexion - Afrik Survey Panel'
   },
+  {
+    path: 'register',
+    loadComponent: () => import('./auth/register/register.component')
+      .then(m => m.RegisterComponent),
+    title: 'Inscription - Afrik Survey Panel'
+  },
+
+  // Code otp
+  {
+    path: 'otp',
+    loadComponent: () => import('./auth/otp/otp')
+       .then(m => m.Otp),
+    title: 'Code OTP - Afrik Survey'
+  },
+
+  // Mot de passe oublié
+  {
+    path: 'forgot-password',
+    loadComponent: () => import('./auth/forgot-password/forgot-password')
+      .then(m => m.ForgotPassword ),
+    title: 'Mot de passe oublié - Afrik Survey'
+  },
+
+  // Initialisation mot de passe
+  {
+    path: 'reset-password',
+    loadComponent: () => import('./auth/reset-password/reset-password')
+        .then(m => m.ResetPassword ),
+    title: 'Initialisation mot de passe oublié - Afrik Survey'
+  },
 
   // Routes protégées avec layout
   {

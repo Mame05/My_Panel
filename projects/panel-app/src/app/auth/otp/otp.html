@@ -1,0 +1,50 @@
+<div class="otp-container">
+  <div class="otp-card">
+    <h2 class="otp-title">Vérifiez votre compte</h2>
+    <p class="otp-subtitle">
+      Entrez le code à 6 chiffres reçu sur votre email ou téléphone.
+    </p>
+
+    <form (ngSubmit)="onSubmit()" class="otp-form">
+      <div class="otp-inputs">
+        <input
+          type="text"
+          maxlength="1"
+          *ngFor="let n of otpDigits; let i = index"
+          class="otp-box"
+          [(ngModel)]="otp[i]"
+          name="otp{{ i }}"
+          required
+          (input)="onInput($event, i)"
+          (keydown)="onKeyDown($event, i)"
+        />
+      </div>
+
+      <button
+        type="submit"
+        mat-flat-button
+        color="primary"
+        class="otp-button"
+        [disabled]="!isComplete() || isLoading()"
+      >
+        {{ isLoading() ? 'Vérification...' : 'Vérifier' }}
+      </button>
+    </form>
+
+    <div *ngIf="isSubmitted && !isComplete()" class="otp-error">
+      Code OTP invalide.
+    </div>
+
+    <p class="otp-resend">
+      Vous n’avez pas reçu le code ?
+      <a
+        href="#"
+        class="resend-link"
+        (click)="resendCode($event)"
+        [class.disabled]="countdown > 0"
+      >
+        {{ countdown > 0 ? 'Renvoyer dans ' + countdown + 's' : 'Renvoyer' }}
+      </a>
+    </p>
+  </div>
+</div>
