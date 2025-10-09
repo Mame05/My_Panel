@@ -37,6 +37,10 @@ export interface Category {
   name: string;
   icon: string;
   description?: string;
+  color?: string;
+  is_active?: boolean;
+  sort_order?: number;
+  _count?: { surveys: number };
 }
 
 export interface Profession {

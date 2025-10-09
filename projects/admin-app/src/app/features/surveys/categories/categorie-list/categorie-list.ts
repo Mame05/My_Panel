@@ -1,0 +1,203 @@
+import { CommonModule } from '@angular/common';
+import { Component, OnInit, ViewChild } from '@angular/core';
+import { FormsModule, ReactiveFormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatCardModule } from '@angular/material/card';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatRippleModule } from '@angular/material/core';
+import { MatDividerModule } from '@angular/material/divider';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
+import { MatInputModule } from '@angular/material/input';
+import { MatMenuModule } from '@angular/material/menu';
+import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
+import { MatSort, MatSortModule } from '@angular/material/sort';
+import { MatTableDataSource, MatTableModule } from '@angular/material/table';
+import { MatTooltipModule } from '@angular/material/tooltip';
+import { Category, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
+
+@Component({
+  selector: 'app-categorie-list',
+  standalone:true,
+  imports: [CommonModule, ReactiveFormsModule,
+    FormsModule,
+    MatCardModule,
+    MatButtonModule,
+    MatIconModule,
+    MatTableModule,
+    MatSortModule,
+    MatPaginatorModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatMenuModule,
+    MatChipsModule,
+    MatButtonToggleModule,
+    MatTooltipModule,
+    MatDividerModule,
+    MatRippleModule,
+    MatProgressSpinnerModule
+  ],
+  templateUrl: './categorie-list.html',
+  styleUrl: './categorie-list.scss'
+})
+export class CategorieList implements OnInit{
+  categories: Category[] = [];
+  filteredCategories: Category[] = [];
+  dataSource = new MatTableDataSource<Category>([]);
+  
+  isLoading = false;
+  errorMessage = '';
+  
+  searchText = '';
+  viewMode: 'table' | 'grid' = 'grid';
+  
+  displayedColumns = ['icon', 'name', 'description', 'color', 'actions'];
+
+  @ViewChild(MatPaginator) paginator!: MatPaginator;
+  @ViewChild(MatSort) sort!: MatSort;
+
+  constructor(private referenceDataService: ReferenceDataService) {}
+
+  ngOnInit(): void {
+    this.fetchCategories();
+  }
+
+  ngAfterViewInit() {
+    this.dataSource.paginator = this.paginator;
+    this.dataSource.sort = this.sort;
+  }
+
+  // Palette de couleurs prédéfinies
+  private defaultColors = [
+    '#F59E0B', // Orange
+    '#3B82F6', // Bleu
+    '#10B981', // Vert
+    '#EF4444', // Rouge
+    '#8B5CF6', // Violet
+    '#EC4899', // Rose
+    '#06B6D4', // Cyan
+    '#F97316', // Orange foncé
+    '#84CC16', // Lime
+    '#6366F1', // Indigo
+  ];
+
+  fetchCategories(): void {
+    this.isLoading = true;
+    this.referenceDataService.getCategories().subscribe({
+      next: (data) => {
+        // Assigner une couleur par défaut si absente
+        this.categories = data.map((category, index) => ({
+          ...category,
+          color: category.color || this.defaultColors[index % this.defaultColors.length],
+          icon: category.icon || 'category'
+        }));
+        this.applyFilter();
+        this.isLoading = false;
+      },
+      error: (error) => {
+        console.error('Erreur lors du chargement des catégories', error);
+        this.errorMessage = 'Impossible de charger les catégories.';
+        this.isLoading = false;
+      }
+    });
+  }
+
+  applyFilter(): void {
+    let filtered = [...this.categories];
+
+    // Filtre de recherche
+    if (this.searchText) {
+      const search = this.searchText.toLowerCase().trim();
+      filtered = filtered.filter(category =>
+        category.name?.toLowerCase().includes(search) ||
+        category.description?.toLowerCase().includes(search)
+      );
+    }
+
+    this.filteredCategories = filtered;
+    this.dataSource.data = filtered;
+  }
+
+  onSearchChange(): void {
+    this.applyFilter();
+  }
+
+  clearSearch(): void {
+    this.searchText = '';
+    this.applyFilter();
+  }
+
+  resetFilters(): void {
+    this.searchText = '';
+    this.applyFilter();
+  }
+
+  getActiveFiltersCount(): number {
+    let count = 0;
+    if (this.searchText) count++;
+    return count;
+  }
+
+  totalCount(): number {
+    return this.filteredCategories.length;
+  }
+
+  refreshData(): void {
+    this.fetchCategories();
+  }
+
+  // Obtenir une couleur de contraste pour le texte
+  getContrastColor(hexColor: string | undefined): string {
+    if (!hexColor) return '#000000';
+    
+    // Enlever le # si présent
+    const hex = hexColor.replace('#', '');
+    
+    // Convertir en RGB
+    const r = parseInt(hex.substring(0, 2), 16);
+    const g = parseInt(hex.substring(2, 4), 16);
+    const b = parseInt(hex.substring(4, 6), 16);
+    
+    // Calculer la luminance
+    const luminance = (0.299 * r + 0.587 * g + 0.114 * b) / 255;
+    
+    // Retourner blanc pour les couleurs sombres, noir pour les claires
+    return luminance > 0.5 ? '#000000' : '#FFFFFF';
+  }
+
+  // Actions CRUD
+  addCategory(): void {
+    console.log('Ajouter une nouvelle catégorie');
+    // TODO: Ouvrir un dialog pour ajouter une catégorie
+  }
+
+  viewCategory(category: Category): void {
+    console.log('Voir la catégorie:', category);
+    // TODO: Ouvrir un dialog pour voir les détails
+  }
+
+  editCategory(category: Category): void {
+    console.log('Modifier la catégorie:', category);
+    // TODO: Ouvrir un dialog pour modifier la catégorie
+  }
+
+  deleteCategory(category: Category): void {
+    console.log('Supprimer la catégorie:', category);
+    // TODO: Confirmer et supprimer la catégorie
+    if (confirm(`Êtes-vous sûr de vouloir supprimer la catégorie "${category.name}" ?`)) {
+      // Appel API pour supprimer
+      this.isLoading = true;
+      // this.referenceDataService.deleteCategory(category.id).subscribe({
+      //   next: () => {
+      //     this.fetchCategories();
+      //   },
+      //   error: (error) => {
+      //     console.error('Erreur lors de la suppression', error);
+      //     this.isLoading = false;
+      //   }
+      // });
+    }
+  }
+}

@@ -357,6 +357,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       expanded: false, // ✅ Fermé par défaut
       subItems: [
         { label: 'Dashboard', icon: 'dashboard', route: '/surveys/dashboard' },
+        { label: 'Catégorie des sondages', icon: 'list', route: '/surveys/categories' },
         { label: 'Tous les sondages', icon: 'list', route: '/surveys' },
         { label: 'Créer sondage', icon: 'add_circle', route: '/surveys/new' },
         { label: 'Analytics', icon: 'analytics', route: '/surveys/analytics' },
