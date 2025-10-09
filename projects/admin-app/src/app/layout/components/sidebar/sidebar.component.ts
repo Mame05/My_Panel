@@ -339,6 +339,17 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Import/Export', icon: 'sync_alt', route: '/users/import-export' }
       ]
     },
+    // Reference data 
+    {
+      label: 'Configuration',
+      icon: 'people',
+      expanded: false,
+      subItems: [
+        { label: 'Dashboard', icon: 'dashboard', route: '/reference-data' },
+        { label: 'Liste des pays', icon: 'list', route: '/reference-data/countrie' },
+        
+      ]
+    },
     {
       label: 'Sondages',
       icon: 'poll',

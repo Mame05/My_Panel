@@ -1,7 +1,7 @@
 // projects/shared-services/src/lib/reference-data/reference-data.service.ts
 
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of, shareReplay } from 'rxjs';
 import { environment } from '@env/admin';
 
@@ -9,8 +9,10 @@ export interface Country {
   id: number;
   code: string;
   name: string;
+  short_name: string;
+  is_active: boolean;
   flag?: string;
-  user_count?: number;
+  user_count: number;
 }
 
 export interface Region {
@@ -70,8 +72,14 @@ export class ReferenceDataService {
   // PAYS
   // ================================================================
 
-  getCountries(): Observable<Country[]> {
-    if (!this.countries$) {
+  getCountries(active?: boolean): Observable<Country[]> {
+    if (!this.countries$ || active !== undefined) {
+      // Préparer les paramètres
+      let params = new HttpParams();
+      if (active !== undefined) {
+        params = params.set('active', active.toString());
+      }
+
       this.countries$ = this.http.get<Country[]>(`${this.apiUrl}/countries`)
         .pipe(shareReplay(1));
     }

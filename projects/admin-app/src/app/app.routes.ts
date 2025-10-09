@@ -70,6 +70,27 @@ export const routes: Routes = [
   },
 
   // ==========================================
+  // MODULE CONFIGURATION
+  // ==========================================
+  {
+    path: 'reference-data',
+    loadChildren: () =>
+      import('./features/reference-data/reference-data.routes').then(m => m.ReferenceData_ROUTES),
+    canActivate: [RouteDebugGuard, AuthGuard, AdminGuard, PermissionGuard],
+    data: {
+      breadcrumb: 'Configuation',
+      //description: 'Gestion des 6,102 utilisateurs',
+      requiredPermissions: [
+        {
+          resource: 'reference-data',
+          actions: ['read'],
+          operator: 'OR'
+        }
+      ]
+    }
+  },
+
+  // ==========================================
   // MODULE SURVEYS - PERMISSIONS FLEXIBLES
   // ==========================================
   {
