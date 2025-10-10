@@ -1,0 +1,126 @@
+.profession-details {
+  background-color: var(--bg-white);
+  color: var(--text-primary);
+  font-family: 'Inter', sans-serif;
+  padding: 24px 32px;
+  border-radius: var(--radius-xl);
+  box-shadow: 0 12px 24px rgba(0,0,0,0.15);
+  max-width: 500px;
+  margin: 0 auto;
+  position: relative;
+  overflow: hidden;
+
+  // Header avec gradient
+  h2 {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-weight: 700;
+    font-size: 1.85rem;
+    background: linear-gradient(90deg, var(--primary-500), var(--primary-600));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin-bottom: 24px;
+    mat-icon {
+      font-size: 2rem;
+      background: var(--primary-100);
+      border-radius: 50%;
+      padding: 8px;
+      color: var(--primary-600);
+      box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+    }
+  }
+
+  p {
+    font-size: 1rem;
+    line-height: 1.7;
+    margin: 12px 0;
+    strong {
+      color: var(--text-secondary);
+      width: 120px;
+      display: inline-block;
+    }
+  }
+
+  // Badge statut animé
+  span.active, span.inactive {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: var(--radius-lg);
+    font-weight: 600;
+    color: #fff;
+    font-size: 0.95rem;
+    transition: all 0.3s ease;
+
+    &.active {
+      background: linear-gradient(135deg, var(--success), #06b6d4);
+      box-shadow: 0 4px 12px rgba(16,185,129,0.3);
+    }
+
+    &.inactive {
+      background: linear-gradient(135deg, var(--error), #f87171);
+      box-shadow: 0 4px 12px rgba(239,68,68,0.3);
+    }
+  }
+
+  mat-dialog-actions.dialog-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 16px;
+    margin-top: 32px;
+
+    button {
+      font-weight: 500;
+      border-radius: var(--radius-md);
+      padding: 10px 20px;
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+      box-shadow: var(--shadow-sm);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+
+      mat-icon {
+        font-size: 1.1rem;
+      }
+
+      &:hover {
+        transform: translateY(-2px);
+        box-shadow: var(--shadow-md);
+      }
+    }
+
+    button[color="primary"] {
+      background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
+      color: var(--text-white);
+
+      &:hover {
+        background: linear-gradient(135deg, var(--primary-600), var(--primary-700));
+      }
+    }
+
+    button[mat-dialog-close] {
+      background: var(--bg-gray-100);
+      color: var(--text-primary);
+
+      &:hover {
+        background: var(--bg-gray-200);
+      }
+    }
+  }
+
+  // Responsive
+  @media (max-width: 600px) {
+    padding: 16px 20px;
+    h2 {
+      font-size: 1.5rem;
+      mat-icon { font-size: 1.5rem; padding: 6px; }
+    }
+    p { font-size: 0.95rem; strong { width: 100px; } }
+    mat-dialog-actions.dialog-actions {
+      flex-direction: column-reverse;
+      gap: 10px;
+      button { width: 100%; justify-content: center; }
+    }
+  }
+}

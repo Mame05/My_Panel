@@ -8,6 +8,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatRippleModule } from '@angular/material/core';
+import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,6 +20,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Profession, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
+import { ProfessionDetailDialog } from '../profession-detail-dialog/profession-detail-dialog';
 
 
 @Component({
@@ -80,7 +82,7 @@ export class ProfessionList implements OnInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(private referenceDataService: ReferenceDataService) {}
+  constructor(private referenceDataService: ReferenceDataService, private dialog: MatDialog) {}
 
   ngOnInit(): void {
     this.loadProfessions();
@@ -209,7 +211,10 @@ export class ProfessionList implements OnInit {
 
   viewProfession(profession: Profession): void {
     console.log('Voir les détails de la profession', profession);
-    // TODO: Ouvrir un dialog de détails ou naviguer vers une page détaillée
+ this.dialog.open(ProfessionDetailDialog, {
+    width: '400px',
+    data: profession
+  });
   }
 
   editProfession(profession: Profession): void {

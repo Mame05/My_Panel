@@ -1,0 +1,27 @@
+<div class="profession-details">
+      <h2>
+        <mat-icon>work</mat-icon> {{ profession.name }}
+      </h2>
+      <p><strong>ID:</strong> {{ profession.id }}</p>
+      <p><strong>Clé:</strong> {{ profession.key }}</p>
+      <p><strong>Catégorie:</strong> {{ profession.category || 'N/A' }}</p>
+      <p>
+        <strong>Status:</strong>
+        <span [class.active]="profession.is_active" [class.inactive]="!profession.is_active">
+          {{ profession.is_active ? 'Actif' : 'Inactif' }}
+        </span>
+      </p>
+      <p><strong>Nombre d’utilisateurs:</strong> {{ profession.user_count || 0 }}</p>
+
+      <!-- Actions -->
+      <mat-dialog-actions class="dialog-actions">
+        <button mat-button mat-dialog-close>
+          <mat-icon>close</mat-icon>
+          Fermer
+        </button>
+        <button mat-raised-button color="primary" (click)="onEdit()">
+          <mat-icon>edit</mat-icon>
+          Modifier
+        </button>
+      </mat-dialog-actions>
+    </div>
