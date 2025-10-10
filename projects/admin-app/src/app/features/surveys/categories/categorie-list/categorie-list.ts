@@ -17,6 +17,8 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { Category, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
+import { CategorieDetailDialog } from '../categorie-detail-dialog/categorie-detail-dialog';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 
 @Component({
   selector: 'app-categorie-list',
@@ -37,10 +39,11 @@ import { Category, ReferenceDataService } from 'shared-services/lib/reference-da
     MatTooltipModule,
     MatDividerModule,
     MatRippleModule,
-    MatProgressSpinnerModule
+    MatProgressSpinnerModule,
+    MatDialogModule
   ],
   templateUrl: './categorie-list.html',
-  styleUrl: './categorie-list.scss'
+  styleUrls: ['./categorie-list.scss']
 })
 export class CategorieList implements OnInit{
   categories: Category[] = [];
@@ -54,11 +57,12 @@ export class CategorieList implements OnInit{
   viewMode: 'table' | 'grid' = 'grid';
   
   displayedColumns = ['icon', 'name', 'description', 'color', 'actions'];
+  
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(private referenceDataService: ReferenceDataService) {}
+  constructor(private referenceDataService: ReferenceDataService, private dialog: MatDialog) {}
 
   ngOnInit(): void {
     this.fetchCategories();
@@ -91,7 +95,10 @@ export class CategorieList implements OnInit{
         this.categories = data.map((category, index) => ({
           ...category,
           color: category.color || this.defaultColors[index % this.defaultColors.length],
-          icon: category.icon || 'category'
+          icon: category.icon || 'category',
+          // Conversion en Date pour le pipe Angular
+          createdAt: (category as any).createdAt ? new Date((category as any).createdAt) : undefined,
+          updatedAt: (category as any).updatedAt ? new Date((category as any).updatedAt) : undefined
         }));
         this.applyFilter();
         this.isLoading = false;
@@ -176,6 +183,20 @@ export class CategorieList implements OnInit{
   viewCategory(category: Category): void {
     console.log('Voir la catégorie:', category);
     // TODO: Ouvrir un dialog pour voir les détails
+    const dialogRef = this.dialog.open(CategorieDetailDialog, {
+    width: '600px',
+    maxWidth: '90vw',
+    data: category,
+    autoFocus: false,
+    panelClass: 'category-detail-dialog-container'
+  });
+
+  dialogRef.afterClosed().subscribe((result: { action: string; category: Category } | undefined)  => {
+    if (result?.action === 'edit') {
+      // Si l'utilisateur clique sur "Modifier" dans le dialog
+      this.editCategory(result.category);
+    }
+  });
   }
 
   editCategory(category: Category): void {

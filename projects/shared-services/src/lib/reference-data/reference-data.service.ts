@@ -41,6 +41,7 @@ export interface Category {
   is_active?: boolean;
   sort_order?: number;
   _count?: { surveys: number };
+  
 }
 
 export interface Profession {

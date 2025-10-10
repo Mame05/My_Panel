@@ -24,6 +24,7 @@ export const SURVEYS_ROUTES: Routes = [
       permissions: ['surveys.read']
     }
   },
+  
 
   {
     path: 'analytics',

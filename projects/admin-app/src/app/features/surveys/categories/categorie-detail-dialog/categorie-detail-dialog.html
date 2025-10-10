@@ -1,0 +1,118 @@
+ <div class="category-detail-dialog">
+      <!-- Header -->
+      <div class="dialog-header">
+        <div class="header-icon" [style.background-color]="data.color">
+          <mat-icon [style.color]="getContrastColor(data.color)">
+            {{ data.icon || 'category' }}
+          </mat-icon>
+        </div>
+        <div class="header-info">
+          <h2 mat-dialog-title>{{ data.name }}</h2>
+          <p class="subtitle">Détails de la catégorie</p>
+        </div>
+        <button mat-icon-button mat-dialog-close class="close-btn">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <mat-divider></mat-divider>
+
+      <!-- Content -->
+      <mat-dialog-content class="dialog-content">
+        <div class="detail-section">
+          <div class="detail-row">
+            <div class="detail-label">
+              <mat-icon>fingerprint</mat-icon>
+              <span>ID</span>
+            </div>
+            <div class="detail-value">{{ data.id || 'N/A' }}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">
+              <mat-icon>key</mat-icon>
+              <span>Clé</span>
+            </div>
+            <div class="detail-value">{{ data.key }}</div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">
+              <mat-icon>description</mat-icon>
+              <span>Description</span>
+            </div>
+            <div class="detail-value">
+              {{ data.description || 'Aucune description disponible' }}
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">
+              <mat-icon>palette</mat-icon>
+              <span>Couleur</span>
+            </div>
+            <div class="detail-value">
+              <div class="color-display">
+                <span class="color-swatch" [style.background-color]="data.color"></span>
+                <span class="color-code">{{ data.color }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-row">
+            <div class="detail-label">
+              <mat-icon>category</mat-icon>
+              <span>Icône</span>
+            </div>
+            <div class="detail-value">
+              <div class="icon-preview">
+                <div class="icon-wrapper" [style.background-color]="data.color">
+                  <mat-icon [style.color]="getContrastColor(data.color)">
+                    {{ data.icon || 'category' }}
+                  </mat-icon>
+                </div>
+                <span class="icon-name">{{ data.icon || 'category' }}</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="detail-row">
+        <div class="detail-label">
+          <mat-icon>check_circle</mat-icon>
+            <span>Actif</span>
+        </div>
+        <div class="detail-value">{{ data.is_active ? 'Oui' : 'Non' }}</div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          <mat-icon>sort</mat-icon>
+            <span>Ordre</span>
+        </div>
+        <div class="detail-value">{{ data.sort_order || 0 }}</div>
+      </div>
+
+      <div class="detail-row">
+        <div class="detail-label">
+          <mat-icon>poll</mat-icon>
+            <span>Nombre de sondages</span>
+        </div>
+        <div class="detail-value">{{ data._count?.surveys || 0 }}</div>
+      </div>
+        </div> 
+      </mat-dialog-content>
+
+      <mat-divider></mat-divider>
+
+      <!-- Actions -->
+      <mat-dialog-actions class="dialog-actions">
+        <button mat-button mat-dialog-close>
+          <mat-icon>close</mat-icon>
+          Fermer
+        </button>
+        <button mat-raised-button color="primary" (click)="onEdit()">
+          <mat-icon>edit</mat-icon>
+          Modifier
+        </button>
+      </mat-dialog-actions>
+    </div>
