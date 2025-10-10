@@ -346,7 +346,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
       expanded: false,
       subItems: [
         { label: 'Dashboard', icon: 'dashboard', route: '/reference-data' },
-        { label: 'Liste des pays', icon: 'list', route: '/reference-data/countrie' },
+        { label: 'Liste des pays', icon: 'list', route: '/reference-data/countries' },
+        { label: 'Liste des professions', icon: 'list', route: '/reference-data/professions' },
+
         
       ]
     },

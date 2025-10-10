@@ -49,6 +49,8 @@ export interface Profession {
   key: string;
   name: string;
   icon?: string;
+  category?: any; // ou tu peux préciser le type si tu veux plus tard
+  is_active: boolean;
   user_count?: number;
 }
 

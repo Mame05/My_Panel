@@ -17,11 +17,23 @@ export const ReferenceData_ROUTES: Routes = [
   /* GESTION COUNTRIES  */
      // Liste countries
   {
-    path: 'countrie',
+    path: 'countries',
     loadComponent: () => import('./countries/countrie-list/countrie-list')
        .then(m => m.CountrieList ),
     data: {
       title: 'Gestion des pays',
+      //permissions: ['users.read']
+    }
+  },
+
+  /* GESTION PROFESSIONS  */
+     // Liste des professions
+  {
+    path: 'professions',
+    loadComponent: () => import('./professions/profession-list/profession-list')
+       .then(m => m.ProfessionList ),
+    data: {
+      title: 'Gestion des professions',
       //permissions: ['users.read']
     }
   },
