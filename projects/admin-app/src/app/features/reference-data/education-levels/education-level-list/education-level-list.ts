@@ -8,6 +8,7 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatOptionModule, MatRippleModule } from '@angular/material/core';
+import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,8 +20,8 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { Router } from '@angular/router';
 import { EducationLevel, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
+import { EducationLevelDetailDialog } from '../education-level-detail-dialog/education-level-detail-dialog';
 
 @Component({
   selector: 'app-education-level-list',
@@ -46,7 +47,8 @@ import { EducationLevel, ReferenceDataService } from 'shared-services/lib/refere
     MatButtonToggleModule,
     MatSortModule,
     MatTooltipModule,
-    MatRippleModule
+    MatRippleModule,
+    MatDialogModule
   ],
   templateUrl: './education-level-list.html',
   styleUrl: './education-level-list.scss'
@@ -89,7 +91,7 @@ export class EducationLevelList implements OnInit  {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  constructor(private referenceDataService: ReferenceDataService, private router:Router) {}
+  constructor(private referenceDataService: ReferenceDataService,  private dialog: MatDialog) {}
 
   ngOnInit(): void {
     this.loadEducationLevels();
@@ -185,13 +187,16 @@ export class EducationLevelList implements OnInit  {
     console.log('Ajouter un niveau d\'éducation');
   }
 
-  viewEducationLevel(level: EducationLevel): void {
+  viewEducationLevel(level: EducationLevel) {
     console.log('Voir niveau', level);
-    // Naviguer vers la page de détails
-    this.router.navigate(['/education-levels', level.id]);
+    this.dialog.open(EducationLevelDetailDialog, {
+    width: '500px',
+    data: level, // ✅ on passe le niveau sélectionné au dialog
+    panelClass: 'education-level-dialog'
+  });
   }
 
-  editEducationLevel(level: EducationLevel): void {
+  editEducationLevel(level: EducationLevel) {
     console.log('Modifier niveau', level);
   }
 

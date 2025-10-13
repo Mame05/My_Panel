@@ -1,0 +1,36 @@
+<h2 mat-dialog-title>
+  <mat-icon>school</mat-icon>
+  Détails du Niveau d'Éducation
+</h2>
+
+<mat-dialog-content class="dialog-content">
+  <div class="detail-row">
+    <strong>ID :</strong> {{ level.id }}
+  </div>
+  <div class="detail-row">
+    <strong>Clé :</strong> <span class="code-chip">{{ level.key }}</span>
+  </div>
+  <div class="detail-row">
+    <strong>Nom :</strong> {{ level.name }}
+  </div>
+  <div class="detail-row">
+    <strong>Ordre :</strong> {{ level.level_order }}
+  </div>
+  <div class="detail-row">
+    <strong>Icône :</strong> {{ level.icon || '—' }}
+  </div>
+  <div class="detail-row">
+    <strong>Statut :</strong>
+    <span class="status-badge" [class.active]="level.is_active" [class.inactive]="!level.is_active">
+      {{ level.is_active ? 'Actif' : 'Inactif' }}
+    </span>
+  </div>
+  <div class="detail-row">
+    <strong>Nombre d'utilisateurs :</strong> {{ level.user_count || 0 }}
+  </div>
+</mat-dialog-content>
+
+<mat-dialog-actions align="end">
+  <button mat-button (click)="close()">Fermer</button>
+</mat-dialog-actions>
+
