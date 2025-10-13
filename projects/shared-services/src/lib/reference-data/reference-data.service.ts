@@ -59,6 +59,17 @@ export interface EducationLevel {
   key: string;
   name: string;
   level_order: number;
+  icon?: string;
+  is_active?: boolean;
+  user_count?: number;
+  
+}
+
+// Interface pour les détails complets
+export interface EducationLevelDetails extends EducationLevel {
+  created_at?: string;
+  updated_at?: string;
+   level?: number; // Cas où l'API retourne "level" au lieu de "level_order"
 }
 
 @Injectable({
@@ -160,6 +171,25 @@ export class ReferenceDataService {
     }
     return this.educationLevels$;
   }
+
+
+// Méthode pour récupérer un niveau par ID
+getEducationLevelById(id: number): Observable<EducationLevelDetails> {
+  return this.http.get<EducationLevelDetails>(`${this.apiUrl}/education-levels/${id}`);
+}
+
+// Optionnel : Méthodes supplémentaires
+updateEducationLevel(id: number, data: Partial<EducationLevel>): Observable<EducationLevel> {
+  return this.http.patch<EducationLevel>(`${this.apiUrl}/education-levels/${id}`, data);
+}
+
+deleteEducationLevel(id: number): Observable<void> {
+  return this.http.delete<void>(`${this.apiUrl}/education-levels/${id}`);
+}
+
+updateEducationLevelStatus(id: number, isActive: boolean): Observable<EducationLevel> {
+  return this.http.patch<EducationLevel>(`${this.apiUrl}/education-levels/${id}`, { is_active: isActive });
+}
 
   // ================================================================
   // CACHE INVALIDATION

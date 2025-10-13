@@ -37,5 +37,28 @@ export const ReferenceData_ROUTES: Routes = [
       //permissions: ['users.read']
     }
   },
+
+  /* GESTION NIVEAUX EDUCATION  */
+     // Liste des niveaux d\'éducation
+  {
+    path: 'education-levels',
+    loadComponent: () => import('./education-levels/education-level-list/education-level-list')
+       .then(m => m.EducationLevelList ),
+    data: {
+      title: 'Gestion des  niveaux d\'éducation',
+      //permissions: ['users.read']
+    }
+  },
+ 
+  // Détails niveaux d\'éducation
+  {
+    path: 'education-levels/:id',
+    loadComponent: () => import('./education-levels/education-level-detail/education-level-detail')
+       .then(m => m.EducationLevelDetail ),
+    data: {
+      title: 'Détails du Niveau d\'Éducation',
+      //permissions: ['users.read']
+    }
+  },
      
 ]
