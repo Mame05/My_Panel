@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { EducationLevelDetail } from './education-level-detail';
+import { CountrieDetailDialog } from './countrie-detail-dialog';
 
-describe('EducationLevelDetail', () => {
-  let component: EducationLevelDetail;
-  let fixture: ComponentFixture<EducationLevelDetail>;
+describe('CountrieDetailDialog', () => {
+  let component: CountrieDetailDialog;
+  let fixture: ComponentFixture<CountrieDetailDialog>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [EducationLevelDetail]
+      imports: [CountrieDetailDialog]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(EducationLevelDetail);
+    fixture = TestBed.createComponent(CountrieDetailDialog);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });

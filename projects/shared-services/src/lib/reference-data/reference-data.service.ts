@@ -13,6 +13,7 @@ export interface Country {
   is_active: boolean;
   flag?: string;
   user_count: number;
+  
 }
 
 export interface Region {
@@ -171,25 +172,6 @@ export class ReferenceDataService {
     }
     return this.educationLevels$;
   }
-
-
-// Méthode pour récupérer un niveau par ID
-getEducationLevelById(id: number): Observable<EducationLevelDetails> {
-  return this.http.get<EducationLevelDetails>(`${this.apiUrl}/education-levels/${id}`);
-}
-
-// Optionnel : Méthodes supplémentaires
-updateEducationLevel(id: number, data: Partial<EducationLevel>): Observable<EducationLevel> {
-  return this.http.patch<EducationLevel>(`${this.apiUrl}/education-levels/${id}`, data);
-}
-
-deleteEducationLevel(id: number): Observable<void> {
-  return this.http.delete<void>(`${this.apiUrl}/education-levels/${id}`);
-}
-
-updateEducationLevelStatus(id: number, isActive: boolean): Observable<EducationLevel> {
-  return this.http.patch<EducationLevel>(`${this.apiUrl}/education-levels/${id}`, { is_active: isActive });
-}
 
   // ================================================================
   // CACHE INVALIDATION

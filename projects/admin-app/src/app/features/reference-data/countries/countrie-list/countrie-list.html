@@ -192,10 +192,10 @@
                                 [indeterminate]="selection.hasValue() && !isAllSelected()">
                   </mat-checkbox>
                 </th>
-                <td mat-cell *matCellDef="let user">
+                <td mat-cell *matCellDef="let country">
                   <mat-checkbox (click)="$event.stopPropagation()"
-                                (change)="$event ? toggleSelection(user) : null"
-                                [checked]="isSelected(user)">
+                                (change)="$event ? toggleSelection(country) : null"
+                                [checked]="isSelected(country)">
                   </mat-checkbox>
                 </td>
               </ng-container>
@@ -353,6 +353,10 @@
                   {{ country.is_active ? 'Actif' : 'Inactif' }}
                 </span>
               </p>
+              
+
+
+              
             </div>
 
             <div class="card-actions">
