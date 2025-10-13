@@ -543,3 +543,148 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* ===============================
+   🌐 RESPONSIVE + MOBILE GRID MODE
+   =============================== */
+
+
+/* TABLETTES */
+@media (max-width: 992px) {
+  .page-header .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1.5rem;
+  }
+
+  .page-header .header-actions {
+    width: 100%;
+    justify-content: space-between;
+    flex-wrap: wrap;
+
+    .action-btn {
+      flex: 1 1 48%;
+      min-width: 140px;
+    }
+  }
+
+  .filters-card .filters-body {
+    padding: 1rem;
+  }
+
+  .filters-card .filters-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.75rem;
+  }
+
+  .table-card .table-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+
+    .toolbar-right {
+      align-self: stretch;
+      justify-content: space-between;
+      width: 100%;
+    }
+  }
+
+  .grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+  }
+}
+
+/* SMARTPHONES */
+@media (max-width: 768px) {
+  /* 👇 Automatique : on masque la table, on affiche la grille */
+  .categories-container {
+    padding: 0.75rem;
+  }
+
+  .page-header .page-title {
+    font-size: 1.5rem !important;
+  }
+
+  .page-header .page-description {
+    font-size: 0.95rem;
+  }
+
+  .page-header .header-actions {
+    flex-direction: column;
+    gap: 0.75rem;
+
+    .action-btn {
+      width: 100%;
+    }
+  }
+
+  .filters-card {
+    .filters-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.75rem;
+    }
+
+    .filters-body {
+      .search-field {
+        width: 100%;
+      }
+    }
+  }
+
+  .table-card {
+    .table-toolbar {
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .table-wrapper {
+      overflow-x: auto;
+    }
+  }
+
+  .grid-view {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+    padding: 0.5rem;
+  }
+
+  .category-card {
+    .card-actions {
+      flex-direction: column;
+      button {
+        width: 100%;
+      }
+    }
+  }
+
+  mat-paginator {
+    flex-direction: column;
+    align-items: center;
+    font-size: 0.85rem;
+  }
+}
+
+/* TRES PETITS ECRANS (≤ 400px) */
+@media (max-width: 400px) {
+  .page-header .page-title {
+    font-size: 1.25rem;
+  }
+
+  .table-card .table-toolbar h3 {
+    font-size: 1rem;
+  }
+
+  .filters-card,
+  .table-card {
+    border-radius: var(--radius-md);
+  }
+
+  .category-card {
+    font-size: 0.9rem;
+  }
+  .result-count mat-icon {
+        display: none;
+      }
+}
