@@ -32,6 +32,14 @@ export class CountrieDetailDialog implements OnInit {
   cities: City[] = [];
   loadingRegions = false;
   loadingCities = false;
+  filteredCities: any[] = [];
+  selectedRegionFilter: number | null = null;
+
+   // 🔥 Ajoute cette ligne
+  selectedRegion: Region | null = null;
+   // 🔥 Ajoute ceci
+  selectedTabIndex: number = 0;
+
 
   regionColumns = ['id', 'code', 'name', 'actions'];
   cityColumns = ['id', 'code', 'name', 'region'];
@@ -100,4 +108,41 @@ export class CountrieDetailDialog implements OnInit {
     };
     return flags[countryName] || '🏳️';
   }
+
+  filterByRegion(regionId: number | null) {
+  this.selectedRegionFilter = regionId;
+
+  if (!regionId) {
+    this.filteredCities = this.cities; // affiche toutes les villes
+  } else {
+    this.filteredCities = this.cities.filter(city => city.region_id === regionId);
+  }
+}
+getCityCountByRegion(regionId: number): number {
+  if (!this.cities || this.cities.length === 0) {
+    return 0;
+  }
+
+  return this.cities.filter(city => city.region_id === regionId).length;
+}
+selectRegion(region: Region): void {
+  this.selectedRegion = region;
+  this.selectedRegionFilter = region.id;
+  this.filteredCities = this.cities.filter(city => city.region_id === region.id);
+}
+ onTabChange(index: number): void {
+    this.selectedTabIndex = index;
+    console.log('Changement d’onglet :', index);
+  }
+  getPercentage(value: number, max: number): number {
+  if (!value || max === 0) {
+    return 0;
+  }
+  const percentage = (value / max) * 100;
+  return Math.min(percentage, 100); // pour ne jamais dépasser 100%
+}
+
+
+
+
 }

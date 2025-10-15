@@ -141,25 +141,29 @@
       </button>
 
       <!-- MENU COLUMNS -->
-      <mat-menu #columnsMenu="matMenu">
-        <button mat-menu-item>
-          <mat-checkbox [(ngModel)]="columns.select">Sélection</mat-checkbox>
-        </button>
-        <button mat-menu-item>
-          <mat-checkbox [(ngModel)]="columns.id">ID</mat-checkbox>
-        </button>
-        <button mat-menu-item>
-          <mat-checkbox [(ngModel)]="columns.name">Nom</mat-checkbox>
-        </button>
-        <button mat-menu-item>
-          <mat-checkbox [(ngModel)]="columns.is_active">Statut</mat-checkbox>
-        </button>
-        <button mat-menu-item>
-          <mat-checkbox [(ngModel)]="columns.user_count">Utilisateurs</mat-checkbox>
-        </button>
-        <button mat-menu-item>
-          <mat-checkbox [(ngModel)]="columns.actions">Actions</mat-checkbox>
-        </button>
+      <mat-menu #columnsMenu="matMenu" class="columns-menu">
+        <div class="column-selector" (click)="$event.stopPropagation()">
+          <h4>Colonnes visibles</h4>
+          <mat-divider></mat-divider>
+          <button mat-menu-item>
+            <mat-checkbox [(ngModel)]="columns.select" (change)="updateDisplayedColumns()">Sélection</mat-checkbox>
+          </button>
+          <button mat-menu-item>
+            <mat-checkbox [(ngModel)]="columns.id" (change)="updateDisplayedColumns()">ID</mat-checkbox>
+          </button>
+          <button mat-menu-item>
+            <mat-checkbox [(ngModel)]="columns.name" (change)="updateDisplayedColumns()">Nom</mat-checkbox>
+          </button>
+          <button mat-menu-item>
+            <mat-checkbox [(ngModel)]="columns.is_active" (change)="updateDisplayedColumns()">Statut</mat-checkbox>
+          </button>
+          <button mat-menu-item>
+            <mat-checkbox [(ngModel)]="columns.user_count" (change)="updateDisplayedColumns()">Utilisateurs</mat-checkbox>
+          </button>
+          <button mat-menu-item>
+            <mat-checkbox [(ngModel)]="columns.actions" (change)="updateDisplayedColumns()">Actions</mat-checkbox>
+          </button>
+        </div>
       </mat-menu>
     </div>
   </div>

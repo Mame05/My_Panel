@@ -310,6 +310,31 @@
   }
 }
 
+// MENU COLUMNS 
+.columns-menu {
+  .column-selector {
+    padding: 1rem;
+    min-width: 200px;
+
+    h4 {
+      margin: 0 0 0.75rem 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    mat-checkbox {
+      display: block;
+      margin: 0.5rem 0;
+
+      ::ng-deep .mat-mdc-checkbox-label {
+        font-size: 0.875rem;
+        color: var(--text-primary);
+      }
+    }
+  }
+}
+
 /* ================================================================
    CONTENT WRAPPER
    ================================================================ */
@@ -494,10 +519,21 @@
       }
 
       .status-badge {
+        display: inline-flex;
         padding: 0.25rem 0.5rem;
         border-radius: 9999px;
         font-size: 0.8125rem;
         font-weight: 600;
+
+         &.status-active {
+          background: rgba(16, 185, 129, 0.1);
+          color: #065f46;
+        }
+
+        &.status-inactive {
+          background: var(--bg-gray-100);
+          color: var(--text-secondary);
+        }
       }
     }
 
@@ -550,4 +586,287 @@
       color: var(--error-color);
     }
   }
+}
+
+/* ================================================================
+   📱 RESPONSIVE DESIGN – TABLET & MOBILE OPTIMIZATION
+   ================================================================ */
+
+/* === TABLET (≤ 1024px) === */
+@media (max-width: 1024px) {
+  .page-header .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    flex-wrap: wrap;
+
+    .action-btn {
+      flex: 1 1 48%;
+      display: flex;
+      justify-content: center;
+    }
+  }
+
+  .filters-card .filters-body {
+    .filter-grid {
+      grid-template-columns: 1fr 1fr;
+    }
+  }
+
+  .table-card .table-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+
+    .toolbar-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+  }
+
+  .grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(250px, 1fr));
+  }
+}
+
+/* === MOBILE (≤ 768px) === */
+@media (max-width: 768px) {
+  .professions-container {
+    padding: 1rem;
+  }
+
+  /* HEADER */
+  .page-header .header-content {
+    padding: 1.5rem 1rem;
+    text-align: center;
+    align-items: center;
+  }
+
+  .header-left {
+    flex-direction: column;
+    text-align: center;
+  }
+
+  .header-icon-container {
+    width: 56px;
+    height: 56px;
+
+    .header-icon {
+      font-size: 28px;
+    }
+  }
+
+  .header-actions {
+    flex-direction: column;
+    width: 100%;
+
+    .action-btn {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  /* FILTRES */
+  .filters-card {
+    .filters-body {
+      padding: 1rem;
+
+      .filter-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .search-field {
+        margin-bottom: 0.75rem;
+      }
+    }
+  }
+
+  /* TABLE */
+  .table-wrapper {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .modern-table th,
+  .modern-table td {
+    white-space: nowrap;
+    font-size: 0.8125rem;
+    padding: 0.75rem 0.5rem !important;
+  }
+
+  /* GRID VIEW */
+  .grid-view {
+    padding: 1rem;
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+
+  .grid-view .country-card {
+    border-radius: var(--radius-lg);
+    box-shadow: var(--shadow-md);
+  }
+
+  .country-card .card-header h3 {
+    font-size: 1rem;
+  }
+
+  .card-body p {
+    font-size: 0.875rem;
+  }
+
+  .card-actions {
+    flex-direction: column;
+    align-items: stretch;
+
+    button {
+      width: 100%;
+      justify-content: center;
+    }
+  }
+
+  /* PAGINATION */
+  mat-paginator {
+    font-size: 0.8125rem;
+    padding: 0.5rem;
+  }
+}
+
+/* === VERY SMALL (≤ 480px) === */
+@media (max-width: 480px) {
+  .page-title {
+    font-size: 1.5rem !important;
+  }
+
+  .page-description {
+    font-size: 0.9rem;
+  }
+
+  .filters-card h3 {
+    font-size: 1rem;
+  }
+
+/* =============================== */
+/* 📱 MAT-CHIP RESPONSIVE (≤480px) */
+/* =============================== */
+@media (max-width: 480px) {
+  .toolbar-left {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+
+  .table-title {
+    font-size: 1rem;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  .result-count {
+    max-width: 100%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.3rem;
+    padding: 0.25rem 0.6rem;
+    font-size: 0.8rem;
+    font-weight: 500;
+    border-radius: var(--radius-lg);
+    background-color: var(--primary-50);
+    color: var(--primary-700);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .result-count mat-icon {
+    font-size: 18px;
+    color: var(--primary-600);
+  }
+}
+
+  .toolbar-right {
+    width: 100%;
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: flex-start;
+    align-items: center;
+    gap: 0.5rem;
+    padding-top: 0.5rem;
+  }
+
+  /* Regrouper les éléments sur deux lignes max */
+  .view-toggle {
+    transform: scale(0.9);
+    display: flex;
+    justify-content: center;
+  }
+
+  /* Boutons icônes (Colonnes / Refresh) */
+  .toolbar-right button.mat-icon-button {
+    width: 38px;
+    height: 38px;
+    flex: 0 0 auto;
+    border-radius: 8px;
+    background: var(--surface-container-lowest, #f9f9f9);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+    transition: background 0.2s ease, transform 0.2s ease;
+
+    mat-icon {
+      font-size: 20px;
+    }
+
+    &:active {
+      transform: scale(0.92);
+      background: var(--surface-container, #eaeaea);
+    }
+  }
+
+  /* Regrouper tout en centre si espace réduit */
+  .toolbar-right {
+    justify-content: space-between;
+  }
+   /* Si la place est trop réduite : centrer tous les boutons */
+  @media (max-width: 360px) {
+    .toolbar-right {
+      justify-content: center;
+      gap: 0.4rem;
+    }
+
+    .view-toggle {
+      order: 1;
+      width: 100%;
+      justify-content: center;
+    }
+
+    .toolbar-right button.mat-icon-button {
+      order: 2;
+    }
+  }
+
+  /* Menu colonnes plus compact */
+  .columns-menu {
+    max-width: 200px !important;
+  }
+
+  .column-selector h4 {
+    font-size: 0.85rem;
+    text-align: center;
+  }
+
+  .column-selector button.mat-menu-item {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .column-selector mat-checkbox {
+    transform: scale(0.9);
+  }
+
 }

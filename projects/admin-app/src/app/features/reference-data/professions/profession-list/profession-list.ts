@@ -85,6 +85,7 @@ export class ProfessionList implements OnInit {
   constructor(private referenceDataService: ReferenceDataService, private dialog: MatDialog) {}
 
   ngOnInit(): void {
+    this.updateDisplayedColumns();
     this.loadProfessions();
   }
 
@@ -180,6 +181,11 @@ export class ProfessionList implements OnInit {
   isColumnVisible(column: string): boolean {
     return this.visibleColumns.includes(column);
   }
+  updateDisplayedColumns() {
+  this.displayedColumns = Object.keys(this.columns)
+    .filter((key) => this.columns[key as keyof typeof this.columns]);
+}
+
 
   toggleSelection(profession: Profession): void {
     this.selection.toggle(profession);

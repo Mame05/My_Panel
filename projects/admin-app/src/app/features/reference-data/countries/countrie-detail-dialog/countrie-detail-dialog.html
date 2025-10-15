@@ -1,195 +1,249 @@
-<div class="dialog-container">
-      <!-- Header -->
-      <div class="dialog-header">
-        <div class="header-content">
+<div class="modern-dialog-container">
+  <!-- Hero Header avec gradient -->
+  <div class="hero-header">
+    <div class="header-gradient"></div>
+    <div class="header-content-wrapper">
+      <button mat-icon-button class="close-button" mat-dialog-close>
+        <mat-icon>close</mat-icon>
+      </button>
+      
+      <div class="country-hero">
+        <div class="flag-container">
           <span class="flag-emoji">{{ getCountryFlag(country.name) }}</span>
-          <div>
-            <h2 mat-dialog-title>{{ country.name }}</h2>
-            <p class="country-code">Code: {{ country.code }} • {{ country.short_name }}</p>
+          <div class="flag-glow"></div>
+        </div>
+        
+        <div class="country-info">
+          <h1 class="country-title">{{ country.name }}</h1>
+          <div class="country-meta">
+            <span class="meta-badge">
+              <mat-icon>qr_code_2</mat-icon>
+              {{ country.code }}
+            </span>
+            <span class="meta-divider">•</span>
+            <span class="meta-text">{{ country.short_name }}</span>
           </div>
         </div>
-        <button mat-icon-button mat-dialog-close>
-          <mat-icon>close</mat-icon>
-        </button>
+        
+        <div class="status-indicator">
+          <div class="status-badge" [class.active]="country.is_active" [class.inactive]="!country.is_active">
+            <span class="status-pulse"></span>
+            <span class="status-text">{{ country.is_active ? 'Actif' : 'Inactif' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Section -->
+  <mat-dialog-content class="modern-content">
+    <!-- Stats Cards avec hover effects -->
+    <div class="stats-showcase">
+      <div class="stat-card users-card">
+        <div class="stat-icon-wrapper">
+          <div class="icon-bg users-bg"></div>
+          <mat-icon class="stat-icon">groups</mat-icon>
+        </div>
+        <div class="stat-details">
+          <span class="stat-number">{{ country.user_count || 0 }}</span>
+          <span class="stat-label">Utilisateurs</span>
+          <div class="stat-bar">
+            <div class="stat-fill" [style.width.%]="getPercentage(country.user_count, 1000)"></div>
+          </div>
+        </div>
       </div>
 
-      <!-- Content -->
-      <mat-dialog-content>
-        <!-- Stats Cards -->
-        <div class="stats-grid">
-          <mat-card class="stat-card">
-            <mat-icon class="stat-icon">groups</mat-icon>
-            <div class="stat-info">
-              <span class="stat-value">{{ country.user_count || 0 }}</span>
-              <span class="stat-label">Utilisateurs</span>
-            </div>
-          </mat-card>
-
-          <mat-card class="stat-card">
-            <mat-icon class="stat-icon">map</mat-icon>
-            <div class="stat-info">
-              <span class="stat-value">{{ regions.length }}</span>
-              <span class="stat-label">Régions</span>
-            </div>
-          </mat-card>
-
-          <mat-card class="stat-card">
-            <mat-icon class="stat-icon">location_city</mat-icon>
-            <div class="stat-info">
-              <span class="stat-value">{{ cities.length }}</span>
-              <span class="stat-label">Villes</span>
-            </div>
-          </mat-card>
-
-          <mat-card class="stat-card">
-            <mat-icon class="stat-icon">toggle_on</mat-icon>
-            <div class="stat-info">
-              <span class="stat-value">
-                <mat-chip [class.active-chip]="country.is_active" [class.inactive-chip]="!country.is_active">
-                  {{ country.is_active ? 'Actif' : 'Inactif' }}
-                </mat-chip>
-              </span>
-              <span class="stat-label">Statut</span>
-            </div>
-          </mat-card>
+      <div class="stat-card regions-card">
+        <div class="stat-icon-wrapper">
+          <div class="icon-bg regions-bg"></div>
+          <mat-icon class="stat-icon">map</mat-icon>
         </div>
+        <div class="stat-details">
+          <span class="stat-number">{{ regions.length }}</span>
+          <span class="stat-label">Régions</span>
+          <div class="stat-bar">
+            <div class="stat-fill" [style.width.%]="getPercentage(regions.length, 50)"></div>
+          </div>
+        </div>
+      </div>
 
-        <!-- Tabs -->
-        <mat-tab-group class="details-tabs" animationDuration="300ms">
-          <!-- Régions Tab -->
-          <mat-tab>
-            <ng-template mat-tab-label>
-              <mat-icon class="tab-icon">map</mat-icon>
-              Régions ({{ regions.length }})
-            </ng-template>
-            
-            <div class="tab-content">
-              @if (loadingRegions) {
-                <div class="loading-state">
-                  <mat-spinner diameter="40"></mat-spinner>
-                  <p>Chargement des régions...</p>
-                </div>
-              } @else if (regions.length === 0) {
-                <div class="empty-state">
-                  <mat-icon>map_off</mat-icon>
-                  <p>Aucune région trouvée</p>
-                </div>
-              } @else {
-                <div class="table-wrapper">
-                  <table mat-table [dataSource]="regions" class="details-table">
-                    <!-- ID Column -->
-                    <ng-container matColumnDef="id">
-                      <th mat-header-cell *matHeaderCellDef>ID</th>
-                      <td mat-cell *matCellDef="let region">{{ region.id }}</td>
-                    </ng-container>
-
-                    <!-- Code Column -->
-                    <ng-container matColumnDef="code">
-                      <th mat-header-cell *matHeaderCellDef>Code</th>
-                      <td mat-cell *matCellDef="let region">
-                        <span class="code-badge">{{ region.code }}</span>
-                      </td>
-                    </ng-container>
-
-                    <!-- Name Column -->
-                    <ng-container matColumnDef="name">
-                      <th mat-header-cell *matHeaderCellDef>Nom</th>
-                      <td mat-cell *matCellDef="let region">
-                        <div class="name-cell">
-                          <mat-icon>location_on</mat-icon>
-                          <span>{{ region.name }}</span>
-                        </div>
-                      </td>
-                    </ng-container>
-
-                    <!-- Actions Column -->
-                    <ng-container matColumnDef="actions">
-                      <th mat-header-cell *matHeaderCellDef>Actions</th>
-                      <td mat-cell *matCellDef="let region">
-                        <button mat-icon-button (click)="viewRegionCities(region)">
-                          <mat-icon>location_city</mat-icon>
-                        </button>
-                      </td>
-                    </ng-container>
-
-                    <tr mat-header-row *matHeaderRowDef="regionColumns"></tr>
-                    <tr mat-row *matRowDef="let row; columns: regionColumns;"></tr>
-                  </table>
-                </div>
-              }
-            </div>
-          </mat-tab>
-
-          <!-- Villes Tab -->
-          <mat-tab>
-            <ng-template mat-tab-label>
-              <mat-icon class="tab-icon">location_city</mat-icon>
-              Villes ({{ cities.length }})
-            </ng-template>
-            
-            <div class="tab-content">
-              @if (loadingCities) {
-                <div class="loading-state">
-                  <mat-spinner diameter="40"></mat-spinner>
-                  <p>Chargement des villes...</p>
-                </div>
-              } @else if (cities.length === 0) {
-                <div class="empty-state">
-                  <mat-icon>location_off</mat-icon>
-                  <p>Aucune ville trouvée</p>
-                </div>
-              } @else {
-                <div class="table-wrapper">
-                  <table mat-table [dataSource]="cities" class="details-table">
-                    <!-- ID Column -->
-                    <ng-container matColumnDef="id">
-                      <th mat-header-cell *matHeaderCellDef>ID</th>
-                      <td mat-cell *matCellDef="let city">{{ city.id }}</td>
-                    </ng-container>
-
-                    <!-- Code Column -->
-                    <ng-container matColumnDef="code">
-                      <th mat-header-cell *matHeaderCellDef>Code</th>
-                      <td mat-cell *matCellDef="let city">
-                        <span class="code-badge">{{ city.code }}</span>
-                      </td>
-                    </ng-container>
-
-                    <!-- Name Column -->
-                    <ng-container matColumnDef="name">
-                      <th mat-header-cell *matHeaderCellDef>Nom</th>
-                      <td mat-cell *matCellDef="let city">
-                        <div class="name-cell">
-                          <mat-icon>location_city</mat-icon>
-                          <span>{{ city.name }}</span>
-                        </div>
-                      </td>
-                    </ng-container>
-
-                    <!-- Region Column -->
-                    <ng-container matColumnDef="region">
-                      <th mat-header-cell *matHeaderCellDef>Région</th>
-                      <td mat-cell *matCellDef="let city">
-                        <span class="region-badge">{{ getRegionName(city.region_id) }}</span>
-                      </td>
-                    </ng-container>
-
-                    <tr mat-header-row *matHeaderRowDef="cityColumns"></tr>
-                    <tr mat-row *matRowDef="let row; columns: cityColumns;"></tr>
-                  </table>
-                </div>
-              }
-            </div>
-          </mat-tab>
-        </mat-tab-group>
-      </mat-dialog-content>
-
-      <!-- Actions -->
-      <mat-dialog-actions align="end">
-        <button mat-button mat-dialog-close>Fermer</button>
-        <button mat-raised-button color="primary" (click)="editCountry()">
-          <mat-icon>edit</mat-icon>
-          Modifier
-        </button>
-      </mat-dialog-actions>
+      <div class="stat-card cities-card">
+        <div class="stat-icon-wrapper">
+          <div class="icon-bg cities-bg"></div>
+          <mat-icon class="stat-icon">location_city</mat-icon>
+        </div>
+        <div class="stat-details">
+          <span class="stat-number">{{ cities.length }}</span>
+          <span class="stat-label">Villes</span>
+          <div class="stat-bar">
+            <div class="stat-fill" [style.width.%]="getPercentage(cities.length, 200)"></div>
+          </div>
+        </div>
+      </div>
     </div>
+
+    <!-- Tabs modernes -->
+    <div class="tabs-container">
+      <mat-tab-group class="modern-tabs" 
+                     animationDuration="400ms"
+                     [selectedIndex]="selectedTabIndex"
+                     (selectedIndexChange)="onTabChange($event)">
+        
+        <!-- Onglet Régions -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <div class="tab-label">
+              <div class="tab-icon-wrapper">
+                <mat-icon>map</mat-icon>
+              </div>
+              <div class="tab-info">
+                <span class="tab-title">Régions</span>
+                <span class="tab-count">{{ regions.length }}</span>
+              </div>
+            </div>
+          </ng-template>
+          
+          <div class="tab-panel">
+            @if (loadingRegions) {
+              <div class="loading-container">
+                <div class="spinner-wrapper">
+                  <mat-spinner diameter="50" strokeWidth="3"></mat-spinner>
+                </div>
+                <p class="loading-text">Chargement des régions...</p>
+              </div>
+            } @else if (regions.length === 0) {
+              <div class="empty-container">
+                <div class="empty-illustration">
+                  <mat-icon>map_off</mat-icon>
+                </div>
+                <h3 class="empty-title">Aucune région</h3>
+                <p class="empty-description">Ce pays n'a pas encore de régions enregistrées</p>
+              </div>
+            } @else {
+              <!-- Vue Grille pour les régions -->
+              <div class="regions-grid">
+                @for (region of regions; track region.id) {
+                  <div class="region-card" (click)="selectRegion(region)">
+                    <div class="region-header">
+                      <div class="region-icon">
+                        <mat-icon>location_on</mat-icon>
+                      </div>
+                      <span class="region-code">{{ region.code }}</span>
+                    </div>
+                    
+                    <h3 class="region-name">{{ region.name }}</h3>
+                    
+                    <div class="region-footer">
+                      <div class="region-stat">
+                        <mat-icon>location_city</mat-icon>
+                        <span>{{ getCityCountByRegion(region.id) }} villes</span>
+                      </div>
+                      <button mat-icon-button class="region-action" (click)="viewRegionCities(region); $event.stopPropagation()">
+                        <mat-icon>arrow_forward</mat-icon>
+                      </button>
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </mat-tab>
+
+        <!-- Onglet Villes -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <div class="tab-label">
+              <div class="tab-icon-wrapper">
+                <mat-icon>location_city</mat-icon>
+              </div>
+              <div class="tab-info">
+                <span class="tab-title">
+                  {{ selectedRegionFilter ? getRegionName(selectedRegionFilter) : 'Total des villes' }} 
+                  <span class="tab-count">
+                    {{ selectedRegionFilter ? filteredCities.length : cities.length }}
+                  </span>
+                </span>
+              </div>
+            </div>
+          </ng-template>
+          
+          <div class="tab-panel">
+            <!-- Filtres de régions -->
+            @if (cities.length > 0 && regions.length > 0) {
+              <div class="filter-section">
+                <span class="filter-label">Filtrer par région :</span>
+                <div class="filter-chips">
+                  <mat-chip [class.selected]="!selectedRegionFilter" (click)="filterByRegion(null)">
+                    <mat-icon>select_all</mat-icon>
+                    Toutes ({{ cities.length }})
+                  </mat-chip>
+                  @for (region of regions; track region.id) {
+                    <mat-chip [class.selected]="selectedRegionFilter === region.id" (click)="filterByRegion(region.id)">
+                      {{ region.name }} ({{ getCityCountByRegion(region.id) }})
+                    </mat-chip>
+                  }
+                </div>
+              </div>
+            }
+
+            @if (loadingCities) {
+              <div class="loading-container">
+                <div class="spinner-wrapper">
+                  <mat-spinner diameter="50" strokeWidth="3"></mat-spinner>
+                </div>
+                <p class="loading-text">Chargement des villes...</p>
+              </div>
+            } @else if (filteredCities.length === 0) {
+              <div class="empty-container">
+                <div class="empty-illustration">
+                  <mat-icon>location_off</mat-icon>
+                </div>
+                <h3 class="empty-title">Aucune ville</h3>
+                <p class="empty-description">
+                  @if (selectedRegionFilter) {
+                    Cette région n'a pas de villes enregistrées
+                  } @else {
+                    Ce pays n'a pas encore de villes enregistrées
+                  }
+                </p>
+              </div>
+            } @else {
+              <!-- Liste des villes avec design moderne -->
+              <div class="cities-list">
+                @for (city of filteredCities; track city.id) {
+                  <div class="city-item">
+                    <div class="city-main">
+                      <div class="city-icon-wrapper">
+                        <mat-icon>location_city</mat-icon>
+                      </div>
+                      <div class="city-info">
+                        <h4 class="city-name">{{ city.name }}</h4>
+                        <span class="city-code">Code: {{ city.code }}</span>
+                      </div>
+                    </div>
+                    <div class="city-region-tag">
+                      <mat-icon>map</mat-icon>
+                      {{ getRegionName(city.region_id) }}
+                    </div>
+                  </div>
+                }
+              </div>
+            }
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+  </mat-dialog-content>
+
+  <!-- Actions Footer -->
+  <mat-dialog-actions class="modern-actions">
+    <button mat-stroked-button class="action-secondary" mat-dialog-close>
+      <mat-icon>close</mat-icon>
+      Fermer
+    </button>
+    <button mat-raised-button class="action-primary" (click)="editCountry()">
+      <mat-icon>edit</mat-icon>
+      Modifier le pays
+    </button>
+  </mat-dialog-actions>
+</div>

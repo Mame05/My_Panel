@@ -141,34 +141,32 @@
         </button>
 
         <!-- MENU COLUMNS -->
-        <mat-menu #columnsMenu="matMenu">
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.select">Sélection</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.id">ID</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.key">Clé</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.name">Nom</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.level_order">Ordre</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.icon">Icône</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.is_active">Statut</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.user_count">Utilisateurs</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.actions">Actions</mat-checkbox>
-          </button>
+        <mat-menu #columnsMenu="matMenu" class="columns-menu">
+          <div class="column-selector" (click)="$event.stopPropagation()">
+            <h4>Colonnes visibles</h4>
+            <mat-divider></mat-divider>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.select" (change)="updateDisplayedColumns()">Sélection</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.id" (change)="updateDisplayedColumns()">ID</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.key" (change)="updateDisplayedColumns()">Clé</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.name" (change)="updateDisplayedColumns()">Nom</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.is_active" (change)="updateDisplayedColumns()">Statut</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.user_count" (change)="updateDisplayedColumns()">Utilisateurs</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.actions" (change)="updateDisplayedColumns()">Actions</mat-checkbox>
+            </button>
+          </div>
         </mat-menu>
       </div>
     </div>
@@ -186,7 +184,7 @@
       <!-- TABLE VIEW -->
       @if (viewMode === 'table') {
         <div class="table-wrapper">
-          <table mat-table [dataSource]="filteredEducationLevels" class="modern-table" matSort>
+          <table mat-table [dataSource]="dataSource" class="modern-table" matSort>
             
             <!-- Checkbox Column -->
             @if (isColumnVisible('select')) {
@@ -245,45 +243,11 @@
                 </th>
                 <td mat-cell *matCellDef="let level">
                   <div class="level-cell">
-                    @if (level.icon) {
-                      <span class="level-icon">{{ level.icon }}</span>
-                    }
                     <span class="level-name">{{ level.name }}</span>
                   </div>
                 </td>
               </ng-container>
             }
-
-            <!-- Level Order Column -->
-            @if (isColumnVisible('level_order')) {
-              <ng-container matColumnDef="level_order">
-                <th mat-header-cell *matHeaderCellDef mat-sort-header>
-                  <span class="th-content">
-                    <mat-icon>sort</mat-icon>
-                    Ordre
-                  </span>
-                </th>
-                <td mat-cell *matCellDef="let level">
-                  <span class="order-badge">{{ level.level_order }}</span>
-                </td>
-              </ng-container>
-            }
-
-            <!-- Icon Column -->
-            @if (isColumnVisible('icon')) {
-              <ng-container matColumnDef="icon">
-                <th mat-header-cell *matHeaderCellDef>
-                  <span class="th-content">
-                    <mat-icon>emoji_emotions</mat-icon>
-                    Icône
-                  </span>
-                </th>
-                <td mat-cell *matCellDef="let level">
-                  <span class="icon-display">{{ level.icon || '—' }}</span>
-                </td>
-              </ng-container>
-            }
-
             <!-- Status Column -->
             @if (isColumnVisible('is_active')) {
               <ng-container matColumnDef="is_active">
@@ -367,19 +331,14 @@
           @for (level of filteredEducationLevels; track level.id) {
             <div class="level-card" matRipple>
               <div class="card-header">
-                @if (level.icon) {
-                  <span class="card-icon">{{ level.icon }}</span>
-                }
-                @if (!level.icon) {
-                  <mat-icon>school</mat-icon>
-                }
+                <mat-icon>school</mat-icon>
                 <h3>{{ level.name }}</h3>
               </div>
 
               <div class="card-body">
+                <p><strong>ID :</strong> {{ level.id }}</p>
                 <p><strong>Clé :</strong> <span class="code-chip">{{ level.key }}</span></p>
-                <p><strong>Ordre :</strong> {{ level.level_order }}</p>
-                <p><strong>Utilisateurs :</strong> {{ level.user_count || 0 }}</p>
+                <p><strong>Nombre d'utilisateurs :</strong> {{ level.user_count || 0 }}</p>
                 <p>
                   <span class="status-badge"
                         [class.status-active]="level.is_active"

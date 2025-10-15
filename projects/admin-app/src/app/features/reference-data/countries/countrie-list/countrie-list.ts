@@ -42,6 +42,7 @@ export class CountrieList implements OnInit {
   isLoading = false;
   errorMessage = '';
   filteredCountries: Country[] = [];
+  dataSource = new MatTableDataSource<Country>([]);
   displayedColumns: string[] = ['select', 'id', 'code', 'name', 'short_name', 'is_active', 'user_count', 'actions'];
   viewMode: 'table' | 'grid' = 'table'; // 👈 mode par défaut (tableau ou grille)
 
@@ -61,16 +62,19 @@ export class CountrieList implements OnInit {
 
   // ✅ SelectionModel pour la sélection des lignes
   selection = new SelectionModel<Country>(true, []); // true = multi-select
-  dataSource = new MatTableDataSource<Country>([]);
 
   constructor(private referenceDataService: ReferenceDataService, private dialog: MatDialog) {}
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
   ngOnInit(): void {
+    this.updateDisplayedColumns();
     this.loadCountries();
     this.filteredCountries = [...this.countries];
   }
+  ngAfterViewInit() {
+  this.dataSource.paginator = this.paginator;
+}
 
   loadCountries(active?: boolean) {
     this.isLoading = true;
@@ -80,6 +84,7 @@ export class CountrieList implements OnInit {
       next: (data) => {
         this.countries = data;
         this.filteredCountries = [...data];
+        this.dataSource.data = data;
         this.isLoading = false;
       },
       error: (err) => {
@@ -90,8 +95,9 @@ export class CountrieList implements OnInit {
     });
   }
   applyFilter() {
-    this.filteredCountries = this.countries.filter(c => {
-      const matchesText = !this.searchText || 
+    const filtered = this.countries.filter(c => {
+      const matchesText = 
+        !this.searchText || 
          c.name.toLowerCase().includes(this.searchText.toLowerCase()) || 
          c.code.toLowerCase().includes(this.searchText.toLowerCase());
       const matchesStatus = 
@@ -99,6 +105,10 @@ export class CountrieList implements OnInit {
          (this.statusFilter === 'active' ? c.is_active : !c.is_active);
       return matchesText && matchesStatus;
     });
+
+    this.filteredCountries = filtered;
+    this.dataSource.data = filtered;
+
     if (this.paginator) this.paginator.firstPage();
   }
 
@@ -159,6 +169,10 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
   isColumnVisible(column: string): boolean {
     return this.displayedColumns.includes(column);
   }
+  updateDisplayedColumns() {
+  this.displayedColumns = Object.keys(this.columns)
+    .filter((key) => this.columns[key as keyof typeof this.columns]);
+}
    trackByCountryId(index: number, country: any) {
     return country.id;
   }

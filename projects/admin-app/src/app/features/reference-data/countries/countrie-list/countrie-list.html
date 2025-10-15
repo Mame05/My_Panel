@@ -113,7 +113,7 @@
       <div class="toolbar-left">
         <h3 class="table-title">
           <mat-icon>{{ viewMode === 'table' ? 'list' : 'grid_view' }}</mat-icon>
-          Liste des Utilisateurs
+          Liste des Pays
         </h3>
         <mat-chip class="result-count">
           <mat-icon>tag</mat-icon>
@@ -140,31 +140,35 @@
           <mat-icon>refresh</mat-icon>
         </button>
         <!-- MENU COLUMNS -->
-        <mat-menu #columnsMenu="matMenu">
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.select">Sélection</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.id">ID</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.code">Code</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.name">Nom</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.short_name">Nom court</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.is_active">Statut</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.user_count">Utilisateurs</mat-checkbox>
-          </button>
-          <button mat-menu-item>
-            <mat-checkbox [(ngModel)]="columns.actions">Actions</mat-checkbox>
-          </button>
+        <mat-menu #columnsMenu="matMenu" class="columns-menu">
+          <div class="column-selector" (click)="$event.stopPropagation()">
+            <h4>Colonnes visibles</h4>
+            <mat-divider></mat-divider>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.select" (change)="updateDisplayedColumns()">Sélection</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.id" (change)="updateDisplayedColumns()">ID</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.code" (change)="updateDisplayedColumns()">Code</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.name" (change)="updateDisplayedColumns()">Nom</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.short_name" (change)="updateDisplayedColumns()">Nom court</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.is_active" (change)="updateDisplayedColumns()">Statut</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.user_count" (change)="updateDisplayedColumns()">Utilisateurs</mat-checkbox>
+            </button>
+            <button mat-menu-item>
+              <mat-checkbox [(ngModel)]="columns.actions" (change)="updateDisplayedColumns()">Actions</mat-checkbox>
+            </button>
+          </div>
         </mat-menu>
       </div>
     </div>
@@ -182,7 +186,7 @@
       <!-- TABLE VIEW -->
       @if (viewMode === 'table') {
         <div class="table-wrapper">
-          <table mat-table [dataSource]="filteredCountries" class="modern-table" matSort>
+          <table mat-table [dataSource]="dataSource" class="modern-table" matSort>
             <!-- Checkbox Column -->
             @if (isColumnVisible('select')) {
               <ng-container matColumnDef="select">
@@ -383,7 +387,11 @@
   </div>
 
     <!-- PAGINATION -->
-    <mat-paginator [length]="filteredCountries.length" [pageSize]="10" [pageSizeOptions]="[5,10,20]" showFirstLastButtons>
+    <mat-paginator 
+      [length]="filteredCountries.length"
+      [pageSize]="10"
+      [pageSizeOptions]="[5,10,20]"
+      showFirstLastButtons>
     </mat-paginator>
   </mat-card>
 

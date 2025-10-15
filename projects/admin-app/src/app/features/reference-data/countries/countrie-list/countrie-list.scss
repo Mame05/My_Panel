@@ -343,6 +343,31 @@
   }
 }
 
+// MENU COLUMNS 
+.columns-menu {
+  .column-selector {
+    padding: 1rem;
+    min-width: 200px;
+
+    h4 {
+      margin: 0 0 0.75rem 0;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    mat-checkbox {
+      display: block;
+      margin: 0.5rem 0;
+
+      ::ng-deep .mat-mdc-checkbox-label {
+        font-size: 0.875rem;
+        color: var(--text-primary);
+      }
+    }
+  }
+}
+
 // CONTENT WRAPPER
 .content-wrapper {
   position: relative;
@@ -550,4 +575,249 @@
     margin-bottom: 1.5rem;
   }
 }
+
+/* ============================================================= */
+/* RESPONSIVE TABLET & MOBILE */
+/* ============================================================= */
+
+/* Tablette: 768px à 1024px */
+@media (max-width: 1024px) {
+  .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 1rem;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.5rem;
+  }
+
+  .filters-body .filter-grid {
+    grid-template-columns: 1fr 1fr; /* 2 colonnes max sur tablette */
+  }
+
+  .grid-view {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    gap: 1rem;
+  }
+
+  .table-wrapper {
+    overflow-x: auto;
+  }
+}
+
+/* Mobile: max-width 768px */
+@media (max-width: 768px) {
+  .header-content .header-content {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+    padding: 1rem;
+  }
+
+  .header-left {
+   flex-direction: column;
+    align-items: flex-start;
+    gap: 0.5rem;
+  }
+
+  .header-actions {
+    width: 100%;
+    justify-content: flex-start;
+    gap: 0.5rem;
+    flex-wrap: wrap;
+  }
+
+  .filters-card .filters-body {
+    grid-template-columns: 1fr;
+    gap: 0.5rem;
+  }
+
+  .filters-card .filters-body .search-field {
+    width: 100%;
+  }
+
+  .grid-view {
+    grid-template-columns: 1fr;
+    padding: 0.5rem;
+    gap: 0.75rem;
+  }
+
+  .table-card .modern-table th,
+  .table-card .modern-table td {
+    padding: 0.5rem 0.75rem !important;
+    font-size: 0.75rem !important;
+  }
+
+  .table-card .table-toolbar {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.25rem;
+  }
+
+  .table-card mat-paginator {
+    font-size: 0.75rem;
+  }
+
+  .page-title {
+    font-size: 1.5rem !important;
+  }
+
+  .page-description {
+    font-size: 0.875rem !important;
+  }
+
+  .action-btn span {
+    display: none; /* cacher le texte pour économiser de la place */
+  }
+
+  .action-btn mat-icon {
+    margin: 0 !important;
+  }
+  }
+
+
+@media (max-width: 480px) {
+  .filters-card {
+    padding: 1rem !important;
+
+    .filters-header {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0.5rem;
+
+      .filters-title {
+        flex-direction: row; // tu peux garder row pour l'icône + titre
+        gap: 0.25rem;
+        h3 {
+          font-size: 1rem;
+        }
+
+        .filter-count {
+          height: 20px !important;
+          min-width: 20px !important;
+          font-size: 0.75rem !important;
+          padding: 0 4px !important;
+        }
+      }
+
+      .filter-actions {
+        width: 100%;
+        display: flex;
+        justify-content: flex-start;
+        gap: 0.5rem;
+
+        button {
+          min-width: 36px;
+          height: 36px;
+        }
+      }
+    }
+
+    .filters-body {
+      padding: 1rem 0;
+
+      .search-field {
+        width: 100% !important;
+        mat-icon {
+          font-size: 18px;
+        }
+        input {
+          font-size: 0.875rem;
+        }
+      }
+
+      .filter-grid {
+        display: flex;
+        flex-direction: column;
+        gap: 0.75rem;
+
+        mat-form-field {
+          width: 100% !important;
+        }
+      }
+    }
+  }
+  .table-toolbar {
+    display: flex;
+    flex-direction: column; // on empile les sections
+    gap: 8px;               // espace vertical entre sections
+    padding: 8px;
+  }
+
+  .toolbar-left,
+  .toolbar-right {
+    display: flex;
+    flex-wrap: wrap;        // permet aux éléments de passer à la ligne si nécessaire
+    align-items: center;
+    gap: 6px;
+  }
+
+  .toolbar-left {
+    justify-content: space-between;
+    width: 100%;
+
+    .table-title {
+      flex: 1 1 auto;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      mat-icon {
+        font-size: 20px;
+      }
+    }
+
+    .result-count {
+      font-size: 12px;
+      height: 24px;
+      mat-icon {
+        font-size: 16px;
+      }
+    }
+  }
+
+  .toolbar-right {
+    justify-content: flex-start;
+    width: 100%;
+    gap: 6px;
+
+    /* Toggle responsive */
+    .view-toggle {
+      flex: 1 1 48%;       // chaque bouton prend environ la moitié
+      display: flex;
+      min-width: 0;
+
+      mat-button-toggle {
+        flex: 1 1 50%;
+        min-width: 0;
+        height: 36px;
+
+        mat-icon {
+          font-size: 18px;
+        }
+      }
+    }
+
+    /* boutons */
+    button.mat-icon-button {
+      width: 36px;
+      height: 36px;
+      min-width: 0;
+      mat-icon {
+        font-size: 18px;
+      }
+    }
+
+    /* menu colonnes */
+    .columns-menu {
+      max-height: 300px; // éviter qu'il dépasse l'écran
+      overflow-y: auto;
+    }
+  }
+}
+
 

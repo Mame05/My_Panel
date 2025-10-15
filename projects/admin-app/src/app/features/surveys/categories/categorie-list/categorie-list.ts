@@ -11,7 +11,7 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { MatMenuModule } from '@angular/material/menu';
-import { MatPaginator, MatPaginatorModule } from '@angular/material/paginator';
+import { MatPaginator, MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
@@ -49,6 +49,8 @@ export class CategorieList implements OnInit{
   categories: Category[] = [];
   filteredCategories: Category[] = [];
   dataSource = new MatTableDataSource<Category>([]);
+  paginatedCategories: Category[] = []; // Nouveau : pour la vue grille
+
   
   isLoading = false;
   errorMessage = '';
@@ -58,6 +60,9 @@ export class CategorieList implements OnInit{
   
   displayedColumns = ['icon', 'name', 'description', 'color', 'actions'];
   
+  // Paramètres de pagination
+  pageSize = 12;
+  pageIndex = 0;
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
@@ -125,6 +130,28 @@ export class CategorieList implements OnInit{
 
     this.filteredCategories = filtered;
     this.dataSource.data = filtered;
+
+    // Réinitialiser à la première page lors du filtrage
+    this.pageIndex = 0;
+    if (this.paginator) {
+      this.paginator.pageIndex = 0;
+    }
+    
+    // Mettre à jour la pagination pour la vue grille
+    this.updatePaginatedCategories();
+  }
+  // Nouvelle méthode pour mettre à jour les catégories paginées
+  updatePaginatedCategories(): void {
+    const startIndex = this.pageIndex * this.pageSize;
+    const endIndex = startIndex + this.pageSize;
+    this.paginatedCategories = this.filteredCategories.slice(startIndex, endIndex);
+  }
+
+  // Gestionnaire d'événements de pagination
+  onPageChange(event: PageEvent): void {
+    this.pageSize = event.pageSize;
+    this.pageIndex = event.pageIndex;
+    this.updatePaginatedCategories();
   }
 
   onSearchChange(): void {

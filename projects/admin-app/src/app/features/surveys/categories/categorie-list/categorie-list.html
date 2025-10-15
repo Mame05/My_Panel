@@ -113,7 +113,7 @@
       <!-- TABLE VIEW -->
       @if (viewMode === 'table') {
         <div class="table-wrapper">
-          <table mat-table [dataSource]="filteredCategories" class="modern-table" matSort>
+          <table mat-table [dataSource]="dataSource" class="modern-table" matSort>
             
             <!-- Icône Column -->
             <ng-container matColumnDef="icon">
@@ -270,7 +270,8 @@
     <!-- PAGINATION -->
     <mat-paginator [length]="filteredCategories.length" 
                    [pageSize]="12" 
-                   [pageSizeOptions]="[6,12,24]" 
+                   [pageSizeOptions]="[6,12,24]"
+                   (page)="onPageChange($event)" 
                    showFirstLastButtons>
     </mat-paginator>
   </mat-card>

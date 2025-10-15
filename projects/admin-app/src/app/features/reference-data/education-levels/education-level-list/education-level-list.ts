@@ -20,6 +20,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSortModule } from '@angular/material/sort';
 import { MatTableModule } from '@angular/material/table';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import { MatTableDataSource } from '@angular/material/table';
 import { EducationLevel, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
 import { EducationLevelDetailDialog } from '../education-level-detail-dialog/education-level-detail-dialog';
 
@@ -58,13 +59,12 @@ export class EducationLevelList implements OnInit  {
   isLoading = false;
   errorMessage = '';
   filteredEducationLevels: EducationLevel[] = [];
+  dataSource = new MatTableDataSource<EducationLevel>([]);
   displayedColumns: string[] = [
     'select',
     'id',
     'key',
     'name',
-    'level_order',
-    'icon',
     'is_active',
     'user_count',
     'actions'
@@ -79,8 +79,6 @@ export class EducationLevelList implements OnInit  {
     id: true,
     key: true,
     name: true,
-    level_order: true,
-    icon: true,
     is_active: true,
     user_count: true,
     actions: true
@@ -94,8 +92,13 @@ export class EducationLevelList implements OnInit  {
   constructor(private referenceDataService: ReferenceDataService,  private dialog: MatDialog) {}
 
   ngOnInit(): void {
+    this.updateDisplayedColumns();
     this.loadEducationLevels();
   }
+
+  ngAfterViewInit() {
+  this.dataSource.paginator = this.paginator;
+}
 
   loadEducationLevels(active?: boolean) {
     this.isLoading = true;
@@ -105,6 +108,7 @@ export class EducationLevelList implements OnInit  {
       next: (data) => {
         this.educationLevels = data;
         this.filteredEducationLevels = [...data];
+        this.dataSource.data = data;
         this.isLoading = false;
       },
       error: (err) => {
@@ -116,7 +120,7 @@ export class EducationLevelList implements OnInit  {
   }
 
   applyFilter() {
-    this.filteredEducationLevels = this.educationLevels.filter((level) => {
+    const filtered = this.educationLevels.filter((level) => {
       const matchesText =
         !this.searchText ||
         level.name.toLowerCase().includes(this.searchText.toLowerCase()) ||
@@ -128,6 +132,9 @@ export class EducationLevelList implements OnInit  {
 
       return matchesText && matchesStatus;
     });
+
+    this.filteredEducationLevels = filtered;
+    this.dataSource.data = filtered;
 
     if (this.paginator) this.paginator.firstPage();
   }
@@ -181,6 +188,11 @@ export class EducationLevelList implements OnInit  {
   isColumnVisible(column: string): boolean {
     return this.displayedColumns.includes(column);
   }
+  updateDisplayedColumns() {
+  this.displayedColumns = Object.keys(this.columns)
+    .filter((key) => this.columns[key as keyof typeof this.columns]);
+}
+
 
   // Méthodes d'action
   addEducationLevel() {
