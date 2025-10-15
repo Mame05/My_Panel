@@ -342,13 +342,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
     // Reference data 
     {
       label: 'Configuration',
-      icon: 'people',
+      icon: 'extension',
       expanded: false,
       subItems: [
         { label: 'Dashboard', icon: 'dashboard', route: '/reference-data' },
-        { label: 'Liste des pays', icon: 'list', route: '/reference-data/countries' },
-        { label: 'Liste des professions', icon: 'list', route: '/reference-data/professions' },
-        { label: 'Niveaux d\'éducation ', icon: 'list', route: '/reference-data/education-levels' },
+        { label: 'Liste des pays', icon: 'public', route: '/reference-data/countries' },
+        { label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
+        { label: 'Niveaux d\'éducation ', icon: 'school', route: '/reference-data/education-levels' },
 
 
         
