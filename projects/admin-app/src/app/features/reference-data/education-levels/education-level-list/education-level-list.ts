@@ -62,7 +62,6 @@ export class EducationLevelList implements OnInit  {
   dataSource = new MatTableDataSource<EducationLevel>([]);
   displayedColumns: string[] = [
     'select',
-    'id',
     'key',
     'name',
     'is_active',
@@ -76,7 +75,6 @@ export class EducationLevelList implements OnInit  {
 
   columns = {
     select: true,
-    id: true,
     key: true,
     name: true,
     is_active: true,

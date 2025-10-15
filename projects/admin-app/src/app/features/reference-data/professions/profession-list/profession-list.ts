@@ -59,13 +59,12 @@ export class ProfessionList implements OnInit {
   selection = new SelectionModel<Profession>(true, []);
 
   // Colonnes visibles
-  visibleColumns: string[] = ['select', 'id', 'name', 'is_active', 'user_count', 'actions'];
+  visibleColumns: string[] = ['select', 'name', 'is_active', 'user_count', 'actions'];
   displayedColumns: string[] = [...this.visibleColumns];
   
   // Gestion des colonnes via le menu
   columns = {
     select: true,
-    id: true,
     name: true,
     is_active: true,
     user_count: true,

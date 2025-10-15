@@ -21,6 +21,9 @@ export class EducationLevelDetailDialog {
     private dialogRef: MatDialogRef<EducationLevelDetailDialog>
   ) {}
 
+  onEdit(): void {
+    this.dialogRef.close({ action: 'edit', level: this.level });
+  }
   close(): void {
     this.dialogRef.close();
   }

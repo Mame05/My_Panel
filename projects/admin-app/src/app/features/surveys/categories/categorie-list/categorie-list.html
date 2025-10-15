@@ -114,8 +114,27 @@
       @if (viewMode === 'table') {
         <div class="table-wrapper">
           <table mat-table [dataSource]="dataSource" class="modern-table" matSort>
+
+            <!-- Checkbox Column -->
+            @if (isColumnVisible('select')) {
+              <ng-container matColumnDef="select">
+                <th mat-header-cell *matHeaderCellDef>
+                  <mat-checkbox (change)="$event ? masterToggle() : null"
+                                [checked]="selection.hasValue() && isAllSelected()"
+                                [indeterminate]="selection.hasValue() && !isAllSelected()">
+                  </mat-checkbox>
+                </th>
+                <td mat-cell *matCellDef="let category">
+                  <mat-checkbox (click)="$event.stopPropagation()"
+                                (change)="$event ? toggleSelection(category) : null"
+                                [checked]="isSelected(category)">
+                  </mat-checkbox>
+                </td>
+              </ng-container>
+            }
             
             <!-- Icône Column -->
+          @if (isColumnVisible('icon')) {   
             <ng-container matColumnDef="icon">
               <th mat-header-cell *matHeaderCellDef>
                 <span class="th-content">
@@ -133,8 +152,10 @@
                 </div>
               </td>
             </ng-container>
+          }
 
             <!-- Nom Column -->
+          @if (isColumnVisible('name')) { 
             <ng-container matColumnDef="name">
               <th mat-header-cell *matHeaderCellDef mat-sort-header>
                 <span class="th-content">
@@ -146,8 +167,9 @@
                 <span class="category-name">{{ category.name }}</span>
               </td>
             </ng-container>
-
+          }
             <!-- Description Column -->
+          @if (isColumnVisible('description')) {
             <ng-container matColumnDef="description">
               <th mat-header-cell *matHeaderCellDef>
                 <span class="th-content">
@@ -161,8 +183,9 @@
                 </span>
               </td>
             </ng-container>
-
+          }
             <!-- Couleur Column -->
+          @if (isColumnVisible('color')) {
             <ng-container matColumnDef="color">
               <th mat-header-cell *matHeaderCellDef>
                 <span class="th-content">
@@ -177,8 +200,9 @@
                 </div>
               </td>
             </ng-container>
-
+          }
             <!-- ACTIONS Column -->
+          @if (isColumnVisible('actions')) { 
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef>Actions</th>
               <td mat-cell *matCellDef="let category">
@@ -203,7 +227,7 @@
                 </mat-menu>
               </td>
             </ng-container>
-
+          }
             <!-- Lignes -->
             <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
             <tr mat-row *matRowDef="let row; columns: displayedColumns;"
@@ -219,6 +243,11 @@
           @for (category of filteredCategories; track category.id) {
             <div class="category-card" matRipple (click)="viewCategory(category)">
               <div class="card-header">
+                <mat-checkbox class="grid-checkbox"
+                      (click)="$event.stopPropagation()"
+                      (change)="$event ? toggleSelection(category) : null"
+                      [checked]="isSelected(category)">
+                </mat-checkbox>
                 <div class="category-icon-large" [style.background-color]="category.color || '#f3f4f6'">
                   <mat-icon [style.color]="getContrastColor(category.color)">
                     {{ category.icon || 'category' }}

@@ -486,6 +486,8 @@
     border: 1px solid var(--border-light);
     transition: all 0.3s;
     overflow: hidden;
+    cursor: pointer;
+
 
     &:hover {
       transform: translateY(-4px);
@@ -494,6 +496,7 @@
     }
 
     .card-header {
+      position: relative;
       padding: 0.75rem 1rem;
       border-bottom: 1px solid var(--border-light);
       display: flex;
@@ -502,10 +505,32 @@
       font-weight: 600;
       color: var(--text-primary);
 
+
+      mat-checkbox {
+        margin-right: 0.25rem;
+        --mdc-checkbox-size: 20px; // ajuste la taille
+        margin-bottom: 30px;
+      }
+
+      /* Conteneur centré pour l’icône et le nom */
+  .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    flex: 1; /* pour prendre tout l’espace dispo */
+    gap: 0.5rem;
+    transform: translateX(-10px); /* léger décalage visuel vers la gauche */
+    margin-top: 50px;
+  }
+
       h3 {
         margin: 0;
         font-size: 1rem;
       }
+      mat-icon {
+    font-size: 1.3rem;
+    color: var(--primary-600);
+  }
     }
 
     .card-body {

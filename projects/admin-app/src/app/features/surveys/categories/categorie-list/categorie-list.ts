@@ -19,6 +19,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { Category, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
 import { CategorieDetailDialog } from '../categorie-detail-dialog/categorie-detail-dialog';
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { SelectionModel } from '@angular/cdk/collections';
+import { MatCheckboxModule } from '@angular/material/checkbox';
 
 @Component({
   selector: 'app-categorie-list',
@@ -40,7 +42,8 @@ import { MatDialog, MatDialogModule } from '@angular/material/dialog';
     MatDividerModule,
     MatRippleModule,
     MatProgressSpinnerModule,
-    MatDialogModule
+    MatDialogModule,
+    MatCheckboxModule
   ],
   templateUrl: './categorie-list.html',
   styleUrls: ['./categorie-list.scss']
@@ -56,9 +59,21 @@ export class CategorieList implements OnInit{
   errorMessage = '';
   
   searchText = '';
-  viewMode: 'table' | 'grid' = 'grid';
+  viewMode: 'table' | 'grid' = 'table';
   
-  displayedColumns = ['icon', 'name', 'description', 'color', 'actions'];
+  displayedColumns = ['select','icon', 'name', 'description', 'color', 'actions'];
+
+  columns = {
+  select: true,
+  icon: true,
+  name: true,
+  description: true,
+  color: true,
+  actions: true
+};
+
+   // ✅ SelectionModel pour la sélection des lignes
+    selection = new SelectionModel<Category>(true, []); // true = multi-select
   
   // Paramètres de pagination
   pageSize = 12;
@@ -167,6 +182,10 @@ export class CategorieList implements OnInit{
     this.searchText = '';
     this.applyFilter();
   }
+  // Vérifie si une colonne doit être affichée
+  isColumnVisible(column: string): boolean {
+    return this.displayedColumns.includes(column);
+  }
 
   getActiveFiltersCount(): number {
     let count = 0;
@@ -248,4 +267,22 @@ export class CategorieList implements OnInit{
       // });
     }
   }
+  // =======================
+    // ✅ Méthodes pour la sélection
+    // =======================
+    isSelected(row: Category): boolean {
+      return this.selection.isSelected(row);
+    }
+  
+    toggleSelection(row: Category) {
+      this.selection.toggle(row);
+    }
+  
+    masterToggle() {
+      this.isAllSelected() ? this.selection.clear() : this.selection.select(...this.filteredCategories);
+    }
+  
+    isAllSelected(): boolean {
+      return this.selection.selected.length === this.filteredCategories.length;
+    }
 }

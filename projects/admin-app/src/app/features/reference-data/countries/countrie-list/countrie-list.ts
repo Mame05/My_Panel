@@ -43,7 +43,7 @@ export class CountrieList implements OnInit {
   errorMessage = '';
   filteredCountries: Country[] = [];
   dataSource = new MatTableDataSource<Country>([]);
-  displayedColumns: string[] = ['select', 'id', 'code', 'name', 'short_name', 'is_active', 'user_count', 'actions'];
+  displayedColumns: string[] = ['select', 'code', 'name', 'short_name', 'is_active', 'user_count', 'actions'];
   viewMode: 'table' | 'grid' = 'table'; // 👈 mode par défaut (tableau ou grille)
 
   searchText: string = '';
@@ -51,7 +51,6 @@ export class CountrieList implements OnInit {
   filterPresets: any;
   columns = {
   select: true,
-  id: true,
   code: true,
   name: true,
   short_name: true,
@@ -62,6 +61,8 @@ export class CountrieList implements OnInit {
 
   // ✅ SelectionModel pour la sélection des lignes
   selection = new SelectionModel<Country>(true, []); // true = multi-select
+
+
 
   constructor(private referenceDataService: ReferenceDataService, private dialog: MatDialog) {}
 
@@ -242,6 +243,7 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
   totalCount(): number {
     return this.filteredCountries.length;
   }
+  
   
 
 
