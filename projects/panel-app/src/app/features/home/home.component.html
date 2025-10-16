@@ -1,0 +1,465 @@
+<!-- ================================================================
+     HOME PAGE - VERSION ENRICHIE & RESPONSIVE
+     projects/panel-app/src/app/features/home/home.component.html
+     ================================================================ -->
+
+<div class="home-page">
+
+  <!-- Pull-to-Refresh Indicator -->
+  <div
+    class="pull-refresh-indicator"
+    [class.visible]="pullDistance() > 0"
+    [style.transform]="'translateY(' + pullDistanceTransform() + 'px)'">
+    <div class="refresh-spinner" [class.active]="pullDistance() > 80">
+      <mat-icon [class.spinning]="refreshing()">
+        {{ refreshing() ? 'autorenew' : 'arrow_downward' }}
+      </mat-icon>
+    </div>
+    <span class="refresh-text">
+      {{ pullDistance() > 80 ? 'Relâchez pour actualiser' : 'Tirez pour actualiser' }}
+    </span>
+  </div>
+
+  <!-- ============ USER HEADER (Sticky) ============ -->
+  <header class="user-header safe-top" *ngIf="userProfile() && !loading()">
+    <div class="header-content">
+      <!-- User Info Row -->
+      <div class="user-info-row">
+        <div class="user-avatar">
+          <div class="avatar-circle">
+            <span>{{ userProfile()?.user?.firstname?.charAt(0) }}{{ userProfile()?.user?.lastname?.charAt(0) }}</span>
+          </div>
+          <div class="level-badge">{{ currentLevel() }}</div>
+        </div>
+
+        <div class="user-details">
+          <h2 class="user-name">
+            Salut, {{ userProfile()?.user?.firstname }} ! 👋
+          </h2>
+          <div class="user-stats-mini">
+            <span class="stat-chip xp">
+              <mat-icon>stars</mat-icon>
+              {{ formatXp(currentXp()) }} XP
+            </span>
+            <span class="stat-chip points">
+              <mat-icon>account_balance_wallet</mat-icon>
+              {{ formatNumber(points()) }} pts
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Level Progress Bar -->
+      <div class="level-progress-section">
+        <div class="progress-info">
+          <span class="progress-label">Niveau {{ currentLevel() }}</span>
+          <span class="progress-xp">{{ formatXp(currentXp()) }} / {{ formatXp(nextLevelXp()) }}</span>
+        </div>
+        <mat-progress-bar
+          mode="determinate"
+          [value]="levelProgress()"
+          class="level-bar">
+        </mat-progress-bar>
+      </div>
+
+      <!-- Streak Badge -->
+      <div class="streak-badge" *ngIf="streak() > 0">
+        <div class="fire-icon">🔥</div>
+        <span class="streak-text">{{ streak() }} jour{{ streak() > 1 ? 's' : '' }} de suite</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- ============ MAIN CONTENT ============ -->
+  <main class="home-content">
+
+    <!-- Loading State with Skeleton -->
+    <div class="loading-container" *ngIf="loading()">
+      <div class="skeleton-header"></div>
+      <div class="skeleton-stats">
+        <div class="skeleton-stat"></div>
+        <div class="skeleton-stat"></div>
+        <div class="skeleton-stat"></div>
+      </div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+      <div class="skeleton-card"></div>
+    </div>
+
+    <!-- Error State -->
+    <div class="error-state" *ngIf="error() && !loading()">
+      <mat-icon>error_outline</mat-icon>
+      <h3>Oups !</h3>
+      <p>{{ error() }}</p>
+      <button mat-raised-button color="primary" (click)="refresh()">
+        <mat-icon>refresh</mat-icon>
+        Réessayer
+      </button>
+    </div>
+
+    <!-- Content Loaded -->
+    <div class="content-wrapper" *ngIf="!loading() && !error()">
+
+      <!-- ============ STATS OVERVIEW ============ -->
+      <section class="stats-overview-section">
+        <div class="stats-grid">
+          <!-- Sondages Complétés -->
+          <div class="stat-card completed">
+            <div class="stat-icon">
+              <mat-icon>check_circle</mat-icon>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value">{{ totalSurveysCompleted() }}</span>
+              <span class="stat-label">Complétés</span>
+            </div>
+          </div>
+
+          <!-- Points Gagnés -->
+          <div class="stat-card points">
+            <div class="stat-icon">
+              <mat-icon>monetization_on</mat-icon>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value">{{ formatNumber(totalPointsEarned()) }}</span>
+              <span class="stat-label">Points gagnés</span>
+            </div>
+          </div>
+
+          <!-- Badges -->
+          <div class="stat-card badges">
+            <div class="stat-icon">
+              <mat-icon>military_tech</mat-icon>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value">{{ totalBadgesEarned() }}</span>
+              <span class="stat-label">Badges</span>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ QUICK ACTIONS GRID ============ -->
+      <section class="quick-actions-section">
+        <div class="actions-grid">
+          <!-- Continue Surveys -->
+          <button
+            class="action-card continue"
+            [class.disabled]="inProgressSurveys().length === 0"
+            (click)="navigateTo('/surveys')">
+            <div class="card-glow"></div>
+            <div class="action-icon">
+              <mat-icon>assignment</mat-icon>
+            </div>
+            <div class="action-content">
+              <span class="action-label">Continuer</span>
+              <span class="action-value" *ngIf="inProgressSurveys().length > 0">
+                {{ inProgressSurveys().length }} sondage{{ inProgressSurveys().length > 1 ? 's' : '' }}
+              </span>
+              <span class="action-value empty" *ngIf="inProgressSurveys().length === 0">
+                Aucun en cours
+              </span>
+            </div>
+            <mat-icon class="action-arrow">arrow_forward</mat-icon>
+          </button>
+
+          <!-- My Badges -->
+          <button
+            class="action-card badges"
+            (click)="navigateTo('/rewards/badges')">
+            <div class="card-glow"></div>
+            <div class="action-icon">
+              <mat-icon>military_tech</mat-icon>
+            </div>
+            <div class="action-content">
+              <span class="action-label">Mes Badges</span>
+              <span class="action-value" *ngIf="allBadges()">
+                {{ allBadges()?.stats?.totalEarned || 0 }}/{{ allBadges()?.stats?.totalAvailable || 0 }}
+              </span>
+            </div>
+            <mat-icon class="action-arrow">arrow_forward</mat-icon>
+          </button>
+
+          <!-- Rewards Shop -->
+          <button
+            class="action-card rewards"
+            (click)="navigateTo('/rewards/shop')">
+            <div class="card-glow"></div>
+            <div class="action-icon">
+              <mat-icon>redeem</mat-icon>
+            </div>
+            <div class="action-content">
+              <span class="action-label">Boutique</span>
+              <span class="action-value">{{ formatNumber(availablePoints()) }} pts</span>
+            </div>
+            <mat-icon class="action-arrow">arrow_forward</mat-icon>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ FEATURED SURVEY (Hero) ============ -->
+      <section class="featured-section" *ngIf="featuredSurvey()">
+        <div class="section-header">
+          <h3 class="section-title">
+            <mat-icon>star</mat-icon>
+            <span>À la une</span>
+          </h3>
+          <span class="badge-new">⭐ NOUVEAU</span>
+        </div>
+
+        <div class="featured-card">
+          <app-survey-card
+            [survey]="featuredSurvey()!"
+            [mode]="'featured'"
+            [showActions]="true"
+            [showSocialActions]="true"
+            (onStart)="startSurvey($event)"
+            (onContinue)="continueSurvey($event)"
+            (onViewResults)="viewResults($event)">
+          </app-survey-card>
+        </div>
+      </section>
+
+      <!-- ============ RECENT BADGES ============ -->
+      <section class="recent-badges-section" *ngIf="recentBadges().length > 0">
+        <div class="section-header">
+          <h3 class="section-title">
+            <mat-icon>military_tech</mat-icon>
+            <span>Badges récents</span>
+          </h3>
+          <button mat-button (click)="navigateTo('/rewards/badges')">
+            <span>Tout voir</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+
+        <div class="badges-carousel">
+          <div class="badge-item" *ngFor="let userBadge of recentBadges()">
+            <app-badge-card
+              [badge]="userBadge.badge!"
+              [userBadge]="userBadge"
+              [size]="'medium'"
+              [showProgress]="false"
+              (badgeClick)="viewBadge(userBadge.badge_id)">
+            </app-badge-card>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============ LATEST SURVEYS ============ -->
+      <section class="latest-surveys-section" *ngIf="latestSurveys().length > 0">
+        <div class="section-header">
+          <h3 class="section-title">
+            <mat-icon>assignment</mat-icon>
+            <span>Derniers sondages</span>
+          </h3>
+          <button mat-button (click)="navigateTo('/surveys')">
+            <span>Tout voir</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+
+        <div class="surveys-grid">
+          <app-survey-card
+            *ngFor="let survey of latestSurveys()"
+            [survey]="survey"
+            [compact]="true"
+            [showActions]="true"
+            [showSocialActions]="false"
+            (onStart)="startSurvey($event)"
+            (onContinue)="continueSurvey($event)"
+            (onViewResults)="viewResults($event)">
+          </app-survey-card>
+        </div>
+      </section>
+
+      <!-- ============ TRENDING ANALYSES ============ -->
+      <section class="trending-analyses-section" *ngIf="trendingAnalyses().length > 0">
+        <div class="section-header">
+          <h3 class="section-title">
+            <mat-icon>local_fire_department</mat-icon>
+            <span>Analyses tendances</span>
+          </h3>
+          <button mat-button (click)="navigateTo('/analysis')">
+            <span>Tout voir</span>
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+
+        <div class="analyses-list">
+          <app-analysis-card
+            *ngFor="let analysis of trendingAnalyses()"
+            [analysis]="analysis"
+            [mode]="'list'"
+            [compact]="true"
+            [showActions]="true"
+            [showSocialActions]="true"
+            (onRead)="readAnalysis($event)">
+          </app-analysis-card>
+        </div>
+      </section>
+
+      <!-- ============ FEED PRINCIPAL ============ -->
+      <section class="feed-section">
+        <div class="section-header">
+          <h3 class="section-title">
+            <mat-icon>dynamic_feed</mat-icon>
+            <span>Fil d'actualité</span>
+          </h3>
+          <button
+            mat-icon-button
+            (click)="refresh()"
+            [class.spinning]="refreshing()"
+            [disabled]="refreshing()">
+            <mat-icon>refresh</mat-icon>
+          </button>
+        </div>
+
+        <div class="feed-list">
+          <!-- Feed Items -->
+          @for (item of feedItems(); track item.id) {
+
+            <!-- New Survey -->
+            @if (item.type === 'new_survey') {
+              <div class="feed-item" [attr.data-type]="item.type">
+                <div class="feed-item-header">
+                  <span class="feed-badge new">📊 Nouveau Sondage</span>
+                  <span class="feed-time">{{ formatTime(item.timestamp) }}</span>
+                </div>
+                <app-survey-card
+                  [survey]="item.data"
+                  [mode]="'list'"
+                  [compact]="true"
+                  [showActions]="true"
+                  [showSocialActions]="true"
+                  (onStart)="startSurvey($event)"
+                  (onContinue)="continueSurvey($event)"
+                  (onViewResults)="viewResults($event)">
+                </app-survey-card>
+              </div>
+            }
+
+            <!-- Trending Analysis -->
+            @if (item.type === 'trending_analysis') {
+              <div class="feed-item" [attr.data-type]="item.type">
+                <div class="feed-item-header">
+                  <span class="feed-badge trending">🔥 Analyse Tendance</span>
+                  <span class="feed-time">{{ formatTime(item.timestamp) }}</span>
+                </div>
+                <app-analysis-card
+                  [analysis]="item.data"
+                  [mode]="'list'"
+                  [compact]="true"
+                  [showActions]="true"
+                  [showSocialActions]="true"
+                  (onRead)="readAnalysis($event)">
+                </app-analysis-card>
+              </div>
+            }
+
+            <!-- New Analysis -->
+            @if (item.type === 'new_analysis') {
+              <div class="feed-item" [attr.data-type]="item.type">
+                <div class="feed-item-header">
+                  <span class="feed-badge analysis">🤖 Nouvelle Analyse IA</span>
+                  <span class="feed-time">{{ formatTime(item.timestamp) }}</span>
+                </div>
+                <app-analysis-card
+                  [analysis]="item.data"
+                  [mode]="'list'"
+                  [compact]="true"
+                  [showActions]="true"
+                  [showSocialActions]="true"
+                  (onRead)="readAnalysis($event)">
+                </app-analysis-card>
+              </div>
+            }
+
+            <!-- Popular Survey -->
+            @if (item.type === 'popular_survey') {
+              <div class="feed-item" [attr.data-type]="item.type">
+                <div class="feed-item-header">
+                  <span class="feed-badge popular">💎 Sondage Populaire</span>
+                  <span class="feed-time">{{ formatTime(item.timestamp) }}</span>
+                </div>
+                <app-survey-card
+                  [survey]="item.data"
+                  [mode]="'list'"
+                  [compact]="true"
+                  [showActions]="true"
+                  [showSocialActions]="true"
+                  (onStart)="startSurvey($event)"
+                  (onContinue)="continueSurvey($event)"
+                  (onViewResults)="viewResults($event)">
+                </app-survey-card>
+              </div>
+            }
+
+            <!-- In Progress Reminder -->
+            @if (item.type === 'in_progress_reminder') {
+              <div class="feed-item reminder" [attr.data-type]="item.type">
+                <div class="reminder-card">
+                  <div class="reminder-icon">
+                    <mat-icon>schedule</mat-icon>
+                  </div>
+                  <div class="reminder-content">
+                    <h4 class="reminder-title">Sondages en cours</h4>
+                    <p class="reminder-text">
+                      Vous avez {{ item.data.surveys.length }} sondage{{ item.data.surveys.length > 1 ? 's' : '' }} à terminer
+                    </p>
+                  </div>
+                  <button mat-button color="primary" (click)="navigateTo('/surveys')">
+                    <span>Continuer</span>
+                    <mat-icon>arrow_forward</mat-icon>
+                  </button>
+                </div>
+              </div>
+            }
+
+            <!-- Recent Badges -->
+            @if (item.type === 'recent_badges') {
+              <div class="feed-item badges-showcase" [attr.data-type]="item.type">
+                <div class="feed-item-header">
+                  <span class="feed-badge badges">🏆 Badges Récents</span>
+                  <span class="feed-time">{{ formatTime(item.timestamp) }}</span>
+                </div>
+                <div class="badges-showcase-grid">
+                  <div class="badge-mini" *ngFor="let badge of item.data.badges">
+                    <div class="badge-icon" [style.background]="getRarityColor(badge.badge.rarity)">
+                      <mat-icon>{{ badge.badge.icon || 'military_tech' }}</mat-icon>
+                    </div>
+                    <span class="badge-name">{{ badge.badge.name }}</span>
+                  </div>
+                </div>
+              </div>
+            }
+
+          }
+
+          <!-- Loading More Indicator -->
+          <div class="feed-loading-more" *ngIf="loadingMore()">
+            <mat-spinner diameter="32"></mat-spinner>
+            <span>Chargement...</span>
+          </div>
+
+          <!-- Empty Feed State -->
+          <div class="feed-empty" *ngIf="feedItems().length === 0 && !loadingMore()">
+            <mat-icon>inbox</mat-icon>
+            <h4>Rien de nouveau pour le moment</h4>
+            <p>Revenez plus tard pour découvrir de nouveaux contenus !</p>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- ============ FLOATING ACTION BUTTON ============ -->
+  <button
+    mat-fab
+    class="fab-scroll-top"
+    [class.visible]="showScrollTop()"
+    (click)="scrollToTop()">
+    <mat-icon>arrow_upward</mat-icon>
+  </button>
+
+</div>

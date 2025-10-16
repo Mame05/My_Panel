@@ -1,0 +1,144 @@
+<!-- ================================================================ -->
+<!-- BADGES GRID COMPONENT - HTML (Mobile-First) -->
+<!-- projects/shared-ui/src/lib/components/badges/badges-grid/badges-grid.component.html -->
+<!-- ================================================================ -->
+
+<div class="badges-grid-container">
+
+  <!-- Header: Stats + Filters -->
+  <div class="grid-header" *ngIf="hasBadges() && !loading">
+
+    <!-- Stats Bar -->
+    <div class="stats-bar">
+      <div class="stat-item total">
+        <span class="stat-value">{{ stats().total }}</span>
+        <span class="stat-label">Total</span>
+      </div>
+
+      <div class="stat-item unlocked">
+        <span class="stat-value">{{ stats().unlocked }}</span>
+        <span class="stat-label">Débloqués</span>
+      </div>
+
+      <div class="stat-item progress">
+        <span class="stat-value">{{ stats().completionRate }}%</span>
+        <span class="stat-label">Complété</span>
+      </div>
+    </div>
+
+    <!-- Filters (Chips) -->
+    <div class="filters-section" *ngIf="showFilters">
+      <div class="filters-chips">
+        @for (filter of filters; track filter.value) {
+          <button
+            class="filter-chip"
+            [class.active]="currentFilter() === filter.value"
+            (click)="setFilter(filter.value)">
+            <mat-icon>{{ filter.icon }}</mat-icon>
+            <span>{{ filter.label }}</span>
+
+            <!-- Count badge -->
+            @if (filter.value === 'unlocked') {
+              <span class="count-badge">{{ stats().unlocked }}</span>
+            }
+            @else if (filter.value === 'in-progress') {
+              <span class="count-badge">{{ stats().inProgress }}</span>
+            }
+            @else if (filter.value === 'locked') {
+              <span class="count-badge">{{ stats().locked }}</span>
+            }
+          </button>
+        }
+      </div>
+
+      <!-- Sort Selector -->
+      <div class="sort-section" *ngIf="showSort">
+        <button
+          mat-button
+          class="sort-button"
+          [matMenuTriggerFor]="sortMenu">
+          <mat-icon>sort</mat-icon>
+          <span>Trier</span>
+        </button>
+
+        <mat-menu #sortMenu="matMenu">
+          @for (option of sortOptions; track option.value) {
+            <button
+              mat-menu-item
+              [class.active]="currentSort() === option.value"
+              (click)="setSort(option.value)">
+              <mat-icon>{{ option.icon }}</mat-icon>
+              <span>{{ option.label }}</span>
+            </button>
+          }
+        </mat-menu>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading State (Skeletons) -->
+  <div class="badges-grid loading" *ngIf="loading">
+    @for (skeleton of getSkeletons(); track skeleton) {
+      <div class="badge-skeleton">
+        <div class="skeleton-icon"></div>
+        <div class="skeleton-name"></div>
+        <div class="skeleton-info"></div>
+      </div>
+    }
+  </div>
+
+  <!-- Badges Grid -->
+  <div
+    [class]="gridClasses()"
+    *ngIf="!loading && hasResults()">
+    @for (badgeData of sortedBadges(); track trackByBadge($index, badgeData)) {
+      <app-badge-card
+        [badge]="badgeData.badge"
+        [userBadge]="badgeData.userBadge"
+        [progress]="badgeData.progress"
+        [size]="cardSize"
+        [clickable]="true"
+        (badgeClick)="onBadgeClick(badgeData)"
+        (shareClick)="onBadgeShare(badgeData)">
+      </app-badge-card>
+    }
+  </div>
+
+  <!-- Empty State -->
+  <div class="empty-state" *ngIf="showEmptyState()">
+    <div class="empty-icon">
+      <mat-icon>{{ emptyStateIcon }}</mat-icon>
+    </div>
+
+    <h3 class="empty-title">{{ emptyStateTitle }}</h3>
+    <p class="empty-message">{{ emptyStateMessage }}</p>
+
+    <!-- Custom empty state message selon filtre -->
+    @if (currentFilter() === 'unlocked' && stats().unlocked === 0) {
+      <p class="empty-hint">
+        Complétez des sondages pour débloquer vos premiers badges ! 🎯
+      </p>
+    }
+    @else if (currentFilter() === 'in-progress' && stats().inProgress === 0) {
+      <p class="empty-hint">
+        Aucun badge en cours de déblocage pour le moment.
+      </p>
+    }
+    @else if (currentFilter() === 'locked') {
+      <p class="empty-hint">
+        Tous les badges disponibles sont déjà débloqués ! 🎉
+      </p>
+    }
+
+    <!-- Action button -->
+    <button
+      mat-raised-button
+      color="primary"
+      class="empty-action"
+      *ngIf="currentFilter() !== 'all'"
+      (click)="setFilter('all')">
+      Voir tous les badges
+    </button>
+  </div>
+
+</div>

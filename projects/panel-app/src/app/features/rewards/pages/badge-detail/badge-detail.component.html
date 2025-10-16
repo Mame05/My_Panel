@@ -1,0 +1,171 @@
+<!-- ================================================================ -->
+<!-- BADGE DETAIL DIALOG - HTML (Mobile-First) -->
+<!-- projects/shared-ui/src/lib/components/badges/badge-detail-dialog/badge-detail-dialog.component.html -->
+<!-- ================================================================ -->
+
+<div class="badge-detail-dialog" [attr.data-rarity]="rarity()">
+
+  <!-- Close Button -->
+  <button
+    mat-icon-button
+    class="close-button"
+    (click)="close()">
+    <mat-icon>close</mat-icon>
+  </button>
+
+  <!-- Dialog Content -->
+  <div class="dialog-content">
+
+    <!-- Badge Preview (Large) -->
+    <div class="badge-preview-section">
+      <div class="badge-glow" [style.--rarity-color]="rarityColor()"></div>
+
+      <div class="badge-icon-large">
+        <mat-icon [style.color]="badge().color || rarityColor()">
+          {{ badge().icon || 'military_tech' }}
+        </mat-icon>
+
+        <!-- Checkmark si débloqué -->
+        <div class="badge-checkmark" *ngIf="isUnlocked()">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+
+        <!-- Lock si verrouillé -->
+        <div class="badge-lock" *ngIf="isLocked()">
+          <mat-icon>lock</mat-icon>
+        </div>
+      </div>
+
+      <!-- Rarity Badge -->
+      <div class="rarity-badge" [style.background-color]="rarityColor()">
+        <span class="rarity-icon">{{ rarityIcon() }}</span>
+        <span class="rarity-label">{{ rarityLabel() }}</span>
+      </div>
+    </div>
+
+    <!-- Badge Info -->
+    <div class="badge-info-section">
+      <!-- Name -->
+      <h2 class="badge-name">{{ badge().name }}</h2>
+
+      <!-- Description -->
+      <p class="badge-description" *ngIf="badge().description">
+        {{ badge().description }}
+      </p>
+
+      <!-- Earned Date (si débloqué) -->
+      <div class="badge-earned-date" *ngIf="isUnlocked() && earnedDate()">
+        <mat-icon>event</mat-icon>
+        <span>Débloqué le {{ earnedDate() }}</span>
+      </div>
+
+      <!-- XP Info -->
+      <div class="xp-info-card">
+        <div class="xp-stat">
+          <mat-icon>stars</mat-icon>
+          <div class="xp-content">
+            <span class="xp-label">Récompense XP</span>
+            <span class="xp-value">{{ formatXp(badge().xp_required) }}</span>
+          </div>
+        </div>
+
+        <div class="xp-divider"></div>
+
+        <div class="xp-stat" *ngIf="!isUnlocked()">
+          <mat-icon>trending_up</mat-icon>
+          <div class="xp-content">
+            <span class="xp-label">XP restant</span>
+            <span class="xp-value">{{ formatXp(xpRemaining()) }}</span>
+          </div>
+        </div>
+
+        <div class="xp-stat" *ngIf="isUnlocked()">
+          <mat-icon>workspace_premium</mat-icon>
+          <div class="xp-content">
+            <span class="xp-label">Statut</span>
+            <span class="xp-value success">Débloqué</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progress Bar (si pas débloqué) -->
+      <div class="progress-section" *ngIf="!isUnlocked()">
+        <div class="progress-header">
+          <span class="progress-label">Progression</span>
+          <span class="progress-percentage">{{ formatPercentage(progress()) }}</span>
+        </div>
+
+        <app-badge-progress-bar
+          [current]="progress()"
+          [target]="100"
+          [showIcon]="false"
+          [showNumbers]="false"
+          size="large"
+          [animated]="true">
+        </app-badge-progress-bar>
+
+        <div class="progress-message" *ngIf="isInProgress()">
+          <mat-icon>emoji_events</mat-icon>
+          <span>Vous y êtes presque ! Continuez comme ça !</span>
+        </div>
+
+        <div class="progress-message locked" *ngIf="isLocked()">
+          <mat-icon>lock</mat-icon>
+          <span>Commencez à gagner de l'XP pour débloquer ce badge</span>
+        </div>
+      </div>
+
+      <!-- Unlock Tips -->
+      <div class="tips-section">
+        <h3 class="tips-title">
+          <mat-icon>lightbulb</mat-icon>
+          <span>{{ isUnlocked() ? 'Félicitations !' : 'Comment débloquer ?' }}</span>
+        </h3>
+
+        <div class="tips-list">
+          <div
+            class="tip-item"
+            *ngFor="let tip of unlockTips()"
+            [attr.data-color]="tip.color">
+            <div class="tip-icon">
+              <mat-icon>{{ tip.icon }}</mat-icon>
+            </div>
+            <p class="tip-text">{{ tip.text }}</p>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Dialog Actions -->
+  <div class="dialog-actions">
+    <button
+      mat-button
+      class="action-button secondary"
+      (click)="close()">
+      <mat-icon>close</mat-icon>
+      <span>Fermer</span>
+    </button>
+
+    <button
+      mat-button
+      class="action-button primary"
+      *ngIf="isUnlocked()"
+      (click)="share()">
+      <mat-icon>share</mat-icon>
+      <span>Partager</span>
+    </button>
+
+    <button
+      mat-button
+      class="action-button primary"
+      *ngIf="!isUnlocked()"
+      (click)="viewAllBadges()">
+      <mat-icon>visibility</mat-icon>
+      <span>Voir tous les badges</span>
+    </button>
+  </div>
+
+</div>

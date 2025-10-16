@@ -146,4 +146,44 @@ export const routes: Routes = [
   },
 
 
+  // Dans votre app.routes.ts, ajoutez :
+
+  {
+    path: 'survey-analysis',
+    loadChildren: () =>
+      import('./features/survey-analysis/survey-analysis.routes').then(m => m.SURVEY_ANALYSIS_ROUTES),
+    canActivate: [RouteDebugGuard, AuthGuard, AdminGuard, PermissionGuard],
+    data: {
+      breadcrumb: 'Analyses IA',
+      description: 'Analyses de sondages générées par ChatGPT',
+      requiredPermissions: [
+        {
+          resource: 'survey_analysis',
+          actions: ['read'],
+          operator: 'OR'
+        }
+      ]
+    }
+  },
+
+
+  {
+    path: 'rewards',
+    loadChildren: () =>
+      import('./features/rewards/rewards.routes').then(m => m.REWARDS_ROUTES),
+    canActivate: [RouteDebugGuard, AuthGuard, AdminGuard, PermissionGuard],
+    data: {
+      breadcrumb: 'Récompenses',
+      description: 'Gestion des badges, XP et système de récompenses',
+      requiredPermissions: [
+        {
+          resource: 'rewards',
+          actions: ['read'],
+          operator: 'OR'
+        }
+      ]
+    }
+  },
+
+
 ];

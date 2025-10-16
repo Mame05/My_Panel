@@ -1,0 +1,308 @@
+<!-- ================================================================
+XP CONFIG COMPONENT - HTML
+projects/admin-app/src/app/features/rewards/components/xp-config/xp-config.component.html
+================================================================ -->
+
+<div class="xp-config-container">
+  <!-- Loading -->
+  <div class="loading-overlay" *ngIf="loading()">
+    <mat-spinner diameter="60"></mat-spinner>
+    <p>Chargement de la configuration...</p>
+  </div>
+
+  <ng-container *ngIf="!loading()">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="header-icon">
+            <mat-icon>settings</mat-icon>
+          </div>
+          <div class="header-text">
+            <h1>Configuration XP</h1>
+            <p>Gérez les valeurs XP attribuées pour chaque action</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <!-- Stats rapides -->
+          <div class="quick-stats">
+            <div class="stat-item">
+              <mat-icon>settings</mat-icon>
+              <div class="stat-content">
+                <span class="stat-value">{{ stats().totalConfigs }}</span>
+                <span class="stat-label">Configs</span>
+              </div>
+            </div>
+            <div class="stat-item">
+              <mat-icon>star</mat-icon>
+              <div class="stat-content">
+                <span class="stat-value">~{{ stats().dailyEstimate }}</span>
+                <span class="stat-label">XP/jour</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <button
+            mat-stroked-button
+            (click)="resetAll()"
+            [disabled]="saving()">
+            <mat-icon>restore</mat-icon>
+            Réinitialiser
+          </button>
+
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="saveAll()"
+            [disabled]="!hasChanges() || saving()">
+            <mat-icon>{{ saving() ? 'hourglass_empty' : 'save' }}</mat-icon>
+            {{ saving() ? 'Enregistrement...' : 'Enregistrer' }}
+          </button>
+
+          <button
+            mat-icon-button
+            (click)="exportConfig()"
+            matTooltip="Exporter la configuration">
+            <mat-icon>download</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <!-- Indicateur de modifications -->
+      <div class="changes-indicator" *ngIf="hasChanges()">
+        <mat-icon>warning</mat-icon>
+        <span>Vous avez des modifications non enregistrées</span>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="config-content">
+      <mat-tab-group class="config-tabs" animationDuration="300ms">
+
+        <!-- Tab 1: Configuration -->
+        <mat-tab label="Configuration">
+          <ng-template matTabLabel>
+            <mat-icon>tune</mat-icon>
+            <span>Configuration</span>
+          </ng-template>
+
+          <div class="tab-content">
+            <div class="categories-grid">
+              <mat-card *ngFor="let category of xpCategories()" class="category-card">
+                <!-- Header -->
+                <div class="category-header" [style.background]="category.gradient">
+                  <div class="category-icon-wrapper">
+                    <mat-icon class="category-icon">{{ category.icon }}</mat-icon>
+                  </div>
+                  <div class="category-title">
+                    <h3>{{ category.name }}</h3>
+                    <p>{{ category.configs.length }} configurations</p>
+                  </div>
+                  <button
+                    mat-icon-button
+                    (click)="resetCategory(category.id)"
+                    matTooltip="Réinitialiser cette catégorie">
+                    <mat-icon>restore</mat-icon>
+                  </button>
+                </div>
+
+                <!-- Configs -->
+                <div class="configs-list">
+                  <div class="config-item" *ngFor="let config of category.configs">
+                    <div class="config-info">
+                      <div class="config-icon">
+                        <mat-icon>{{ config.icon }}</mat-icon>
+                      </div>
+                      <div class="config-details">
+                        <span class="config-label">{{ config.label }}</span>
+                        <span class="config-description">{{ config.description }}</span>
+                      </div>
+                    </div>
+
+                    <div class="config-input">
+                      <mat-slider
+                        [min]="config.min"
+                        [max]="config.max"
+                        [step]="config.step"
+                        [discrete]="true"
+                        [showTickMarks]="true"
+                        class="xp-slider">
+                        <input
+                          matSliderThumb
+                          [(ngModel)]="config.value"
+                          (ngModelChange)="onValueChange()">
+                      </mat-slider>
+
+                      <input
+                        type="number"
+                        class="value-input"
+                        [(ngModel)]="config.value"
+                        [min]="config.min"
+                        [max]="config.max"
+                        [step]="config.step"
+                        (ngModelChange)="onValueChange()">
+
+                      <span class="value-display">{{ formatValue(config.value, config.step) }}</span>
+                    </div>
+                  </div>
+                </div>
+              </mat-card>
+            </div>
+          </div>
+        </mat-tab>
+
+        <!-- Tab 2: Aperçu -->
+        <mat-tab label="Aperçu">
+          <ng-template matTabLabel>
+            <mat-icon>visibility</mat-icon>
+            <span>Aperçu</span>
+          </ng-template>
+
+          <div class="tab-content">
+            <div class="preview-content">
+              <!-- Simulations -->
+              <mat-card class="preview-card">
+                <div class="preview-header">
+                  <mat-icon>science</mat-icon>
+                  <h3>Simulations de scénarios</h3>
+                </div>
+
+                <div class="simulations-list">
+                  <!-- Sondage complété -->
+                  <div class="simulation-item">
+                    <div class="simulation-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)">
+                      <mat-icon>poll</mat-icon>
+                    </div>
+                    <div class="simulation-content">
+                      <h4>Sondage complété</h4>
+                      <p>Utilisateur termine un sondage avec qualité maximale</p>
+                      <div class="simulation-result">
+                        <mat-icon>star</mat-icon>
+                        <span class="result-value">
+                          {{ xpCategories()[0].configs[0].value }} XP
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Connexion quotidienne -->
+                  <div class="simulation-item">
+                    <div class="simulation-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%)">
+                      <mat-icon>login</mat-icon>
+                    </div>
+                    <div class="simulation-content">
+                      <h4>Connexion quotidienne</h4>
+                      <p>Utilisateur se connecte tous les jours (streak 7 jours)</p>
+                      <div class="simulation-result">
+                        <mat-icon>star</mat-icon>
+                        <span class="result-value">
+                  {{ getDailyLoginXp() }} + {{ getStreakBonusXp() }} XP
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Commentaire -->
+                  <div class="simulation-item">
+                    <div class="simulation-icon" style="background: linear-gradient(135deg, #ec4899 0%, #db2777 100%)">
+                      <mat-icon>comment</mat-icon>
+                    </div>
+                    <div class="simulation-content">
+                      <h4>Commentaire posté</h4>
+                      <p>Utilisateur poste un commentaire constructif</p>
+                      <div class="simulation-result">
+                        <mat-icon>star</mat-icon>
+                        <span class="result-value">
+                  {{ getCommentXp() }} XP
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Parrainage -->
+                  <div class="simulation-item">
+                    <div class="simulation-icon" style="background: linear-gradient(135deg, #f97316 0%, #ea580c 100%)">
+                      <mat-icon>group_add</mat-icon>
+                    </div>
+                    <div class="simulation-content">
+                      <h4>Parrainage réussi</h4>
+                      <p>Utilisateur parraine un nouveau panéliste</p>
+                      <div class="simulation-result">
+                        <mat-icon>star</mat-icon>
+                        <span class="result-value">
+                 {{ getReferralXp() }} XP
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- Journée complète -->
+                  <div class="simulation-item featured">
+                    <div class="simulation-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)">
+                      <mat-icon>auto_awesome</mat-icon>
+                    </div>
+                    <div class="simulation-content">
+                      <h4>Journée complète active</h4>
+                      <p>3 sondages + connexion + 2 commentaires + 5 likes</p>
+                      <div class="simulation-result featured-result">
+                        <mat-icon>workspace_premium</mat-icon>
+                        <span class="result-value">
+                          ~{{ getDailyTotalXp() }} XP
+                        </span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+              </mat-card>
+
+              <!-- Conseils -->
+              <mat-card class="tips-card">
+                <div class="tips-header">
+                  <mat-icon>lightbulb</mat-icon>
+                  <h3>Conseils de configuration</h3>
+                </div>
+
+                <div class="tips-list">
+                  <div class="tip-item">
+                    <mat-icon class="tip-icon">trending_up</mat-icon>
+                    <div class="tip-content">
+                      <h4>Progression équilibrée</h4>
+                      <p>Assurez-vous que les valeurs XP permettent une progression régulière sans être trop rapide</p>
+                    </div>
+                  </div>
+
+                  <div class="tip-item">
+                    <mat-icon class="tip-icon">balance</mat-icon>
+                    <div class="tip-content">
+                      <h4>Récompenser l'effort</h4>
+                      <p>Les actions plus complexes (sondages) devraient donner plus d'XP que les actions simples (likes)</p>
+                    </div>
+                  </div>
+
+                  <div class="tip-item">
+                    <mat-icon class="tip-icon">timeline</mat-icon>
+                    <div class="tip-content">
+                      <h4>Bonus streak</h4>
+                      <p>Encouragez la régularité avec des bonus pour les connexions quotidiennes consécutives</p>
+                    </div>
+                  </div>
+
+                  <div class="tip-item">
+                    <mat-icon class="tip-icon">sync</mat-icon>
+                    <div class="tip-content">
+                      <h4>Testez et ajustez</h4>
+                      <p>Surveillez les statistiques et ajustez régulièrement les valeurs selon l'engagement</p>
+                    </div>
+                  </div>
+                </div>
+              </mat-card>
+            </div>
+          </div>
+        </mat-tab>
+
+      </mat-tab-group>
+    </div>
+  </ng-container>
+</div>

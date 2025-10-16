@@ -1,0 +1,284 @@
+<!-- ================================================================ -->
+<!-- MY BADGES PAGE - HTML (Mobile-First) -->
+<!-- projects/panel-app/src/app/features/rewards/pages/my-badges/my-badges.component.html -->
+<!-- ================================================================ -->
+
+<div class="my-badges-page">
+
+  <!-- Header avec Safe Area iOS -->
+  <header class="page-header safe-top">
+    <div class="header-top">
+      <button
+        mat-icon-button
+        class="back-button"
+        (click)="goToDashboard()">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <h1 class="page-title">Mes Badges</h1>
+
+      <button
+        mat-icon-button
+        class="refresh-button"
+        [class.spinning]="refreshing()"
+        (click)="refresh()">
+        <mat-icon>refresh</mat-icon>
+      </button>
+    </div>
+
+    <!-- User Stats Card -->
+    <div class="user-stats-card" *ngIf="userProfile() && !loading()">
+      <div class="stats-row">
+        <div class="stat-item primary">
+          <mat-icon>military_tech</mat-icon>
+          <div class="stat-content">
+            <span class="stat-value">{{ stats().unlocked }}</span>
+            <span class="stat-label">Débloqués</span>
+          </div>
+        </div>
+
+        <div class="stat-item secondary">
+          <mat-icon>stars</mat-icon>
+          <div class="stat-content">
+            <span class="stat-value">{{ formatXp(userProfile()?.user?.xp) }}</span>
+            <span class="stat-label">Total XP</span>
+          </div>
+        </div>
+
+        <div class="stat-item accent">
+          <mat-icon>trending_up</mat-icon>
+          <div class="stat-content">
+            <span class="stat-value">{{ stats().completionRate }}%</span>
+            <span class="stat-label">Complétion</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Progression Level -->
+      <div class="level-progress" *ngIf="userProfile()?.user">
+        <div class="level-info">
+          <span class="level-label">Niveau {{ userProfile()?.user?.level || 1 }}</span>
+          <span class="xp-info">
+            {{ formatXp(userProfile()?.user?.xp) }} /
+            {{ formatXp(userProfile()?.user?.next_level_xp) }} XP
+          </span>
+        </div>
+
+        <div class="progress-bar">
+          <div
+            class="progress-fill"
+            [style.width.%]="calculateLevelProgress()">
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Content -->
+  <div class="page-content">
+
+    <!-- Loading State -->
+    <div class="loading-container" *ngIf="loading()">
+      <div class="loading-spinner">
+        <mat-icon class="spin">autorenew</mat-icon>
+        <p>Chargement de vos badges...</p>
+      </div>
+    </div>
+
+    <!-- Content Loaded -->
+    <div class="content-wrapper" *ngIf="!loading()">
+
+      <!-- Next Badge to Unlock (Highlight) -->
+      <section class="highlight-section" *ngIf="nextBadgeToUnlock() as nextBadge">
+        <div class="section-header">
+          <h2 class="section-title">
+            <mat-icon>flag</mat-icon>
+            <span>Prochain objectif</span>
+          </h2>
+        </div>
+
+        <div class="next-badge-card">
+          <div class="badge-preview">
+            <app-badge-card
+              [badge]="nextBadge.badge"
+              [progress]="nextBadge.progress"
+              size="large"
+              [clickable]="false">
+            </app-badge-card>
+          </div>
+
+          <div class="badge-details">
+            <h3 class="badge-name">{{ nextBadge.badge.name }}</h3>
+            <p class="badge-description">{{ nextBadge.badge.description }}</p>
+
+            <app-badge-progress-bar
+              [current]="nextBadge.progress || 0"
+              [target]="100"
+              label="Progression"
+              size="medium"
+              [animated]="true">
+            </app-badge-progress-bar>
+          </div>
+        </div>
+      </section>
+
+      <!-- Recently Unlocked -->
+      <section class="recent-section" *ngIf="recentlyUnlocked().length > 0">
+        <div class="section-header">
+          <h2 class="section-title">
+            <mat-icon>new_releases</mat-icon>
+            <span>Récemment débloqués</span>
+          </h2>
+        </div>
+
+        <div class="recent-badges-list">
+          @for (badgeData of recentlyUnlocked(); track badgeData.badge.id) {
+            <app-badge-card
+              [badge]="badgeData.badge"
+              [userBadge]="badgeData.userBadge"
+              size="small"
+              [compact]="true"
+              (badgeClick)="onBadgeClick($event)"
+              (shareClick)="shareBadge($event)">
+            </app-badge-card>
+          }
+        </div>
+      </section>
+
+      <!-- Tabs Navigation -->
+      <div class="tabs-container">
+        <div class="tabs-wrapper">
+          <button
+            class="tab-button"
+            [class.active]="currentTab() === 'all'"
+            (click)="changeTab('all')">
+            <span>Tous</span>
+            <span class="tab-count">{{ stats().total }}</span>
+          </button>
+
+          <button
+            class="tab-button"
+            [class.active]="currentTab() === 'unlocked'"
+            (click)="changeTab('unlocked')">
+            <span>Débloqués</span>
+            <span class="tab-count">{{ stats().unlocked }}</span>
+          </button>
+
+          <button
+            class="tab-button"
+            [class.active]="currentTab() === 'progress'"
+            (click)="changeTab('progress')">
+            <span>En cours</span>
+            <span class="tab-count">{{ stats().inProgress }}</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Tab Content: All Badges -->
+      <section class="tab-content" *ngIf="currentTab() === 'all'">
+        <app-badges-grid
+          [badges]="allBadges()"
+          [loading]="false"
+          [showFilters]="true"
+          [showSort]="true"
+          [cardSize]="'medium'"
+          [columns]="'auto'"
+          (badgeClick)="onBadgeClick($event)"
+          (badgeShare)="shareBadge($event)">
+        </app-badges-grid>
+      </section>
+
+      <!-- Tab Content: Unlocked Badges -->
+      <section class="tab-content" *ngIf="currentTab() === 'unlocked'">
+        <div class="rarity-breakdown" *ngIf="stats().unlocked > 0">
+          <div class="breakdown-item common">
+            <span class="rarity-icon">⭐</span>
+            <span class="rarity-count">{{ stats().rarityBreakdown.common }}</span>
+            <span class="rarity-label">Commun</span>
+          </div>
+
+          <div class="breakdown-item rare">
+            <span class="rarity-icon">💎</span>
+            <span class="rarity-count">{{ stats().rarityBreakdown.rare }}</span>
+            <span class="rarity-label">Rare</span>
+          </div>
+
+          <div class="breakdown-item epic">
+            <span class="rarity-icon">👑</span>
+            <span class="rarity-count">{{ stats().rarityBreakdown.epic }}</span>
+            <span class="rarity-label">Épique</span>
+          </div>
+
+          <div class="breakdown-item legendary">
+            <span class="rarity-icon">🏆</span>
+            <span class="rarity-count">{{ stats().rarityBreakdown.legendary }}</span>
+            <span class="rarity-label">Légendaire</span>
+          </div>
+        </div>
+
+        <app-badges-grid
+          [badges]="unlockedBadges()"
+          [loading]="false"
+          [showFilters]="false"
+          [showSort]="true"
+          [cardSize]="'medium'"
+          [columns]="'auto'"
+          emptyStateTitle="Aucun badge débloqué"
+          emptyStateMessage="Complétez des sondages pour débloquer vos premiers badges !"
+          emptyStateIcon="military_tech"
+          (badgeClick)="onBadgeClick($event)"
+          (badgeShare)="shareBadge($event)">
+        </app-badges-grid>
+      </section>
+
+      <!-- Tab Content: In Progress -->
+      <section class="tab-content" *ngIf="currentTab() === 'progress'">
+        <div class="progress-list" *ngIf="inProgressBadges().length > 0">
+          @for (badgeData of inProgressBadges(); track badgeData.badge.id) {
+            <div class="progress-item">
+              <div class="progress-badge-preview">
+                <app-badge-card
+                  [badge]="badgeData.badge"
+                  [progress]="badgeData.progress"
+                  size="small"
+                  (badgeClick)="onBadgeClick($event)">
+                </app-badge-card>
+              </div>
+
+              <div class="progress-details">
+                <h4 class="progress-badge-name">{{ badgeData.badge.name }}</h4>
+
+                <app-badge-progress-bar
+                  [current]="badgeData.progress || 0"
+                  [target]="100"
+                  [showIcon]="false"
+                  [showNumbers]="false"
+                  size="small"
+                  [animated]="true">
+                </app-badge-progress-bar>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Empty State -->
+        <div class="empty-state-inline" *ngIf="inProgressBadges().length === 0">
+          <mat-icon>schedule</mat-icon>
+          <p>Aucun badge en cours de déblocage</p>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <!-- Floating Action Button (Check New Badges) -->
+  <button
+    mat-fab
+    class="fab-check-badges"
+    color="primary"
+    (click)="checkForNewBadges()"
+    *ngIf="!loading()">
+    <mat-icon>auto_awesome</mat-icon>
+  </button>
+
+</div>

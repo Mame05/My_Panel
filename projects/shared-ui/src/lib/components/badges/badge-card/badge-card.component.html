@@ -1,0 +1,97 @@
+<!-- ================================================================ -->
+<!-- BADGE CARD COMPONENT - HTML -->
+<!-- projects/shared-ui/src/lib/components/badges/badge-card/badge-card.component.html -->
+<!-- ================================================================ -->
+
+<div
+  class="badge-card"
+  [class]="sizeClass + ' ' + stateClass + ' ' + rarityClass"
+  [class.clickable]="clickable"
+  [class.compact]="compact"
+  [matTooltip]="tooltipText"
+  [matRippleDisabled]="!clickable"
+  matRipple
+  [style.--rarity-color]="rarityColor"
+  (click)="handleClick($event)">
+
+  <!-- Glow Effect (débloqué uniquement) -->
+  <div class="badge-glow" *ngIf="isUnlocked"></div>
+
+  <!-- Lock Overlay (verrouillé uniquement) -->
+  <div class="badge-lock-overlay" *ngIf="isLocked">
+    <mat-icon class="lock-icon">lock</mat-icon>
+  </div>
+
+  <!-- Badge Icon -->
+  <div class="badge-icon-wrapper">
+    <div class="badge-icon-container">
+      <mat-icon class="badge-icon">{{ badgeIcon }}</mat-icon>
+
+      <!-- Checkmark si débloqué -->
+      <div class="badge-checkmark" *ngIf="isUnlocked">
+        <mat-icon>check_circle</mat-icon>
+      </div>
+    </div>
+  </div>
+
+  <!-- Badge Content -->
+  <div class="badge-content">
+    <!-- Name -->
+    <h4 class="badge-name">{{ badge.name }}</h4>
+
+    <!-- Rarity Badge -->
+    <div class="badge-rarity" *ngIf="showRarity && !compact">
+      <span class="rarity-dot"></span>
+      <span class="rarity-label">{{ rarityLabel }}</span>
+    </div>
+
+    <!-- XP Required (si verrouillé/en cours) -->
+    <div class="badge-xp" *ngIf="showXpRequired && !isUnlocked && !compact">
+      <mat-icon>stars</mat-icon>
+      <span>{{ formatXp(badge.xp_required) }}</span>
+    </div>
+
+    <!-- Unlock Date (si débloqué) -->
+    <div class="badge-unlock-date" *ngIf="isUnlocked && !compact">
+      <mat-icon>event</mat-icon>
+      <span>{{ formatDate(userBadge!.earned_at) }}</span>
+    </div>
+
+    <!-- Progress Bar (si en cours) -->
+    <div class="badge-progress" *ngIf="isInProgress && showProgress">
+      <div class="progress-bar">
+        <div
+          class="progress-fill"
+          [style.width.%]="progress">
+        </div>
+      </div>
+      <div class="progress-text">
+        <span class="progress-percentage">{{ progress }}%</span>
+        <span class="progress-message">{{ progressMessage }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons (si débloqué) -->
+  <div class="badge-actions" *ngIf="isUnlocked && !compact">
+    <button
+      mat-icon-button
+      class="share-button"
+      (click)="handleShare($event)"
+      matTooltip="Partager">
+      <mat-icon>share</mat-icon>
+    </button>
+  </div>
+
+  <!-- Rarity Stars (décoration) -->
+  <div class="rarity-stars" *ngIf="isUnlocked">
+    <mat-icon *ngFor="let star of [1,2,3,4,5].slice(0, getRarityStars())">
+      star
+    </mat-icon>
+  </div>
+</div>
+
+<!-- Helper method dans le component -->
+<ng-container *ngIf="false">
+  {{ getRarityStars() }}
+</ng-container>

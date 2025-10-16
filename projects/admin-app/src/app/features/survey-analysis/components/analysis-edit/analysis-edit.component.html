@@ -1,0 +1,225 @@
+<!-- ================================================================
+     TEMPLATE - ANALYSIS EDIT
+     ================================================================ -->
+
+<div class="edit-container">
+
+  <!-- Loading State -->
+  <div class="loading-state glass-card" *ngIf="loading()">
+    <mat-spinner diameter="64"></mat-spinner>
+    <p>Chargement de l'analyse...</p>
+  </div>
+
+  <!-- Content -->
+  <ng-container *ngIf="!loading() && analysis()">
+
+    <!-- Header -->
+    <div class="edit-header glass-card">
+      <div class="header-left">
+        <button mat-icon-button (click)="cancel()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <div class="header-title">
+          <div class="title-icon">
+            <mat-icon>edit</mat-icon>
+          </div>
+          <div class="title-text">
+            <h1>Modifier l'analyse</h1>
+            <p class="subtitle">{{ analysis()?.survey?.title }}</p>
+          </div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          mat-stroked-button
+          (click)="cancel()"
+          [disabled]="saving()">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="save()"
+          [disabled]="saving() || editForm.invalid">
+          <mat-icon>{{ saving() ? 'hourglass_empty' : 'save' }}</mat-icon>
+          {{ saving() ? 'Sauvegarde...' : 'Sauvegarder' }}
+        </button>
+      </div>
+    </div>
+
+    <!-- Editor Form -->
+    <form [formGroup]="editForm" class="edit-form">
+
+      <!-- Title Field -->
+      <div class="form-section glass-card">
+        <div class="section-header">
+          <mat-icon>title</mat-icon>
+          <h2>Titre de l'analyse</h2>
+        </div>
+
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Titre</mat-label>
+          <input
+            matInput
+            formControlName="title"
+            placeholder="Ex: Préférences culinaires des Sénégalais"
+            maxlength="255">
+          <mat-hint align="start">{{ getErrorMessage('title') }}</mat-hint>
+          <mat-hint align="end">{{ editForm.get('title')?.value?.length || 0 }} / 255</mat-hint>
+        </mat-form-field>
+      </div>
+
+      <!-- Content Editor -->
+      <div class="editor-section glass-card">
+        <div class="section-header">
+          <mat-icon>article</mat-icon>
+          <h2>Contenu</h2>
+
+          <div class="editor-toolbar">
+            <button
+              type="button"
+              mat-icon-button
+              (click)="insertMarkdown('bold')"
+              matTooltip="Gras (Ctrl+B)">
+              <mat-icon>format_bold</mat-icon>
+            </button>
+
+            <button
+              type="button"
+              mat-icon-button
+              (click)="insertMarkdown('italic')"
+              matTooltip="Italique (Ctrl+I)">
+              <mat-icon>format_italic</mat-icon>
+            </button>
+
+            <button
+              type="button"
+              mat-icon-button
+              (click)="insertMarkdown('heading')"
+              matTooltip="Titre">
+              <mat-icon>title</mat-icon>
+            </button>
+
+            <button
+              type="button"
+              mat-icon-button
+              (click)="insertMarkdown('list')"
+              matTooltip="Liste">
+              <mat-icon>format_list_bulleted</mat-icon>
+            </button>
+
+            <button
+              type="button"
+              mat-icon-button
+              (click)="insertMarkdown('link')"
+              matTooltip="Lien">
+              <mat-icon>link</mat-icon>
+            </button>
+
+            <div class="toolbar-spacer"></div>
+
+            <button
+              type="button"
+              mat-icon-button
+              [class.active]="previewMode() === 'preview'"
+              (click)="togglePreview()"
+              matTooltip="Basculer prévisualisation">
+              <mat-icon>{{ previewMode() === 'edit' ? 'visibility' : 'edit' }}</mat-icon>
+            </button>
+          </div>
+        </div>
+
+        <div class="editor-content">
+          <!-- Mode Édition -->
+          <div class="editor-pane" *ngIf="previewMode() === 'edit'">
+            <mat-form-field appearance="outline" class="full-width">
+              <textarea
+                matInput
+                formControlName="content"
+                placeholder="Rédigez votre analyse en Markdown...
+
+Exemples de formatage :
+**Texte en gras**
+*Texte en italique*
+## Titre de section
+- Liste à puces
+[Lien](https://exemple.com)"
+                rows="20"
+                maxlength="5000"></textarea>
+            </mat-form-field>
+
+            <div class="character-count" [style.color]="characterCountColor">
+              {{ characterCount }} / {{ maxCharacters }} caractères
+            </div>
+
+            <mat-error *ngIf="editForm.get('content')?.touched && editForm.get('content')?.invalid">
+              {{ getErrorMessage('content') }}
+            </mat-error>
+          </div>
+
+          <!-- Mode Prévisualisation -->
+          <div class="preview-pane" *ngIf="previewMode() === 'preview'">
+            <div class="preview-header">
+              <mat-icon>visibility</mat-icon>
+              <span>Prévisualisation</span>
+            </div>
+
+            <div class="preview-content">
+              <markdown [data]="editForm.get('content')?.value || '*Aucun contenu*'"></markdown>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Info Card -->
+      <div class="info-card glass-card">
+        <mat-icon class="info-icon">info</mat-icon>
+        <div class="info-content">
+          <h3>💡 Astuces Markdown</h3>
+          <ul>
+            <li><code>**texte**</code> pour mettre en <strong>gras</strong></li>
+            <li><code>*texte*</code> pour mettre en <em>italique</em></li>
+            <li><code>## Titre</code> pour créer un titre</li>
+            <li><code>- item</code> pour créer une liste</li>
+            <li><code>[texte](url)</code> pour créer un lien</li>
+          </ul>
+        </div>
+      </div>
+
+    </form>
+
+    <!-- Bottom Actions -->
+    <div class="bottom-actions">
+      <button
+        mat-stroked-button
+        (click)="cancel()"
+        [disabled]="saving()">
+        <mat-icon>close</mat-icon>
+        Annuler
+      </button>
+
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="save()"
+        [disabled]="saving() || editForm.invalid">
+        <mat-icon>{{ saving() ? 'hourglass_empty' : 'save' }}</mat-icon>
+        {{ saving() ? 'Sauvegarde en cours...' : 'Sauvegarder les modifications' }}
+      </button>
+    </div>
+
+  </ng-container>
+
+  <!-- Saving Overlay -->
+  <div class="saving-overlay" *ngIf="saving()">
+    <div class="saving-content glass-card">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Sauvegarde en cours...</p>
+    </div>
+  </div>
+
+</div>

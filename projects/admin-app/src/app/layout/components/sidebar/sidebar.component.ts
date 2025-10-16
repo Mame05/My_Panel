@@ -417,6 +417,56 @@ export class SidebarComponent implements OnInit, OnDestroy {
       ],
       requiredPermissions: [{ resource: 'survey', actions: ['read'] }]
     },
+
+    {
+      label: 'Analyses IA',
+      icon: 'analytics',
+      badge: 10, // À calculer dynamiquement
+      expanded: false,
+      subItems: [
+        {
+          label: 'Dashboard',
+          icon: 'dashboard',
+          route: '/survey-analysis/dashboard'
+        },
+        {
+          label: 'Toutes les analyses',
+          icon: 'list_alt',
+          route: '/survey-analysis'
+        },
+        {
+          label: 'Générer analyse',
+          icon: 'auto_awesome',
+          route: '/survey-analysis/generate'
+        },
+        {
+          label: 'Brouillons',
+          icon: 'edit_note',
+          route: '/survey-analysis/drafts',
+          badge: 0, // Nombre de brouillons
+          badgeColor: 'warn'
+        },
+      ],
+      requiredPermissions: [{ resource: 'survey_analysis', actions: ['read'] }]
+    },
+
+    {
+      label: 'Récompenses',
+      icon: 'emoji_events',
+      badge: 0,
+      expanded: false,
+      subItems: [
+        { label: 'Dashboard', icon: 'dashboard', route: '/rewards/dashboard' },
+        { label: 'Badges', icon: 'military_tech', route: '/rewards/badges' },
+        { label: 'Créer badge', icon: 'add_circle', route: '/rewards/badges/new' },
+        { label: 'Configuration XP', icon: 'settings', route: '/rewards/xp-config' },
+        { label: 'Utilisateurs & Badges', icon: 'people', route: '/rewards/users-badges' },
+        { label: 'Leaderboard', icon: 'leaderboard', route: '/rewards/leaderboard' },
+        { label: 'Transactions XP', icon: 'receipt_long', route: '/rewards/xp-transactions' }
+      ],
+      requiredPermissions: [{ resource: 'rewards', actions: ['read'] }]
+    },
+
     { divider: true, label: '', icon: '', route: '' },
 
     {

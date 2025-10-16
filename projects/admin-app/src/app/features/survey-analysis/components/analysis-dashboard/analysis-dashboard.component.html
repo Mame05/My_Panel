@@ -1,0 +1,264 @@
+<!-- ================================================================
+     TEMPLATE - ANALYSIS DASHBOARD
+     ================================================================ -->
+
+<div class="dashboard-container">
+
+  <!-- Header -->
+  <div class="dashboard-header">
+    <div class="header-content">
+      <div class="header-title">
+        <div class="title-icon">
+          <mat-icon>dashboard</mat-icon>
+        </div>
+        <div class="title-text">
+          <h1 class="gradient-text">Dashboard Analyses</h1>
+          <p class="subtitle">Vue d'ensemble de vos analyses de sondages</p>
+        </div>
+      </div>
+
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="generateAnalysis()"
+        class="generate-btn">
+        <mat-icon>auto_awesome</mat-icon>
+        Générer une analyse
+      </button>
+    </div>
+  </div>
+
+  <!-- Loading State -->
+  <div class="loading-state glass-card" *ngIf="loading()">
+    <mat-spinner diameter="64"></mat-spinner>
+    <p>Chargement du dashboard...</p>
+  </div>
+
+  <!-- Dashboard Content -->
+  <ng-container *ngIf="!loading()">
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div
+        *ngFor="let card of statCards()"
+        class="stat-card glass-card"
+        [class]="'stat-' + card.color">
+        <div class="stat-header">
+          <div class="stat-icon" [class]="'icon-' + card.color">
+            <mat-icon>{{ card.icon }}</mat-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-title">{{ card.title }}</span>
+            <div class="stat-value">{{ formatNumber(card.value) }}</div>
+          </div>
+        </div>
+        <div class="stat-footer" *ngIf="card.subtitle">
+          <span>{{ card.subtitle }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Empty State -->
+    <div class="empty-state glass-card" *ngIf="!hasAnalyses">
+      <div class="empty-icon">
+        <mat-icon>analytics</mat-icon>
+      </div>
+      <h2>Aucune analyse pour le moment</h2>
+      <p>Commencez par générer votre première analyse automatiquement avec l'IA</p>
+      <button
+        mat-raised-button
+        color="primary"
+        (click)="generateAnalysis()">
+        <mat-icon>auto_awesome</mat-icon>
+        Générer ma première analyse
+      </button>
+    </div>
+
+    <!-- Content Grid -->
+    <div class="content-grid" *ngIf="hasAnalyses">
+
+      <!-- Left Column -->
+      <div class="left-column">
+
+        <!-- Overview Card -->
+        <div class="overview-card glass-card">
+          <div class="card-header">
+            <mat-icon>bar_chart</mat-icon>
+            <h2>Aperçu Global</h2>
+          </div>
+
+          <div class="overview-items">
+            <div class="overview-item">
+              <div class="item-label">Total d'analyses</div>
+              <div class="item-value">{{ stats()?.total || 0 }}</div>
+              <div class="item-bar">
+                <div class="bar-fill" [style.width.%]="100"></div>
+              </div>
+            </div>
+
+            <div class="overview-item">
+              <div class="item-label">Analyses publiées</div>
+              <div class="item-value">{{ stats()?.published || 0 }}</div>
+              <div class="item-bar">
+                <div class="bar-fill published" [style.width.%]="publishRate"></div>
+              </div>
+            </div>
+
+            <div class="overview-item">
+              <div class="item-label">Brouillons</div>
+              <div class="item-value">{{ stats()?.draft || 0 }}</div>
+              <div class="item-bar">
+                <div class="bar-fill draft" [style.width.%]="100 - publishRate"></div>
+              </div>
+            </div>
+
+            <div class="overview-item">
+              <div class="item-label">Taux de publication</div>
+              <div class="item-value">{{ publishRate }}%</div>
+              <div class="item-bar">
+                <div class="bar-fill rate" [style.width.%]="publishRate"></div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Quick Stats Card -->
+        <div class="quick-stats-card glass-card">
+          <div class="card-header">
+            <mat-icon>speed</mat-icon>
+            <h2>Performance Moyenne</h2>
+          </div>
+
+          <div class="quick-stats-grid">
+            <div class="quick-stat">
+              <div class="quick-stat-icon views">
+                <mat-icon>visibility</mat-icon>
+              </div>
+              <div class="quick-stat-content">
+                <div class="quick-stat-value">{{ stats()?.avgViews || 0 }}</div>
+                <div class="quick-stat-label">Vues / Analyse</div>
+              </div>
+            </div>
+
+            <div class="quick-stat">
+              <div class="quick-stat-icon likes">
+                <mat-icon>favorite</mat-icon>
+              </div>
+              <div class="quick-stat-content">
+                <div class="quick-stat-value">
+                  {{ stats()?.totalLikes && stats()?.published
+                  ? (stats()!.totalLikes / stats()!.published).toFixed(1)
+                  : 0 }}
+                </div>
+                <div class="quick-stat-label">Likes / Analyse</div>
+              </div>
+            </div>
+
+            <div class="quick-stat">
+              <div class="quick-stat-icon comments">
+                <mat-icon>comment</mat-icon>
+              </div>
+              <div class="quick-stat-content">
+                <div class="quick-stat-value">
+                  {{ stats()?.totalComments && stats()?.published
+                  ? (stats()!.totalComments / stats()!.published).toFixed(1)
+                  : 0 }}
+                </div>
+                <div class="quick-stat-label">Commentaires / Analyse</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Right Column -->
+      <div class="right-column">
+
+        <!-- Top Analyses Card -->
+        <div class="top-analyses-card glass-card">
+          <div class="card-header">
+            <mat-icon>emoji_events</mat-icon>
+            <h2>Top 5 Analyses</h2>
+            <button
+              mat-icon-button
+              (click)="viewAllAnalyses()"
+              matTooltip="Voir toutes les analyses">
+              <mat-icon>open_in_new</mat-icon>
+            </button>
+          </div>
+
+          <div class="analyses-list">
+            <div
+              *ngFor="let analysis of topAnalyses.slice(0, 5); let i = index"
+              class="analysis-item"
+              (click)="viewAnalysis(analysis.id)">
+              <div class="analysis-rank">{{ i + 1 }}</div>
+
+              <div class="analysis-content">
+                <div class="analysis-header">
+                  <h3>{{ analysis.title }}</h3>
+                  <span
+                    class="badge"
+                    [class.badge-published]="analysis.isPublished"
+                    [class.badge-draft]="!analysis.isPublished">
+                    {{ analysis.isPublished ? 'Publié' : 'Brouillon' }}
+                  </span>
+                </div>
+
+                <div class="analysis-meta">
+                  <span class="meta-item">
+                    <mat-icon>folder</mat-icon>
+                    {{ analysis.survey?.title || 'Sondage inconnu' }}
+                  </span>
+                  <span class="meta-item">
+                    <mat-icon>schedule</mat-icon>
+                    {{ formatDate(analysis.publishedAt || analysis.createdAt) }}
+                  </span>
+                </div>
+
+                <div class="analysis-stats">
+                  <div class="stat-badge views">
+                    <mat-icon>visibility</mat-icon>
+                    <span>{{ formatNumber(analysis.viewCount) }}</span>
+                  </div>
+                  <div class="stat-badge likes">
+                    <mat-icon>favorite</mat-icon>
+                    <span>{{ formatNumber(analysis.likeCount) }}</span>
+                  </div>
+                  <div class="stat-badge comments">
+                    <mat-icon>comment</mat-icon>
+                    <span>{{ formatNumber(analysis.commentCount) }}</span>
+                  </div>
+                  <div
+                    class="engagement-badge"
+                    [ngClass]="getEngagementClass(getEngagementRate(analysis))">
+                    {{ getEngagementRate(analysis) }}% engagement
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div class="no-analyses" *ngIf="topAnalyses.length === 0">
+              <mat-icon>inbox</mat-icon>
+              <p>Aucune analyse disponible</p>
+            </div>
+          </div>
+
+          <div class="card-footer" *ngIf="topAnalyses.length > 0">
+            <button
+              mat-stroked-button
+              (click)="viewAllAnalyses()">
+              Voir toutes les analyses
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </div>
+
+      </div>
+
+    </div>
+
+  </ng-container>
+
+</div>

@@ -1,4 +1,5 @@
-<!-- panel-survey-list.component.html -->
+<!-- ===== projects/panel-app/src/app/features/surveys/panel-survey-list.component.html ===== -->
+
 <div class="panel-surveys-container">
 
   <!-- Header Section -->
@@ -159,144 +160,21 @@
     </button>
   </div>
 
-  <!-- Surveys Grid -->
+  <!-- ✅ GRID AVEC SURVEY CARD COMPONENT -->
   <div class="surveys-grid" *ngIf="!isLoading() && surveys().length > 0">
-    <article
+    <app-survey-card
       *ngFor="let survey of surveys(); trackBy: trackBySurveyId"
-      class="survey-card"
-      [class.completed]="survey.my_status === 'completed'"
-      [class.in-progress]="survey.my_status === 'in_progress'"
-      [class.new]="survey.my_status === 'none' && isNewSurvey(survey.published_at)">
-
-      <!-- Card Header -->
-      <div class="card-header">
-        <div class="card-meta">
-          <span class="category">
-            <mat-icon>{{ getCategoryIcon(survey.category) }}</mat-icon>
-            <span class="category-text">{{ survey.category || 'Général' }}</span>
-          </span>
-
-          <!-- Status Badge -->
-          <mat-chip
-            *ngIf="survey.my_status !== 'none'"
-            [class]="'status-chip status-' + survey.my_status">
-            <mat-icon>{{ getStatusIcon(survey.my_status) }}</mat-icon>
-            {{ getStatusLabel(survey.my_status) }}
-          </mat-chip>
-
-          <!-- New Badge -->
-          <mat-chip
-            *ngIf="survey.my_status === 'none' && isNewSurvey(survey.published_at)"
-            class="new-chip">
-            <mat-icon>new_releases</mat-icon>
-            Nouveau
-          </mat-chip>
-        </div>
-      </div>
-
-      <!-- Card Body -->
-      <div class="card-body">
-        <h3 class="survey-title">{{ survey.title }}</h3>
-        <p class="survey-description">
-          {{ survey.description || 'Participez et gagnez des points!' }}
-        </p>
-
-        <!-- Survey Metrics -->
-        <div class="survey-metrics">
-          <div class="metric reward">
-            <mat-icon>monetization_on</mat-icon>
-            <strong>{{ survey.points_reward }}</strong>
-            <span class="metric-label">pts</span>
-          </div>
-
-          <div class="metric xp">
-            <mat-icon>star</mat-icon>
-            <strong>+{{ survey.xp_reward }}</strong>
-            <span class="metric-label">XP</span>
-          </div>
-
-          <div class="metric duration">
-            <mat-icon>schedule</mat-icon>
-            <strong>{{ survey.estimated_duration || 5 }}</strong>
-            <span class="metric-label">min</span>
-          </div>
-
-          <div class="metric participants" *ngIf="survey._count?.user_surveys !== undefined">
-            <mat-icon>group</mat-icon>
-            <strong>{{ survey._count?.user_surveys }}</strong>
-            <span class="metric-label"></span>
-          </div>
-        </div>
-
-        <!-- Progress Bar (in-progress) -->
-        <div class="progress-section" *ngIf="survey.my_status === 'in_progress'">
-          <div class="progress-header">
-            <span>Progression</span>
-            <span class="progress-value">{{ getProgressPercent(survey) }}%</span>
-          </div>
-          <mat-progress-bar
-            mode="determinate"
-            [value]="getProgressPercent(survey)"
-            class="survey-progress">
-          </mat-progress-bar>
-        </div>
-      </div>
-
-      <!-- Card Actions -->
-      <div class="card-actions">
-        <ng-container [ngSwitch]="survey.my_status">
-          <!-- Start -->
-          <button
-            *ngSwitchCase="'none'"
-            mat-raised-button
-            color="primary"
-            class="action-button start-button"
-            (click)="startSurvey(survey.id)">
-            <mat-icon>play_arrow</mat-icon>
-            <span class="btn-text">Commencer</span>
-          </button>
-
-          <!-- Continue -->
-          <button
-            *ngSwitchCase="'in_progress'"
-            mat-raised-button
-            color="accent"
-            class="action-button continue-button"
-            (click)="continueSurvey(survey.id)">
-            <mat-icon>play_circle_outline</mat-icon>
-            <span class="btn-text">Continuer</span>
-          </button>
-
-          <!-- Completed -->
-          <div *ngSwitchCase="'completed'" class="completed-actions">
-            <button
-              mat-stroked-button
-              class="action-button view-button"
-              (click)="viewDetails(survey.id)">
-              <mat-icon>visibility</mat-icon>
-              <span class="btn-text">Voir</span>
-            </button>
-          </div>
-        </ng-container>
-
-        <!-- Secondary Actions -->
-        <div class="secondary-actions">
-          <button
-            mat-icon-button
-            matTooltip="Détails"
-            (click)="viewDetails(survey.id)">
-            <mat-icon>info_outline</mat-icon>
-          </button>
-
-          <button
-            mat-icon-button
-            matTooltip="Partager"
-            (click)="shareSurvey(survey.id)">
-            <mat-icon>share</mat-icon>
-          </button>
-        </div>
-      </div>
-    </article>
+      [survey]="survey"
+      [mode]="'list'"
+      [showActions]="true"
+      [showSocialActions]="true"
+      (onStart)="handleStartSurvey($event)"
+      (onContinue)="handleContinueSurvey($event)"
+      (onViewResults)="handleViewResults($event)"
+      (onLike)="handleLike($event)"
+      (onComment)="handleComment($event)"
+      (onShare)="handleShare($event)">
+    </app-survey-card>
   </div>
 
   <!-- Load More -->
@@ -321,23 +199,12 @@
   </div>
 </div>
 
-<!-- Mobile FAB -->
+<!-- Mobile FAB (optionnel) -->
 <button
   mat-fab
   color="primary"
   class="mobile-fab"
   *ngIf="isMobile()"
-  [matMenuTriggerFor]="fabMenu">
-  <mat-icon>tune</mat-icon>
+  (click)="scrollToTop()">
+  <mat-icon>arrow_upward</mat-icon>
 </button>
-
-<mat-menu #fabMenu="matMenu">
-  <button mat-menu-item (click)="scrollToTop()">
-    <mat-icon>arrow_upward</mat-icon>
-    <span>Haut de page</span>
-  </button>
-  <button mat-menu-item (click)="resetFilters()">
-    <mat-icon>refresh</mat-icon>
-    <span>Réinitialiser</span>
-  </button>
-</mat-menu>

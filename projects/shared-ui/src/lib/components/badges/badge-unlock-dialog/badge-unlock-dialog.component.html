@@ -1,0 +1,153 @@
+<!-- ================================================================ -->
+<!-- BADGE UNLOCK DIALOG COMPONENT - HTML (Mobile-First) -->
+<!-- projects/shared-ui/src/lib/components/badges/badge-unlock-dialog/badge-unlock-dialog.component.html -->
+<!-- ================================================================ -->
+
+<div class="badge-unlock-dialog" [class]="'phase-' + animationPhase()">
+
+  <!-- Confetti Background Animation -->
+  <div class="confetti-container" *ngIf="showConfetti()">
+    @for (confetti of generateConfetti(); track confetti) {
+      <div class="confetti"
+           [style.left.%]="(confetti * 2)"
+           [style.animation-delay.s]="(confetti * 0.02)"
+           [style.animation-duration.s]="(2 + (confetti % 3))">
+      </div>
+    }
+  </div>
+
+  <!-- Dialog Content -->
+  <div class="dialog-content" [class.visible]="showContent()">
+
+    <!-- Close Button (top-right) -->
+    <button
+      mat-icon-button
+      class="close-button"
+      (click)="close()"
+      aria-label="Fermer">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <!-- Header: Celebration Message -->
+    <div class="dialog-header">
+      <div class="celebration-icon">
+        <mat-icon class="main-icon">emoji_events</mat-icon>
+        <div class="icon-glow"></div>
+      </div>
+
+      <h1 class="celebration-title">
+        {{ celebrationMessage }}
+      </h1>
+
+      <p class="celebration-subtitle">
+        Vous avez débloqué un nouveau badge !
+      </p>
+    </div>
+
+    <!-- Badge Preview -->
+    <div class="badge-preview">
+      <app-badge-card
+        [badge]="badge"
+        [userBadge]="userBadge"
+        size="large"
+        [clickable]="false"
+        [showProgress]="false">
+      </app-badge-card>
+    </div>
+
+    <!-- Badge Info -->
+    <div class="badge-info">
+      <!-- Name -->
+      <h2 class="badge-name">{{ badge.name }}</h2>
+
+      <!-- Description -->
+      <p class="badge-description" *ngIf="badge.description">
+        {{ badge.description }}
+      </p>
+
+      <!-- Stats Grid -->
+      <div class="stats-grid">
+        <!-- Rarity -->
+        <div class="stat-item rarity">
+          <div class="stat-icon">{{ rarityEmoji }}</div>
+          <div class="stat-content">
+            <span class="stat-label">Rareté</span>
+            <span class="stat-value">{{ rarityLabel }}</span>
+          </div>
+        </div>
+
+        <!-- XP Earned -->
+        <div class="stat-item xp">
+          <div class="stat-icon">
+            <mat-icon>stars</mat-icon>
+          </div>
+          <div class="stat-content">
+            <span class="stat-label">XP Gagné</span>
+            <span class="stat-value">+{{ formatXp(xpEarned) }}</span>
+          </div>
+        </div>
+
+        <!-- Level Up (if applicable) -->
+        <div class="stat-item level" *ngIf="isLevelUp">
+          <div class="stat-icon">
+            <mat-icon>trending_up</mat-icon>
+          </div>
+          <div class="stat-content">
+            <span class="stat-label">Niveau</span>
+            <span class="stat-value level-up">{{ newLevel }}! 🎉</span>
+          </div>
+        </div>
+
+        <!-- Unlock Date -->
+        <div class="stat-item date">
+          <div class="stat-icon">
+            <mat-icon>event</mat-icon>
+          </div>
+          <div class="stat-content">
+            <span class="stat-label">Débloqué</span>
+            <span class="stat-value">Aujourd'hui</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Level Up Banner (if applicable) -->
+    <div class="level-up-banner" *ngIf="isLevelUp">
+      <mat-icon class="banner-icon">auto_awesome</mat-icon>
+      <div class="banner-content">
+        <span class="banner-title">Niveau supérieur !</span>
+        <span class="banner-text">Vous êtes maintenant niveau {{ newLevel }}</span>
+      </div>
+      <mat-icon class="banner-icon">auto_awesome</mat-icon>
+    </div>
+
+    <!-- Actions -->
+    <div class="dialog-actions">
+      <!-- Share Button -->
+      <button
+        mat-raised-button
+        color="primary"
+        class="share-button"
+        (click)="share()">
+        <mat-icon>share</mat-icon>
+        <span>Partager</span>
+      </button>
+
+      <!-- View All Badges -->
+      <button
+        mat-button
+        class="view-all-button"
+        (click)="viewAllBadges()">
+        Voir mes badges
+      </button>
+    </div>
+
+    <!-- Continue Button -->
+    <button
+      mat-button
+      class="continue-button"
+      (click)="close()">
+      Continuer
+    </button>
+  </div>
+</div>

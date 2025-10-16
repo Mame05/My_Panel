@@ -1,0 +1,663 @@
+// ================================================================
+// MY PAYMENTS - SCSS RESPONSIVE (Mobile-First)
+// projects/panel-app/src/app/features/payments/my-payments.component.scss
+// ================================================================
+
+.payments-page {
+  padding: 1rem;
+  max-width: 1200px;
+  margin: 0 auto;
+  padding-bottom: 100px; // Pour le FAB mobile
+
+  @media (min-width: 768px) {
+    padding: 1.5rem;
+    padding-bottom: 2rem; // Pas de FAB sur desktop
+  }
+
+  @media (min-width: 1024px) {
+    padding: 2rem;
+  }
+}
+
+// ================================================================
+// HEADER
+// ================================================================
+
+.page-header {
+  margin-bottom: 1.5rem;
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+  }
+
+  .page-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 1.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0;
+
+    mat-icon {
+      color: var(--primary-500);
+      font-size: 2rem;
+      width: 2rem;
+      height: 2rem;
+    }
+
+    @media (min-width: 768px) {
+      font-size: 1.75rem;
+      gap: 1rem;
+
+      mat-icon {
+        font-size: 2.5rem;
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+    }
+  }
+
+  .refresh-button {
+    mat-icon.spinning {
+      animation: spin 1s linear infinite;
+    }
+  }
+}
+
+@keyframes spin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+// ================================================================
+// BALANCE CARD
+// ================================================================
+
+.balance-card {
+  background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+  border-radius: var(--radius-xl);
+  padding: 1.5rem;
+  color: white;
+  box-shadow: var(--shadow-lg);
+  margin-bottom: 2rem;
+
+  @media (min-width: 768px) {
+    padding: 2rem;
+    border-radius: var(--radius-2xl);
+  }
+
+  .balance-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1rem;
+
+    .balance-icon {
+      width: 3rem;
+      height: 3rem;
+      background: rgba(255, 255, 255, 0.2);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      mat-icon {
+        font-size: 1.5rem;
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+    }
+
+    h3 {
+      font-size: 1rem;
+      font-weight: 500;
+      margin: 0;
+      opacity: 0.95;
+    }
+  }
+
+  .balance-amount {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+    margin-bottom: 1.5rem;
+
+    .amount {
+      font-size: 2.5rem;
+      font-weight: 700;
+      line-height: 1;
+
+      @media (min-width: 768px) {
+        font-size: 3rem;
+      }
+    }
+
+    .currency {
+      font-size: 1.25rem;
+      font-weight: 500;
+      opacity: 0.9;
+    }
+  }
+
+  .balance-stats {
+    display: flex;
+    gap: 1rem;
+    padding: 1rem 0;
+    border-top: 1px solid rgba(255, 255, 255, 0.2);
+    border-bottom: 1px solid rgba(255, 255, 255, 0.2);
+    margin-bottom: 1.5rem;
+
+    @media (min-width: 768px) {
+      gap: 2rem;
+    }
+
+    .stat-item {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+
+      mat-icon {
+        font-size: 1.5rem;
+        width: 1.5rem;
+        height: 1.5rem;
+        opacity: 0.9;
+      }
+
+      .stat-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.25rem;
+      }
+
+      .stat-label {
+        font-size: 0.75rem;
+        opacity: 0.85;
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .stat-value {
+        font-size: 1rem;
+        font-weight: 600;
+      }
+    }
+
+    .stat-divider {
+      width: 1px;
+      background: rgba(255, 255, 255, 0.2);
+    }
+  }
+
+  // ✅ NOUVEAU : Info seuil minimum
+  .min-withdrawal-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: var(--radius-md);
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+
+    mat-icon {
+      font-size: 1.25rem;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  .request-button {
+    width: 100%;
+    height: 3rem;
+    font-size: 1rem;
+    font-weight: 600;
+    border-radius: var(--radius-lg);
+    background: white !important;
+    color: var(--primary-500) !important;
+
+    mat-icon {
+      margin-right: 0.5rem;
+    }
+
+    @media (min-width: 768px) {
+      max-width: 300px;
+      margin: 0 auto;
+      display: block;
+    }
+  }
+}
+
+// ✅ NOUVEAU : Help Card (téléphone non vérifié / solde insuffisant)
+.help-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  background: rgba(255, 255, 255, 0.15);
+  border-radius: var(--radius-lg);
+  align-items: flex-start;
+
+  .help-icon {
+    flex-shrink: 0;
+    width: 3rem;
+    height: 3rem;
+    background: rgba(255, 255, 255, 0.2);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon {
+      font-size: 1.75rem;
+      width: 1.75rem;
+      height: 1.75rem;
+
+      &.warning {
+        color: #fbbf24;
+      }
+    }
+  }
+
+  .help-content {
+    flex: 1;
+
+    .help-title {
+      font-size: 1rem;
+      font-weight: 600;
+      margin: 0 0 0.5rem 0;
+    }
+
+    .help-message {
+      font-size: 0.875rem;
+      margin: 0 0 1rem 0;
+      opacity: 0.95;
+      line-height: 1.5;
+    }
+
+    .help-action {
+      background: white !important;
+      color: var(--primary-500) !important;
+      border-color: white !important;
+      font-weight: 600;
+
+      mat-icon {
+        margin-left: 0.5rem;
+        font-size: 1.125rem;
+      }
+    }
+  }
+}
+
+// ================================================================
+// FILTERS
+// ================================================================
+
+.filters-section {
+  margin-bottom: 1.5rem;
+
+  .section-title {
+    font-size: 1.125rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 1rem 0;
+  }
+
+  .filter-chips {
+    mat-chip-set {
+      display: flex;
+      flex-wrap: nowrap;
+      gap: 0.5rem;
+      overflow-x: auto;
+      padding-bottom: 0.5rem;
+
+      &::-webkit-scrollbar {
+        height: 4px;
+      }
+
+      &::-webkit-scrollbar-thumb {
+        background: var(--border-light);
+        border-radius: 2px;
+      }
+    }
+
+    mat-chip {
+      padding: 0.5rem 1rem;
+      border-radius: var(--radius-lg);
+      background: var(--bg-gray-100);
+      color: var(--text-secondary);
+      cursor: pointer;
+      transition: all 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      white-space: nowrap;
+
+      mat-icon {
+        font-size: 1.125rem;
+        width: 1.125rem;
+        height: 1.125rem;
+      }
+
+      .chip-count {
+        padding: 0.125rem 0.5rem;
+        background: white;
+        border-radius: var(--radius-sm);
+        font-size: 0.75rem;
+        font-weight: 600;
+      }
+
+      &.active {
+        background: var(--primary-500);
+        color: white;
+
+        .chip-count {
+          background: rgba(255, 255, 255, 0.3);
+          color: white;
+        }
+      }
+
+      &:hover:not(.active) {
+        background: var(--bg-gray-200);
+      }
+    }
+  }
+}
+
+// ================================================================
+// LOADING & EMPTY STATES
+// ================================================================
+
+.loading-state,
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 3rem 1rem;
+  text-align: center;
+
+  @media (min-width: 768px) {
+    padding: 4rem 2rem;
+  }
+}
+
+.loading-state {
+  p {
+    margin-top: 1rem;
+    color: var(--text-secondary);
+  }
+}
+
+.empty-state {
+  .empty-icon {
+    width: 5rem;
+    height: 5rem;
+    background: var(--bg-gray-100);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: 1.5rem;
+
+    mat-icon {
+      font-size: 2.5rem;
+      width: 2.5rem;
+      height: 2.5rem;
+      color: var(--text-light);
+    }
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    margin: 0 0 0.5rem 0;
+  }
+
+  p {
+    color: var(--text-secondary);
+    margin: 0 0 1.5rem 0;
+    max-width: 400px;
+  }
+
+  .empty-hint {
+    font-size: 0.875rem;
+    color: var(--text-light);
+    font-style: italic;
+  }
+
+  button {
+    mat-icon {
+      margin-right: 0.5rem;
+    }
+  }
+}
+
+// ================================================================
+// PAYMENTS LIST
+// ================================================================
+
+.payments-list {
+  display: grid;
+  gap: 1rem;
+
+  @media (min-width: 768px) {
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1.5rem;
+  }
+
+  @media (min-width: 1024px) {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+.payment-card {
+  background: white;
+  border-radius: var(--radius-lg);
+  padding: 1.25rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  transition: all 0.2s;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+    transform: translateY(-2px);
+  }
+
+  // Status variants
+  &.status-pending {
+    border-left: 4px solid #f59e0b;
+  }
+
+  &.status-processing {
+    border-left: 4px solid #3b82f6;
+  }
+
+  &.status-completed {
+    border-left: 4px solid #10b981;
+  }
+
+  &.status-failed {
+    border-left: 4px solid #ef4444;
+  }
+
+  &.status-cancelled {
+    border-left: 4px solid #6b7280;
+  }
+
+  .card-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 1rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-light);
+
+    .payment-method {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+
+      mat-icon {
+        font-size: 1.5rem;
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+
+      .method-name {
+        font-weight: 600;
+        color: var(--text-primary);
+        font-size: 0.875rem;
+      }
+    }
+
+    .status-badge {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      padding: 0.25rem 0.75rem;
+      border-radius: var(--radius-md);
+      font-size: 0.75rem;
+      font-weight: 600;
+
+      mat-icon {
+        font-size: 1rem;
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+  }
+
+  .card-content {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+
+    .payment-amount {
+      display: flex;
+      flex-direction: column;
+      gap: 0.25rem;
+      margin-bottom: 0.5rem;
+
+      .amount-label {
+        font-size: 0.75rem;
+        color: var(--text-secondary);
+        text-transform: uppercase;
+        letter-spacing: 0.5px;
+      }
+
+      .amount-value {
+        font-size: 1.5rem;
+        font-weight: 700;
+        color: var(--primary-500);
+      }
+    }
+
+    .payment-info {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+
+      mat-icon {
+        font-size: 1rem;
+        width: 1rem;
+        height: 1rem;
+        color: var(--text-light);
+      }
+
+      .info-label {
+        color: var(--text-secondary);
+      }
+
+      .info-value {
+        color: var(--text-primary);
+        font-weight: 500;
+      }
+
+      &.success {
+        color: var(--success);
+
+        mat-icon {
+          color: var(--success);
+        }
+      }
+
+      &.error {
+        color: var(--error);
+
+        mat-icon {
+          color: var(--error);
+        }
+
+        .info-value {
+          color: var(--error);
+        }
+      }
+    }
+  }
+
+  .card-actions {
+    margin-top: 1rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--border-light);
+
+    .details-button {
+      width: 100%;
+      justify-content: space-between;
+      color: var(--primary-500);
+      font-weight: 500;
+
+      mat-icon {
+        margin-left: auto;
+      }
+    }
+  }
+}
+
+// ================================================================
+// PAGINATION
+// ================================================================
+
+.pagination {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 1rem;
+  margin-top: 2rem;
+  padding: 1rem;
+
+  .pagination-info {
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+    min-width: 120px;
+    text-align: center;
+  }
+
+  .pagination-button {
+    &:disabled {
+      opacity: 0.3;
+    }
+  }
+}
+
+// ================================================================
+// FAB (Mobile uniquement)
+// ================================================================
+
+.fab-button {
+  position: fixed !important;
+  bottom: 80px; // Au-dessus de la bottom nav
+  right: 1rem;
+  z-index: 100;
+  box-shadow: var(--shadow-xl) !important;
+
+  @media (min-width: 768px) {
+    display: none !important; // Caché sur desktop/tablet
+  }
+}

@@ -1,0 +1,146 @@
+<!-- ===== projects/shared-ui/src/lib/components/comment-sheet/comment-sheet.component.html ===== -->
+
+<div class="comment-sheet">
+  <!-- Handle pour swipe -->
+  <div class="sheet-handle"></div>
+
+  <!-- Header -->
+  <div class="sheet-header">
+    <div class="header-content">
+      <mat-icon class="header-icon">comment</mat-icon>
+      <div class="header-text">
+        <h3 class="sheet-title">Commentaires ({{ comments().length }})</h3>
+        <p class="sheet-subtitle" *ngIf="data.title">{{ data.title }}</p>
+      </div>
+    </div>
+    <button mat-icon-button class="close-btn" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Liste des commentaires -->
+  <div class="sheet-content" #scrollContainer>
+    <!-- Loading initial -->
+    <div class="loading-container" *ngIf="isLoading() && comments().length === 0">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Chargement des commentaires...</p>
+    </div>
+
+    <!-- Liste des commentaires -->
+    <div class="comments-list" *ngIf="comments().length > 0">
+      <div class="comment-item" *ngFor="let comment of comments()">
+        <!-- Avatar -->
+        <div class="comment-avatar">
+          <span>{{ getAuthorInitials(comment) }}</span>
+        </div>
+
+        <!-- Contenu -->
+        <div class="comment-content">
+          <!-- Header du commentaire -->
+          <div class="comment-header">
+            <div class="comment-meta">
+              <span class="comment-author">{{ comment.author.name }}</span>
+              <span class="comment-level" *ngIf="comment.author.level">
+                Niv. {{ comment.author.level }}
+              </span>
+            </div>
+            <span class="comment-time">• {{ getRelativeTime(comment.created_at) }}</span>
+          </div>
+
+          <!-- Texte -->
+          <p class="comment-text">{{ comment.content }}</p>
+
+          <!-- Actions -->
+          <div class="comment-actions">
+            <button mat-button
+                    class="comment-action"
+                    [class.active]="comment.isLikedByUser"
+                    (click)="toggleCommentLike(comment)">
+              <mat-icon>{{ comment.isLikedByUser ? 'favorite' : 'favorite_border' }}</mat-icon>
+              <span>{{ comment.like_count }}</span>
+            </button>
+
+            <button mat-button
+                    class="comment-action"
+                    *ngIf="comment.reply_count > 0">
+              <mat-icon>comment</mat-icon>
+              <span>{{ comment.reply_count }}</span>
+            </button>
+
+            <button mat-button
+                    class="comment-action delete-action"
+                    *ngIf="comment.canDelete"
+                    (click)="deleteComment(comment.id)">
+              <mat-icon>delete</mat-icon>
+              <span>Supprimer</span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Bouton charger plus -->
+      <div class="load-more-container" *ngIf="hasMore">
+        <button mat-button
+                color="primary"
+                (click)="loadComments(true)"
+                [disabled]="isLoading()">
+          <mat-spinner diameter="20" *ngIf="isLoading()"></mat-spinner>
+          <span *ngIf="!isLoading()">Charger plus</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- État vide -->
+    <div class="empty-state" *ngIf="!isLoading() && comments().length === 0">
+      <mat-icon>chat_bubble_outline</mat-icon>
+      <h4>Aucun commentaire</h4>
+      <p>Soyez le premier à commenter !</p>
+    </div>
+  </div>
+
+  <mat-divider></mat-divider>
+
+  <!-- Zone de saisie -->
+  <div class="comment-input-area">
+    <!-- Emoji picker -->
+    <div class="emoji-picker">
+      <button mat-button
+              class="emoji-btn"
+              *ngFor="let emoji of quickEmojis"
+              (click)="addEmoji(emoji)">
+        {{ emoji }}
+      </button>
+    </div>
+
+    <!-- Input -->
+    <div class="input-wrapper">
+      <textarea class="comment-input"
+                placeholder="Partagez votre avis..."
+                [(ngModel)]="newCommentText"
+                [disabled]="isSubmitting()"
+                maxlength="500"
+                rows="1"
+                (input)="$any($event.target).style.height = 'auto'; $any($event.target).style.height = $any($event.target).scrollHeight + 'px'"
+                (keydown.enter)="handleEnterKey($any($event))">
+      </textarea>
+
+      <!-- Compteur de caractères -->
+      <span class="char-counter"
+            [class.warning]="characterCount > 450">
+        {{ characterCount }}/500
+      </span>
+
+      <!-- Bouton envoyer -->
+      <button mat-fab
+              color="primary"
+              class="send-btn"
+              [disabled]="!canSubmit"
+              (click)="submitComment()">
+        <mat-spinner diameter="24" *ngIf="isSubmitting()"></mat-spinner>
+        <mat-icon *ngIf="!isSubmitting()">send</mat-icon>
+      </button>
+    </div>
+  </div>
+</div>

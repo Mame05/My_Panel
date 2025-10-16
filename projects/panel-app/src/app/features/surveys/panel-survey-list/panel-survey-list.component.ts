@@ -1,4 +1,5 @@
-// panel-survey-list.component.ts
+// ===== projects/panel-app/src/app/features/surveys/panel-survey-list.component.ts =====
+
 import {
   Component,
   OnInit,
@@ -13,37 +14,33 @@ import { Router } from '@angular/router';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 
 // Angular Material
-import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
-import { MatChipsModule } from '@angular/material/chips';
-import { MatBadgeModule } from '@angular/material/badge';
-import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
-import { MatSelectModule } from '@angular/material/select';
 import { MatTooltipModule } from '@angular/material/tooltip';
-import { MatMenuModule } from '@angular/material/menu';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
-import { MatRippleModule } from '@angular/material/core';
-import { MatBottomSheetModule } from '@angular/material/bottom-sheet';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatProgressBarModule } from '@angular/material/progress-bar';
+
+// ✅ IMPORT DU COMPOSANT SURVEY CARD
+
 
 // Services
-
+import {
+  PanelListSort,
+  PanelListStatus,
+  PanelSurveyListItem,
+  PanelSurveyListResponse,
+  PanelSurveysService
+} from '@panel/features/surveys/panel-surveys.service';
 
 // RxJS
 import { debounceTime, distinctUntilChanged, catchError, finalize } from 'rxjs/operators';
 import { of, Subject } from 'rxjs';
-import {
-  PanelListSort,
-  PanelListStatus,
-  PanelSurveyListItem, PanelSurveyListResponse,
-  PanelSurveysService
-} from '@panel/features/surveys/panel-surveys.service';
+import {SurveyCardComponent} from '@shared/components/survey-card/survey-card.component';
 
 @Component({
   selector: 'app-panel-survey-list',
@@ -51,24 +48,17 @@ import {
   imports: [
     CommonModule,
     ReactiveFormsModule,
-    MatCardModule,
     MatButtonModule,
     MatIconModule,
-    MatChipsModule,
-    MatBadgeModule,
-    MatProgressBarModule,
     MatTabsModule,
     MatFormFieldModule,
     MatInputModule,
-    MatSelectModule,
     MatTooltipModule,
-    MatMenuModule,
-    MatDividerModule,
     MatProgressSpinnerModule,
     MatSnackBarModule,
-    MatRippleModule,
-    MatBottomSheetModule,
     MatButtonToggleModule,
+    MatProgressBarModule,
+    SurveyCardComponent,  // ✅ AJOUT DU COMPOSANT
   ],
   templateUrl: './panel-survey-list.component.html',
   styleUrls: ['./panel-survey-list.component.scss']
@@ -234,83 +224,48 @@ export class PanelSurveyListComponent implements OnInit {
     this.loadMoreSubject.next();
   }
 
-  // Navigation methods - CORRIGÉ
-  startSurvey(surveyId: number): void {
-    this.router.navigate(['/surveys', surveyId, 'take']);
+  // ============================================
+  // ✅ HANDLERS POUR SURVEY CARD COMPONENT
+  // ============================================
+
+  handleStartSurvey(survey: PanelSurveyListItem): void {
+    console.log('Démarrage sondage:', survey);
+    this.router.navigate(['/surveys', survey.id, 'take']);
   }
 
-  continueSurvey(surveyId: number): void {
-    this.router.navigate(['/surveys', surveyId, 'take']);
+  handleContinueSurvey(survey: PanelSurveyListItem): void {
+    console.log('Continuation sondage:', survey);
+    this.router.navigate(['/surveys', survey.id, 'take']);
   }
 
-  viewResults(surveyId: number): void {
-    this.router.navigate(['/surveys', surveyId]);
+  handleViewResults(survey: PanelSurveyListItem): void {
+    console.log('Voir résultats:', survey);
+    this.router.navigate(['/surveys', survey.id]);
   }
 
-  viewDetails(surveyId: number): void {
-    this.router.navigate(['/surveys', surveyId]);
+  handleLike(event: { survey: PanelSurveyListItem; liked: boolean }): void {
+    console.log('Like toggled:', event);
+    // Le composant SurveyCard gère déjà l'optimistic UI et l'API
+    // Pas besoin d'action supplémentaire ici
   }
 
-  shareSurvey(surveyId: number): void {
-    const url = `${window.location.origin}/surveys/${surveyId}`;
-
-    if (navigator.clipboard && navigator.clipboard.writeText) {
-      navigator.clipboard.writeText(url).then(() => {
-        this.snackBar.open('Lien copié dans le presse-papier!', 'OK', { duration: 2000 });
-      }).catch(() => {
-        this.snackBar.open('Impossible de copier le lien', 'OK', { duration: 2000 });
-      });
-    } else {
-      this.snackBar.open(`Lien: ${url}`, 'Fermer', { duration: 4000 });
-    }
+  handleComment(survey: PanelSurveyListItem): void {
+    console.log('Commentaire ajouté sur:', survey);
+    // Le bottom sheet se ferme automatiquement après ajout
+    // Optionnel : Recharger les compteurs si nécessaire
   }
+
+  handleShare(survey: PanelSurveyListItem): void {
+    console.log('Sondage partagé:', survey);
+    // Le partage est déjà géré par le composant
+  }
+
+  // ============================================
+  // Utilitaires pour l'UI
+  // ============================================
 
   trackBySurveyId(_: number, survey: PanelSurveyListItem): number {
     return survey.id;
-  }
-
-  // Utils pour l'UI
-  getStatusLabel(status: 'none'|'in_progress'|'completed'): string {
-    const labels: Record<typeof status, string> = {
-      none: 'Nouveau',
-      in_progress: 'En cours',
-      completed: 'Complété',
-    };
-    return labels[status];
-  }
-
-  getStatusIcon(status: 'none'|'in_progress'|'completed'): string {
-    const icons: Record<typeof status, string> = {
-      none: 'fiber_new',
-      in_progress: 'schedule',
-      completed: 'check_circle',
-    };
-    return icons[status];
-  }
-
-  getCategoryIcon(category?: string): string {
-    if (!category) return 'category';
-    const map: Record<string, string> = {
-      marketing: 'campaign',
-      satisfaction: 'sentiment_satisfied',
-      product: 'shopping_bag',
-      service: 'support_agent',
-      research: 'science',
-      opinion: 'forum',
-      lifestyle: 'style',
-      technology: 'computer',
-      health: 'health_and_safety',
-      education: 'school',
-      finance: 'account_balance',
-      entertainment: 'movie',
-    };
-    return map[category.toLowerCase()] || 'category';
-  }
-
-  getProgressPercent(s: PanelSurveyListItem): number {
-    const frac = (s as any).my_progress ?? 0;
-    const pct = Math.max(0, Math.min(100, Math.round(frac * 100)));
-    return pct;
   }
 
   getEmptyStateMessage(): string {
@@ -343,32 +298,13 @@ export class PanelSurveyListComponent implements OnInit {
     }
   }
 
-  formatDuration(minutes?: number): string {
-    if (!minutes) return '~ 5 min';
-    if (minutes < 60) return `~ ${minutes} min`;
-    const hours = Math.floor(minutes / 60);
-    const mins = minutes % 60;
-    return mins > 0 ? `${hours}h ${mins}min` : `${hours}h`;
-  }
-
-  isNewSurvey(publishedAt?: string): boolean {
-    if (!publishedAt) return false;
-    const threeDaysAgo = new Date();
-    threeDaysAgo.setDate(threeDaysAgo.getDate() - 3);
-    return new Date(publishedAt) > threeDaysAgo;
-  }
-
-  isMobile(): boolean {
-    return typeof window !== 'undefined' && window.innerWidth < 768;
-  }
-
   scrollToTop(): void {
     if (typeof window !== 'undefined') {
       window.scrollTo({ top: 0, behavior: 'smooth' });
     }
   }
 
-  openFilterDialog(): void {
-    this.snackBar.open('Filtres avancés à venir', 'OK', { duration: 2000 });
+  isMobile(): boolean {
+    return typeof window !== 'undefined' && window.innerWidth < 768;
   }
 }

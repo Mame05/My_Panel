@@ -1,0 +1,493 @@
+// ================================================================
+// FICHIER 3 : ANALYSIS CARD SCSS
+// projects/shared-ui/src/lib/components/analysis-card/analysis-card.component.scss
+// ================================================================
+
+:host {
+  display: block;
+}
+
+.analysis-card {
+  background: var(--bg-white);
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+  transition: transform 0.2s, box-shadow 0.2s;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  cursor: pointer;
+
+  &:hover {
+    box-shadow: var(--shadow-lg);
+    transform: translateY(-4px);
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// ============================================
+// Header
+// ============================================
+
+.card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 12px 16px;
+  background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+  gap: 8px;
+}
+
+.category-badge {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  background: rgba(255, 255, 255, 0.2);
+  padding: 4px 12px;
+  border-radius: 20px;
+  color: white;
+  font-size: 13px;
+  font-weight: 600;
+  backdrop-filter: blur(10px);
+  flex: 1;
+  min-width: 0;
+
+  .category-icon {
+    font-size: 16px;
+    flex-shrink: 0;
+  }
+
+  .category-name {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.header-badges {
+  display: flex;
+  gap: 6px;
+  flex-shrink: 0;
+}
+
+.status-badge {
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--primary-500);
+  padding: 4px 10px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  white-space: nowrap;
+
+  &.badge-new {
+    background: linear-gradient(135deg, var(--warning) 0%, var(--warning) 100%);
+    color: white;
+  }
+
+  &.badge-trending {
+    background: linear-gradient(135deg, var(--error) 0%, var(--error) 100%);
+    color: white;
+    animation: pulse 2s infinite;
+  }
+
+  &.badge-popular {
+    background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%);
+    color: white;
+  }
+}
+
+.ai-badge {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  background: rgba(255, 255, 255, 0.95);
+  color: var(--primary-500);
+  padding: 4px 8px;
+  border-radius: 12px;
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+
+  mat-icon {
+    font-size: 12px;
+    width: 12px;
+    height: 12px;
+  }
+}
+
+@keyframes pulse {
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
+}
+
+// ============================================
+// Image
+// ============================================
+
+.card-image {
+  width: 100%;
+  height: 180px;
+  background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  position: relative;
+  overflow: hidden;
+
+  .image-placeholder {
+    font-size: 48px;
+    opacity: 0.9;
+  }
+
+  .image-overlay {
+    position: absolute;
+    bottom: 12px;
+    right: 12px;
+    width: 40px;
+    height: 40px;
+    background: rgba(255, 255, 255, 0.95);
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.2);
+
+    mat-icon {
+      color: var(--primary-500);
+      font-size: 24px;
+      width: 24px;
+      height: 24px;
+    }
+  }
+}
+
+// ============================================
+// Content
+// ============================================
+
+.card-content {
+  padding: 16px;
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.card-title {
+  font-size: 18px;
+  font-weight: 700;
+  color: var(--text-primary);
+  margin: 0 0 8px 0;
+  line-height: 1.4;
+  display: -webkit-box;
+  -webkit-line-clamp: 2;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.survey-link {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 8px;
+  padding: 6px 10px;
+  background: var(--primary-50);
+  border-radius: var(--radius-md);
+  font-size: 13px;
+  color: var(--primary-500);
+  font-weight: 500;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  span {
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+}
+
+.card-excerpt {
+  font-size: 14px;
+  color: var(--text-secondary);
+  line-height: 1.5;
+  margin: 0 0 12px 0;
+  display: -webkit-box;
+  -webkit-line-clamp: 3;
+  -webkit-box-orient: vertical;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+// ============================================
+// Stats
+// ============================================
+
+.card-stats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid var(--border-light);
+}
+
+.stat-item {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 13px;
+  color: var(--text-light);
+  font-weight: 500;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+    color: var(--primary-500);
+  }
+
+  .stat-value {
+    color: var(--text-primary);
+    font-weight: 600;
+  }
+
+  &.engagement {
+    background: rgba(16, 185, 129, 0.1);
+    padding: 4px 8px;
+    border-radius: var(--radius-md);
+    color: var(--success);
+
+    mat-icon {
+      color: var(--success);
+    }
+
+    .stat-value {
+      color: var(--success);
+    }
+  }
+}
+
+// ============================================
+// Date
+// ============================================
+
+.card-date {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-size: 12px;
+  color: var(--text-light);
+  margin-bottom: 12px;
+
+  mat-icon {
+    font-size: 14px;
+    width: 14px;
+    height: 14px;
+  }
+}
+
+// ============================================
+// Social Actions
+// ============================================
+
+.social-actions {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.social-btn {
+  flex: 1;
+  min-height: 44px;
+  border: 1.5px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  font-weight: 600;
+  font-size: 13px;
+  color: var(--text-light);
+  transition: all 0.2s;
+
+  mat-icon {
+    margin-right: 6px;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+
+    &.liked {
+      color: var(--error);
+    }
+  }
+
+  &.active {
+    background: #fee2e2;
+    border-color: var(--error);
+    color: var(--error);
+  }
+
+  &:hover:not([disabled]) {
+    background: var(--bg-gray-50);
+    border-color: var(--primary-500);
+  }
+
+  &:active {
+    transform: scale(0.95);
+  }
+
+  &[disabled] {
+    opacity: 0.5;
+    cursor: not-allowed;
+  }
+}
+
+// ============================================
+// Primary Action Button
+// ============================================
+
+.primary-action {
+  width: 100%;
+  height: 48px;
+  border-radius: var(--radius-lg);
+  font-size: 15px;
+  font-weight: 700;
+  letter-spacing: 0.5px;
+  margin-top: auto;
+
+  mat-icon {
+    margin-right: 8px;
+  }
+
+  &:active {
+    transform: scale(0.98);
+  }
+}
+
+// ============================================
+// Compact Mode
+// ============================================
+
+.analysis-card.compact {
+  .card-image {
+    height: 120px;
+
+    .image-placeholder {
+      font-size: 32px;
+    }
+
+    .image-overlay {
+      width: 32px;
+      height: 32px;
+      bottom: 8px;
+      right: 8px;
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+    }
+  }
+
+  .card-content {
+    padding: 12px;
+  }
+
+  .card-title {
+    font-size: 16px;
+    -webkit-line-clamp: 1;
+  }
+
+  .card-excerpt {
+    -webkit-line-clamp: 2;
+  }
+
+  .primary-action {
+    height: 42px;
+    font-size: 14px;
+  }
+}
+
+// ============================================
+// List Mode (Desktop)
+// ============================================
+
+@media (min-width: 768px) {
+  .analysis-card.mode-list {
+    display: grid;
+    grid-template-columns: 220px 1fr;
+    grid-template-rows: auto 1fr;
+
+    .card-header {
+      grid-column: 2;
+    }
+
+    .card-image {
+      grid-column: 1;
+      grid-row: 1 / 3;
+      height: 100%;
+
+      .image-placeholder {
+        font-size: 64px;
+      }
+    }
+
+    .card-content {
+      grid-column: 2;
+      padding: 20px;
+    }
+
+    .social-actions {
+      display: inline-flex;
+      width: auto;
+    }
+
+    .primary-action {
+      width: auto;
+      padding: 0 32px;
+      margin-left: auto;
+      align-self: flex-start;
+    }
+  }
+}
+
+// ============================================
+// Responsive
+// ============================================
+
+@media (max-width: 600px) {
+  .category-badge {
+    .category-name {
+      max-width: 100px;
+    }
+  }
+
+  .survey-link span {
+    max-width: 180px;
+  }
+
+  .card-stats {
+    gap: 10px;
+  }
+
+  .stat-item {
+    font-size: 12px;
+  }
+
+  .social-btn {
+    font-size: 12px;
+    min-height: 40px;
+
+    mat-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+  }
+}

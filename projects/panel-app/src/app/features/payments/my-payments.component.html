@@ -1,0 +1,297 @@
+<!-- ================================================================ -->
+<!-- MY PAYMENTS - HTML CORRIGÉ (Mobile-First + Responsive) -->
+<!-- projects/panel-app/src/app/features/payments/my-payments.component.html -->
+<!-- ================================================================ -->
+
+<div class="payments-page">
+
+  <!-- ========== HEADER ========== -->
+  <div class="page-header">
+    <div class="header-content">
+      <h1 class="page-title">
+        <mat-icon>account_balance_wallet</mat-icon>
+        <span>Mes Paiements</span>
+      </h1>
+
+      <button
+        mat-icon-button
+        class="refresh-button"
+        (click)="refresh()"
+        [disabled]="loading()">
+        <mat-icon [class.spinning]="loading()">refresh</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- ========== BALANCE CARD ========== -->
+  <div class="balance-card">
+    <div class="balance-header">
+      <div class="balance-icon">
+        <mat-icon>account_balance_wallet</mat-icon>
+      </div>
+      <h3>Solde Disponible</h3>
+    </div>
+
+    <div class="balance-amount">
+      <span class="amount">{{ formatAmount(availableBalance()) }}</span>
+      <span class="currency">FCFA</span>
+    </div>
+
+    <div class="balance-stats">
+      <div class="stat-item">
+        <mat-icon>schedule</mat-icon>
+        <div class="stat-content">
+          <span class="stat-label">En attente</span>
+          <span class="stat-value">{{ formatAmount(pendingAmount()) }}</span>
+        </div>
+      </div>
+
+      <div class="stat-divider"></div>
+
+      <div class="stat-item">
+        <mat-icon>trending_up</mat-icon>
+        <div class="stat-content">
+          <span class="stat-label">Total gagné</span>
+          <span class="stat-value">{{ formatAmount(totalEarned()) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- ✅ NOUVEAU : Seuil minimum affiché -->
+    <div class="min-withdrawal-info">
+      <mat-icon>info</mat-icon>
+      <span>Retrait minimum : {{ formatAmount(minWithdrawal()) }}</span>
+    </div>
+
+    <!-- ✅ MODIFIÉ : Bouton conditionnel avec message d'aide -->
+    @if (canRequestPayment()) {
+      <!-- Bouton actif si tout est OK -->
+      <button
+        mat-raised-button
+        color="primary"
+        class="request-button"
+        (click)="openRequestDialog()">
+        <mat-icon>add</mat-icon>
+        <span>Nouvelle Demande</span>
+      </button>
+    } @else {
+      <!-- Message d'aide si conditions non remplies -->
+      @if (helpMessage(); as help) {
+        <div class="help-card">
+          <div class="help-icon">
+            <mat-icon [class.warning]="!phoneVerified()">{{ help.icon }}</mat-icon>
+          </div>
+          <div class="help-content">
+            <p class="help-title">{{ help.title }}</p>
+            <p class="help-message">{{ help.message }}</p>
+            <button
+              mat-stroked-button
+              color="primary"
+              class="help-action"
+              [routerLink]="help.actionLink">
+              {{ help.action }}
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+        </div>
+      }
+    }
+  </div>
+
+  <!-- ========== FILTERS ========== -->
+  <div class="filters-section">
+    <h3 class="section-title">Historique</h3>
+
+    <div class="filter-chips">
+      <mat-chip-set aria-label="Status filter">
+        <mat-chip
+          [class.active]="selectedStatus() === 'all'"
+          (click)="filterByStatus('all')">
+          <span>Tous</span>
+          <span class="chip-count">{{ totalPayments() }}</span>
+        </mat-chip>
+
+        <mat-chip
+          [class.active]="selectedStatus() === 'pending'"
+          (click)="filterByStatus('pending')">
+          <mat-icon>schedule</mat-icon>
+          <span>En attente</span>
+          <span class="chip-count">{{ pendingCount() }}</span>
+        </mat-chip>
+
+        <mat-chip
+          [class.active]="selectedStatus() === 'completed'"
+          (click)="filterByStatus('completed')">
+          <mat-icon>check_circle</mat-icon>
+          <span>Complétés</span>
+          <span class="chip-count">{{ completedCount() }}</span>
+        </mat-chip>
+
+        <mat-chip
+          [class.active]="selectedStatus() === 'failed'"
+          (click)="filterByStatus('failed')">
+          <mat-icon>error</mat-icon>
+          <span>Échoués</span>
+        </mat-chip>
+      </mat-chip-set>
+    </div>
+  </div>
+
+  <!-- ========== LOADING STATE ========== -->
+  @if (loading()) {
+    <div class="loading-state">
+      <mat-spinner diameter="40"></mat-spinner>
+      <p>Chargement...</p>
+    </div>
+  }
+
+  <!-- ========== EMPTY STATE ========== -->
+  @if (!loading() && !hasPayments()) {
+    <div class="empty-state">
+      <div class="empty-icon">
+        <mat-icon>receipt_long</mat-icon>
+      </div>
+      <h3>Aucun paiement</h3>
+      <p>Vous n'avez pas encore effectué de demande de paiement</p>
+
+      @if (canRequestPayment()) {
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="openRequestDialog()">
+          <mat-icon>add</mat-icon>
+          <span>Faire une demande</span>
+        </button>
+      } @else {
+        <p class="empty-hint">
+          Complétez des sondages pour gagner des points et effectuer un retrait
+        </p>
+      }
+    </div>
+  }
+
+  <!-- ========== PAYMENTS LIST ========== -->
+  @if (!loading() && hasPayments()) {
+    <div class="payments-list">
+      @for (payment of filteredPayments(); track payment.id) {
+        <div
+          class="payment-card"
+          [class]="getStatusClass(payment.status)"
+          (click)="viewPaymentDetails(payment)">
+
+          <!-- Card Header -->
+          <div class="card-header">
+            <div class="payment-method">
+              <mat-icon [style.color]="payment.providerBadge?.color">
+                {{ payment.providerBadge?.icon || 'payment' }}
+              </mat-icon>
+              <span class="method-name">
+                {{ payment.payment_method?.name || 'N/A' }}
+              </span>
+            </div>
+
+            <div
+              class="status-badge"
+              [style.background]="payment.statusBadge?.bgColor"
+              [style.color]="payment.statusBadge?.color">
+              <mat-icon>{{ payment.statusBadge?.icon }}</mat-icon>
+              <span>{{ payment.statusBadge?.label }}</span>
+            </div>
+          </div>
+
+          <!-- Card Content -->
+          <div class="card-content">
+            <!-- Amount -->
+            <div class="payment-amount">
+              <span class="amount-label">Montant demandé</span>
+              <span class="amount-value">
+                {{ formatAmount(payment.amount_requested) }}
+              </span>
+            </div>
+
+            <!-- Reference -->
+            <div class="payment-info">
+              <mat-icon>tag</mat-icon>
+              <span class="info-label">Référence:</span>
+              <span class="info-value">{{ payment.reference || 'N/A' }}</span>
+            </div>
+
+            <!-- Date -->
+            <div class="payment-info">
+              <mat-icon>schedule</mat-icon>
+              <span class="info-label">Demandé:</span>
+              <span class="info-value">{{ payment.relativeDate }}</span>
+            </div>
+
+            <!-- Processed Date (if completed) -->
+            @if (payment.completed_at) {
+              <div class="payment-info success">
+                <mat-icon>check_circle</mat-icon>
+                <span class="info-label">Complété:</span>
+                <span class="info-value">
+                  {{ formatDate(payment.completed_at) }}
+                </span>
+              </div>
+            }
+
+            <!-- Failure Reason (if failed) -->
+            @if (payment.failure_reason) {
+              <div class="payment-info error">
+                <mat-icon>error</mat-icon>
+                <span class="info-value">{{ payment.failure_reason }}</span>
+              </div>
+            }
+          </div>
+
+          <!-- Card Actions -->
+          <div class="card-actions">
+            <button
+              mat-button
+              class="details-button"
+              (click)="viewPaymentDetails(payment); $event.stopPropagation()">
+              <span>Voir détails</span>
+              <mat-icon>chevron_right</mat-icon>
+            </button>
+          </div>
+        </div>
+      }
+    </div>
+
+    <!-- ========== PAGINATION ========== -->
+    @if (totalPages() > 1) {
+      <div class="pagination">
+        <button
+          mat-icon-button
+          class="pagination-button"
+          [disabled]="currentPage() === 1"
+          (click)="previousPage()">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+
+        <span class="pagination-info">
+          Page {{ currentPage() }} sur {{ totalPages() }}
+        </span>
+
+        <button
+          mat-icon-button
+          class="pagination-button"
+          [disabled]="currentPage() === totalPages()"
+          (click)="nextPage()">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+    }
+  }
+
+  <!-- ========== FAB (Floating Action Button - Mobile uniquement si autorisé) ========== -->
+  @if (canRequestPayment()) {
+    <button
+      mat-fab
+      class="fab-button"
+      color="primary"
+      (click)="openRequestDialog()">
+      <mat-icon>add</mat-icon>
+    </button>
+  }
+
+</div>

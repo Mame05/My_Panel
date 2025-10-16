@@ -1,0 +1,68 @@
+<!-- ================================================================ -->
+<!-- BADGE PROGRESS BAR COMPONENT - HTML (Panel App Mobile-First) -->
+<!-- projects/shared-ui/src/lib/components/badges/badge-progress-bar/badge-progress-bar.component.html -->
+<!-- ================================================================ -->
+
+<div
+  class="badge-progress-bar"
+  [class]="sizeClass + ' ' + variantClass"
+  [class.striped]="striped"
+  [class.animated]="animated"
+  [class.complete]="isComplete"
+  [style.--bar-color]="barColor"
+  [matTooltip]="tooltipText"
+  matTooltipPosition="above">
+
+  <!-- Header: Label + Stats -->
+  <div class="progress-header" *ngIf="label || showNumbers || showPercentage">
+
+    <!-- Left: Icon + Label -->
+    <div class="progress-label">
+      <mat-icon *ngIf="showIcon" class="progress-icon">{{ iconName }}</mat-icon>
+      <span *ngIf="label" class="label-text">{{ label }}</span>
+    </div>
+
+    <!-- Right: Numbers + Percentage -->
+    <div class="progress-stats">
+      <span *ngIf="showNumbers" class="progress-numbers">
+        {{ formatNumber(current) }} / {{ formatNumber(target) }}
+        <span *ngIf="unit" class="unit">{{ unit }}</span>
+      </span>
+      <span *ngIf="showPercentage" class="progress-percentage">
+        {{ roundedPercentage }}%
+      </span>
+    </div>
+  </div>
+
+  <!-- Progress Bar Track -->
+  <div class="progress-track">
+
+    <!-- Progress Fill -->
+    <div
+      class="progress-fill"
+      [style.width.%]="animated ? animatedProgress() : percentage">
+
+      <!-- Shimmer effect -->
+      <div class="progress-shimmer" *ngIf="!isComplete"></div>
+
+      <!-- Stripes (si activé) -->
+      <div class="progress-stripes" *ngIf="striped"></div>
+    </div>
+
+    <!-- Completion Sparkle -->
+    <div class="completion-sparkle" *ngIf="isComplete">
+      <mat-icon>auto_awesome</mat-icon>
+    </div>
+  </div>
+
+  <!-- Footer: Message encouragement -->
+  <div class="progress-footer" *ngIf="!isComplete && current > 0">
+    <span class="progress-message">{{ progressMessage }}</span>
+  </div>
+
+  <!-- Completion Message -->
+  <div class="progress-footer complete" *ngIf="isComplete">
+    <mat-icon class="success-icon">check_circle</mat-icon>
+    <span class="success-message">{{ progressMessage }}</span>
+  </div>
+</div>
