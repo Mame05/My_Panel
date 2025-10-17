@@ -1,5 +1,5 @@
 // ================================================================
-// HOME PAGE COMPONENT - VERSION ENRICHIE & RESPONSIVE
+// HOME PAGE COMPONENT - VERSION FINALE AVEC STATS UTILES
 // projects/panel-app/src/app/features/home/home.component.ts
 // ================================================================
 
@@ -16,12 +16,11 @@ import { MatChipsModule } from '@angular/material/chips';
 
 import { SurveyCardComponent } from '@shared/components/survey-card/survey-card.component';
 import { AnalysisCardComponent } from '@shared/components/analysis-card/analysis-card.component';
+import { BadgeCardComponent, BadgeProgressBarComponent } from 'shared-ui';
 
-
-import { PanelRewardsService, UserBadge } from '../rewards/services/panel-rewards.service';
+import { PanelRewardsService, UserBadge, Badge } from '../rewards/services/panel-rewards.service';
 import { PanelSurveysService, PanelSurveyListItem } from '../surveys/panel-surveys.service';
 import { PanelAnalysisService, AnalysisCardData } from '../analysis/services/panel-analysis.service';
-import {BadgeCardComponent} from 'shared-ui';
 
 // Feed Item Types
 export type FeedItemType =
@@ -54,7 +53,8 @@ export interface FeedItem {
     MatChipsModule,
     SurveyCardComponent,
     AnalysisCardComponent,
-    BadgeCardComponent
+    BadgeCardComponent,
+    BadgeProgressBarComponent
   ],
   templateUrl: './home.component.html',
   styleUrls: ['./home.component.scss']
@@ -82,7 +82,7 @@ export class HomeComponent implements OnInit {
   inProgressSurveys = signal<PanelSurveyListItem[]>([]);
   completedSurveys = signal<PanelSurveyListItem[]>([]);
 
-  // Recent badges
+  // Badges
   recentBadges = signal<UserBadge[]>([]);
   allBadges = signal<any>(null);
 
@@ -97,13 +97,11 @@ export class HomeComponent implements OnInit {
 
   // Stats
   surveyStats = signal<any>(null);
-  streak = signal(0);
 
   // Pull-to-refresh
   private isPulling = false;
   pullDistance = signal(0);
 
-  // Computed for pull distance (max 80px)
   pullDistanceTransform = computed(() => {
     const distance = this.pullDistance();
     return Math.min(distance, 80);
@@ -112,34 +110,230 @@ export class HomeComponent implements OnInit {
   // Scroll state
   showScrollTop = signal(false);
 
-  // Computed
+  // ===== COMPUTED - USER PROFILE =====
+
   levelProgress = computed(() => {
     const profile = this.userProfile();
-    if (!profile?.user?.xp || !profile?.user?.next_level_xp) return 0;
+    if (!profile?.xp) return 0;
 
-    const xp = profile.user.xp;
-    const nextLevelXp = profile.user.next_level_xp;
-
-    return Math.min((xp / nextLevelXp) * 100, 100);
+    // ✅ Utiliser xp.percentage directement
+    return Math.min(profile.xp.percentage || 0, 100);
   });
 
-  currentLevel = computed(() => this.userProfile()?.user?.level || 1);
-  currentXp = computed(() => this.userProfile()?.user?.xp || 0);
-  nextLevelXp = computed(() => this.userProfile()?.user?.next_level_xp || 100);
-  points = computed(() => this.userProfile()?.user?.total_points || 0);
-  availablePoints = computed(() => this.userProfile()?.user?.available_points || 0);
+  /**
+   * Niveau actuel
+   */
+  currentLevel = computed(() => {
+    return this.userProfile()?.user?.level || 1;
+  });
 
-  // Computed stats
+
+  /**
+   * XP actuel
+   */
+  currentXp = computed(() => {
+    return this.userProfile()?.xp?.current || 0;  // ✅ xp.current
+  });
+
+
+  /**
+   * XP requis pour le prochain niveau
+   */
+  nextLevelXp = computed(() => {
+    const profile = this.userProfile();
+    if (!profile?.xp) return 100;
+
+    // ✅ CALCUL CORRECT
+    const current = profile.xp.current || 0;
+    const requirement = profile.xp.nextLevelRequirement || 50;
+
+    // Le prochain niveau = XP actuel + requirement
+    return current + requirement;
+  });
+
+
+  /**
+   * Points totaux
+   */
+  points = computed(() => {
+    return this.userProfile()?.points?.total || 0;  // ✅ points.total
+  });
+
+
+  /**
+   * Points disponibles
+   */
+  availablePoints = computed(() => {
+    return this.userProfile()?.points?.available || 0;  // ✅ points.available
+  });
+
+  /**
+   * Initiales pour l'avatar
+   */
+  userInitials = computed(() => {
+    const name = this.fullName();
+    if (!name) return '??';
+
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return `${parts[0][0]}${parts[1][0]}`.toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  });
+
+
+  /**
+   * Prénom uniquement (extrait du name)
+   */
+  firstName = computed(() => {
+    const name = this.fullName();
+    return name.split(' ')[0] || 'Utilisateur';
+  });
+
+
+  /**
+   * Streak (jours consécutifs)
+   */
+  streak = computed(() => {
+    return this.userProfile()?.stats?.loginStreak || 0;  // ✅ stats.loginStreak
+  });
+
+
+  /**
+   * Nom complet de l'utilisateur
+   */
+  fullName = computed(() => {
+    return this.userProfile()?.user?.name || '';  // ✅ user.name
+  });
+
+  // ===== COMPUTED - SURVEYS STATS (UTILES) =====
+
+  /**
+   * Nombre de sondages disponibles (nouveaux à faire)
+   */
+  totalSurveysAvailable = computed(() => {
+    return this.latestSurveys().length;
+  });
+
+  /**
+   * Nombre de sondages en cours (non terminés)
+   */
+  totalSurveysInProgress = computed(() => {
+    return this.inProgressSurveys().length;
+  });
+
+  /**
+   * Nombre de sondages complétés
+   */
   totalSurveysCompleted = computed(() => {
-    return this.completedSurveys().length;
+    // ✅ UTILISER stats.surveysCompleted de l'API
+    return this.userProfile()?.stats?.surveysCompleted || this.completedSurveys().length;
   });
 
+
+
+  /**
+   * Total points gagnés (depuis les sondages complétés)
+   */
   totalPointsEarned = computed(() => {
-    return this.completedSurveys().reduce((sum, s) => sum + (s.points_reward || 0), 0);
+    return this.userProfile()?.points?.total || 0;  // ✅ Correction
   });
 
+  /**
+   * Total badges débloqués
+   */
   totalBadgesEarned = computed(() => {
     return this.allBadges()?.stats?.totalEarned || 0;
+  });
+  // ===== COMPUTED - BADGES SECTION =====
+
+  /**
+   * Statistiques badges pour la section progression
+   */
+  badgesStats = computed(() => {
+    const badges = this.allBadges();
+    if (!badges) return null;
+
+    const stats = badges.stats || {};
+    const earned = badges.earned || [];
+    const available = badges.available || [];
+
+    const totalAvailable = stats.totalAvailable || available.length || 0;
+    const totalEarned = stats.totalEarned || earned.length || 0;
+    const completionPercentage = totalAvailable > 0
+      ? Math.round((totalEarned / totalAvailable) * 100)
+      : 0;
+
+    return {
+      totalEarned,
+      totalAvailable,
+      completionPercentage,
+      completionRate: stats.completionRate || completionPercentage,
+      recentlyEarned: this.recentBadges().length,
+      nextBadge: this.getNextBadgeToUnlock(),
+      rarityBreakdown: stats.rareityBreakdown || {}
+    };
+  });
+
+  /**
+   * Trouver le prochain badge à débloquer (basé sur XP)
+   */
+  private getNextBadgeToUnlock(): Badge | null {
+    const badges = this.allBadges();
+    if (!badges?.available || !badges?.earned) return null;
+
+    const currentXp = this.currentXp();
+
+    // IDs des badges déjà débloqués
+    const earnedIds = badges.earned.map((e: UserBadge) => e.badge_id);
+
+    // Badges non encore débloqués
+    const locked = badges.available.filter((b: Badge) => !earnedIds.includes(b.id));
+
+    if (locked.length === 0) return null;
+
+    // Trouver le badge le plus proche en termes d'XP
+    const futureUnlockable = locked
+      .filter((b: Badge) => b.xp_required > currentXp)
+      .sort((a: Badge, b: Badge) => a.xp_required - b.xp_required);
+
+    if (futureUnlockable.length > 0) {
+      return futureUnlockable[0];
+    }
+
+    // Sinon, retourner le badge avec le plus petit XP requis
+    const sortedByXp = locked.sort((a: Badge, b: Badge) => a.xp_required - b.xp_required);
+    return sortedByXp[0];
+  }
+
+  /**
+   * Progress pour le prochain badge (0-100)
+   */
+  nextBadgeProgress = computed(() => {
+    const stats = this.badgesStats();
+    if (!stats?.nextBadge) return 0;
+
+    const currentXp = this.currentXp();
+    const requiredXp = stats.nextBadge.xp_required;
+
+    if (requiredXp === 0) return 0;
+
+    const progress = Math.min((currentXp / requiredXp) * 100, 100);
+    return Math.round(progress);
+  });
+
+  /**
+   * Badges déjà débloqués (tous)
+   */
+  earnedBadges = computed(() => {
+    return this.recentBadges();
+  });
+
+  /**
+   * Y a-t-il des badges débloqués ?
+   */
+  hasEarnedBadges = computed(() => {
+    return this.earnedBadges().length > 0;
   });
 
   // ===== LIFECYCLE =====
@@ -153,10 +347,8 @@ export class HomeComponent implements OnInit {
 
   @HostListener('window:scroll', ['$event'])
   onScroll() {
-    // Show/hide scroll to top button
     this.showScrollTop.set(window.scrollY > 300);
 
-    // Infinite scroll detection
     if (this.isNearBottom() && !this.loadingMore() && this.hasMoreFeed()) {
       this.loadMoreFeed();
     }
@@ -240,10 +432,19 @@ export class HomeComponent implements OnInit {
   async loadUserProfile() {
     try {
       const profile = await this.rewardsService.getMyProfile().toPromise();
+
+      // ✅ AJOUTEZ CE LOG
+      console.log('🔍 STRUCTURE DU PROFIL:', {
+        raw: profile,
+        hasUser: !!profile?.user,
+        hasFirstname: !!profile?.user?.firstname,
+        firstname: profile?.user?.firstname,
+        hasDirectFirstname: !!(profile as any)?.firstname,
+        directFirstname: (profile as any)?.firstname
+      });
+
       if (profile) {
         this.userProfile.set(profile);
-        // Calculer le streak depuis les stats si disponible
-        this.streak.set(0);
       }
     } catch (error) {
       console.error('Error loading profile:', error);
@@ -272,17 +473,24 @@ export class HomeComponent implements OnInit {
     try {
       const response = await this.surveysService.list({
         page: 1,
-        limit: 6,
-        status: 'available',
+        limit: 6,  // ✅ On charge 6 sondages
+        status: 'all',
         sort: 'published_at',
         order: 'desc'
       }).toPromise();
+
+      // ✅ AJOUTEZ CE LOG
+      console.log('📋 LATEST SURVEYS RESPONSE:', {
+        hasData: !!response?.data,
+        count: response?.data?.length || 0,
+        surveys: response?.data
+      });
 
       if (response?.data) {
         this.latestSurveys.set(response.data);
       }
     } catch (error) {
-      console.error('Error loading latest surveys:', error);
+      console.error('❌ Error loading latest surveys:', error);
     }
   }
 
@@ -348,11 +556,12 @@ export class HomeComponent implements OnInit {
     try {
       const badgesData = await this.rewardsService.getMyBadges().toPromise();
       if (badgesData?.earned) {
-        // Prendre les 3 derniers badges débloqués
-        const recent = badgesData.earned
-          .sort((a, b) => new Date(b.earned_at).getTime() - new Date(a.earned_at).getTime())
-          .slice(0, 3);
-        this.recentBadges.set(recent);
+        // Prendre TOUS les badges débloqués (pas seulement les 3 derniers)
+        const allEarned = badgesData.earned
+          .filter(b => b.badge) // S'assurer que badge existe
+          .sort((a, b) => new Date(b.earned_at).getTime() - new Date(a.earned_at).getTime());
+
+        this.recentBadges.set(allEarned);
       }
     } catch (error) {
       console.error('Error loading recent badges:', error);
@@ -501,7 +710,6 @@ export class HomeComponent implements OnInit {
         this.feedItems.update(current => [...current, ...items]);
       }
 
-      // Check if there are more items
       this.hasMoreFeed.set(items.length >= 5);
 
     } catch (error) {
@@ -578,7 +786,7 @@ export class HomeComponent implements OnInit {
 
   formatTime(date: Date): string {
     const now = new Date();
-    const diff = now.getTime() - date.getTime();
+    const diff = now.getTime() - new Date(date).getTime();
     const minutes = Math.floor(diff / 60000);
     const hours = Math.floor(diff / 3600000);
     const days = Math.floor(diff / 86400000);
@@ -588,7 +796,7 @@ export class HomeComponent implements OnInit {
     if (hours < 24) return `Il y a ${hours}h`;
     if (days < 7) return `Il y a ${days}j`;
 
-    return date.toLocaleDateString('fr-FR', {
+    return new Date(date).toLocaleDateString('fr-FR', {
       day: 'numeric',
       month: 'short'
     });
@@ -601,6 +809,21 @@ export class HomeComponent implements OnInit {
       epic: '#8b5cf6',
       legendary: '#f59e0b'
     };
-    return colors[rarity] ;
+    return colors[rarity] || '#9ca3af';
   }
+
+
+  /**
+   * Preview des 3 premiers sondages pour la home
+   */
+  latestSurveysPreview = computed(() => {
+    const surveys = this.latestSurveys();
+    console.log('🔍 latestSurveysPreview:', {
+      totalSurveys: surveys.length,
+      preview: surveys.slice(0, 3)
+    });
+    return surveys.slice(0, 3);
+  });
+
+
 }

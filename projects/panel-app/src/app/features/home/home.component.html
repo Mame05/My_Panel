@@ -1,5 +1,5 @@
 <!-- ================================================================
-     HOME PAGE - VERSION ENRICHIE & RESPONSIVE
+     HOME PAGE - VERSION OPTIMISÉE (Badges plus bas)
      projects/panel-app/src/app/features/home/home.component.html
      ================================================================ -->
 
@@ -27,14 +27,14 @@
       <div class="user-info-row">
         <div class="user-avatar">
           <div class="avatar-circle">
-            <span>{{ userProfile()?.user?.firstname?.charAt(0) }}{{ userProfile()?.user?.lastname?.charAt(0) }}</span>
+            <span>{{ userInitials() }}</span>
           </div>
           <div class="level-badge">{{ currentLevel() }}</div>
         </div>
 
         <div class="user-details">
           <h2 class="user-name">
-            Salut, {{ userProfile()?.user?.firstname }} ! 👋
+            Salut, {{ firstName() }} ! 👋
           </h2>
           <div class="user-stats-mini">
             <span class="stat-chip xp">
@@ -43,7 +43,7 @@
             </span>
             <span class="stat-chip points">
               <mat-icon>account_balance_wallet</mat-icon>
-              {{ formatNumber(points()) }} pts
+              {{ formatNumber(availablePoints()) }} pts
             </span>
           </div>
         </div>
@@ -100,11 +100,36 @@
     <!-- Content Loaded -->
     <div class="content-wrapper" *ngIf="!loading() && !error()">
 
-      <!-- ============ STATS OVERVIEW ============ -->
+      <!-- ============ STATS OVERVIEW (VERSION UTILE) ============ -->
       <section class="stats-overview-section">
         <div class="stats-grid">
+
+          <!-- Sondages Disponibles (Nouveaux) -->
+          <div class="stat-card available" (click)="navigateTo('/surveys')">
+            <div class="stat-icon">
+              <mat-icon>assignment</mat-icon>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value">{{ totalSurveysAvailable() }}</span>
+              <span class="stat-label">Disponibles</span>
+            </div>
+            <mat-icon class="action-arrow">arrow_forward</mat-icon>
+          </div>
+
+          <!-- Sondages En Cours -->
+          <div class="stat-card in-progress" (click)="navigateTo('/surveys')">
+            <div class="stat-icon">
+              <mat-icon>schedule</mat-icon>
+            </div>
+            <div class="stat-info">
+              <span class="stat-value">{{ totalSurveysInProgress() }}</span>
+              <span class="stat-label">En cours</span>
+            </div>
+            <mat-icon class="action-arrow">arrow_forward</mat-icon>
+          </div>
+
           <!-- Sondages Complétés -->
-          <div class="stat-card completed">
+          <div class="stat-card completed" (click)="navigateTo('/surveys')">
             <div class="stat-icon">
               <mat-icon>check_circle</mat-icon>
             </div>
@@ -112,87 +137,9 @@
               <span class="stat-value">{{ totalSurveysCompleted() }}</span>
               <span class="stat-label">Complétés</span>
             </div>
+            <mat-icon class="action-arrow">arrow_forward</mat-icon>
           </div>
 
-          <!-- Points Gagnés -->
-          <div class="stat-card points">
-            <div class="stat-icon">
-              <mat-icon>monetization_on</mat-icon>
-            </div>
-            <div class="stat-info">
-              <span class="stat-value">{{ formatNumber(totalPointsEarned()) }}</span>
-              <span class="stat-label">Points gagnés</span>
-            </div>
-          </div>
-
-          <!-- Badges -->
-          <div class="stat-card badges">
-            <div class="stat-icon">
-              <mat-icon>military_tech</mat-icon>
-            </div>
-            <div class="stat-info">
-              <span class="stat-value">{{ totalBadgesEarned() }}</span>
-              <span class="stat-label">Badges</span>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- ============ QUICK ACTIONS GRID ============ -->
-      <section class="quick-actions-section">
-        <div class="actions-grid">
-          <!-- Continue Surveys -->
-          <button
-            class="action-card continue"
-            [class.disabled]="inProgressSurveys().length === 0"
-            (click)="navigateTo('/surveys')">
-            <div class="card-glow"></div>
-            <div class="action-icon">
-              <mat-icon>assignment</mat-icon>
-            </div>
-            <div class="action-content">
-              <span class="action-label">Continuer</span>
-              <span class="action-value" *ngIf="inProgressSurveys().length > 0">
-                {{ inProgressSurveys().length }} sondage{{ inProgressSurveys().length > 1 ? 's' : '' }}
-              </span>
-              <span class="action-value empty" *ngIf="inProgressSurveys().length === 0">
-                Aucun en cours
-              </span>
-            </div>
-            <mat-icon class="action-arrow">arrow_forward</mat-icon>
-          </button>
-
-          <!-- My Badges -->
-          <button
-            class="action-card badges"
-            (click)="navigateTo('/rewards/badges')">
-            <div class="card-glow"></div>
-            <div class="action-icon">
-              <mat-icon>military_tech</mat-icon>
-            </div>
-            <div class="action-content">
-              <span class="action-label">Mes Badges</span>
-              <span class="action-value" *ngIf="allBadges()">
-                {{ allBadges()?.stats?.totalEarned || 0 }}/{{ allBadges()?.stats?.totalAvailable || 0 }}
-              </span>
-            </div>
-            <mat-icon class="action-arrow">arrow_forward</mat-icon>
-          </button>
-
-          <!-- Rewards Shop -->
-          <button
-            class="action-card rewards"
-            (click)="navigateTo('/rewards/shop')">
-            <div class="card-glow"></div>
-            <div class="action-icon">
-              <mat-icon>redeem</mat-icon>
-            </div>
-            <div class="action-content">
-              <span class="action-label">Boutique</span>
-              <span class="action-value">{{ formatNumber(availablePoints()) }} pts</span>
-            </div>
-            <mat-icon class="action-arrow">arrow_forward</mat-icon>
-          </button>
         </div>
       </section>
 
@@ -219,56 +166,117 @@
         </div>
       </section>
 
-      <!-- ============ RECENT BADGES ============ -->
-      <section class="recent-badges-section" *ngIf="recentBadges().length > 0">
-        <div class="section-header">
-          <h3 class="section-title">
-            <mat-icon>military_tech</mat-icon>
-            <span>Badges récents</span>
-          </h3>
-          <button mat-button (click)="navigateTo('/rewards/badges')">
-            <span>Tout voir</span>
+      <!-- ============ FEATURED PLACEHOLDER (si aucun featured) ============ -->
+      <section class="featured-section" *ngIf="!featuredSurvey() && !loading()">
+        <div class="featured-placeholder">
+          <div class="placeholder-icon">
+            <mat-icon>assignment</mat-icon>
+          </div>
+          <p class="placeholder-text">Aucun sondage à la une pour le moment</p>
+          <button mat-button color="primary" (click)="navigateTo('/surveys')">
+            <span>Voir tous les sondages</span>
             <mat-icon>arrow_forward</mat-icon>
           </button>
         </div>
-
-        <div class="badges-carousel">
-          <div class="badge-item" *ngFor="let userBadge of recentBadges()">
-            <app-badge-card
-              [badge]="userBadge.badge!"
-              [userBadge]="userBadge"
-              [size]="'medium'"
-              [showProgress]="false"
-              (badgeClick)="viewBadge(userBadge.badge_id)">
-            </app-badge-card>
-          </div>
-        </div>
       </section>
 
-      <!-- ============ LATEST SURVEYS ============ -->
+      <!-- ============ LATEST SURVEYS (COMPACT avec bouton "Voir plus") ============ -->
       <section class="latest-surveys-section" *ngIf="latestSurveys().length > 0">
         <div class="section-header">
           <h3 class="section-title">
             <mat-icon>assignment</mat-icon>
             <span>Derniers sondages</span>
           </h3>
-          <button mat-button (click)="navigateTo('/surveys')">
-            <span>Tout voir</span>
+          <button mat-button (click)="navigateTo('/surveys')" class="see-more-btn">
+            <span>Voir tout</span>
             <mat-icon>arrow_forward</mat-icon>
           </button>
         </div>
 
-        <div class="surveys-grid">
+        <!-- Grid compact (max 3 sondages sur home) -->
+        <div class="surveys-grid-compact">
           <app-survey-card
-            *ngFor="let survey of latestSurveys()"
+            *ngFor="let survey of latestSurveysPreview()!"
             [survey]="survey"
+            [mode]="'compact'"
             [compact]="true"
             [showActions]="true"
-            [showSocialActions]="false"
+            [showSocialActions]="true"
             (onStart)="startSurvey($event)"
             (onContinue)="continueSurvey($event)"
             (onViewResults)="viewResults($event)">
           </app-survey-card>
+        </div>
+
+        <!-- Bouton "Voir plus" si plus de 3 sondages -->
+        <div class="view-more-container" *ngIf="latestSurveys().length > 3">
+          <button mat-stroked-button color="primary" (click)="navigateTo('/surveys')" class="view-more-btn">
+            <mat-icon>add</mat-icon>
+            <span>Voir {{ latestSurveys().length - 3 }} sondage{{ latestSurveys().length - 3 > 1 ? 's' : '' }} de plus</span>
+          </button>
+        </div>
+      </section>
+
+      <!-- ============ BADGES SECTION (COMPACTE) ============ -->
+      <section class="badges-compact-section" *ngIf="userProfile() && badgesStats()">
+        <div class="badges-compact-container">
+
+          <!-- Header cliquable -->
+          <div class="badges-compact-header" (click)="navigateTo('/rewards/badges')">
+            <div class="header-left">
+              <div class="icon-wrapper">
+                <mat-icon>military_tech</mat-icon>
+              </div>
+              <div class="header-info">
+                <h3 class="section-title">Vos Badges</h3>
+                <p class="section-subtitle">
+                  {{ badgesStats()!.totalEarned }}/{{ badgesStats()!.totalAvailable }}
+                  • {{ badgesStats()!.completionPercentage }}%
+                </p>
+              </div>
+            </div>
+            <button mat-icon-button>
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+
+          <!-- Prochain badge (compact) -->
+          <div class="next-badge-compact" *ngIf="badgesStats()!.nextBadge" (click)="navigateTo('/rewards/badges')">
+            <div class="next-badge-icon" [style.background]="getRarityColor(badgesStats()!.nextBadge!.rarity)">
+              <mat-icon>{{ badgesStats()!.nextBadge!.icon || 'military_tech' }}</mat-icon>
+              <div class="lock-overlay-mini">
+                <mat-icon>lock</mat-icon>
+              </div>
+            </div>
+            <div class="next-badge-info">
+              <span class="badge-name">{{ badgesStats()!.nextBadge!.name }}</span>
+              <div class="progress-mini-bar">
+                <div class="progress-fill" [style.width.%]="nextBadgeProgress()"></div>
+              </div>
+              <span class="progress-text">{{ nextBadgeProgress() }}% • {{ formatXp(badgesStats()!.nextBadge!.xp_required - currentXp()) }} XP restants</span>
+            </div>
+          </div>
+
+          <!-- Badges récents (horizontal scroll) -->
+          <div class="recent-badges-compact" *ngIf="hasEarnedBadges()">
+            <span class="recent-label">
+              <mat-icon>grade</mat-icon>
+              Récents ({{ earnedBadges().length }})
+            </span>
+            <div class="badges-horizontal-scroll">
+              <div
+                *ngFor="let userBadge of earnedBadges().slice(0, 5)"
+                class="badge-mini"
+                [style.background]="getRarityColor(userBadge.badge!.rarity)"
+                (click)="navigateTo('/rewards/badges')">
+                <mat-icon>{{ userBadge.badge!.icon || 'military_tech' }}</mat-icon>
+              </div>
+              <div class="badge-mini more" *ngIf="earnedBadges().length > 5" (click)="navigateTo('/rewards/badges')">
+                <span>+{{ earnedBadges().length - 5 }}</span>
+              </div>
+            </div>
+          </div>
+
         </div>
       </section>
 
