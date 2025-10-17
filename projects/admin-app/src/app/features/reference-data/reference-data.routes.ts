@@ -26,6 +26,17 @@ export const ReferenceData_ROUTES: Routes = [
     }
   },
 
+   // Détails countrie
+  {
+    path: 'countries/:id',
+    loadComponent: () => import('./countries/countrie-detail/countrie-detail')
+       .then(m => m.CountrieDetail ),
+    data: {
+      title: 'Détail d\'un pays',
+      //permissions: ['users.read']
+    }
+  },
+
   /* GESTION PROFESSIONS  */
      // Liste des professions
   {

@@ -8,7 +8,6 @@ import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatOptionModule } from '@angular/material/core';
-import { MatDialog } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
@@ -19,7 +18,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSelectModule } from '@angular/material/select';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Country, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
-import { CountrieDetailDialog } from '../countrie-detail-dialog/countrie-detail-dialog';
+import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
 
 
 @Component({
@@ -33,7 +32,9 @@ import { CountrieDetailDialog } from '../countrie-detail-dialog/countrie-detail-
              MatButtonModule, MatMenuModule,
              MatChipsModule, MatDividerModule,
              MatCheckboxModule, MatProgressSpinnerModule,
-             MatButtonToggleModule],
+             MatButtonToggleModule,
+             RouterLink
+            ],
   templateUrl: './countrie-list.html',
   styleUrl: './countrie-list.scss'
 })
@@ -64,7 +65,7 @@ export class CountrieList implements OnInit {
 
 
 
-  constructor(private referenceDataService: ReferenceDataService, private dialog: MatDialog) {}
+  constructor(private referenceDataService: ReferenceDataService, private router: Router, public route: ActivatedRoute) {}
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
@@ -180,18 +181,8 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
 
   // ✅ MÉTHODE MODIFIÉE : Ouvre le dialog avec les régions et villes
   viewCountry(country: Country) {
-    const dialogRef = this.dialog.open(CountrieDetailDialog, {
-      width: '900px',
-      maxHeight: '90vh',
-      data: { country },
-      panelClass: 'country-details-dialog'
-    });
-
-    dialogRef.afterClosed().subscribe(result => {
-      if (result?.action === 'edit') {
-        this.editCountry(result.country);
-      }
-    });
+    // Navigation relative pour rester dans le module reference-data
+    this.router.navigate([country.id], {relativeTo: this.route});
   }
 
   editCountry(country: any) {

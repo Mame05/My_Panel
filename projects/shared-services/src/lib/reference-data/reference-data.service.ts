@@ -121,6 +121,21 @@ export class ReferenceDataService {
     return this.http.get<Region[]>(`${this.apiUrl}/regions`);
   }
 
+   // Create
+  createRegion(region: Partial<Region>): Observable<Region> {
+  return this.http.post<Region>(`${this.apiUrl}/regions`, region);
+}
+
+  //Update
+updateRegion(regionId: number, region: Partial<Region>): Observable<Region> {
+  return this.http.put<Region>(`${this.apiUrl}/regions/${regionId}`, region);
+}
+
+ //Delete
+deleteRegion(regionId: number): Observable<void> {
+  return this.http.delete<void>(`${this.apiUrl}/regions/${regionId}`);
+}
+
   // ================================================================
   // VILLES
   // ================================================================
@@ -132,6 +147,22 @@ export class ReferenceDataService {
   getCitiesByCountry(countryId: number): Observable<City[]> {
     return this.http.get<City[]>(`${this.apiUrl}/countries/${countryId}/cities`);
   }
+
+  // Create
+  createCity(city: Partial<City>): Observable<City> {
+  return this.http.post<City>(`${this.apiUrl}/cities`, city);
+}
+
+//Update
+updateCity(cityId: number, city: Partial<City>): Observable<City> {
+  return this.http.put<City>(`${this.apiUrl}/cities/${cityId}`, city);
+}
+
+ //Delete
+deleteCity(cityId: number): Observable<void> {
+  return this.http.delete<void>(`${this.apiUrl}/cities/${cityId}`);
+}
+  
 
   // ================================================================
   // CATÉGORIES
