@@ -1,0 +1,182 @@
+<!-- ================================================================ -->
+<!-- VERIFY PHONE DIALOG - Template -->
+<!-- projects/panel-app/src/app/features/profile/components/verify-phone-dialog.component.html -->
+<!-- ================================================================ -->
+
+<div class="verify-phone-dialog">
+
+  <!-- HEADER -->
+  <div class="dialog-header">
+    <h2 mat-dialog-title>
+      <mat-icon>phone_android</mat-icon>
+      <span>Vérifier mon téléphone</span>
+    </h2>
+    <button
+      mat-icon-button
+      class="close-btn"
+      (click)="cancel()"
+      [disabled]="loading || sendingOTP">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <mat-dialog-content>
+
+    <!-- ÉTAPE 1 : Envoi du code -->
+    <div *ngIf="step === 'send'" class="step-content fade-in">
+      <div class="info-box">
+        <mat-icon>info</mat-icon>
+        <div>
+          <p>
+            Nous allons envoyer un code de vérification à 6 chiffres par SMS au numéro :
+          </p>
+          <strong>{{ maskedPhone }}</strong>
+          <p class="hint">Code valide pendant 15 minutes</p>
+        </div>
+      </div>
+
+      <button
+        mat-raised-button
+        color="primary"
+        class="full-width-btn"
+        (click)="sendOTP()"
+        [disabled]="sendingOTP || !phone">
+        <mat-spinner *ngIf="sendingOTP" diameter="20"></mat-spinner>
+        <mat-icon *ngIf="!sendingOTP">send</mat-icon>
+        <span>{{ sendingOTP ? 'Envoi en cours...' : 'Envoyer le code' }}</span>
+      </button>
+
+      <!-- Message d'erreur initial -->
+      <div *ngIf="errorMessage && !phone" class="error-message">
+        <mat-icon>error</mat-icon>
+        <span>{{ errorMessage }}</span>
+      </div>
+    </div>
+
+    <!-- ÉTAPE 2 : Saisie du code -->
+    <div *ngIf="step === 'verify'" class="step-content fade-in">
+
+      <!-- Message de succès envoi -->
+      <div *ngIf="successMessage" class="success-box">
+        <mat-icon>check_circle</mat-icon>
+        <p>{{ successMessage }}</p>
+      </div>
+
+      <div *ngIf="!successMessage" class="info-box">
+        <mat-icon>sms</mat-icon>
+        <div>
+          <p>Code envoyé à <strong>{{ maskedPhone }}</strong></p>
+          <p class="hint">Vérifiez vos SMS et entrez le code ci-dessous</p>
+        </div>
+      </div>
+
+      <form [formGroup]="otpForm" class="otp-form">
+        <mat-form-field appearance="outline" class="otp-field">
+          <mat-label>Code de vérification</mat-label>
+          <input
+            #codeInput
+            matInput
+            formControlName="code"
+            placeholder="000000"
+            maxlength="6"
+            inputmode="numeric"
+            pattern="[0-9]*"
+            autocomplete="one-time-code"
+            [readonly]="loading">
+          <mat-icon matPrefix>pin</mat-icon>
+          <mat-hint>Entrez le code à 6 chiffres</mat-hint>
+          <mat-error *ngIf="otpForm.get('code')?.hasError('required')">
+            Le code est requis
+          </mat-error>
+          <mat-error *ngIf="otpForm.get('code')?.hasError('minlength')">
+            Le code doit contenir 6 chiffres
+          </mat-error>
+          <mat-error *ngIf="otpForm.get('code')?.hasError('pattern')">
+            Uniquement des chiffres
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Tentatives restantes -->
+        <div *ngIf="attempts > 0" class="attempts-info">
+          <mat-icon>{{ attempts >= maxAttempts ? 'error' : 'info' }}</mat-icon>
+          <span>
+            {{ attempts >= maxAttempts
+            ? 'Limite de tentatives atteinte'
+            : `Tentatives: ${attempts}/${maxAttempts}` }}
+          </span>
+        </div>
+
+        <!-- Section renvoi -->
+        <div class="resend-section">
+          <div *ngIf="countdown > 0" class="countdown-text">
+            <mat-icon>schedule</mat-icon>
+            <span>Renvoyer le code dans <strong>{{ countdown }}s</strong></span>
+          </div>
+
+          <button
+            *ngIf="countdown === 0 && resendCount < maxResends"
+            mat-button
+            type="button"
+            class="resend-btn"
+            (click)="resendOTP()"
+            [disabled]="sendingOTP">
+            <mat-icon>refresh</mat-icon>
+            <span>{{ resendButtonText }}</span>
+          </button>
+
+          <div *ngIf="resendCount >= maxResends" class="warning-text">
+            <mat-icon>warning</mat-icon>
+            <span>Limite de renvoi atteinte ({{ maxResends }}/{{ maxResends }})</span>
+          </div>
+        </div>
+
+        <!-- Message d'erreur -->
+        <div *ngIf="errorMessage" class="error-message">
+          <mat-icon>error</mat-icon>
+          <span>{{ errorMessage }}</span>
+        </div>
+      </form>
+    </div>
+
+    <!-- ÉTAPE 3 : Succès -->
+    <div *ngIf="step === 'success'" class="step-content fade-in">
+      <div class="success-complete">
+        <div class="success-icon">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+        <h3>Téléphone vérifié !</h3>
+        <p>{{ successMessage }}</p>
+        <div class="success-loader">
+          <mat-spinner diameter="24"></mat-spinner>
+          <span>Fermeture automatique...</span>
+        </div>
+      </div>
+    </div>
+
+  </mat-dialog-content>
+
+  <!-- ACTIONS -->
+  <mat-dialog-actions *ngIf="step !== 'success'">
+    <button
+      mat-button
+      (click)="cancel()"
+      [disabled]="loading || sendingOTP"
+      class="cancel-btn">
+      Annuler
+    </button>
+    <button
+      *ngIf="step === 'verify'"
+      mat-raised-button
+      color="primary"
+      type="submit"
+      (click)="verifyOTP()"
+      [disabled]="!otpForm.valid || loading || attempts >= maxAttempts"
+      class="submit-btn">
+      <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+      <mat-icon *ngIf="!loading">verified</mat-icon>
+      <span>{{ loading ? 'Vérification...' : 'Vérifier' }}</span>
+    </button>
+  </mat-dialog-actions>
+
+</div>

@@ -1,0 +1,98 @@
+<!-- ===== projects/shared-ui/src/lib/components/survey-card/survey-card.component.html ===== -->
+
+<div class="survey-card"
+     [class.compact]="compact"
+     [class.mode-featured]="mode === 'featured'"
+     [class.mode-list]="mode === 'list'">
+
+  <!-- Header avec catégorie et badge -->
+  <div class="card-header" *ngIf="survey.category">
+    <div class="category-badge">
+      <span class="category-icon">{{ categoryIcon }}</span>
+      <!-- ✅ Utiliser survey.category.name au lieu de survey.category -->
+      <span class="category-name">{{ survey.category.name }}</span>
+    </div>
+
+    <span class="status-badge" *ngIf="statusBadge" [ngClass]="statusBadge.class">
+      {{ statusBadge.text }}
+    </span>
+  </div>
+
+  <!-- Image / Illustration -->
+  <div class="card-image">
+    <span class="image-placeholder">{{ categoryIcon }}</span>
+  </div>
+
+  <!-- Contenu -->
+  <div class="card-content">
+    <h3 class="card-title">{{ survey.title }}</h3>
+    <p class="card-description" *ngIf="survey.description">
+      {{ survey.description }}
+    </p>
+
+    <!-- Stats -->
+    <div class="card-stats">
+      <div class="stat-item" *ngIf="survey._count?.user_surveys !== undefined">
+        <mat-icon>people</mat-icon>
+        <span class="stat-value">{{ formatNumber(survey._count!.user_surveys) }}</span>
+      </div>
+
+      <div class="stat-item" *ngIf="survey.estimated_duration">
+        <mat-icon>schedule</mat-icon>
+        <span class="stat-value">{{ formatDuration(survey.estimated_duration) }}</span>
+      </div>
+
+      <div class="stat-item" *ngIf="survey.points_reward">
+        <mat-icon>stars</mat-icon>
+        <span class="stat-value">{{ survey.points_reward }}pts</span>
+      </div>
+
+      <div class="stat-item" *ngIf="survey.xp_reward">
+        <mat-icon>bolt</mat-icon>
+        <span class="stat-value">{{ survey.xp_reward }}XP</span>
+      </div>
+    </div>
+
+    <!-- Actions sociales -->
+    <div class="social-actions" *ngIf="showSocialActions">
+      <button
+        mat-stroked-button
+        class="social-btn"
+        [class.active]="isLiked"
+        [disabled]="isLiking"
+        (click)="toggleLike($event)">
+        <mat-icon [class.liked]="isLiked">
+          {{ isLiked ? 'favorite' : 'favorite_border' }}
+        </mat-icon>
+        <span>{{ likeCount }}</span>
+      </button>
+
+      <button
+        mat-stroked-button
+        class="social-btn"
+        (click)="openComments($event)">
+        <mat-icon>comment</mat-icon>
+        <span>{{ commentCount }}</span>
+      </button>
+
+      <button
+        mat-stroked-button
+        class="social-btn"
+        (click)="shareSurvey($event)">
+        <mat-icon>share</mat-icon>
+        <span>Partager</span>
+      </button>
+    </div>
+
+    <!-- Bouton d'action principal -->
+    <button
+      *ngIf="showActions"
+      mat-raised-button
+      color="primary"
+      class="primary-action"
+      (click)="handlePrimaryAction()">
+      <mat-icon>{{ primaryButtonIcon }}</mat-icon>
+      {{ primaryButtonText }}
+    </button>
+  </div>
+</div>

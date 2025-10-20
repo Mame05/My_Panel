@@ -1,0 +1,201 @@
+<!-- ================================================================ -->
+<!-- COMPLETE PROFILE PAGE - SANS CHAMP PAYS -->
+<!-- projects/panel-app/src/app/features/profile/complete-profile.component.html -->
+<!-- ================================================================ -->
+
+<div class="complete-profile-page">
+
+  <!-- LOADING INITIAL -->
+  <div *ngIf="loadingData" class="loading-container">
+    <mat-spinner diameter="50"></mat-spinner>
+    <p>Chargement des données...</p>
+  </div>
+
+  <!-- FORMULAIRE -->
+  <div *ngIf="!loadingData" class="form-container">
+
+    <!-- HEADER -->
+    <div class="page-header">
+      <mat-icon class="header-icon">assignment</mat-icon>
+      <h1>Complétez votre profil</h1>
+      <p class="subtitle">
+        Ces informations sont obligatoires pour participer aux sondages
+      </p>
+    </div>
+
+    <!-- FORM CARD -->
+    <mat-card class="form-card">
+      <form [formGroup]="profileForm" (ngSubmit)="onSubmit()">
+
+        <!-- SECTION LOCALISATION -->
+        <div class="form-section">
+          <h2>
+            <mat-icon>place</mat-icon>
+            Localisation
+          </h2>
+
+          <!-- Pays (Lecture seule - déjà sélectionné) -->
+          <div class="country-display">
+            <mat-icon>public</mat-icon>
+            <div class="country-info">
+              <span class="label">Votre pays</span>
+              <span class="value">{{ userCountryName }}</span>
+            </div>
+          </div>
+
+          <!-- Région -->
+          <mat-form-field appearance="outline">
+            <mat-label>Région *</mat-label>
+            <mat-select formControlName="region_id">
+              <mat-option
+                *ngFor="let region of filteredRegions"
+                [value]="region.id">
+                {{ region.name }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>map</mat-icon>
+            <mat-hint *ngIf="filteredRegions.length === 0">
+              Aucune région disponible pour {{ userCountryName }}
+            </mat-hint>
+            <mat-error *ngIf="profileForm.get('region_id')?.hasError('required')">
+              La région est obligatoire
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Ville -->
+          <mat-form-field appearance="outline">
+            <mat-label>Ville *</mat-label>
+            <mat-select
+              formControlName="city_id"
+              [disabled]="!profileForm.get('region_id')?.value">
+              <mat-option
+                *ngFor="let city of filteredCities"
+                [value]="city.id">
+                {{ city.name }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>location_city</mat-icon>
+            <mat-hint *ngIf="!profileForm.get('region_id')?.value">
+              Sélectionnez d'abord une région
+            </mat-hint>
+            <mat-hint *ngIf="profileForm.get('region_id')?.value && filteredCities.length === 0">
+              Aucune ville disponible pour cette région
+            </mat-hint>
+            <mat-error *ngIf="profileForm.get('city_id')?.hasError('required')">
+              La ville est obligatoire
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- SECTION PROFESSIONNEL -->
+        <div class="form-section">
+          <h2>
+            <mat-icon>work</mat-icon>
+            Informations professionnelles
+          </h2>
+
+          <!-- Profession -->
+          <mat-form-field appearance="outline">
+            <mat-label>Profession *</mat-label>
+            <mat-select formControlName="profession_id">
+              <mat-option
+                *ngFor="let profession of professions"
+                [value]="profession.id">
+                {{ profession.name }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>business_center</mat-icon>
+            <mat-error *ngIf="profileForm.get('profession_id')?.hasError('required')">
+              La profession est obligatoire
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Niveau d'éducation -->
+          <mat-form-field appearance="outline">
+            <mat-label>Niveau d'éducation *</mat-label>
+            <mat-select formControlName="education_level_id">
+              <mat-option
+                *ngFor="let level of educationLevels"
+                [value]="level.id">
+                {{ level.name }}
+              </mat-option>
+            </mat-select>
+            <mat-icon matPrefix>school</mat-icon>
+            <mat-error *ngIf="profileForm.get('education_level_id')?.hasError('required')">
+              Le niveau d'éducation est obligatoire
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- SECTION PERSONNEL -->
+        <div class="form-section">
+          <h2>
+            <mat-icon>person</mat-icon>
+            Informations personnelles
+          </h2>
+
+          <!-- Genre -->
+          <mat-form-field appearance="outline">
+            <mat-label>Genre *</mat-label>
+            <mat-select formControlName="gender">
+              <mat-option value="male">Homme</mat-option>
+              <mat-option value="female">Femme</mat-option>
+              <mat-option value="other">Autre</mat-option>
+            </mat-select>
+            <mat-icon matPrefix>wc</mat-icon>
+            <mat-error *ngIf="profileForm.get('gender')?.hasError('required')">
+              Le genre est obligatoire
+            </mat-error>
+          </mat-form-field>
+
+          <!-- Date de naissance -->
+          <mat-form-field appearance="outline">
+            <mat-label>Date de naissance *</mat-label>
+            <input
+              matInput
+              [matDatepicker]="picker"
+              formControlName="birth_date"
+              [max]="maxDate"
+              placeholder="JJ/MM/AAAA">
+            <mat-datepicker-toggle matSuffix [for]="picker"></mat-datepicker-toggle>
+            <mat-datepicker #picker></mat-datepicker>
+            <mat-icon matPrefix>cake</mat-icon>
+            <mat-hint>Vous devez avoir au moins 18 ans</mat-hint>
+            <mat-error *ngIf="profileForm.get('birth_date')?.hasError('required')">
+              La date de naissance est obligatoire
+            </mat-error>
+          </mat-form-field>
+        </div>
+
+        <!-- MESSAGE INFO -->
+        <div class="info-notice">
+          <mat-icon>info</mat-icon>
+          <div>
+            <strong>Information importante</strong>
+            <p>
+              Ces informations sont nécessaires pour vous proposer des sondages adaptés.
+              Elles ne seront jamais partagées sans votre consentement.
+            </p>
+          </div>
+        </div>
+
+        <!-- ACTIONS -->
+        <div class="form-actions">
+          <button
+            mat-raised-button
+            color="primary"
+            type="submit"
+            [disabled]="loading || profileForm.invalid"
+            class="submit-btn">
+            <mat-spinner *ngIf="loading" diameter="20"></mat-spinner>
+            <mat-icon *ngIf="!loading">check_circle</mat-icon>
+            <span>{{ loading ? 'Enregistrement...' : 'Valider mon profil' }}</span>
+          </button>
+        </div>
+
+      </form>
+    </mat-card>
+
+  </div>
+
+</div>

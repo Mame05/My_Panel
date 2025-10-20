@@ -1,0 +1,329 @@
+<!-- ================================================================ -->
+<!-- PROFILE PAGE - Template Mobile-First COMPLET -->
+<!-- projects/panel-app/src/app/features/profile/profile.component.html -->
+<!-- ================================================================ -->
+
+<div class="profile-page">
+
+  <!-- LOADING -->
+  <div *ngIf="loading" class="loading-container">
+    <mat-progress-bar mode="indeterminate"></mat-progress-bar>
+    <p>Chargement...</p>
+  </div>
+
+  <!-- ERROR -->
+  <div *ngIf="error && !loading" class="error-container">
+    <mat-icon>error_outline</mat-icon>
+    <p>{{ error }}</p>
+    <button mat-raised-button color="primary" (click)="loadProfile()">
+      Réessayer
+    </button>
+  </div>
+
+  <!-- CONTENT -->
+  <div *ngIf="user && !loading" class="profile-content">
+
+    <!-- HEADER CARD -->
+    <mat-card class="header-card">
+      <!-- Avatar & Level -->
+      <div class="avatar-section">
+        <div class="avatar">
+          <span class="initials">{{ getInitials() }}</span>
+        </div>
+        <div class="level-badge">Niv. {{ user.level }}</div>
+      </div>
+
+      <!-- User Info -->
+      <div class="user-info">
+        <h1>{{ user.firstname }} {{ user.lastname }}</h1>
+
+        <div class="badges">
+          <span class="status-badge" [style.background-color]="getStatusColor()">
+            <mat-icon>circle</mat-icon>
+            {{ user.status === 'active' ? 'Actif' : user.status }}
+          </span>
+
+          <span *ngIf="user.email_verified" class="verified-badge">
+            <mat-icon>verified</mat-icon>
+            Vérifié
+          </span>
+        </div>
+
+        <!-- XP Progress -->
+        <div class="xp-progress">
+          <div class="xp-text">
+            <span>{{ user.xp }} / {{ user.next_level_xp }} XP</span>
+            <span>{{ getLevelProgress().toFixed(0) }}%</span>
+          </div>
+          <mat-progress-bar
+            mode="determinate"
+            [value]="getLevelProgress()"
+            color="primary">
+          </mat-progress-bar>
+        </div>
+      </div>
+
+      <!-- Edit Button -->
+      <button
+        mat-raised-button
+        color="primary"
+        class="edit-btn"
+        (click)="editProfile()">
+        <mat-icon>edit</mat-icon>
+        Modifier
+      </button>
+    </mat-card>
+
+    <!-- STATS GRID -->
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-icon class="stat-icon points">account_balance_wallet</mat-icon>
+        <div class="stat-info">
+          <h3>{{ formatPoints(user.available_points) }}</h3>
+          <p>Points disponibles</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon class="stat-icon xp">trending_up</mat-icon>
+        <div class="stat-info">
+          <h3>{{ user.xp }}</h3>
+          <p>Total XP</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon class="stat-icon level">military_tech</mat-icon>
+        <div class="stat-info">
+          <h3>Niveau {{ user.level }}</h3>
+          <p>Progression</p>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-icon class="stat-icon total">emoji_events</mat-icon>
+        <div class="stat-info">
+          <h3>{{ formatPoints(user.total_points) }}</h3>
+          <p>Points totaux</p>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- PERSONAL INFO -->
+    <mat-card class="info-card">
+      <div class="card-header">
+        <h2>
+          <mat-icon>person</mat-icon>
+          Informations personnelles
+        </h2>
+      </div>
+
+      <div class="info-list">
+        <div class="info-item">
+          <mat-icon>badge</mat-icon>
+          <div class="info-text">
+            <span class="label">Nom complet</span>
+            <span class="value">{{ user.firstname }} {{ user.lastname }}</span>
+          </div>
+        </div>
+
+        <!-- ✅ DÉCOMMENTÉ - Genre -->
+        <div *ngIf="user.gender" class="info-item">
+          <mat-icon>wc</mat-icon>
+          <div class="info-text">
+            <span class="label">Genre</span>
+            <span class="value">{{ getGenderLabel(user.gender) }}</span>
+          </div>
+        </div>
+
+        <!-- ✅ DÉCOMMENTÉ - Date de naissance -->
+        <div *ngIf="user.birth_date" class="info-item">
+          <mat-icon>cake</mat-icon>
+          <div class="info-text">
+            <span class="label">Date de naissance</span>
+            <span class="value">{{ formatDate(user.birth_date) }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- CONTACT INFO -->
+    <mat-card class="info-card">
+      <div class="card-header">
+        <h2>
+          <mat-icon>contact_mail</mat-icon>
+          Contact
+        </h2>
+      </div>
+
+      <div class="info-list">
+        <div class="info-item">
+          <mat-icon>email</mat-icon>
+          <div class="info-text">
+            <span class="label">Email</span>
+            <span class="value">{{ user.email }}</span>
+          </div>
+          <mat-icon *ngIf="user.email_verified" class="check-icon">check_circle</mat-icon>
+        </div>
+
+        <div *ngIf="user.phone" class="info-item">
+          <mat-icon>phone</mat-icon>
+          <div class="info-text">
+            <span class="label">Téléphone</span>
+            <span class="value">{{ user.phone }}</span>
+          </div>
+          <button
+            *ngIf="!user.phone_verified"
+            mat-button
+            color="primary"
+            (click)="verifyPhone()">
+            Vérifier
+          </button>
+          <mat-icon *ngIf="user.phone_verified" class="check-icon">check_circle</mat-icon>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- LOCATION INFO -->
+    <mat-card class="info-card">
+      <div class="card-header">
+        <h2>
+          <mat-icon>place</mat-icon>
+          Localisation
+        </h2>
+      </div>
+
+      <div class="info-list">
+        <div *ngIf="user.country?.name" class="info-item">
+          <mat-icon>public</mat-icon>
+          <div class="info-text">
+            <span class="label">Pays</span>
+            <span class="value">{{ user.country?.name }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="user.region?.name" class="info-item">
+          <mat-icon>map</mat-icon>
+          <div class="info-text">
+            <span class="label">Région</span>
+            <span class="value">{{ user.region?.name }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="user.city_ref?.name || user.city" class="info-item">
+          <mat-icon>location_city</mat-icon>
+          <div class="info-text">
+            <span class="label">Ville</span>
+            <span class="value">{{ user.city_ref?.name || user.city }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="user.address" class="info-item">
+          <mat-icon>home</mat-icon>
+          <div class="info-text">
+            <span class="label">Adresse</span>
+            <span class="value">{{ user.address }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- PROFESSIONAL INFO -->
+    <mat-card class="info-card">
+      <div class="card-header">
+        <h2>
+          <mat-icon>work</mat-icon>
+          Informations professionnelles
+        </h2>
+      </div>
+
+      <div class="info-list">
+        <div *ngIf="user.profession?.name" class="info-item">
+          <mat-icon>business_center</mat-icon>
+          <div class="info-text">
+            <span class="label">Profession</span>
+            <span class="value">{{ user.profession?.name }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="user.education_level?.name" class="info-item">
+          <mat-icon>school</mat-icon>
+          <div class="info-text">
+            <span class="label">Niveau d'éducation</span>
+            <span class="value">{{ user.education_level?.name }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- ACCOUNT & SECURITY -->
+    <mat-card class="info-card">
+      <div class="card-header">
+        <h2>
+          <mat-icon>security</mat-icon>
+          Compte & Sécurité
+        </h2>
+      </div>
+
+      <div class="info-list">
+        <div class="info-item">
+          <mat-icon>event</mat-icon>
+          <div class="info-text">
+            <span class="label">Membre depuis</span>
+            <span class="value">{{ formatDate(user.created_at) }}</span>
+          </div>
+        </div>
+
+        <div *ngIf="user.last_login_at" class="info-item">
+          <mat-icon>login</mat-icon>
+          <div class="info-text">
+            <span class="label">Dernière connexion</span>
+            <span class="value">{{ formatDate(user.last_login_at) }}</span>
+          </div>
+        </div>
+
+        <div class="info-item">
+          <mat-icon>lock</mat-icon>
+          <div class="info-text">
+            <span class="label">Mot de passe</span>
+            <span class="value">••••••••</span>
+          </div>
+          <button
+            mat-button
+            color="primary"
+            (click)="changePassword()">
+            Modifier
+          </button>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- REFERRAL INFO (si code parrain disponible) -->
+    <mat-card *ngIf="user.referral_code" class="info-card">
+      <div class="card-header">
+        <h2>
+          <mat-icon>people</mat-icon>
+          Parrainage
+        </h2>
+      </div>
+
+      <div class="info-list">
+        <div class="info-item">
+          <mat-icon>card_giftcard</mat-icon>
+          <div class="info-text">
+            <span class="label">Code de parrainage</span>
+            <span class="value code">{{ user.referral_code }}</span>
+          </div>
+          <button
+            mat-icon-button
+            color="primary"
+            (click)="copyReferralCode()"
+            matTooltip="Copier le code">
+            <mat-icon>content_copy</mat-icon>
+          </button>
+        </div>
+      </div>
+    </mat-card>
+
+  </div>
+</div>

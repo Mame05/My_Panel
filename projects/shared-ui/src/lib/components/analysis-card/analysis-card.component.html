@@ -1,0 +1,128 @@
+<!-- ===== projects/shared-ui/src/lib/components/analysis-card/analysis-card.component.html ===== -->
+
+<div class="analysis-card"
+     [class.compact]="compact"
+     [class.mode-grid]="mode === 'grid'"
+     [class.mode-list]="mode === 'list'"
+     (click)="handleRead()">
+
+  <!-- Header avec catégorie et badges -->
+  <div class="card-header">
+    <div class="category-badge" *ngIf="analysis.survey?.category">
+      <span class="category-icon">{{ categoryIcon }}</span>
+      <span class="category-name">{{ analysis.survey?.category?.name }}</span>
+    </div>
+
+    <div class="header-badges">
+      <span class="status-badge" *ngIf="statusBadge" [ngClass]="statusBadge.class">
+        {{ statusBadge.text }}
+      </span>
+
+      <span class="ai-badge" *ngIf="analysis.aiGenerated">
+        <mat-icon>auto_awesome</mat-icon>
+        IA
+      </span>
+    </div>
+  </div>
+
+  <!-- Image / Illustration -->
+  <div class="card-image">
+    <span class="image-placeholder">{{ categoryIcon }}</span>
+    <div class="image-overlay">
+      <mat-icon>article</mat-icon>
+    </div>
+  </div>
+
+  <!-- Contenu -->
+  <div class="card-content">
+    <!-- Titre -->
+    <h3 class="card-title">{{ analysis.title }}</h3>
+
+    <!-- Sondage source -->
+    <div class="survey-link" *ngIf="analysis.survey">
+      <mat-icon>folder</mat-icon>
+      <span>{{ analysis.survey.title }}</span>
+    </div>
+
+    <!-- Extrait du contenu -->
+    <p class="card-excerpt">
+      {{ getExcerpt(compact ? 100 : 150) }}
+    </p>
+
+    <!-- Stats -->
+    <div class="card-stats">
+      <div class="stat-item">
+        <mat-icon>visibility</mat-icon>
+        <span class="stat-value">{{ formatNumber(analysis.viewCount) }}</span>
+      </div>
+
+      <div class="stat-item">
+        <mat-icon>favorite</mat-icon>
+        <span class="stat-value">{{ formatNumber(likeCount) }}</span>
+      </div>
+
+      <div class="stat-item">
+        <mat-icon>comment</mat-icon>
+        <span class="stat-value">{{ formatNumber(commentCount) }}</span>
+      </div>
+
+      <div class="stat-item" *ngIf="shareCount > 0">
+        <mat-icon>share</mat-icon>
+        <span class="stat-value">{{ formatNumber(shareCount) }}</span>
+      </div>
+
+      <div class="stat-item engagement" *ngIf="engagementRate > 0">
+        <mat-icon>trending_up</mat-icon>
+        <span class="stat-value">{{ engagementRate }}%</span>
+      </div>
+    </div>
+
+    <!-- Date de publication -->
+    <div class="card-date">
+      <mat-icon>schedule</mat-icon>
+      <span>{{ formatDate(analysis.publishedAt || analysis.createdAt) }}</span>
+    </div>
+
+    <!-- Actions sociales -->
+    <div class="social-actions" *ngIf="showSocialActions">
+      <button
+        mat-stroked-button
+        class="social-btn"
+        [class.active]="isLiked"
+        [disabled]="isLiking"
+        (click)="toggleLike($event)">
+        <mat-icon [class.liked]="isLiked">
+          {{ isLiked ? 'favorite' : 'favorite_border' }}
+        </mat-icon>
+        <span>{{ likeCount }}</span>
+      </button>
+
+      <button
+        mat-stroked-button
+        class="social-btn"
+        (click)="openComments($event)">
+        <mat-icon>comment</mat-icon>
+        <span>{{ commentCount }}</span>
+      </button>
+
+      <button
+        mat-stroked-button
+        class="social-btn"
+        (click)="shareAnalysis($event)">
+        <mat-icon>share</mat-icon>
+        <span>Partager</span>
+      </button>
+    </div>
+
+    <!-- Bouton d'action principal -->
+    <button
+      *ngIf="showActions"
+      mat-raised-button
+      color="primary"
+      class="primary-action"
+      (click)="handleRead()">
+      <mat-icon>auto_stories</mat-icon>
+      LIRE L'ANALYSE
+    </button>
+  </div>
+</div>

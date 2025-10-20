@@ -10,7 +10,7 @@ import { MatBadgeModule } from '@angular/material/badge';
 
 interface MenuItem {
   path: string;
-  icon: string;   // nom de l’icône Material (ligature), ex: 'dashboard'
+  icon: string;   // nom de l'icône Material (ligature), ex: 'dashboard'
   label: string;
   badge?: number;
 }
@@ -66,13 +66,13 @@ interface MenuItem {
           *ngFor="let item of menuItems; trackBy: trackByPath"
           [routerLink]="item.path"
           routerLinkActive="active"
-          [routerLinkActiveOptions]="{ exact: true }"
+          [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
           class="nav-item"
           matRipple
           [matTooltip]="collapsed ? item.label : ''"
           matTooltipPosition="right">
 
-          <!-- Badge visible UNIQUEMENT en mode collapssé, sur l’icône -->
+          <!-- Badge visible UNIQUEMENT en mode collapsed, sur l'icône -->
           <mat-icon
             [matBadge]="item.badge"
             [matBadgeHidden]="!item.badge || !collapsed"
@@ -107,12 +107,18 @@ export class DesktopSidebarComponent {
   @Output() onLogout = new EventEmitter<void>();
 
   menuItems: MenuItem[] = [
-    { path: '/dashboard', icon: 'dashboard',      label: 'Tableau de bord' },
-    { path: '/surveys',   icon: 'poll',           label: 'Sondages',   badge: 5 },
-    { path: '/rewards',   icon: 'card_giftcard',  label: 'Récompenses' },
-    { path: '/referral',  icon: 'group_add',      label: 'Parrainage' },
-    { path: '/profile',   icon: 'person',         label: 'Mon Profil' },
-    { path: '/settings',  icon: 'settings',       label: 'Paramètres' }
+    { path: '/dashboard',      icon: 'dashboard',      label: 'Tableau de bord' },
+    { path: '/home',           icon: 'home',           label: 'Accueil' },
+    { path: '/surveys',        icon: 'poll',           label: 'Sondages',   badge: 5 },
+    { path: '/analysis',       icon: 'article',        label: 'Analyses' },
+    // ✅ NOUVEAU : Mes Badges
+    { path: '/rewards/badges', icon: 'military_tech',  label: 'Mes Badges' },
+    {
+      path: '/payments',
+      icon: 'account_balance_wallet',
+      label: 'Paiements'
+    },
+    { path: '/profile',        icon: 'person',         label: 'Mon Profil' },
   ];
 
   getUserInitials(): string {

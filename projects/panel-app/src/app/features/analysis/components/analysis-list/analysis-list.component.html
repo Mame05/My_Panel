@@ -1,0 +1,205 @@
+<!-- ================================================================
+     ANALYSIS LIST - HTML MODERNE & MOBILE-FIRST
+     projects/panel-app/src/app/features/analysis/components/analysis-list/analysis-list.component.html
+     ================================================================ -->
+
+<div class="analysis-list-container">
+  <!-- Hero Section Modernisé avec Gradient Animé -->
+  <section class="hero-section">
+    <div class="hero-background">
+      <div class="gradient-orb orb-1"></div>
+      <div class="gradient-orb orb-2"></div>
+      <div class="gradient-orb orb-3"></div>
+    </div>
+
+    <div class="hero-content">
+      <div class="hero-badge">
+        <mat-icon>auto_awesome</mat-icon>
+        <span>Analyses IA</span>
+      </div>
+
+      <h1 class="hero-title">
+        Découvrez les
+        <span class="highlight">Insights</span>
+      </h1>
+
+      <p class="hero-subtitle">
+        Des analyses approfondies générées par IA à partir des sondages de notre communauté
+      </p>
+
+      <!-- Stats rapides dans le hero -->
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <span class="stat-value">{{ totalAnalyses() }}+</span>
+          <span class="stat-label">Analyses</span>
+        </div>
+        <div class="divider"></div>
+        <div class="hero-stat">
+          <span class="stat-value">🔥</span>
+          <span class="stat-label">Tendances</span>
+        </div>
+        <div class="divider"></div>
+        <div class="hero-stat">
+          <span class="stat-value">💡</span>
+          <span class="stat-label">Insights</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Section Recherche Moderne avec Floating Design -->
+  <section class="search-section">
+    <div class="search-container">
+      <!-- Search Bar avec Glassmorphism -->
+      <div class="search-wrapper glass-card">
+        <mat-icon class="search-icon">search</mat-icon>
+        <input
+          type="text"
+          class="search-input"
+          [(ngModel)]="searchQuery"
+          (keyup.enter)="onSearch()"
+          placeholder="Rechercher une analyse..."
+        />
+        <button
+          *ngIf="searchQuery"
+          mat-icon-button
+          class="clear-btn"
+          (click)="searchQuery = ''; onSearch()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </div>
+
+      <!-- Sort Button -->
+      <button
+        mat-button
+        class="sort-button glass-card"
+        [matMenuTriggerFor]="sortMenu">
+        <mat-icon>tune</mat-icon>
+        <span class="hide-mobile">Filtrer</span>
+      </button>
+
+      <mat-menu #sortMenu="matMenu" class="sort-menu">
+        <button
+          mat-menu-item
+          *ngFor="let option of sortOptions"
+          (click)="selectedSort = option.value; onSortChange()"
+          [class.active]="selectedSort === option.value">
+          <mat-icon>{{ selectedSort === option.value ? 'check_circle' : 'radio_button_unchecked' }}</mat-icon>
+          <span>{{ option.label }}</span>
+        </button>
+      </mat-menu>
+    </div>
+  </section>
+
+  <!-- Tabs Modernes avec Pills Design -->
+  <section class="tabs-section">
+    <div class="tabs-container">
+      <div class="tabs-pills">
+        <button
+          *ngFor="let tab of tabs; let i = index"
+          class="tab-pill"
+          [class.active]="selectedTab === i"
+          (click)="onTabChange(i)">
+          <mat-icon>{{ tab.icon }}</mat-icon>
+          <span>{{ tab.label }}</span>
+          <span class="tab-badge" *ngIf="tab.badge">{{ tab.badge }}</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Content Section -->
+  <section class="content-section">
+    <!-- Skeleton Loading -->
+    <div class="skeleton-grid" *ngIf="isLoading()">
+      <div class="skeleton-card" *ngFor="let item of [1,2,3,4,5,6]">
+        <div class="skeleton-header"></div>
+        <div class="skeleton-image"></div>
+        <div class="skeleton-content">
+          <div class="skeleton-line skeleton-title"></div>
+          <div class="skeleton-line skeleton-text"></div>
+          <div class="skeleton-line skeleton-text short"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Analyses Grid avec Animation -->
+    <div class="analyses-grid animate-in" *ngIf="!isLoading() && analyses().length > 0">
+      <app-analysis-card
+        *ngFor="let analysis of analyses(); let i = index"
+        [analysis]="analysis"
+        [mode]="'grid'"
+        [showActions]="true"
+        [showSocialActions]="true"
+        [style.animation-delay]="(i * 50) + 'ms'"
+        class="card-animate"
+        (onRead)="handleReadAnalysis($event)"
+        (onLike)="handleLikeAnalysis($event)"
+        (onComment)="handleCommentAnalysis($event)"
+        (onShare)="handleShareAnalysis($event)">
+      </app-analysis-card>
+    </div>
+
+    <!-- Empty State Modernisé -->
+    <div class="empty-state" *ngIf="!isLoading() && analyses().length === 0">
+      <div class="empty-illustration">
+        <div class="empty-circle">
+          <mat-icon>search_off</mat-icon>
+        </div>
+      </div>
+      <h3 class="empty-title">Aucune analyse trouvée</h3>
+      <p class="empty-text">Essayez de modifier vos critères de recherche</p>
+      <button mat-raised-button color="primary" (click)="searchQuery = ''; onSearch()">
+        <mat-icon>refresh</mat-icon>
+        Réinitialiser les filtres
+      </button>
+    </div>
+
+    <!-- Pagination Moderne -->
+    <div class="pagination-section" *ngIf="totalPages() > 1">
+      <div class="pagination-container glass-card">
+        <button
+          mat-icon-button
+          class="pagination-btn"
+          [disabled]="currentPage() === 1"
+          (click)="onPageChange(currentPage() - 1)">
+          <mat-icon>chevron_left</mat-icon>
+        </button>
+
+        <div class="page-indicators">
+          <button
+            *ngFor="let page of getPageNumbers()"
+            class="page-dot"
+            [class.active]="page === currentPage()"
+            [class.ellipsis]="page === -1"
+            [disabled]="page === -1"
+            (click)="page !== -1 && onPageChange(page)">
+            <span *ngIf="page === -1">...</span>
+            <span *ngIf="page !== -1">{{ page }}</span>
+          </button>
+        </div>
+
+        <button
+          mat-icon-button
+          class="pagination-btn"
+          [disabled]="currentPage() === totalPages()"
+          (click)="onPageChange(currentPage() + 1)">
+          <mat-icon>chevron_right</mat-icon>
+        </button>
+      </div>
+
+      <div class="page-info">
+        Page <strong>{{ currentPage() }}</strong> sur <strong>{{ totalPages() }}</strong>
+      </div>
+    </div>
+  </section>
+
+  <!-- Floating Action Button (Mobile) -->
+  <button
+    mat-fab
+    class="fab-scroll-top"
+    [class.visible]="showScrollTop()"
+    (click)="scrollToTop()">
+    <mat-icon>arrow_upward</mat-icon>
+  </button>
+</div>

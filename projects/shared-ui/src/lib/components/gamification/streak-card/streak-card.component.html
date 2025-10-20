@@ -1,0 +1,116 @@
+<!-- ================================================================ -->
+<!-- STREAK CARD COMPONENT - HTML -->
+<!-- projects/shared-ui/src/lib/components/gamification/streak-card/streak-card.component.html -->
+<!-- ================================================================ -->
+
+<div
+  class="streak-card"
+  [class.compact]="compact"
+  [class.milestone]="isMilestone"
+  [class.major-milestone]="isMajorMilestone"
+  [style.--streak-color]="streakColor">
+
+  <!-- Fire Animation Background -->
+  <div class="fire-background">
+    <div class="flame flame-1"></div>
+    <div class="flame flame-2"></div>
+    <div class="flame flame-3"></div>
+    <div class="flame flame-4"></div>
+    <div class="flame flame-5"></div>
+  </div>
+
+  <!-- Card Header -->
+  <div class="streak-header">
+    <h3 class="header-title">{{ congratsMessage }}</h3>
+  </div>
+
+  <!-- Streak Display -->
+  <div class="streak-display">
+    <!-- Multiple Flames -->
+    <div class="flames-container">
+      <mat-icon
+        *ngFor="let flame of getFlamesArray(); let i = index"
+        class="flame-icon"
+        [style.animation-delay.s]="i * 0.1">
+        {{ flameIcon }}
+      </mat-icon>
+    </div>
+
+    <!-- Streak Counter -->
+    <div class="streak-counter">
+      <span class="counter-number">{{ currentStreak }}</span>
+      <span class="counter-label">jour{{ currentStreak > 1 ? 's' : '' }} de suite</span>
+    </div>
+
+    <!-- Glow Effect -->
+    <div class="streak-glow"></div>
+  </div>
+
+  <!-- Motivation Message -->
+  <div class="streak-message">
+    <p class="message-text">{{ motivationMessage }}</p>
+  </div>
+
+  <!-- Progress to Next Milestone -->
+  <div class="milestone-progress" *ngIf="!compact">
+    <div class="progress-header">
+      <span class="progress-label">Prochain jalon : {{ nextMilestone }} jours</span>
+      <span class="progress-days">Encore {{ daysToNextMilestone }} jour{{ daysToNextMilestone > 1 ? 's' : '' }}</span>
+    </div>
+    <div class="progress-bar">
+      <div
+        class="progress-fill"
+        [style.width.%]="progressToNextMilestone">
+      </div>
+    </div>
+  </div>
+
+  <!-- Bonus Rewards -->
+  <div class="bonus-section" *ngIf="bonusXp > 0 || bonusPoints > 0">
+    <div class="bonus-header">
+      <mat-icon>card_giftcard</mat-icon>
+      <span>Récompenses du jour</span>
+    </div>
+    <div class="bonus-items">
+      <div class="bonus-item" *ngIf="bonusXp > 0">
+        <mat-icon>stars</mat-icon>
+        <span>+{{ formatNumber(bonusXp) }} XP</span>
+      </div>
+      <div class="bonus-item" *ngIf="bonusPoints > 0">
+        <mat-icon>account_balance_wallet</mat-icon>
+        <span>+{{ formatNumber(bonusPoints) }} pts</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="streak-actions" *ngIf="showActions">
+    <button
+      mat-raised-button
+      color="primary"
+      class="action-primary"
+      (click)="handleViewProfile()">
+      <mat-icon>person</mat-icon>
+      <span>Mon profil</span>
+    </button>
+
+    <div class="action-secondary">
+      <button
+        mat-icon-button
+        class="action-button"
+        (click)="handleShare()">
+        <mat-icon>share</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Dismiss Button -->
+  <button
+    mat-icon-button
+    class="dismiss-button"
+    (click)="handleDismiss()"
+    *ngIf="!compact">
+    <mat-icon>close</mat-icon>
+  </button>
+
+</div>

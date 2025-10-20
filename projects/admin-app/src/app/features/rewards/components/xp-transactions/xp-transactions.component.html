@@ -1,0 +1,257 @@
+<!-- ================================================================
+XP TRANSACTIONS COMPONENT - HTML AMÉLIORÉ
+projects/admin-app/src/app/features/rewards/components/xp-transactions/xp-transactions.component.html
+================================================================ -->
+
+<div class="xp-transactions-container">
+  <!-- Loading Overlay -->
+  <div class="loading-overlay" *ngIf="loading()">
+    <mat-spinner diameter="60" color="primary"></mat-spinner>
+    <p>Chargement des transactions...</p>
+  </div>
+
+  <ng-container *ngIf="!loading()">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-icon-wrapper">
+          <div class="header-icon">
+            <mat-icon>receipt_long</mat-icon>
+          </div>
+        </div>
+        <div class="header-text">
+          <h1>Transactions XP</h1>
+          <p class="subtitle">Historique complet des attributions d'expérience</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button
+          mat-stroked-button
+          (click)="refresh()"
+          [disabled]="loading()">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="exportTransactions()"
+          [disabled]="transactions().length === 0">
+          <mat-icon>download</mat-icon>
+          Exporter
+        </button>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #f97316 0%, #fb923c 100%);">
+          <mat-icon>receipt</mat-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">Total Transactions</span>
+          <span class="stat-value">{{ formatNumber(stats().totalTransactions) }}</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #fbbf24 0%, #fcd34d 100%);">
+          <mat-icon>star</mat-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">XP Total Distribué</span>
+          <span class="stat-value">{{ formatNumber(stats().totalXpAwarded) }}</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%);">
+          <mat-icon>analytics</mat-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">XP Moyen / Transaction</span>
+          <span class="stat-value">{{ stats().avgXpPerTransaction }}</span>
+        </div>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%);">
+          <mat-icon>emoji_events</mat-icon>
+        </div>
+        <div class="stat-content">
+          <span class="stat-label">Action Principale</span>
+          <span class="stat-value">{{ getActionLabel(stats().topAction.type) }}</span>
+          <span class="stat-meta">{{ stats().topAction.count }} fois</span>
+        </div>
+      </mat-card>
+    </div>
+
+    <!-- Filters Section -->
+    <mat-card class="filters-card">
+      <div class="filters-header">
+        <h3>
+          <mat-icon>filter_list</mat-icon>
+          Filtres
+        </h3>
+        <button
+          mat-button
+          (click)="clearFilters()"
+          *ngIf="selectedActionType() !== 'all' || searchUserId()">
+          <mat-icon>filter_alt_off</mat-icon>
+          Réinitialiser
+        </button>
+      </div>
+
+      <div class="filters-content">
+        <!-- Action Type Filter -->
+        <div class="filter-section">
+          <label class="filter-label">Type d'action</label>
+          <div class="action-chips">
+            <mat-chip
+              *ngFor="let action of actionTypes"
+              [highlighted]="selectedActionType() === action.value"
+              [style.--chip-color]="action.color"
+              (click)="onActionTypeChange(action.value)">
+              <mat-icon>{{ action.icon }}</mat-icon>
+              <span>{{ action.label }}</span>
+            </mat-chip>
+          </div>
+        </div>
+
+        <!-- Search Filter -->
+        <div class="filter-section">
+          <label class="filter-label">Recherche utilisateur</label>
+          <div class="search-box">
+            <mat-form-field appearance="outline">
+              <mat-label>ID Utilisateur</mat-label>
+              <input
+                matInput
+                type="number"
+                [ngModel]="searchQuery()"
+                (ngModelChange)="searchQuery.set($event)"
+                (keyup.enter)="onSearch()"
+                placeholder="Ex: 1234">
+              <mat-icon matPrefix>person_search</mat-icon>
+              <button
+                mat-icon-button
+                matSuffix
+                (click)="clearFilters()"
+                *ngIf="searchQuery()"
+                matTooltip="Effacer">
+                <mat-icon>close</mat-icon>
+              </button>
+            </mat-form-field>
+            <button mat-raised-button color="primary" (click)="onSearch()">
+              <mat-icon>search</mat-icon>
+              Rechercher
+            </button>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Transactions Content -->
+    <div class="transactions-content">
+      <!-- Transactions List -->
+      <mat-card class="transactions-card" *ngIf="transactions().length > 0">
+        <div class="card-header">
+          <h3>
+            <mat-icon>list</mat-icon>
+            Historique des transactions
+          </h3>
+          <span class="transaction-count">
+            {{ totalTransactions() }} transaction(s)
+          </span>
+        </div>
+
+        <div class="transactions-list">
+          <div
+            *ngFor="let transaction of transactions(); trackBy: trackByTransactionId"
+            class="transaction-item">
+
+            <!-- Action Icon -->
+            <div class="transaction-icon" [style.background]="getActionColor(transaction.action_type)">
+              <mat-icon>{{ getActionIcon(transaction.action_type) }}</mat-icon>
+            </div>
+
+            <!-- Transaction Info -->
+            <div class="transaction-info">
+              <div class="transaction-header">
+                <span class="action-label">{{ getActionLabel(transaction.action_type) }}</span>
+                <span class="transaction-time">{{ getRelativeTime(transaction.created_at) }}</span>
+              </div>
+
+              <div class="transaction-description" *ngIf="transaction.description">
+                {{ transaction.description }}
+              </div>
+
+              <div class="transaction-meta">
+                <div class="meta-chip">
+                  <mat-icon>{{ getSourceIcon(transaction.source_type) }}</mat-icon>
+                  <span>{{ transaction.source_type }}</span>
+                </div>
+                <div class="meta-chip" *ngIf="transaction.source_id">
+                  <mat-icon>tag</mat-icon>
+                  <span>#{{ transaction.source_id }}</span>
+                </div>
+                <div class="meta-chip">
+                  <mat-icon>person</mat-icon>
+                  <span>User #{{ transaction.user_id }}</span>
+                </div>
+                <div class="meta-chip">
+                  <mat-icon>calendar_today</mat-icon>
+                  <span>{{ transaction.created_at | date:'dd/MM/yyyy HH:mm' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- XP Amount -->
+            <div class="transaction-amount">
+              <div class="xp-badge" [class.bonus]="transaction.amount > 50">
+                <mat-icon>stars</mat-icon>
+                <span>+{{ transaction.amount }}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Pagination -->
+        <div class="pagination-wrapper">
+          <mat-paginator
+            [length]="totalTransactions()"
+            [pageSize]="pageSize()"
+            [pageIndex]="currentPage() - 1"
+            [pageSizeOptions]="[20, 50, 100]"
+            (page)="onPageChange($event)"
+            showFirstLastButtons>
+          </mat-paginator>
+        </div>
+      </mat-card>
+
+      <!-- Empty State -->
+      <mat-card class="empty-state" *ngIf="transactions().length === 0 && !loading()">
+        <div class="empty-icon">
+          <mat-icon>receipt_long</mat-icon>
+        </div>
+        <h3>Aucune transaction trouvée</h3>
+        <p *ngIf="selectedActionType() !== 'all' || searchUserId()">
+          Aucune transaction ne correspond à vos critères de recherche
+        </p>
+        <p *ngIf="selectedActionType() === 'all' && !searchUserId()">
+          Les transactions XP apparaîtront ici dès qu'elles seront créées
+        </p>
+        <button
+          mat-raised-button
+          color="primary"
+          (click)="clearFilters()"
+          *ngIf="selectedActionType() !== 'all' || searchUserId()">
+          <mat-icon>filter_alt_off</mat-icon>
+          Réinitialiser les filtres
+        </button>
+      </mat-card>
+    </div>
+  </ng-container>
+</div>

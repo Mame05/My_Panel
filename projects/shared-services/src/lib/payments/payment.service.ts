@@ -60,8 +60,18 @@ export class PaymentsService {
   /**
    * Récupérer le solde disponible de l'utilisateur
    */
-  getMyBalance(): Observable<{ balance: number; pending: number; total_earned: number }> {
-    return this.http.get<{ balance: number; pending: number; total_earned: number }>(
+  getMyBalance(): Observable<{
+    balance: number;
+    pending: number;
+    total_earned: number;
+    phone_verified: boolean;  // ✅ AJOUTÉ
+  }> {
+    return this.http.get<{
+      balance: number;
+      pending: number;
+      total_earned: number;
+      phone_verified: boolean;  // ✅ AJOUTÉ
+    }>(
       `${this.apiUrl}/payments/my-balance`
     );
   }
@@ -71,6 +81,22 @@ export class PaymentsService {
    */
   getAvailablePaymentMethods(): Observable<PaymentMethod[]> {
     return this.http.get<PaymentMethod[]>(`${this.apiUrl}/payments/methods`);
+  }
+
+  /**
+   * Récupérer la configuration des paiements
+   */
+  getPaymentConfig(): Observable<{
+    min_withdrawal: number;
+    max_withdrawal: number;
+    max_requests_per_day: number;
+    min_account_age_days: number;
+    max_amount_new_account: number;
+    conversion_rate: number;
+    phone_verification_required: boolean;
+    min_interval_minutes: number;
+  }> {
+    return this.http.get<any>(`${this.apiUrl}/payments/config`);
   }
 
   // ================================================================
@@ -439,4 +465,11 @@ export class PaymentsService {
     }
     return null;
   }
+
+
+
+
+
+
+
 }

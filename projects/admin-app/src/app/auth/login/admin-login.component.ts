@@ -19,7 +19,7 @@ import { MatDividerModule } from '@angular/material/divider';
 // Services
 import { AuthService } from '../../../../../shared-services/src/lib/auth/auth.service';
 import { LoadingService } from '../../../../../shared-services/src/lib/loading/loading.service';
-import {map, switchMap} from 'rxjs/operators';
+import { map, switchMap } from 'rxjs/operators';
 
 @Component({
   selector: 'app-admin-login',
@@ -38,465 +38,1107 @@ import {map, switchMap} from 'rxjs/operators';
     MatDividerModule
   ],
   template: `
-    <div class="admin-login-container">
-      <!-- Background animé -->
-      <div class="admin-background">
-        <div class="bg-animation"></div>
-        <div class="bg-grid"></div>
+    <div class="admin-login-wrapper">
+
+      <!-- Background avec motifs africains -->
+      <div class="background-layer">
+        <div class="gradient-primary"></div>
+        <div class="pattern-african"></div>
+        <div class="floating-shapes">
+          <div class="shape shape-1"></div>
+          <div class="shape shape-2"></div>
+          <div class="shape shape-3"></div>
+        </div>
       </div>
 
-      <!-- Card de connexion -->
-      <mat-card class="admin-login-card" [class.loading]="isLoading">
+      <!-- Container principal -->
+      <div class="login-container">
 
-        <!-- Header -->
-        <mat-card-header class="login-header">
-          <div mat-card-avatar class="admin-avatar">
-            <mat-icon>admin_panel_settings</mat-icon>
-          </div>
-          <div class="header-content">
-            <mat-card-title>Administration</mat-card-title>
-            <mat-card-subtitle>Afrik Survey - Interface Admin</mat-card-subtitle>
-          </div>
-        </mat-card-header>
+        <!-- Section gauche - Branding -->
+        <div class="branding-section">
+          <div class="branding-content">
 
-        <mat-divider></mat-divider>
-
-        <!-- Formulaire -->
-        <mat-card-content class="login-content">
-
-          <!-- Warning sécurité -->
-          <div class="security-warning">
-            <mat-icon>security</mat-icon>
-            <div class="warning-text">
-              <strong>Accès Sécurisé</strong>
-              <span>Interface réservée aux administrateurs autorisés</span>
-            </div>
-          </div>
-
-          <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
-
-            <!-- Email -->
-            <mat-form-field appearance="outline" class="form-field">
-              <mat-label>Email Administrateur</mat-label>
-              <input matInput
-                     type="email"
-                     formControlName="login"
-                     placeholder="admin@afriksurvey.com"
-                     autocomplete="username"
-                     [readonly]="isLoading">
-              <mat-icon matSuffix color="primary">admin_panel_settings</mat-icon>
-              <mat-error *ngIf="loginForm.get('login')?.hasError('required')">
-                Email administrateur requis
-              </mat-error>
-              <mat-error *ngIf="loginForm.get('login')?.hasError('email')">
-                Format email invalide
-              </mat-error>
-            </mat-form-field>
-
-            <!-- Mot de passe -->
-            <mat-form-field appearance="outline" class="form-field">
-              <mat-label>Mot de passe Admin</mat-label>
-              <input matInput
-                     [type]="hidePassword ? 'password' : 'text'"
-                     formControlName="password"
-                     autocomplete="current-password"
-                     [readonly]="isLoading">
-              <button mat-icon-button
-                      matSuffix
-                      type="button"
-                      (click)="togglePasswordVisibility()"
-                      [disabled]="isLoading">
-                <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
-              </button>
-              <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
-                Mot de passe requis
-              </mat-error>
-              <mat-error *ngIf="loginForm.get('password')?.hasError('minlength')">
-                Minimum 8 caractères
-              </mat-error>
-            </mat-form-field>
-
-            <!-- Remember me -->
-            <div class="form-options">
-              <mat-checkbox formControlName="rememberMe" [disabled]="isLoading">
-                Se souvenir de moi
-              </mat-checkbox>
+            <!-- Logo et titre -->
+            <div class="brand-header">
+              <div class="logo-circle">
+                <mat-icon class="logo-icon">analytics</mat-icon>
+              </div>
+              <div class="brand-text">
+                <h1 class="brand-title">Afrik Survey</h1>
+                <p class="brand-subtitle">Administration Portal</p>
+              </div>
             </div>
 
-            <!-- Bouton connexion -->
-            <button mat-raised-button
-                    type="submit"
-                    color="primary"
-                    class="login-button"
-                    [disabled]="!loginForm.valid || isLoading">
-
-              <mat-spinner *ngIf="isLoading" diameter="20" class="button-spinner"></mat-spinner>
-
-              <div class="button-content" *ngIf="!isLoading">
-                <mat-icon>admin_panel_settings</mat-icon>
-                <span>Accéder au Back Office</span>
+            <!-- Features list -->
+            <div class="features-list">
+              <div class="feature-item">
+                <div class="feature-icon">
+                  <mat-icon>dashboard</mat-icon>
+                </div>
+                <div class="feature-text">
+                  <h3>Tableau de bord complet</h3>
+                  <p>Gérez vos sondages et panélistes en temps réel</p>
+                </div>
               </div>
 
-              <span *ngIf="isLoading" class="loading-text">
-                Vérification des permissions...
-              </span>
-            </button>
+              <div class="feature-item">
+                <div class="feature-icon">
+                  <mat-icon>security</mat-icon>
+                </div>
+                <div class="feature-text">
+                  <h3>Sécurité avancée</h3>
+                  <p>Authentification multi-facteurs et chiffrement</p>
+                </div>
+              </div>
 
-          </form>
-        </mat-card-content>
+              <div class="feature-item">
+                <div class="feature-icon">
+                  <mat-icon>insights</mat-icon>
+                </div>
+                <div class="feature-text">
+                  <h3>Analyses détaillées</h3>
+                  <p>Rapports et statistiques en temps réel</p>
+                </div>
+              </div>
+            </div>
 
-        <!-- Footer -->
-        <mat-card-actions class="login-actions">
-          <div class="action-links">
-            <a mat-button
-               href="http://localhost:4200/login"
-               color="accent"
-               class="panel-link">
-              <mat-icon>person</mat-icon>
-              Espace Panéliste
-            </a>
+            <!-- Stats -->
+            <div class="stats-grid">
+              <div class="stat-card">
+                <div class="stat-value">250K+</div>
+                <div class="stat-label">Panélistes</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">15K+</div>
+                <div class="stat-label">Sondages</div>
+              </div>
+              <div class="stat-card">
+                <div class="stat-value">98%</div>
+                <div class="stat-label">Satisfaction</div>
+              </div>
+            </div>
 
-            <a mat-button color="warn">
-              <mat-icon>help</mat-icon>
-              Mot de passe oublié ?
-            </a>
           </div>
+        </div>
 
-          <div class="security-info">
-            <mat-icon>info</mat-icon>
-            <small>Connexions sécurisées avec authentification multi-facteurs</small>
+        <!-- Section droite - Formulaire -->
+        <div class="form-section">
+          <div class="form-container">
+
+            <!-- Card glassmorphism -->
+            <div class="glass-card" [class.loading]="isLoading">
+
+              <!-- Header -->
+              <div class="card-header">
+                <div class="header-icon">
+                  <mat-icon>admin_panel_settings</mat-icon>
+                </div>
+                <h2 class="header-title">Connexion Administrateur</h2>
+                <p class="header-description">
+                  Accédez au back-office de gestion
+                </p>
+              </div>
+
+              <!-- Alert sécurité -->
+              <div class="security-alert">
+                <mat-icon class="alert-icon">verified_user</mat-icon>
+                <div class="alert-content">
+                  <strong>Accès Sécurisé</strong>
+                  <span>Réservé aux administrateurs autorisés uniquement</span>
+                </div>
+              </div>
+
+              <!-- Formulaire -->
+              <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+
+                <!-- Email -->
+                <div class="form-group">
+                  <label class="form-label">
+                    <mat-icon>email</mat-icon>
+                    Email Administrateur
+                  </label>
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <input matInput
+                           type="email"
+                           formControlName="login"
+                           placeholder="admin@afriksurvey.com"
+                           autocomplete="username"
+                           [readonly]="isLoading">
+                    <mat-icon matSuffix class="suffix-icon">account_circle</mat-icon>
+                    <mat-error *ngIf="loginForm.get('login')?.hasError('required')">
+                      Email requis
+                    </mat-error>
+                    <mat-error *ngIf="loginForm.get('login')?.hasError('email')">
+                      Format email invalide
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Password -->
+                <div class="form-group">
+                  <label class="form-label">
+                    <mat-icon>lock</mat-icon>
+                    Mot de passe
+                  </label>
+                  <mat-form-field appearance="outline" class="modern-field">
+                    <input matInput
+                           [type]="hidePassword ? 'password' : 'text'"
+                           formControlName="password"
+                           placeholder="••••••••"
+                           autocomplete="current-password"
+                           [readonly]="isLoading">
+                    <button mat-icon-button
+                            matSuffix
+                            type="button"
+                            (click)="togglePasswordVisibility()"
+                            [disabled]="isLoading"
+                            class="toggle-password">
+                      <mat-icon class="suffix-icon">
+                        {{ hidePassword ? 'visibility_off' : 'visibility' }}
+                      </mat-icon>
+                    </button>
+                    <mat-error *ngIf="loginForm.get('password')?.hasError('required')">
+                      Mot de passe requis
+                    </mat-error>
+                    <mat-error *ngIf="loginForm.get('password')?.hasError('minlength')">
+                      Minimum 8 caractères
+                    </mat-error>
+                  </mat-form-field>
+                </div>
+
+                <!-- Options -->
+                <div class="form-options">
+                  <mat-checkbox formControlName="rememberMe"
+                                [disabled]="isLoading"
+                                class="modern-checkbox">
+                    Se souvenir de moi
+                  </mat-checkbox>
+                  <a class="forgot-link" tabindex="0">
+                    Mot de passe oublié ?
+                  </a>
+                </div>
+
+                <!-- Submit button -->
+                <button mat-raised-button
+                        type="submit"
+                        class="submit-button"
+                        [disabled]="!loginForm.valid || isLoading">
+
+                  <mat-spinner *ngIf="isLoading"
+                               diameter="20"
+                               class="button-spinner">
+                  </mat-spinner>
+
+                  <span *ngIf="!isLoading" class="button-content">
+                    <mat-icon>login</mat-icon>
+                    Accéder au Back Office
+                  </span>
+
+                  <span *ngIf="isLoading" class="loading-text">
+                    Authentification en cours...
+                  </span>
+                </button>
+
+              </form>
+
+              <!-- Divider -->
+              <div class="divider-section">
+                <mat-divider></mat-divider>
+                <span class="divider-text">ou</span>
+                <mat-divider></mat-divider>
+              </div>
+
+              <!-- Footer links -->
+              <div class="card-footer">
+                <a href="http://localhost:4200/login"
+                   class="panel-link">
+                  <mat-icon>person</mat-icon>
+                  <span>Accès Panéliste</span>
+                  <mat-icon class="arrow-icon">arrow_forward</mat-icon>
+                </a>
+              </div>
+
+            </div>
+
+            <!-- Info footer -->
+            <div class="info-footer">
+              <div class="info-item">
+                <mat-icon>shield</mat-icon>
+                <span>Connexion sécurisée SSL</span>
+              </div>
+              <div class="info-item">
+                <mat-icon>schedule</mat-icon>
+                <span>{{ currentTime | date:'HH:mm' }}</span>
+              </div>
+              <div class="info-item">
+                <mat-icon>verified</mat-icon>
+                <span>v2.0.0</span>
+              </div>
+            </div>
+
           </div>
-        </mat-card-actions>
+        </div>
 
-      </mat-card>
-
-      <!-- Version info -->
-      <div class="version-info">
-        <span>Afrik Survey Admin v2.0</span>
-        <span>•</span>
-        <span>{{ currentTime | date:'medium' }}</span>
       </div>
     </div>
   `,
   styles: [`
-    .admin-login-container {
+    /* ========================================
+       VARIABLES & BASE
+       ======================================== */
+    :host {
+      --primary-orange: #f97316;
+      --primary-dark: #ea580c;
+      --primary-light: #fb923c;
+      --text-dark: #1f2937;
+      --text-gray: #6b7280;
+      --text-light: #9ca3af;
+      --bg-white: #ffffff;
+      --bg-light: #f9fafb;
+      --glass-bg: rgba(255, 255, 255, 0.85);
+      --glass-border: rgba(255, 255, 255, 0.3);
+      --shadow-sm: 0 2px 8px rgba(0, 0, 0, 0.08);
+      --shadow-md: 0 4px 20px rgba(0, 0, 0, 0.12);
+      --shadow-lg: 0 20px 60px rgba(0, 0, 0, 0.15);
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --radius-xl: 24px;
+    }
+
+    /* ========================================
+       LAYOUT PRINCIPAL
+       ======================================== */
+    .admin-login-wrapper {
       position: relative;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      align-items: center;
       min-height: 100vh;
-      padding: 20px;
       overflow: hidden;
     }
 
-    .admin-background {
-      position: absolute;
+    /* Background */
+    .background-layer {
+      position: fixed;
       top: 0;
       left: 0;
       right: 0;
       bottom: 0;
-      background: linear-gradient(135deg, #0f172a 0%, #1e293b 50%, #334155 100%);
-      z-index: -2;
+      z-index: 0;
     }
 
-    .bg-animation {
+    .gradient-primary {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
-      background:
-        radial-gradient(circle at 20% 50%, rgba(59, 130, 246, 0.15) 0%, transparent 50%),
-        radial-gradient(circle at 80% 20%, rgba(168, 85, 247, 0.15) 0%, transparent 50%),
-        radial-gradient(circle at 40% 80%, rgba(34, 197, 94, 0.15) 0%, transparent 50%);
-      animation: float 20s ease-in-out infinite;
+      inset: 0;
+      background: linear-gradient(135deg,
+        #f97316 0%,
+        #fb923c 50%,
+        #fdba74 100%
+      );
+      opacity: 1;
     }
 
-    .bg-grid {
+    .pattern-african {
       position: absolute;
-      top: 0;
-      left: 0;
-      right: 0;
-      bottom: 0;
+      inset: 0;
       background-image:
-        linear-gradient(rgba(59, 130, 246, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(59, 130, 246, 0.03) 1px, transparent 1px);
-      background-size: 50px 50px;
-      opacity: 0.5;
+        repeating-linear-gradient(
+            45deg,
+            transparent,
+            transparent 35px,
+            rgba(255, 255, 255, 0.03) 35px,
+            rgba(255, 255, 255, 0.03) 70px
+        ),
+        repeating-linear-gradient(
+            -45deg,
+            transparent,
+            transparent 35px,
+            rgba(255, 255, 255, 0.03) 35px,
+            rgba(255, 255, 255, 0.03) 70px
+        );
+      opacity: 0.6;
+    }
+
+    /* Formes flottantes */
+    .floating-shapes {
+      position: absolute;
+      inset: 0;
+      overflow: hidden;
+    }
+
+    .shape {
+      position: absolute;
+      border-radius: 50%;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(60px);
+      animation: float 20s infinite ease-in-out;
+    }
+
+    .shape-1 {
+      width: 400px;
+      height: 400px;
+      top: -100px;
+      left: -100px;
+      animation-delay: 0s;
+    }
+
+    .shape-2 {
+      width: 300px;
+      height: 300px;
+      bottom: -80px;
+      right: 10%;
+      animation-delay: 5s;
+    }
+
+    .shape-3 {
+      width: 250px;
+      height: 250px;
+      top: 50%;
+      left: 20%;
+      animation-delay: 10s;
     }
 
     @keyframes float {
-      0%, 100% { transform: translateY(0px) rotate(0deg); }
-      33% { transform: translateY(-20px) rotate(1deg); }
-      66% { transform: translateY(10px) rotate(-1deg); }
+      0%, 100% {
+        transform: translate(0, 0) scale(1);
+      }
+      33% {
+        transform: translate(30px, -30px) scale(1.1);
+      }
+      66% {
+        transform: translate(-20px, 20px) scale(0.9);
+      }
     }
 
-    .admin-login-card {
+    /* Container principal */
+    .login-container {
+      position: relative;
+      z-index: 1;
+      display: flex;
       width: 100%;
-      max-width: 460px;
-      border-radius: 24px;
-      background: rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(20px);
-      box-shadow:
-        0 25px 50px rgba(0, 0, 0, 0.25),
-        0 0 0 1px rgba(255, 255, 255, 0.2),
-        inset 0 1px 0 rgba(255, 255, 255, 0.3);
+      max-width: 1600px;
+      margin: 0 auto;
+    }
+
+    /* ========================================
+       SECTION BRANDING (GAUCHE)
+       ======================================== */
+    .branding-section {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      padding: 4rem;
+      color: white;
+    }
+
+    .branding-content {
+      max-width: 600px;
+      animation: fadeInLeft 0.8s ease-out;
+    }
+
+    @keyframes fadeInLeft {
+      from {
+        opacity: 0;
+        transform: translateX(-30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Brand header */
+    .brand-header {
+      display: flex;
+      align-items: center;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .logo-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 20px;
+      background: rgba(255, 255, 255, 0.2);
+      backdrop-filter: blur(10px);
+      border: 2px solid rgba(255, 255, 255, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 32px rgba(0, 0, 0, 0.1);
+
+      .logo-icon {
+        font-size: 40px;
+        width: 40px;
+        height: 40px;
+        color: white;
+      }
+    }
+
+    .brand-text {
+      .brand-title {
+        font-size: 2.5rem;
+        font-weight: 700;
+        margin: 0 0 0.5rem 0;
+        text-shadow: 0 2px 20px rgba(0, 0, 0, 0.2);
+      }
+
+      .brand-subtitle {
+        font-size: 1.125rem;
+        margin: 0;
+        opacity: 0.95;
+        font-weight: 500;
+      }
+    }
+
+    /* Features list */
+    .features-list {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+      margin-bottom: 3rem;
+    }
+
+    .feature-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 1rem;
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-lg);
       border: 1px solid rgba(255, 255, 255, 0.2);
       transition: all 0.3s ease;
-      overflow: hidden;
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.15);
+        transform: translateX(8px);
+      }
+    }
+
+    .feature-icon {
+      width: 48px;
+      height: 48px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      mat-icon {
+        color: white;
+        font-size: 24px;
+      }
+    }
+
+    .feature-text {
+      h3 {
+        font-size: 1.125rem;
+        font-weight: 600;
+        margin: 0 0 0.25rem 0;
+      }
+
+      p {
+        font-size: 0.9375rem;
+        margin: 0;
+        opacity: 0.9;
+        line-height: 1.5;
+      }
+    }
+
+    /* Stats */
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1rem;
+    }
+
+    .stat-card {
+      padding: 1.5rem;
+      background: rgba(255, 255, 255, 0.1);
+      backdrop-filter: blur(10px);
+      border-radius: var(--radius-md);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      text-align: center;
+
+      .stat-value {
+        font-size: 1.875rem;
+        font-weight: 700;
+        margin-bottom: 0.25rem;
+      }
+
+      .stat-label {
+        font-size: 0.875rem;
+        opacity: 0.9;
+      }
+    }
+
+    /* ========================================
+       SECTION FORMULAIRE (DROITE)
+       ======================================== */
+    .form-section {
+      flex: 0 0 580px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 2rem;
+      background: rgba(255, 255, 255, 0.05);
+      backdrop-filter: blur(20px);
+    }
+
+    .form-container {
+      width: 100%;
+      max-width: 480px;
+      animation: fadeInRight 0.8s ease-out;
+    }
+
+    @keyframes fadeInRight {
+      from {
+        opacity: 0;
+        transform: translateX(30px);
+      }
+      to {
+        opacity: 1;
+        transform: translateX(0);
+      }
+    }
+
+    /* Glass card */
+    .glass-card {
+      background: var(--glass-bg);
+      backdrop-filter: blur(40px);
+      border-radius: var(--radius-xl);
+      padding: 2.5rem;
+      box-shadow: var(--shadow-lg);
+      border: 1px solid var(--glass-border);
+      transition: all 0.3s ease;
+
+      &:hover {
+        box-shadow: 0 25px 80px rgba(0, 0, 0, 0.2);
+      }
 
       &.loading {
         pointer-events: none;
         opacity: 0.9;
       }
+    }
 
-      &:hover {
-        transform: translateY(-2px);
-        box-shadow:
-          0 35px 70px rgba(0, 0, 0, 0.3),
-          0 0 0 1px rgba(255, 255, 255, 0.3);
+    /* Card header */
+    .card-header {
+      text-align: center;
+      margin-bottom: 2rem;
+    }
+
+    .header-icon {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto 1rem;
+      background: linear-gradient(135deg, var(--primary-orange), var(--primary-light));
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(249, 115, 22, 0.3);
+
+      mat-icon {
+        font-size: 32px;
+        width: 32px;
+        height: 32px;
+        color: white;
       }
     }
 
-    .login-header {
-      padding: 32px 32px 24px 32px;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: white;
-      margin: -24px -24px 0 -24px;
+    .header-title {
+      font-size: 1.75rem;
+      font-weight: 700;
+      color: var(--text-dark);
+      margin: 0 0 0.5rem 0;
+    }
 
-      .admin-avatar {
-        background: rgba(255, 255, 255, 0.2);
-        backdrop-filter: blur(10px);
-        border: 2px solid rgba(255, 255, 255, 0.3);
+    .header-description {
+      font-size: 0.9375rem;
+      color: var(--text-gray);
+      margin: 0;
+    }
+
+    /* Security alert */
+    .security-alert {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem 1.25rem;
+      background: rgba(249, 115, 22, 0.08);
+      border: 1px solid rgba(249, 115, 22, 0.2);
+      border-radius: var(--radius-md);
+      margin-bottom: 2rem;
+
+      .alert-icon {
+        color: var(--primary-orange);
+        font-size: 24px;
+        flex-shrink: 0;
+      }
+
+      .alert-content {
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+
+        strong {
+          font-size: 0.875rem;
+          font-weight: 600;
+          color: var(--text-dark);
+        }
+
+        span {
+          font-size: 0.8125rem;
+          color: var(--text-gray);
+        }
+      }
+    }
+
+    /* Form */
+    .login-form {
+      display: flex;
+      flex-direction: column;
+      gap: 1.5rem;
+    }
+
+    .form-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .form-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-dark);
+
+      mat-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+        color: var(--primary-orange);
+      }
+    }
+
+    /* Material overrides */
+    ::ng-deep .modern-field {
+      width: 100%;
+
+      .mat-mdc-form-field-focus-overlay {
+        background: transparent;
+      }
+
+      .mat-mdc-text-field-wrapper {
+        background: var(--bg-white);
+        border-radius: var(--radius-md);
+      }
+
+      .mdc-notched-outline {
+        .mdc-notched-outline__leading,
+        .mdc-notched-outline__notch,
+        .mdc-notched-outline__trailing {
+          border-color: #e5e7eb;
+          border-width: 2px;
+        }
+      }
+
+      &.mat-focused .mdc-notched-outline {
+        .mdc-notched-outline__leading,
+        .mdc-notched-outline__notch,
+        .mdc-notched-outline__trailing {
+          border-color: var(--primary-orange);
+        }
+      }
+
+      .mdc-text-field__input {
+        color: var(--text-dark);
+        font-weight: 500;
+
+        &::placeholder {
+          color: var(--text-light);
+        }
+      }
+
+      .suffix-icon {
+        color: var(--text-gray);
+      }
+    }
+
+    .toggle-password {
+      mat-icon {
+        font-size: 20px;
+      }
+    }
+
+    /* Form options */
+    .form-options {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin: -0.5rem 0 0.5rem;
+    }
+
+    .modern-checkbox {
+      ::ng-deep .mdc-checkbox__background {
+        border-color: var(--text-light);
+      }
+
+      ::ng-deep .mdc-checkbox--selected .mdc-checkbox__background {
+        background-color: var(--primary-orange);
+        border-color: var(--primary-orange);
+      }
+    }
+
+    .forgot-link {
+      font-size: 0.875rem;
+      color: var(--primary-orange);
+      text-decoration: none;
+      font-weight: 500;
+      cursor: pointer;
+      transition: color 0.2s;
+
+      &:hover {
+        color: var(--primary-dark);
+        text-decoration: underline;
+      }
+    }
+
+    /* Submit button */
+    .submit-button {
+      width: 100%;
+      height: 56px;
+      background: linear-gradient(135deg, var(--primary-orange), var(--primary-light));
+      color: white;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: var(--radius-md);
+      border: none;
+      box-shadow: 0 4px 16px rgba(249, 115, 22, 0.3);
+      transition: all 0.3s ease;
+      position: relative;
+      overflow: hidden;
+
+      &::before {
+        content: '';
+        position: absolute;
+        inset: 0;
+        background: linear-gradient(135deg, var(--primary-dark), var(--primary-orange));
+        opacity: 0;
+        transition: opacity 0.3s;
+      }
+
+      &:hover:not(:disabled)::before {
+        opacity: 1;
+      }
+
+      &:hover:not(:disabled) {
+        transform: translateY(-2px);
+        box-shadow: 0 8px 28px rgba(249, 115, 22, 0.4);
+      }
+
+      &:disabled {
+        background: #e5e7eb;
+        color: #9ca3af;
+        box-shadow: none;
+      }
+
+      .button-content,
+      .loading-text {
+        position: relative;
+        z-index: 1;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 0.5rem;
+      }
+
+      .loading-text {
+        font-size: 0.9375rem;
+      }
+
+      .button-spinner {
+        position: relative;
+        z-index: 1;
+      }
+    }
+
+    /* Divider */
+    .divider-section {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      margin: 2rem 0 1.5rem;
+
+      mat-divider {
+        flex: 1;
+      }
+
+      .divider-text {
+        font-size: 0.875rem;
+        color: var(--text-gray);
+        font-weight: 500;
+      }
+    }
+
+    /* Card footer */
+    .card-footer {
+      display: flex;
+      justify-content: center;
+    }
+
+    .panel-link {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      padding: 0.875rem 1.5rem;
+      background: rgba(249, 115, 22, 0.05);
+      border: 1.5px solid rgba(249, 115, 22, 0.2);
+      border-radius: var(--radius-md);
+      color: var(--primary-orange);
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      transition: all 0.3s ease;
+
+      &:hover {
+        background: rgba(249, 115, 22, 0.1);
+        border-color: var(--primary-orange);
+        transform: translateY(-2px);
+      }
+
+      mat-icon {
+        font-size: 20px;
+        width: 20px;
+        height: 20px;
+      }
+
+      .arrow-icon {
+        font-size: 18px;
+        width: 18px;
+        height: 18px;
+      }
+    }
+
+    /* Info footer */
+    .info-footer {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 2rem;
+      margin-top: 2rem;
+      padding: 1rem;
+    }
+
+    .info-item {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      color: rgba(255, 255, 255, 0.8);
+      font-size: 0.8125rem;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        opacity: 0.8;
+      }
+    }
+
+    /* ========================================
+       RESPONSIVE
+       ======================================== */
+
+    /* Tablettes (portrait) */
+    @media (max-width: 1200px) {
+      .branding-section {
+        padding: 3rem 2rem;
+      }
+
+      .features-list {
+        gap: 1rem;
+      }
+
+      .stat-card {
+        padding: 1rem;
+
+        .stat-value {
+          font-size: 1.5rem;
+        }
+      }
+    }
+
+    /* Tablettes (paysage) */
+    @media (max-width: 1024px) {
+      .login-container {
+        flex-direction: column;
+      }
+
+      .branding-section {
+        flex: none;
+        padding: 3rem 2rem 2rem;
+      }
+
+      .branding-content {
+        max-width: 100%;
+      }
+
+      .brand-header {
+        margin-bottom: 2rem;
+      }
+
+      .features-list {
+        display: grid;
+        grid-template-columns: repeat(3, 1fr);
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .stats-grid {
+        max-width: 600px;
+        margin: 0 auto;
+      }
+
+      .form-section {
+        flex: none;
+        padding: 2rem;
+        background: rgba(255, 255, 255, 0.08);
+      }
+    }
+
+    /* Mobile */
+    @media (max-width: 768px) {
+      .branding-section {
+        padding: 2rem 1.5rem 1.5rem;
+      }
+
+      .brand-header {
+        flex-direction: column;
+        text-align: center;
+        gap: 1rem;
+
+        .brand-text .brand-title {
+          font-size: 2rem;
+        }
+      }
+
+      .features-list {
+        grid-template-columns: 1fr;
+      }
+
+      .feature-item {
+        padding: 1rem;
+      }
+
+      .stats-grid {
+        gap: 0.75rem;
+
+        .stat-card {
+          padding: 0.875rem;
+
+          .stat-value {
+            font-size: 1.25rem;
+          }
+
+          .stat-label {
+            font-size: 0.75rem;
+          }
+        }
+      }
+
+      .form-section {
+        padding: 1.5rem;
+      }
+
+      .glass-card {
+        padding: 2rem 1.5rem;
+      }
+
+      .card-header {
+        margin-bottom: 1.5rem;
+      }
+
+      .header-title {
+        font-size: 1.5rem;
+      }
+
+      .login-form {
+        gap: 1.25rem;
+      }
+
+      .info-footer {
+        flex-wrap: wrap;
+        gap: 1rem;
+      }
+    }
+
+    /* Petits mobiles */
+    @media (max-width: 480px) {
+      .logo-circle {
         width: 64px;
         height: 64px;
 
-        mat-icon {
+        .logo-icon {
           font-size: 32px;
           width: 32px;
           height: 32px;
         }
       }
 
-      .header-content {
-        margin-left: 16px;
+      .brand-text .brand-title {
+        font-size: 1.75rem;
       }
 
-      mat-card-title {
-        color: white;
-        font-weight: 700;
-        font-size: 28px;
-        margin-bottom: 4px;
-        text-shadow: 0 2px 4px rgba(0,0,0,0.2);
+      .brand-text .brand-subtitle {
+        font-size: 1rem;
       }
 
-      mat-card-subtitle {
-        color: rgba(255, 255, 255, 0.9);
-        font-weight: 500;
-        font-size: 16px;
-      }
-    }
-
-    .login-content {
-      padding: 32px !important;
-    }
-
-    .security-warning {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 16px 20px;
-      background: rgba(251, 146, 60, 0.1);
-      border: 1px solid rgba(251, 146, 60, 0.3);
-      border-radius: 12px;
-      margin-bottom: 32px;
-
-      mat-icon {
-        color: #f59e0b;
-        font-size: 24px;
-        width: 24px;
-        height: 24px;
+      .glass-card {
+        padding: 1.5rem;
       }
 
-      .warning-text {
-        display: flex;
-        flex-direction: column;
-        gap: 2px;
-
-        strong {
-          font-weight: 600;
-          color: #92400e;
-        }
-
-        span {
-          font-size: 13px;
-          color: #a16207;
-        }
-      }
-    }
-
-    .login-form {
-      display: flex;
-      flex-direction: column;
-      gap: 20px;
-    }
-
-    .form-field {
-      width: 100%;
-
-      mat-icon[matSuffix] {
-        color: #667eea;
-      }
-    }
-
-    .form-options {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin: -8px 0 8px 0;
-    }
-
-    .login-button {
-      width: 100%;
-      height: 56px;
-      font-size: 16px;
-      font-weight: 600;
-      border-radius: 12px;
-      background: linear-gradient(135deg, #667eea, #764ba2);
-      color: white;
-      margin-top: 8px;
-
-      &:hover:not(:disabled) {
-        background: linear-gradient(135deg, #5a6fd8, #6b439a);
-        transform: translateY(-1px);
-        box-shadow: 0 8px 25px rgba(102, 126, 234, 0.4);
-      }
-
-      &:disabled {
-        background: #e2e8f0;
-        color: #94a3b8;
-      }
-
-      .button-content {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-      }
-
-      .button-spinner {
-        margin-right: 12px;
-      }
-
-      .loading-text {
-        font-size: 14px;
-      }
-    }
-
-    .login-actions {
-      padding: 24px 32px 32px 32px !important;
-      flex-direction: column;
-      gap: 16px;
-
-      .action-links {
-        display: flex;
-        justify-content: space-between;
-        align-items: center;
-        width: 100%;
-
-        .panel-link {
-          background: rgba(102, 126, 234, 0.1);
-          border: 1px solid rgba(102, 126, 234, 0.2);
-          border-radius: 8px;
-
-          mat-icon {
-            margin-right: 6px;
-            font-size: 18px;
-          }
-        }
-      }
-
-      .security-info {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        justify-content: center;
+      .header-icon {
+        width: 56px;
+        height: 56px;
 
         mat-icon {
-          font-size: 16px;
-          width: 16px;
-          height: 16px;
-          color: #64748b;
+          font-size: 28px;
+          width: 28px;
+          height: 28px;
         }
+      }
 
-        small {
-          color: #64748b;
-          font-size: 12px;
-        }
+      .submit-button {
+        height: 52px;
+        font-size: 0.9375rem;
+      }
+
+      .form-options {
+        flex-direction: column;
+        align-items: flex-start;
+        gap: 0.75rem;
       }
     }
 
-    .version-info {
-      position: absolute;
-      bottom: 20px;
-      left: 50%;
-      transform: translateX(-50%);
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      color: rgba(255, 255, 255, 0.6);
-      font-size: 12px;
-    }
-
-    // Responsive
-    @media (max-width: 640px) {
-      .admin-login-container {
-        padding: 16px;
+    /* Desktop large */
+    @media (min-width: 1600px) {
+      .branding-section {
+        padding: 5rem;
       }
 
-      .admin-login-card {
-        max-width: 100%;
+      .brand-text .brand-title {
+        font-size: 3rem;
       }
 
-      .login-header {
-        padding: 24px 24px 20px 24px;
-
-        mat-card-title {
-          font-size: 24px;
-        }
-
-        mat-card-subtitle {
-          font-size: 14px;
-        }
+      .form-section {
+        flex: 0 0 640px;
       }
 
-      .login-content {
-        padding: 24px !important;
-      }
-
-      .login-actions {
-        padding: 20px 24px 24px 24px !important;
-
-        .action-links {
-          flex-direction: column;
-          gap: 12px;
-
-          a {
-            width: 100%;
-            text-align: center;
-          }
-        }
-      }
-    }
-
-    // Dark theme
-    .dark-theme .admin-login-card {
-      background: rgba(30, 41, 59, 0.98);
-      color: white;
-
-      .security-warning {
-        background: rgba(251, 146, 60, 0.15);
-        border-color: rgba(251, 146, 60, 0.4);
+      .form-container {
+        max-width: 540px;
       }
     }
   `]
@@ -575,41 +1217,23 @@ export class AdminLoginComponent implements OnInit, OnDestroy {
       password: this.loginForm.get('password')?.value
     };
 
-    console.log('🔐 STARTING LOGIN PROCESS...');
-
-    // 🎯 ÉTAPE 1 : LOGIN + ÉTAPE 2 : RÉCUPÉRER PROFIL COMPLET
     this.authService.login(credentials).pipe(
       takeUntil(this.destroy$),
-      // 🔧 FIX : Ajouter switchMap pour charger le profil après login
       switchMap((loginResponse) => {
-        console.log('✅ LOGIN SUCCESS - Now fetching full profile with permissions...');
-
-        // Vérifier le rôle admin
         const userRole = loginResponse.user.role?.key;
         if (!userRole || !['admin', 'super-admin'].includes(userRole)) {
           throw new Error(`Unauthorized role: ${userRole || 'undefined'}`);
         }
 
-        // 🚀 CHARGER LE PROFIL COMPLET AVEC PERMISSIONS
         return this.authService.getProfile().pipe(
-          map(fullProfile => ({
-            loginResponse,
-            fullProfile
-          }))
+          map(fullProfile => ({ loginResponse, fullProfile }))
         );
       })
     ).subscribe({
       next: ({ loginResponse, fullProfile }) => {
-        console.log('✅ FULL PROFILE LOADED WITH PERMISSIONS:', {
-          user: fullProfile.email,
-          role: fullProfile.role?.key,
-          permissions: fullProfile.role?.permissions?.length || 0
-        });
-
         this.handleLoginSuccess(fullProfile);
       },
       error: (error) => {
-        console.error('❌ LOGIN PROCESS FAILED:', error);
         this.handleLoginError(error);
       },
       complete: () => {
@@ -620,41 +1244,25 @@ export class AdminLoginComponent implements OnInit, OnDestroy {
   }
 
   private handleLoginSuccess(user: any): void {
-    console.log('🎉 LOGIN SUCCESS WITH FULL PROFILE:', {
-      email: user.email,
-      role: user.role?.key,
-      permissions: user.role?.permissions?.length || 0
-    });
-
     const userRole = user.role?.key;
 
-    // Vérification rôle admin
     if (!userRole || !['admin', 'super-admin'].includes(userRole)) {
       this.handleUnauthorizedAccess(user);
       return;
     }
 
-    // ✅ Vérifier que les permissions sont présentes
     const permissionsCount = user.role?.permissions?.length || 0;
     if (permissionsCount === 0) {
-      console.error('⚠️ WARNING: Admin user has no permissions!');
       this.snackBar.open(
-        '⚠️ Attention: Aucune permission trouvée pour cet administrateur. Contactez le support.',
+        '⚠️ Attention: Aucune permission trouvée pour cet administrateur.',
         'Fermer',
-        {
-          duration: 6000,
-          panelClass: ['warning-snackbar']
-        }
+        { duration: 6000, panelClass: ['warning-snackbar'] }
       );
-    } else {
-      console.log('✅ PERMISSIONS LOADED:', `${permissionsCount} permissions found`);
     }
 
-    // ✅ Admin confirmé avec permissions → Accès autorisé
     this.showSuccessMessage(user);
     this.navigateToDestination();
   }
-
 
   private handleUnauthorizedAccess(user: any): void {
     this.authService.logout().subscribe();
@@ -664,13 +1272,9 @@ export class AdminLoginComponent implements OnInit, OnDestroy {
     this.snackBar.open(
       `🚫 Accès refusé. Ce compte (${roleName}) n'a pas les permissions administrateur requises.`,
       'Fermer',
-      {
-        duration: 8000,
-        panelClass: ['error-snackbar']
-      }
+      { duration: 8000, panelClass: ['error-snackbar'] }
     );
 
-    // Redirection suggérée vers panel
     setTimeout(() => {
       const confirmRedirect = confirm(
         'Souhaitez-vous être redirigé vers l\'interface panéliste ?'
@@ -686,17 +1290,13 @@ export class AdminLoginComponent implements OnInit, OnDestroy {
     const permissionsCount = user.role?.permissions?.length || 0;
 
     this.snackBar.open(
-      `👑 Bienvenue ${user.firstname} ! Accès ${roleLabel} confirmé (${permissionsCount} permissions chargées).`,
+      `👑 Bienvenue ${user.firstname} ! Accès ${roleLabel} confirmé (${permissionsCount} permissions).`,
       'Fermer',
-      {
-        duration: 4000,
-        panelClass: ['success-snackbar']
-      }
+      { duration: 4000, panelClass: ['success-snackbar'] }
     );
   }
 
   private navigateToDestination(): void {
-    // Navigation avec animation
     setTimeout(() => {
       this.router.navigate([this.returnUrl]);
     }, 1000);
@@ -733,28 +1333,8 @@ export class AdminLoginComponent implements OnInit, OnDestroy {
       panelClass: ['error-snackbar']
     });
 
-    // Vibration sur mobile pour signaler l'erreur
     if ('vibrate' in navigator) {
       navigator.vibrate([200, 100, 200]);
     }
   }
-
-  debugGetProfile(): void {
-    console.log('🧪 MANUAL getProfile TEST...');
-
-    this.authService.getProfile().subscribe({
-      next: (profile) => {
-        console.log('✅ MANUAL PROFILE SUCCESS:', {
-          email: profile.email,
-          role: profile.role?.key,
-          permissions: profile.role?.permissions?.length || 0
-        });
-      },
-      error: (error) => {
-        console.error('❌ MANUAL PROFILE ERROR:', error);
-      }
-    });
-  }
-
-
 }

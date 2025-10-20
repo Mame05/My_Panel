@@ -1,0 +1,238 @@
+<!-- ================================================================
+     TEMPLATE - ANALYSIS DETAIL
+     ================================================================ -->
+
+<div class="detail-container">
+
+  <!-- Loading State -->
+  <div class="loading-state glass-card" *ngIf="loading()">
+    <mat-spinner diameter="64"></mat-spinner>
+    <p>Chargement de l'analyse...</p>
+  </div>
+
+  <!-- Content -->
+  <ng-container *ngIf="!loading() && analysis()">
+
+    <!-- Header -->
+    <div class="detail-header glass-card">
+      <div class="header-top">
+        <button mat-icon-button (click)="goBack()" class="back-btn">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
+
+        <div class="header-badges">
+          <span class="badge" [ngClass]="statusBadgeClass()">
+            <mat-icon>{{ analysis()?.isPublished ? 'visibility' : 'visibility_off' }}</mat-icon>
+            {{ statusLabel() }}
+          </span>
+
+          <span class="badge badge-ai" *ngIf="analysis()?.aiGenerated">
+            <mat-icon>auto_awesome</mat-icon>
+            IA
+          </span>
+        </div>
+
+        <div class="header-actions">
+          <button
+            mat-icon-button
+            (click)="edit()"
+            [disabled]="processing()"
+            matTooltip="Modifier">
+            <mat-icon>edit</mat-icon>
+          </button>
+
+          <button
+            mat-icon-button
+            *ngIf="canPublish()"
+            (click)="publish()"
+            [disabled]="processing()"
+            matTooltip="Publier"
+            class="action-publish">
+            <mat-icon>publish</mat-icon>
+          </button>
+
+          <button
+            mat-icon-button
+            *ngIf="canUnpublish()"
+            (click)="unpublish()"
+            [disabled]="processing()"
+            matTooltip="Dépublier"
+            class="action-unpublish">
+            <mat-icon>unpublished</mat-icon>
+          </button>
+
+          <button
+            mat-icon-button
+            (click)="delete()"
+            [disabled]="processing()"
+            matTooltip="Supprimer"
+            class="action-delete">
+            <mat-icon>delete</mat-icon>
+          </button>
+        </div>
+      </div>
+
+      <div class="header-title">
+        <h1>{{ analysis()?.title }}</h1>
+      </div>
+
+      <div class="header-meta">
+        <div class="meta-item">
+          <mat-icon>folder</mat-icon>
+          <span>{{ analysis()?.survey?.title || 'Sondage inconnu' }}</span>
+        </div>
+
+        <div class="meta-item" *ngIf="analysis()?.survey?.category">
+          <mat-icon>{{ analysis()?.survey?.category?.icon || 'label' }}</mat-icon>
+          <span>{{ analysis()?.survey?.category?.name }}</span>
+        </div>
+
+        <div class="meta-item">
+          <mat-icon>schedule</mat-icon>
+          <span>{{ formatDate(analysis()?.publishedAt || analysis()?.createdAt) }}</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Stats Cards -->
+    <div class="stats-grid">
+      <div class="stat-card glass-card">
+        <div class="stat-icon views">
+          <mat-icon>visibility</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ formatNumber(analysis()?.viewCount || 0) }}</div>
+          <div class="stat-label">Vues</div>
+        </div>
+      </div>
+
+      <div class="stat-card glass-card">
+        <div class="stat-icon likes">
+          <mat-icon>favorite</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ formatNumber(analysis()?.likeCount || 0) }}</div>
+          <div class="stat-label">Likes</div>
+        </div>
+      </div>
+
+      <div class="stat-card glass-card">
+        <div class="stat-icon comments">
+          <mat-icon>comment</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ formatNumber(analysis()?.commentCount || 0) }}</div>
+          <div class="stat-label">Commentaires</div>
+        </div>
+      </div>
+
+      <div class="stat-card glass-card">
+        <div class="stat-icon shares">
+          <mat-icon>share</mat-icon>
+        </div>
+        <div class="stat-content">
+          <div class="stat-value">{{ formatNumber(analysis()?.shareCount || 0) }}</div>
+          <div class="stat-label">Partages</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Content Card -->
+    <div class="content-card glass-card">
+      <div class="content-header">
+        <mat-icon>article</mat-icon>
+        <h2>Contenu de l'analyse</h2>
+      </div>
+
+      <div class="content-body">
+        <!-- ✅ Markdown avec ngx-markdown -->
+        <markdown [data]="analysis()?.content || ''"></markdown>
+      </div>
+    </div>
+
+    <!-- Score Cards -->
+    <div class="scores-grid">
+      <div class="score-card glass-card">
+        <div class="score-header">
+          <mat-icon>trending_up</mat-icon>
+          <span>Score de Popularité</span>
+        </div>
+        <div class="score-value">
+          {{ (analysis()?.popularityScore || 0).toFixed(1) }}
+        </div>
+        <div class="score-bar">
+          <div
+            class="score-fill popularity"
+            [style.width.%]="Math.min((analysis()?.popularityScore || 0) / 50, 100)">
+          </div>
+        </div>
+      </div>
+
+      <div class="score-card glass-card">
+        <div class="score-header">
+          <mat-icon>whatshot</mat-icon>
+          <span>Score Trending</span>
+        </div>
+        <div class="score-value">
+          {{ (analysis()?.trendingScore || 0).toFixed(1) }}
+        </div>
+        <div class="score-bar">
+          <div
+            class="score-fill trending"
+            [style.width.%]="Math.min((analysis()?.trendingScore || 0) / 30, 100)">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Action Buttons -->
+    <div class="action-buttons">
+      <button
+        mat-raised-button
+        color="primary"
+        *ngIf="canPublish()"
+        (click)="publish()"
+        [disabled]="processing()">
+        <mat-icon>publish</mat-icon>
+        Publier l'analyse
+      </button>
+
+      <button
+        mat-raised-button
+        color="warn"
+        *ngIf="canUnpublish()"
+        (click)="unpublish()"
+        [disabled]="processing()">
+        <mat-icon>unpublished</mat-icon>
+        Dépublier l'analyse
+      </button>
+
+      <button
+        mat-stroked-button
+        (click)="edit()"
+        [disabled]="processing()">
+        <mat-icon>edit</mat-icon>
+        Modifier
+      </button>
+
+      <button
+        mat-stroked-button
+        color="warn"
+        (click)="delete()"
+        [disabled]="processing()">
+        <mat-icon>delete</mat-icon>
+        Supprimer
+      </button>
+    </div>
+
+  </ng-container>
+
+  <!-- Processing Overlay -->
+  <div class="processing-overlay" *ngIf="processing()">
+    <div class="processing-content glass-card">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Traitement en cours...</p>
+    </div>
+  </div>
+
+</div>

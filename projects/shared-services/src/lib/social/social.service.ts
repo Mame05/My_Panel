@@ -140,8 +140,8 @@ export interface CreateCommentDto {
 }
 
 export interface CreateLikeDto {
-  target_type: string;
-  target_id: number;
+  targetType: TargetType;  // ✅ camelCase avec enum
+  targetId: number;        // ✅ camelCase
 }
 
 export interface LikeResponse {
@@ -430,6 +430,28 @@ export class SocialService {
       })
     );
   }
+
+
+  /**
+   * ✅ AJOUTEZ CETTE MÉTHODE ICI
+   * Vérifier si l'utilisateur a liké un contenu
+   */
+  checkLikeStatus(targetType: TargetType, targetId: number): Observable<{ isLiked: boolean }> {
+    const url = `${this.baseUrl}/likes/check/${targetType}/${targetId}`;
+    console.log('Vérification statut like:', url);
+
+    return this.http.get<{ isLiked: boolean }>(url).pipe(
+      tap(response => {
+        console.log(`Statut like pour ${targetType}/${targetId}:`, response);
+      }),
+      catchError(error => {
+        console.error('Erreur vérification like:', error);
+        // Retourner false en cas d'erreur (utilisateur non connecté)
+        return of({ isLiked: false });
+      })
+    );
+  }
+
 
   /**
    * Créer un commentaire

@@ -1,3 +1,5 @@
+// ===== projects/panel-app/src/app/features/surveys/panel-surveys.service.ts =====
+
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
@@ -6,6 +8,19 @@ import { environment } from '@env/admin';
 export type PanelListStatus = 'all' | 'available' | 'in_progress' | 'completed';
 export type PanelListSort = 'published_at' | 'popular' | 'reward' | 'duration';
 
+// ✅ AJOUT: Interface pour la catégorie (basée sur votre schéma Prisma)
+export interface SurveyCategory {
+  id: number;
+  key: string;
+  name: string;
+  description?: string;
+  icon?: string;
+  color?: string;
+  is_active: boolean;
+  sort_order: number;
+}
+
+// ✅ MODIFICATION: category passe de string? à SurveyCategory?
 export interface PanelSurveyListItem {
   id: number;
   title: string;
@@ -13,14 +28,23 @@ export interface PanelSurveyListItem {
   points_reward: number;
   xp_reward: number;
   estimated_duration?: number;
-  category?: string;
+
+  // ✅ AVANT: category?: string;
+  // ✅ APRÈS: category?: SurveyCategory;
+  category?: SurveyCategory;
+
   tags?: string[];
   view_count?: number;
   status: string;
   published_at?: string;
   expires_at?: string;
   my_status: 'none' | 'in_progress' | 'completed';
-  _count?: { user_surveys: number; likes?: number; comments?: number; shares?: number };
+  _count?: {
+    user_surveys: number;
+    likes?: number;
+    comments?: number;
+    shares?: number;
+  };
 }
 
 export interface PanelSurveyListResponse {
@@ -61,7 +85,7 @@ export class PanelSurveysService {
   }
 
   /**
-   * Détail d’un sondage
+   * Détail d'un sondage
    */
   getDetail(id: number): Observable<any> {
     return this.http.get(`${this.base}/${id}`);

@@ -219,4 +219,6 @@ deleteCity(cityId: number): Observable<void> {
     this.professions$ = undefined;
     this.educationLevels$ = undefined;
   }
+
+
 }
