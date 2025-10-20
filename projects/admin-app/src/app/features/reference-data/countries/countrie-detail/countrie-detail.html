@@ -1,0 +1,279 @@
+<div class="modern-page-container">
+  <!-- Hero Header avec gradient -->
+  <div class="hero-header">
+    <div class="header-gradient"></div>
+    <div class="header-content-wrapper">
+      <a routerLink="/reference-data/countries" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </a>
+      
+      <div class="country-hero">
+        <div class="flag-container">
+          <span class="flag-emoji">{{ getCountryFlag(country.name) }}</span>
+          <div class="flag-glow"></div>
+        </div>
+        
+        <div class="country-info">
+          <h1 class="country-title">{{ country.name }}</h1>
+          <div class="country-meta">
+            <span class="meta-badge">
+              <mat-icon>qr_code_2</mat-icon>
+              {{ country.code }}
+            </span>
+            <span class="meta-divider">•</span>
+            <span class="meta-text">{{ country.short_name }}</span>
+          </div>
+        </div>
+        
+        <div class="status-indicator">
+          <div class="status-badge" [class.active]="country.is_active" [class.inactive]="!country.is_active">
+            <span class="status-pulse"></span>
+            <span class="status-text">{{ country.is_active ? 'Actif' : 'Inactif' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Content Section -->
+  <div class="modern-content">
+    <!-- Stats Cards -->
+    <div class="stats-showcase">
+      <div class="stat-card users-card">
+        <div class="stat-icon-wrapper">
+          <div class="icon-bg users-bg"></div>
+          <mat-icon class="stat-icon">groups</mat-icon>
+        </div>
+        <div class="stat-details">
+          <span class="stat-number">{{ country.user_count || 0 }}</span>
+          <span class="stat-label">Utilisateurs</span>
+          <div class="stat-bar">
+            <div class="stat-fill" [style.width.%]="getPercentage(country.user_count, 1000)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card regions-card">
+        <div class="stat-icon-wrapper">
+          <div class="icon-bg regions-bg"></div>
+          <mat-icon class="stat-icon">map</mat-icon>
+        </div>
+        <div class="stat-details">
+          <span class="stat-number">{{ regions.length }}</span>
+          <span class="stat-label">Régions</span>
+          <div class="stat-bar">
+            <div class="stat-fill" [style.width.%]="getPercentage(regions.length, 50)"></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="stat-card cities-card">
+        <div class="stat-icon-wrapper">
+          <div class="icon-bg cities-bg"></div>
+          <mat-icon class="stat-icon">location_city</mat-icon>
+        </div>
+        <div class="stat-details">
+          <span class="stat-number">{{ cities.length }}</span>
+          <span class="stat-label">Villes</span>
+          <div class="stat-bar">
+            <div class="stat-fill" [style.width.%]="getPercentage(cities.length, 200)"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Tabs modernes -->
+    <div class="tabs-container">
+      <mat-tab-group class="modern-tabs" 
+                     animationDuration="400ms"
+                     [selectedIndex]="selectedTabIndex"
+                     (selectedIndexChange)="onTabChange($event)">
+        
+        <!-- Onglet Régions -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <div class="tab-label">
+              <div class="tab-icon-wrapper">
+                <mat-icon>map</mat-icon>
+              </div>
+              <div class="tab-info">
+                <span class="tab-title">Régions
+                  <span class="tab-count">{{ regions.length }}</span>
+                </span>
+              </div>
+            </div>
+          </ng-template>
+          
+          <div class="tab-panel">
+            <ng-container *ngIf="loadingRegions; else regionsContent">
+              <div class="loading-container">
+                <div class="spinner-wrapper">
+                  <mat-spinner diameter="50" strokeWidth="3"></mat-spinner>
+                </div>
+                <p class="loading-text">Chargement des régions...</p>
+              </div>
+            </ng-container>
+
+            <ng-template #regionsContent>
+              <!-- Bouton Ajouter Région -->
+              <div class="regions-actions" style="margin-bottom: 1rem;">
+                <button mat-raised-button color="primary" (click)="addRegion()">
+                  <mat-icon>add</mat-icon> Ajouter une région
+                </button>
+              </div>
+              <div *ngIf="regions.length === 0" class="empty-container">
+                <div class="empty-illustration">
+                  <mat-icon>map_off</mat-icon>
+                </div>
+                <h3 class="empty-title">Aucune région</h3>
+                <p class="empty-description">Ce pays n'a pas encore de régions enregistrées</p>
+              </div>
+              <div class="regions-grid" *ngIf="regions.length > 0">
+                <div *ngFor="let region of regions" 
+                    class="region-card" 
+                   [class.selected]="region.id === selectedRegionId"
+                   (click)="toggleSelectRegion(region)">
+  
+                  <div class="region-header">
+                    <div class="region-main-info">
+                      <div class="region-icon">
+                        <mat-icon>location_on</mat-icon>
+                      </div>
+                      <div class="region-text-info">
+                        <h3 class="region-name">{{ region.name }}</h3>
+                        <span class="region-code">{{ region.code }}</span>
+                      </div>
+                    </div>
+                    <div class="select-checkbox">
+                      <div class="checkbox-circle">
+                        <mat-icon>check</mat-icon>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div class="region-stats">
+                    <mat-icon>location_city</mat-icon>
+                    <span class="stat-text">
+                      <span class="stat-number">{{ getCityCountByRegion(region.id) }}</span>
+                            villes
+                    </span>
+                  </div>
+
+                  <!-- Les 3 boutons apparaîtront quand la région est sélectionnée -->
+                  <div class="region-actions">
+                    <button class="btn-edit" mat-button (click)="editRegion(region, $event)" matTooltip="Modifier la région">
+                      <mat-icon>edit</mat-icon>
+                         
+                    </button>
+                    <button class="btn-delete" mat-button (click)="deleteRegion(region, $event)" matTooltip="Supprimer la région">
+                       <mat-icon>delete</mat-icon>
+                          
+                    </button>
+                    <button class="btn-add-city" mat-button (click)="addCityToRegion(region, $event)" matTooltip="Ajouter une ville">
+                       <mat-icon>add_location_alt</mat-icon>
+                       
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </mat-tab>
+
+        <!-- Onglet Villes -->
+        <mat-tab>
+          <ng-template mat-tab-label>
+            <div class="tab-label">
+              <div class="tab-icon-wrapper">
+                <mat-icon>location_city</mat-icon>
+              </div>
+              <div class="tab-info">
+                <span class="tab-title">
+                  {{ selectedRegionFilter ? getRegionName(selectedRegionFilter) : 'Total des villes' }} 
+                  <span class="tab-count">
+                    {{ selectedRegionFilter ? filteredCities.length : cities.length }}
+                  </span>
+                </span>
+              </div>
+            </div>
+          </ng-template>
+          
+          <div class="tab-panel">
+            <div class="filter-section" *ngIf="cities.length > 0 && regions.length > 0">
+              <span class="filter-label">Filtrer par région :</span>
+              <div class="filter-chips">
+                <mat-chip [class.selected]="!selectedRegionFilter" (click)="filterByRegion(null)">
+                  <mat-icon>select_all</mat-icon>
+                  Toutes ({{ cities.length }})
+                </mat-chip>
+                <mat-chip *ngFor="let region of regions" [class.selected]="selectedRegionFilter === region.id" (click)="filterByRegion(region.id)">
+                  {{ region.name }} ({{ getCityCountByRegion(region.id) }})
+                </mat-chip>
+              </div>
+            </div>
+
+            <ng-container *ngIf="loadingCities; else citiesContent">
+              <div class="loading-container">
+                <div class="spinner-wrapper">
+                  <mat-spinner diameter="50" strokeWidth="3"></mat-spinner>
+                </div>
+                <p class="loading-text">Chargement des villes...</p>
+              </div>
+            </ng-container>
+
+            <ng-template #citiesContent>
+              <div *ngIf="filteredCities.length === 0" class="empty-container">
+                <div class="empty-illustration">
+                  <mat-icon>location_off</mat-icon>
+                </div>
+                <h3 class="empty-title">Aucune ville</h3>
+                <p class="empty-description">
+                  {{ selectedRegionFilter ? 'Cette région n\'a pas de villes enregistrées' : 'Ce pays n\'a pas encore de villes enregistrées' }}
+                </p>
+              </div>
+
+              <div class="cities-list" *ngIf="filteredCities.length > 0">
+                <div class="city-item" *ngFor="let city of filteredCities">
+                  <div class="city-main">
+                    <div class="city-icon-wrapper">
+                      <mat-icon>location_city</mat-icon>
+                    </div>
+                    <div class="city-info">
+                      <h4 class="city-name">{{ city.name }}</h4>
+                      <span class="city-code">Code: {{ city.code }}</span>
+                    </div>
+                  </div>
+                  <div class="city-region-tag">
+                    <mat-icon>map</mat-icon>
+                    {{ getRegionName(city.region_id) }}
+                  </div>
+                  <div class="city-actions">
+                    <button class="btn-edit" mat-button  (click)="editCity(city)" matTooltip="Modifier la ville">
+                      <mat-icon>edit</mat-icon>
+                    </button>
+                    <button class="btn-delete" mat-button  (click)="deleteCity(city)" matTooltip="Supprimer la ville">
+                      <mat-icon>delete</mat-icon>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </ng-template>
+          </div>
+        </mat-tab>
+      </mat-tab-group>
+    </div>
+  </div>
+
+  <!-- Actions Footer -->
+  <div class="modern-actions">
+   <!-- <button mat-stroked-button class="action-secondary" routerLink="/">
+      <mat-icon>close</mat-icon>
+      Fermer
+    </button>  -->
+    <button mat-raised-button class="action-primary" (click)="editCountry()">
+      <mat-icon>edit</mat-icon>
+      Modifier le pays
+    </button>
+  </div>
+</div>
+

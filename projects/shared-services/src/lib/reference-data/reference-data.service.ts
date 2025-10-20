@@ -1,7 +1,7 @@
 // projects/shared-services/src/lib/reference-data/reference-data.service.ts
 
 import { Injectable } from '@angular/core';
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable, of, shareReplay } from 'rxjs';
 import { environment } from '@env/admin';
 
@@ -9,8 +9,10 @@ export interface Country {
   id: number;
   code: string;
   name: string;
+  short_name: string;
+  is_active: boolean;
   flag?: string;
-  user_count?: number;
+  user_count: number;
 }
 
 export interface Region {
@@ -35,6 +37,11 @@ export interface Category {
   name: string;
   icon: string;
   description?: string;
+  color?: string;
+  is_active?: boolean;
+  sort_order?: number;
+  _count?: { surveys: number };
+  
 }
 
 export interface Profession {
@@ -42,6 +49,8 @@ export interface Profession {
   key: string;
   name: string;
   icon?: string;
+  category?: any; // ou tu peux préciser le type si tu veux plus tard
+  is_active: boolean;
   user_count?: number;
 }
 
@@ -50,6 +59,17 @@ export interface EducationLevel {
   key: string;
   name: string;
   level_order: number;
+  icon?: string;
+  is_active?: boolean;
+  user_count?: number;
+  
+}
+
+// Interface pour les détails complets
+export interface EducationLevelDetails extends EducationLevel {
+  created_at?: string;
+  updated_at?: string;
+   level?: number; // Cas où l'API retourne "level" au lieu de "level_order"
 }
 
 @Injectable({
@@ -70,8 +90,14 @@ export class ReferenceDataService {
   // PAYS
   // ================================================================
 
-  getCountries(): Observable<Country[]> {
-    if (!this.countries$) {
+  getCountries(active?: boolean): Observable<Country[]> {
+    if (!this.countries$ || active !== undefined) {
+      // Préparer les paramètres
+      let params = new HttpParams();
+      if (active !== undefined) {
+        params = params.set('active', active.toString());
+      }
+
       this.countries$ = this.http.get<Country[]>(`${this.apiUrl}/countries`)
         .pipe(shareReplay(1));
     }
@@ -94,6 +120,21 @@ export class ReferenceDataService {
     return this.http.get<Region[]>(`${this.apiUrl}/regions`);
   }
 
+   // Create
+  createRegion(region: Partial<Region>): Observable<Region> {
+  return this.http.post<Region>(`${this.apiUrl}/regions`, region);
+}
+
+  //Update
+updateRegion(regionId: number, region: Partial<Region>): Observable<Region> {
+  return this.http.put<Region>(`${this.apiUrl}/regions/${regionId}`, region);
+}
+
+ //Delete
+deleteRegion(regionId: number): Observable<void> {
+  return this.http.delete<void>(`${this.apiUrl}/regions/${regionId}`);
+}
+
   // ================================================================
   // VILLES
   // ================================================================
@@ -105,6 +146,28 @@ export class ReferenceDataService {
   getCitiesByCountry(countryId: number): Observable<City[]> {
     return this.http.get<City[]>(`${this.apiUrl}/countries/${countryId}/cities`);
   }
+
+  // Toutes les villes 
+  getCities(): Observable<City[]> {
+  return this.http.get<City[]>(`${this.apiUrl}/cities`);
+}
+
+
+  // Create
+  createCity(city: Partial<City>): Observable<City> {
+  return this.http.post<City>(`${this.apiUrl}/cities`, city);
+}
+
+//Update
+updateCity(cityId: number, city: Partial<City>): Observable<City> {
+  return this.http.put<City>(`${this.apiUrl}/cities/${cityId}`, city);
+}
+
+ //Delete
+deleteCity(cityId: number): Observable<void> {
+  return this.http.delete<void>(`${this.apiUrl}/cities/${cityId}`);
+}
+  
 
   // ================================================================
   // CATÉGORIES
