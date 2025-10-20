@@ -339,21 +339,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Import/Export', icon: 'sync_alt', route: '/users/import-export' }
       ]
     },
-    // Reference data 
-    {
-      label: 'Configuration',
-      icon: 'extension',
-      expanded: false,
-      subItems: [
-        { label: 'Dashboard', icon: 'dashboard', route: '/reference-data' },
-        { label: 'Liste des pays', icon: 'public', route: '/reference-data/countries' },
-        { label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
-        { label: 'Niveaux d\'éducation ', icon: 'school', route: '/reference-data/education-levels' },
 
-
-        
-      ]
-    },
     {
       label: 'Sondages',
       icon: 'poll',
@@ -361,12 +347,12 @@ export class SidebarComponent implements OnInit, OnDestroy {
       expanded: false, // ✅ Fermé par défaut
       subItems: [
         { label: 'Dashboard', icon: 'dashboard', route: '/surveys/dashboard' },
-        { label: 'Catégorie des sondages', icon: 'list', route: '/surveys/categories' },
         { label: 'Tous les sondages', icon: 'list', route: '/surveys' },
         { label: 'Créer sondage', icon: 'add_circle', route: '/surveys/new' },
         { label: 'Analytics', icon: 'analytics', route: '/surveys/analytics' },
         { label: 'Budget & Coûts', icon: 'payments', route: '/surveys/budget' },
         { label: 'Réponses', icon: 'question_answer', route: '/surveys/all-responses', badge: 127 },
+        { label: 'Catégorie des sondages', icon: 'category', route: '/surveys/categories' },
       ],
       requiredPermissions: [{ resource: 'survey', actions: ['read'] }]
     },
@@ -450,7 +436,20 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Logs d\'Audit', icon: 'history', route: '/security/audit-logs' }
       ],
       requiredPermissions: [{ resource: 'security', actions: ['read'] }]
-    }
+    },
+
+    // Reference data 
+    {
+      label: 'Configuration',
+      icon: 'extension',
+      expanded: false,
+      subItems: [
+        { label: 'Dashboard', icon: 'dashboard', route: '/reference-data' },
+        { label: 'Liste des pays', icon: 'public', route: '/reference-data/countries' },
+        { label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
+        { label: 'Niveaux d\'éducation ', icon: 'school', route: '/reference-data/education-levels' },    
+      ]
+    },
 
   ];
 

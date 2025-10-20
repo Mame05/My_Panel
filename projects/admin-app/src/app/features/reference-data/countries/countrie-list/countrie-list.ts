@@ -85,6 +85,7 @@ export class CountrieList implements OnInit {
     this.referenceDataService.getCountries(active).subscribe({
       next: (data) => {
         this.countries = data;
+        console.log('les donnée:', data);
         this.filteredCountries = [...data];
         this.dataSource.data = data;
         this.isLoading = false;

@@ -13,7 +13,6 @@ export interface Country {
   is_active: boolean;
   flag?: string;
   user_count: number;
-  
 }
 
 export interface Region {
@@ -147,6 +146,12 @@ deleteRegion(regionId: number): Observable<void> {
   getCitiesByCountry(countryId: number): Observable<City[]> {
     return this.http.get<City[]>(`${this.apiUrl}/countries/${countryId}/cities`);
   }
+
+  // Toutes les villes 
+  getCities(): Observable<City[]> {
+  return this.http.get<City[]>(`${this.apiUrl}/cities`);
+}
+
 
   // Create
   createCity(city: Partial<City>): Observable<City> {

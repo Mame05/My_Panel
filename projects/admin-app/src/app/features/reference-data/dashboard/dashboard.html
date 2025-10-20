@@ -1,1 +1,193 @@
-<p>dashboard works!</p>
+<div class="dashboard-container">
+
+  <!-- HEADER -->
+  <div class="dashboard-header orange-header">
+    <div class="header-overlay"></div>
+    <div class="header-content">
+      <div class="title-section">
+        <h1 class="text-white">Tableau de bord</h1>
+        <p class="subtitle">Vue d’ensemble des entités de référence</p>
+      </div>
+
+      <div class="header-actions">
+        <button mat-raised-button class="accent-button" (click)="addCountry()">
+          <mat-icon>add_location</mat-icon>
+          Nouveau pays
+        </button>
+
+        <button mat-raised-button class="accent-button" (click)="addProfession()">
+          <mat-icon>work</mat-icon>
+          Nouvelle profession
+        </button>
+
+        <button mat-raised-button class="accent-button" (click)="addEducationLevel()">
+          <mat-icon>school</mat-icon>
+          Nouveau niveau
+        </button>
+      </div>
+    </div>
+  </div>
+
+    <!-- Section Filtres -->
+    <div class="filters-section">
+      <mat-card>
+        <mat-card-content>
+          <div class="filters-row">
+            <!-- Sélecteur de période -->
+            <mat-button-toggle-group
+              [(value)]="selectedPeriod"
+              (change)="onPeriodChange($event.value)">
+              @for (filter of timeFilters; track filter.value) {
+                <mat-button-toggle [value]="filter.value">
+                  {{ filter.label }}
+                </mat-button-toggle>
+              }
+            </mat-button-toggle-group>
+
+            <!-- Bouton type de graphique -->
+            <button mat-stroked-button (click)="toggleChartType()">
+              <mat-icon>{{ chartType() === 'line' ? 'show_chart' : 'bar_chart' }}</mat-icon>
+              {{ chartType() === 'line' ? 'Courbes' : 'Barres' }}
+            </button>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+
+    <!-- STATISTICS CARDS -->
+  <div class="kpi-grid">
+    <!-- Pays -->
+    <mat-card class="kpi-card total-card">
+      <mat-card-content>
+        <div class="kpi-content">
+          <div class="kpi-icon">
+            <mat-icon>public</mat-icon>
+          </div>
+          <div class="kpi-data">
+            <h3>{{ totalCountries | number }}</h3>
+            <p>Pays enregistrés</p>
+            <div class="kpi-trend">
+              <button
+                mat-mini-fab
+                color="primary"
+                matTooltip="Voir les pays"
+                [routerLink]="['/reference-data/countries']">
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Professions -->
+    <mat-card class="kpi-card active-card">
+      <mat-card-content>
+        <div class="kpi-content">
+          <div class="kpi-icon">
+            <mat-icon>work</mat-icon>
+          </div>
+          <div class="kpi-data">
+            <h3>{{ totalProfessions | number }}</h3>
+            <p>Professions disponibles</p>
+            <div class="kpi-trend">
+              <button
+                mat-mini-fab
+                color="primary"
+                matTooltip="Voir les professions"
+                [routerLink]="['/reference-data/professions']">
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Niveaux d'éducation -->
+    <mat-card class="kpi-card new-card">
+      <mat-card-content>
+        <div class="kpi-content">
+          <div class="kpi-icon">
+            <mat-icon>school</mat-icon>
+          </div>
+          <div class="kpi-data">
+            <h3>{{ totalEducationLevels | number }}</h3>
+            <p>Niveaux d'éducation</p>
+            <div class="kpi-trend">
+              <button
+                mat-mini-fab
+                color="primary"
+                matTooltip="Voir les niveaux d'éducation"
+                [routerLink]="['/reference-data/education-levels']">
+                <mat-icon>arrow_forward</mat-icon>
+              </button>
+            </div>
+          </div>
+        </div>
+      </mat-card-content>
+    </mat-card>
+  </div>
+
+  <!-- SECTION GRAPHIQUES UTILISATEURS -->
+  <div class="charts-section">
+
+  <!-- Graph 1 : Utilisateurs par pays -->
+    <mat-card class="chart-card">
+      <mat-card-title>Utilisateurs par pays</mat-card-title>
+      <mat-card-content>
+        <ngx-charts-bar-vertical
+          *ngIf="chartTypeValue === 'bar'"
+          [results]="userCountByCountry"
+          [xAxis]="true"
+          [yAxis]="true"
+          [legend]="false"
+          [showXAxisLabel]="true"
+          [showYAxisLabel]="true"
+          [showDataLabel]="true"
+          xAxisLabel="Pays"
+          yAxisLabel="Utilisateurs">
+        </ngx-charts-bar-vertical>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Graph 2 : Utilisateurs par profession -->
+    <mat-card class="chart-card">
+      <mat-card-title>Utilisateurs par profession</mat-card-title>
+      <mat-card-content>
+        <ngx-charts-bar-vertical
+          [results]="userCountByProfession"
+          [xAxis]="true"
+          [yAxis]="true"
+          [legend]="false"
+          [showXAxisLabel]="true"
+          [showYAxisLabel]="true"
+          [showDataLabel]="true"
+          xAxisLabel="Professions"
+          yAxisLabel="Utilisateurs">
+        </ngx-charts-bar-vertical>
+      </mat-card-content>
+    </mat-card>
+
+    <!-- Graph 3 : Utilisateurs par niveau d’éducation -->
+    <mat-card class="chart-card full-width">
+      <mat-card-title>Utilisateurs par niveau d’éducation</mat-card-title>
+      <mat-card-content>
+        <ngx-charts-bar-vertical
+          [results]="userCountByEducation"
+          [xAxis]="true"
+          [yAxis]="true"
+          [legend]="false"
+          [showXAxisLabel]="true"
+          [showYAxisLabel]="true"
+          [showDataLabel]="true"
+          xAxisLabel="Niveaux d’éducation"
+          yAxisLabel="Utilisateurs">
+        </ngx-charts-bar-vertical>
+      </mat-card-content>
+    </mat-card>
+
+  </div>  
+
+</div>
+
