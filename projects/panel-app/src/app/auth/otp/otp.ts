@@ -1,10 +1,13 @@
 import { CommonModule } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { FormBuilder, FormGroup, FormsModule, ReactiveFormsModule, Validators } from '@angular/forms';
-import { Router } from '@angular/router';
+import { ActivatedRoute, Router } from '@angular/router';
+import { AuthService } from 'shared-services/lib/auth/auth.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-otp',
+  standalone: true,
   imports: [CommonModule, ReactiveFormsModule, FormsModule],
   templateUrl: './otp.html',
   styleUrl: './otp.scss'
@@ -15,9 +18,18 @@ export class Otp {
   isLoading = signal(false);
   isSubmitted = false;
   countdown = 30; // Compte à rebours initial
+  phone!: string; // ✅ Stocke le téléphone
   private timer: any;
 
-  constructor(private router: Router) {
+  constructor(
+    private route: ActivatedRoute,
+    private authService: AuthService,
+    private router: Router
+  ) {
+     this.route.queryParams.subscribe(params => {
+      this.phone = params['phone'];
+    });
+    
     this.startCountdown();
   }
 
@@ -52,30 +64,57 @@ export class Otp {
     const otpCode = this.otp.join('');
     console.log('Code OTP soumis:', otpCode);
 
-    setTimeout(() => {
-      this.isLoading.set(false);
-      alert('✅ OTP validé ! Redirection...');
-      this.router.navigate(['/login']);
-    }, 1500);
+    const payload = {
+      phone: this.phone,
+      code: otpCode,
+      type: 'phone_verification'
+    };
+
+    this.authService.verifyOtp(payload).subscribe({
+      next: () => {
+        this.isLoading.set(false);
+        Swal.fire({
+          icon: 'success',
+          title: 'Compte vérifié ✅',
+          text: 'Vous pouvez maintenant vous connecter',
+          timer: 2000,
+          showConfirmButton: false,
+          didClose: () => this.router.navigate(['/login'])
+        });
+      },
+      error: (err) => {
+        this.isLoading.set(false);
+        Swal.fire({
+          icon: 'error',
+          title: 'Code invalide',
+          text: err.error?.message || 'Veuillez réessayer.'
+        });
+      }
+    });
   }
 
-  resendCode(event: Event) {
+   resendCode(event: Event) {
     event.preventDefault();
     if (this.countdown > 0) return;
 
-    alert('📨 Nouveau code envoyé !');
-    this.startCountdown();
+    this.authService.resendOtp({ phone: this.phone, type: 'phone_verification' })
+      .subscribe({
+        next: () => {
+          Swal.fire('✅ Nouveau code envoyé', '', 'success');
+          this.startCountdown();
+        }
+      });
   }
+
+
 
   startCountdown() {
     this.countdown = 30;
     clearInterval(this.timer);
     this.timer = setInterval(() => {
-      if (this.countdown > 0) {
-        this.countdown--;
-      } else {
-        clearInterval(this.timer);
-      }
+      if (this.countdown > 0) this.countdown--;
+      else clearInterval(this.timer);
     }, 1000);
   }
 }
+

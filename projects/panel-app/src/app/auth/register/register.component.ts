@@ -198,15 +198,15 @@ export class RegisterComponent implements OnInit {
       Swal.fire({
         icon: 'success',
         title: 'Inscription réussie 🎉',
-        text: 'Votre compte a été créé avec succès !',
+        text: 'Un code de vérification vous a été envoyé.',
         timer: 3000, // durée en ms (2,5s)
         timerProgressBar: true,
         showConfirmButton: false, // pas besoin de bouton
         didClose: () => {
          /*// Redirection vers la page de connexion
         this.router.navigate(['/login']); */
-           // Redirection vers la page OTP
-        this.router.navigate(['/otp']);
+           //  Envoi du numéro à la page OTP
+        this.router.navigate(['/otp'], { queryParams: { phone: dto.phone } });
          }
        });
       },
