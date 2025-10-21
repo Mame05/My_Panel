@@ -1,0 +1,137 @@
+<!-- ================================================================ -->
+<!-- LEVEL UP CARD COMPONENT - HTML -->
+<!-- projects/shared-ui/src/lib/components/gamification/level-up-card/level-up-card.component.html -->
+<!-- ================================================================ -->
+
+<div
+  class="level-up-card"
+  [class.compact]="compact"
+  [class.multiple-levels]="levelsGained > 1"
+  [style.--level-color]="levelColor">
+
+  <!-- Celebration Background -->
+  <div class="celebration-background">
+    <!-- Fireworks/Sparkles -->
+    <div class="sparkle sparkle-1"></div>
+    <div class="sparkle sparkle-2"></div>
+    <div class="sparkle sparkle-3"></div>
+    <div class="sparkle sparkle-4"></div>
+    <div class="sparkle sparkle-5"></div>
+    <div class="sparkle sparkle-6"></div>
+    <div class="sparkle sparkle-7"></div>
+    <div class="sparkle sparkle-8"></div>
+  </div>
+
+  <!-- Card Header -->
+  <div class="levelup-header">
+    <div class="header-emoji">{{ levelEmoji }}</div>
+    <h3 class="header-title">{{ congratsMessage }}</h3>
+  </div>
+
+  <!-- Level Display -->
+  <div class="level-display">
+    <!-- Rays Background -->
+    <div class="level-rays"></div>
+
+    <!-- Old Level -->
+    <div class="level-old">
+      <div class="level-badge">
+        <mat-icon class="level-icon">military_tech</mat-icon>
+        <span class="level-number">{{ oldLevel }}</span>
+      </div>
+      <span class="level-label">Ancien niveau</span>
+    </div>
+
+    <!-- Arrow Animation -->
+    <div class="level-arrow">
+      <mat-icon class="arrow-icon">trending_up</mat-icon>
+    </div>
+
+    <!-- New Level -->
+    <div class="level-new">
+      <div class="level-badge glow">
+        <mat-icon class="level-icon">military_tech</mat-icon>
+        <span class="level-number">{{ newLevel }}</span>
+
+        <!-- Pulse Ring -->
+        <div class="pulse-ring"></div>
+        <div class="pulse-ring pulse-ring-2"></div>
+      </div>
+      <span class="level-label">Nouveau niveau</span>
+    </div>
+  </div>
+
+  <!-- Multiple Levels Indicator -->
+  <div class="multiple-levels-info" *ngIf="levelsGained > 1">
+    <div class="levels-badge">
+      <mat-icon>flash_on</mat-icon>
+      <span>{{ levelsGained }} niveaux d'un coup ! 🚀</span>
+    </div>
+  </div>
+
+  <!-- Bonus Info -->
+  <div class="bonus-section" *ngIf="bonusXp > 0 || bonusPoints > 0">
+    <div class="bonus-card">
+      <mat-icon class="bonus-icon">card_giftcard</mat-icon>
+      <div class="bonus-content">
+        <span class="bonus-title">Récompenses</span>
+        <div class="bonus-items">
+          <div class="bonus-item" *ngIf="bonusXp > 0">
+            <mat-icon>stars</mat-icon>
+            <span>+{{ formatNumber(bonusXp) }} XP</span>
+          </div>
+          <div class="bonus-item" *ngIf="bonusPoints > 0">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <span>+{{ formatNumber(bonusPoints) }} pts</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Message -->
+  <div class="levelup-message" *ngIf="!compact">
+    <p class="message-text">
+      {{ bonusMessage }}
+    </p>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="levelup-actions" *ngIf="showActions">
+    <button
+      mat-raised-button
+      color="primary"
+      class="action-primary"
+      (click)="handleViewProfile()">
+      <mat-icon>person</mat-icon>
+      <span>Mon profil</span>
+    </button>
+
+    <div class="action-secondary">
+      <button
+        mat-stroked-button
+        class="action-button"
+        (click)="handleViewLeaderboard()">
+        <mat-icon>leaderboard</mat-icon>
+        <span *ngIf="!compact">Classement</span>
+      </button>
+
+      <button
+        mat-icon-button
+        class="action-button"
+        (click)="handleShare()">
+        <mat-icon>share</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Dismiss Button -->
+  <button
+    mat-icon-button
+    class="dismiss-button"
+    (click)="handleDismiss()"
+    *ngIf="!compact">
+    <mat-icon>close</mat-icon>
+  </button>
+
+</div>

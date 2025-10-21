@@ -1,4 +1,4 @@
-// projects/admin-app/src/app/features/payments/components/payment-list/payment-list.component.ts
+// projects/admin-app/src/app/features/payments/components/payment-panel-survey-list/payment-panel-survey-list.component.ts
 import { Component, OnInit, OnDestroy, signal, ViewChild } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -39,7 +39,7 @@ interface FilterState {
 }
 
 @Component({
-  selector: 'app-payment-list',
+  selector: 'app-payment-panel-survey-list',
   standalone: true,
   imports: [
     CommonModule,

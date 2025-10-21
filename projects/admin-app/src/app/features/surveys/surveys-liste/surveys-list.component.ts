@@ -46,7 +46,7 @@ import {
 } from 'shared-services';
 
 @Component({
-  selector: 'admin-surveys-list',
+  selector: 'admin-surveys-panel-survey-list',
   standalone: true,
   imports: [
     CommonModule,
@@ -668,15 +668,16 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   // MÉTHODES D'AFFICHAGE DES SONDAGES
   // ================================================================
 
-  getSurveyIcon(survey: Survey): string {
-    const icons: { [key: string]: string } = {
-      'marketing': 'campaign',
-      'satisfaction': 'sentiment_satisfied',
-      'produit': 'inventory_2',
-      'service': 'support_agent',
-      'autre': 'quiz'
-    };
-    return icons[survey.category || ''] || 'poll';
+
+  getSurveyIcon(category: Survey['category']): string {
+    if (!category) return 'category';
+
+    // ✅ CORRECTION: extraire l'icône de l'objet
+    if (typeof category === 'object' && category.icon) {
+      return category.icon;
+    }
+
+    return 'category';
   }
 
   getSurveyGradient(survey: Survey): string {
@@ -860,6 +861,72 @@ export class SurveysListComponent implements OnInit, OnDestroy {
         error: (error) => {
           console.error('Erreur lors de la suspension:', error);
           this.showNotification('Erreur lors de la suspension', 'error');
+        }
+      });
+  }
+
+  async resumeSurvey(survey: Survey): Promise<void> {
+    if (!confirm(`Réactiver le sondage "${survey.title}" ?`)) return;
+
+    this.surveysService.resumeSurvey(survey.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.showNotification('Sondage réactivé avec succès', 'success');
+          this.loadData();
+          this.loadStats();
+        },
+        error: (error) => {
+          console.error('Erreur lors de la réactivation:', error);
+          this.showNotification(
+            error.error?.message || 'Erreur lors de la réactivation',
+            'error'
+          );
+        }
+      });
+  }
+
+  async deactivateSurvey(survey: Survey): Promise<void> {
+    const confirmText = `Archiver définitivement le sondage "${survey.title}" ?\n\nCette action est irréversible.`;
+    if (!confirm(confirmText)) return;
+
+    this.surveysService.deactivateSurvey(survey.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: () => {
+          this.showNotification('Sondage archivé avec succès', 'success');
+          this.loadData();
+          this.loadStats();
+        },
+        error: (error) => {
+          console.error('Erreur lors de l\'archivage:', error);
+          this.showNotification(
+            error.error?.message || 'Erreur lors de l\'archivage',
+            'error'
+          );
+        }
+      });
+  }
+
+  async toggleSurveyStatus(survey: Survey): Promise<void> {
+    const action = survey.status === 'active' ? 'suspendre' : 'réactiver';
+    if (!confirm(`${action.charAt(0).toUpperCase() + action.slice(1)} le sondage "${survey.title}" ?`)) return;
+
+    this.surveysService.toggleSurveyStatus(survey.id)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response) => {
+          const actionPast = response.status === 'active' ? 'réactivé' : 'suspendu';
+          this.showNotification(`Sondage ${actionPast} avec succès`, 'success');
+          this.loadData();
+          this.loadStats();
+        },
+        error: (error) => {
+          console.error('Erreur lors du changement de statut:', error);
+          this.showNotification(
+            error.error?.message || 'Erreur lors du changement de statut',
+            'error'
+          );
         }
       });
   }

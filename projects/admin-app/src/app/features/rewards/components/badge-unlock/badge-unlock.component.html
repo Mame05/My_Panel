@@ -1,0 +1,356 @@
+<!-- ================================================================ -->
+<!-- BADGE UNLOCK COMPONENT - HTML CORRIGÉ -->
+<!-- projects/admin-app/src/app/features/rewards/components/badge-unlock/badge-unlock.component.html -->
+<!-- ================================================================ -->
+
+<div class="badge-unlock-container">
+  <!-- Header -->
+  <div class="page-header">
+    <div class="header-left">
+      <h1>
+        <mat-icon>card_giftcard</mat-icon>
+        Déblocage Manuel de Badge
+      </h1>
+      <p class="subtitle">Attribuez un badge à un utilisateur spécifique</p>
+    </div>
+    <div class="header-actions">
+      <button mat-button (click)="reset()" *ngIf="selectedUser() || selectedBadge()">
+        <mat-icon>refresh</mat-icon>
+        Recommencer
+      </button>
+    </div>
+  </div>
+
+  <!-- Stepper -->
+  <mat-card class="stepper-card">
+    <mat-stepper linear #stepper>
+      <!-- ============================================ -->
+      <!-- STEP 1: SÉLECTION UTILISATEUR -->
+      <!-- ============================================ -->
+      <mat-step [completed]="!!selectedUser()">
+        <ng-template matStepLabel>Sélectionner l'utilisateur</ng-template>
+
+        <div class="step-content">
+          <!-- Search Box -->
+          <div class="search-section" *ngIf="!selectedUser()">
+            <h3>
+              <mat-icon>search</mat-icon>
+              Rechercher un utilisateur
+            </h3>
+
+            <div class="search-box">
+              <mat-form-field appearance="outline">
+                <mat-label>Nom, email ou ID</mat-label>
+                <input
+                  matInput
+                  [ngModel]="searchQuery()"
+                  (ngModelChange)="searchQuery.set($event)"
+                  (keyup.enter)="searchUser()"
+                  placeholder="Ex: Jean Dupont">
+                <mat-icon matPrefix>person_search</mat-icon>
+              </mat-form-field>
+              <button mat-raised-button color="primary" (click)="searchUser()">
+                <mat-icon>search</mat-icon>
+                Rechercher
+              </button>
+            </div>
+
+            <!-- Search Results -->
+            <div class="search-results" *ngIf="searchResults().length > 0">
+              <h4>Résultats de la recherche</h4>
+              <div class="user-list">
+                <div
+                  class="user-card"
+                  *ngFor="let user of searchResults(); trackBy: trackByUserId"
+                  (click)="selectUser(user)">
+                  <div class="user-avatar">
+                    <mat-icon>person</mat-icon>
+                  </div>
+                  <div class="user-info">
+                    <div class="user-name">{{ user.firstname }} {{ user.lastname }}</div>
+                    <div class="user-email">{{ user.email }}</div>
+                  </div>
+                  <div class="user-stats">
+                    <div class="user-level" [style.background]="getLevelColor(user.level)">
+                      <mat-icon>trending_up</mat-icon>
+                      <span>Niv. {{ user.level }}</span>
+                    </div>
+                    <div class="user-xp">
+                      <mat-icon>stars</mat-icon>
+                      <span>{{ formatNumber(user.xp) }} XP</span>
+                    </div>
+                  </div>
+                  <mat-icon class="select-icon">chevron_right</mat-icon>
+                </div>
+              </div>
+            </div>
+
+            <!-- No Results -->
+            <div class="no-results" *ngIf="searchResults().length === 0 && searchQuery()">
+              <mat-icon>person_off</mat-icon>
+              <p>Aucun utilisateur trouvé</p>
+            </div>
+          </div>
+
+          <!-- Selected User -->
+          <div class="selected-user-section" *ngIf="selectedUser()">
+            <h3>
+              <mat-icon>check_circle</mat-icon>
+              Utilisateur sélectionné
+            </h3>
+
+            <mat-card class="selected-user-card">
+              <div class="user-header">
+                <div class="user-avatar large">
+                  <mat-icon>person</mat-icon>
+                </div>
+                <div class="user-details">
+                  <h4>{{ selectedUser()!.firstname }} {{ selectedUser()!.lastname }}</h4>
+                  <p>{{ selectedUser()!.email }}</p>
+                  <div class="user-meta">
+                    <div class="meta-item">
+                      <mat-icon>trending_up</mat-icon>
+                      <span>Niveau {{ selectedUser()!.level }}</span>
+                    </div>
+                    <div class="meta-item">
+                      <mat-icon>stars</mat-icon>
+                      <span>{{ formatNumber(selectedUser()!.xp) }} XP</span>
+                    </div>
+                    <div class="meta-item">
+                      <mat-icon>military_tech</mat-icon>
+                      <span>{{ userBadges().length }} badges</span>
+                    </div>
+                  </div>
+                </div>
+                <button mat-icon-button (click)="clearUser()" class="clear-btn">
+                  <mat-icon>close</mat-icon>
+                </button>
+              </div>
+
+              <!-- User Badges -->
+              <mat-divider></mat-divider>
+
+              <div class="user-badges-section">
+                <h5>
+                  <mat-icon>military_tech</mat-icon>
+                  Badges possédés ({{ userBadges().length }})
+                </h5>
+
+                <div class="badges-grid" *ngIf="userBadges().length > 0">
+                  <div
+                    class="badge-item possessed"
+                    *ngFor="let userBadge of userBadges(); trackBy: trackByBadgeId"
+                    [matTooltip]="userBadge.badge?.description || userBadge.badge?.name || ''">
+                    <div class="badge-icon" [style.border-color]="getRarityColor(userBadge.badge?.rarity || 'common')">
+                      <mat-icon>{{ userBadge.badge?.icon || 'star' }}</mat-icon>
+                    </div>
+                    <div class="badge-info">
+                      <div class="badge-name">{{ userBadge.badge?.name }}</div>
+                      <div class="badge-rarity" [style.color]="getRarityColor(userBadge.badge?.rarity || 'common')">
+                        {{ getRarityLabel(userBadge.badge?.rarity || 'common') }}
+                      </div>
+                      <div class="badge-date">{{ formatDate(userBadge.earned_at) }}</div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="no-badges" *ngIf="userBadges().length === 0">
+                  <mat-icon>emoji_events</mat-icon>
+                  <p>Aucun badge pour le moment</p>
+                </div>
+              </div>
+            </mat-card>
+
+            <div class="step-actions">
+              <button mat-raised-button color="primary" matStepperNext>
+                <mat-icon>arrow_forward</mat-icon>
+                Choisir un badge
+              </button>
+            </div>
+          </div>
+
+          <!-- Loading -->
+          <div class="loading-state" *ngIf="loading()">
+            <mat-spinner diameter="40"></mat-spinner>
+            <p>Chargement...</p>
+          </div>
+        </div>
+      </mat-step>
+
+      <!-- ============================================ -->
+      <!-- STEP 2: SÉLECTION BADGE -->
+      <!-- ============================================ -->
+      <mat-step [completed]="!!selectedBadge()">
+        <ng-template matStepLabel>Choisir le badge</ng-template>
+
+        <div class="step-content">
+          <h3>
+            <mat-icon>emoji_events</mat-icon>
+            Sélectionnez un badge à débloquer
+          </h3>
+
+          <!-- Rarity Filter -->
+          <div class="filter-section">
+            <mat-chip-set>
+              <mat-chip
+                *ngFor="let option of rarityOptions"
+                [highlighted]="filterRarity() === option.value"
+                (click)="filterRarity.set(option.value)"
+                [style.--chip-color]="option.color">
+                <span class="rarity-dot" [style.background]="option.color"></span>
+                {{ option.label }}
+              </mat-chip>
+            </mat-chip-set>
+          </div>
+
+          <!-- Available Badges -->
+          <div class="badges-section">
+            <p class="badges-count">
+              {{ availableBadges().length }} badge(s) disponible(s)
+            </p>
+
+            <div class="badges-grid" *ngIf="availableBadges().length > 0">
+              <div
+                class="badge-item selectable"
+                [class.selected]="selectedBadge()?.id === badge.id"
+                *ngFor="let badge of availableBadges(); trackBy: trackByBadgeId"
+                (click)="selectBadge(badge)">
+                <div class="badge-icon" [style.border-color]="getRarityColor(badge.rarity)">
+                  <mat-icon>{{ badge.icon || 'star' }}</mat-icon>
+                </div>
+                <div class="badge-info">
+                  <div class="badge-name">{{ badge.name }}</div>
+                  <div class="badge-rarity" [style.color]="getRarityColor(badge.rarity)">
+                    {{ getRarityLabel(badge.rarity) }}
+                  </div>
+                  <div class="badge-xp">{{ badge.xp_required }} XP requis</div>
+                </div>
+                <mat-icon class="check-icon" *ngIf="selectedBadge()?.id === badge.id">
+                  check_circle
+                </mat-icon>
+              </div>
+            </div>
+
+            <!-- No Available Badges -->
+            <div class="no-badges" *ngIf="availableBadges().length === 0">
+              <mat-icon>block</mat-icon>
+              <p>Aucun badge disponible avec ce filtre</p>
+              <p class="hint">L'utilisateur possède déjà tous les badges de cette catégorie</p>
+            </div>
+          </div>
+
+          <div class="step-actions">
+            <button mat-button matStepperPrevious>
+              <mat-icon>arrow_back</mat-icon>
+              Retour
+            </button>
+            <button
+              mat-raised-button
+              color="primary"
+              matStepperNext
+              [disabled]="!selectedBadge()">
+              <mat-icon>arrow_forward</mat-icon>
+              Confirmer
+            </button>
+          </div>
+        </div>
+      </mat-step>
+
+      <!-- ============================================ -->
+      <!-- STEP 3: CONFIRMATION -->
+      <!-- ============================================ -->
+      <mat-step>
+        <ng-template matStepLabel>Confirmation</ng-template>
+
+        <div class="step-content">
+          <!-- Before Unlock -->
+          <div class="confirmation-section" *ngIf="!unlockSuccess() && !unlockError()">
+            <h3>
+              <mat-icon>info</mat-icon>
+              Vérifiez les informations
+            </h3>
+
+            <mat-card class="confirmation-card">
+              <div class="confirmation-row">
+                <div class="confirmation-label">
+                  <mat-icon>person</mat-icon>
+                  <span>Utilisateur</span>
+                </div>
+                <div class="confirmation-value">
+                  {{ selectedUser()?.firstname }} {{ selectedUser()?.lastname }}
+                </div>
+              </div>
+
+              <mat-divider></mat-divider>
+
+              <div class="confirmation-row">
+                <div class="confirmation-label">
+                  <mat-icon>military_tech</mat-icon>
+                  <span>Badge</span>
+                </div>
+                <div class="confirmation-value badge-preview">
+                  <div class="badge-icon small" [style.border-color]="getRarityColor(selectedBadge()!.rarity)">
+                    <mat-icon>{{ selectedBadge()?.icon || 'star' }}</mat-icon>
+                  </div>
+                  <div>
+                    <div class="badge-name">{{ selectedBadge()?.name }}</div>
+                    <div class="badge-rarity" [style.color]="getRarityColor(selectedBadge()!.rarity)">
+                      {{ getRarityLabel(selectedBadge()!.rarity) }}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </mat-card>
+
+            <div class="step-actions">
+              <button mat-button matStepperPrevious [disabled]="unlockLoading()">
+                <mat-icon>arrow_back</mat-icon>
+                Retour
+              </button>
+              <button
+                mat-raised-button
+                color="primary"
+                (click)="confirmUnlock()"
+                [disabled]="unlockLoading()">
+                <mat-spinner diameter="20" *ngIf="unlockLoading()"></mat-spinner>
+                <mat-icon *ngIf="!unlockLoading()">check</mat-icon>
+                {{ unlockLoading() ? 'Déblocage...' : 'Débloquer le badge' }}
+              </button>
+            </div>
+          </div>
+
+          <!-- Success -->
+          <div class="result-section success" *ngIf="unlockSuccess()">
+            <mat-icon>check_circle</mat-icon>
+            <h3>Badge débloqué avec succès !</h3>
+            <p>
+              Le badge <strong>{{ selectedBadge()?.name }}</strong> a été attribué à
+              <strong>{{ selectedUser()?.firstname }} {{ selectedUser()?.lastname }}</strong>
+            </p>
+            <button mat-raised-button color="primary" (click)="reset()">
+              <mat-icon>add</mat-icon>
+              Débloquer un autre badge
+            </button>
+          </div>
+
+          <!-- Error -->
+          <div class="result-section error" *ngIf="unlockError()">
+            <mat-icon>error</mat-icon>
+            <h3>Erreur lors du déblocage</h3>
+            <p>{{ unlockError() }}</p>
+            <div class="error-actions">
+              <button mat-button (click)="unlockError.set(null)">
+                <mat-icon>arrow_back</mat-icon>
+                Retour
+              </button>
+              <button mat-raised-button color="primary" (click)="confirmUnlock()">
+                <mat-icon>refresh</mat-icon>
+                Réessayer
+              </button>
+            </div>
+          </div>
+        </div>
+      </mat-step>
+    </mat-stepper>
+  </mat-card>
+</div>

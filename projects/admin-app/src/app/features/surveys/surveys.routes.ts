@@ -16,6 +16,17 @@ export const SURVEYS_ROUTES: Routes = [
   },
 
   {
+    path: 'categories',
+    loadComponent: () => import('./categories/categorie-list/categorie-list')
+      .then(c => c.CategorieList),
+    data: {
+      title: 'Gestion des Catégories des sondages',
+      permissions: ['surveys.read']
+    }
+  },
+  
+
+  {
     path: 'analytics',
     loadComponent: () => import('./survey-analytics/survey-analytics.component')
       .then(m => m.SurveyAnalyticsComponent),

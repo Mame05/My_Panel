@@ -1,0 +1,69 @@
+<!-- panel-survey-runner.component.html -->
+<div class="survey-runner-container safe-top safe-bottom">
+
+  <!-- Header Sticky -->
+  <div class="runner-header">
+    <button mat-icon-button class="exit-button" (click)="exitSurvey()">
+      <mat-icon>close</mat-icon>
+    </button>
+
+    <div class="header-info">
+      <h1 class="survey-title">{{ survey()?.title || 'Sondage' }}</h1>
+      <div class="progress-info">
+        <span class="page-indicator">
+          Page {{ currentPage() }} / {{ totalPages() }}
+        </span>
+        <span class="progress-percent">{{ progress() }}%</span>
+      </div>
+    </div>
+
+    <div class="timer">
+      <mat-icon>schedule</mat-icon>
+      <span>{{ formatTime(timeElapsed()) }}</span>
+    </div>
+  </div>
+
+  <!-- Progress Bar -->
+  <mat-progress-bar
+    mode="determinate"
+    [value]="progress()"
+    class="main-progress">
+  </mat-progress-bar>
+
+  <!-- Auto-save Indicator -->
+  @if (isSaving()) {
+    <div class="saving-indicator animate-fadeIn">
+      <mat-spinner diameter="16"></mat-spinner>
+      <span>Sauvegarde...</span>
+    </div>
+  }
+
+  <!-- Loading State -->
+  @if (isLoading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p class="loading-text">Chargement du sondage...</p>
+    </div>
+  }
+
+  <!-- SurveyJS Container -->
+  @if (!isLoading() && surveyModel()) {
+    <div class="survey-content">
+      <survey [model]="surveyModel()!"></survey>
+    </div>
+  }
+
+  <!-- Empty State (si le modèle n'a pas pu être créé) -->
+  @if (!isLoading() && !surveyModel()) {
+    <div class="empty-state">
+      <mat-icon class="empty-icon">error_outline</mat-icon>
+      <h3>Erreur de chargement</h3>
+      <p>Impossible d'initialiser le sondage.</p>
+      <button mat-raised-button color="primary" (click)="exitSurvey()">
+        Retour
+      </button>
+    </div>
+  }
+
+</div>
+

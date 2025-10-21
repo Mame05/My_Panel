@@ -1,0 +1,506 @@
+// ================================================================
+// REQUEST PAYMENT DIALOG - SCSS SIMPLIFIÉ (Mobile-First)
+// projects/panel-app/src/app/features/payments/request-payment-dialog.component.scss
+// ================================================================
+
+.dialog-container {
+  display: flex;
+  flex-direction: column;
+  max-height: 90vh;
+  overflow: hidden;
+}
+
+// ================================================================
+// HEADER
+// ================================================================
+
+.dialog-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  padding: 1.5rem;
+  border-bottom: 1px solid var(--border-light);
+  background: linear-gradient(135deg, var(--primary-50) 0%, white 100%);
+
+  @media (max-width: 600px) {
+    padding: 1rem;
+  }
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    flex: 1;
+
+    @media (max-width: 600px) {
+      gap: 0.75rem;
+    }
+
+    .header-icon {
+      width: 3rem;
+      height: 3rem;
+      background: var(--primary-500);
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+
+      @media (max-width: 600px) {
+        width: 2.5rem;
+        height: 2.5rem;
+      }
+
+      mat-icon {
+        color: white;
+        font-size: 1.5rem;
+        width: 1.5rem;
+        height: 1.5rem;
+
+        @media (max-width: 600px) {
+          font-size: 1.25rem;
+          width: 1.25rem;
+          height: 1.25rem;
+        }
+      }
+    }
+
+    .header-text {
+      h2 {
+        font-size: 1.25rem;
+        font-weight: 600;
+        color: var(--text-primary);
+        margin: 0 0 0.25rem 0;
+
+        @media (max-width: 600px) {
+          font-size: 1.125rem;
+        }
+      }
+
+      .header-subtitle {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        margin: 0;
+
+        @media (max-width: 600px) {
+          font-size: 0.8125rem;
+        }
+      }
+    }
+  }
+
+  .close-button {
+    flex-shrink: 0;
+  }
+}
+
+// ================================================================
+// CONTENT
+// ================================================================
+
+.dialog-content {
+  flex: 1;
+  overflow-y: auto;
+  padding: 1.5rem;
+
+  @media (max-width: 600px) {
+    padding: 1rem;
+  }
+
+  @media (min-width: 768px) {
+    padding: 2rem;
+  }
+}
+
+// Balance Info
+.balance-info {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.25rem;
+  background: linear-gradient(135deg, var(--primary-50) 0%, var(--primary-100) 100%);
+  border-radius: var(--radius-lg);
+  margin-bottom: 1rem;
+
+  @media (max-width: 600px) {
+    padding: 0.875rem 1rem;
+  }
+
+  .balance-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--text-secondary);
+    font-size: 0.875rem;
+
+    mat-icon {
+      color: var(--primary-500);
+      font-size: 1.25rem;
+      width: 1.25rem;
+      height: 1.25rem;
+    }
+  }
+
+  .balance-value {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--primary-600);
+
+    @media (max-width: 600px) {
+      font-size: 1.125rem;
+    }
+  }
+}
+
+// Min Withdrawal Notice
+.min-withdrawal-notice {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: var(--bg-gray-50);
+  border-left: 3px solid var(--primary-500);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.5rem;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+
+  mat-icon {
+    color: var(--primary-500);
+    font-size: 1.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+  }
+}
+
+// Loading Methods
+.loading-methods {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 2rem;
+  gap: 1rem;
+
+  p {
+    color: var(--text-secondary);
+    margin: 0;
+    font-size: 0.875rem;
+  }
+}
+
+// ================================================================
+// FORM
+// ================================================================
+
+form {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+
+  .full-width {
+    width: 100%;
+  }
+
+  // ✅ Method Option in Select - SIMPLIFIÉ (sans min/max)
+  .method-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.25rem 0;
+
+    mat-icon {
+      font-size: 1.5rem;
+      width: 1.5rem;
+      height: 1.5rem;
+      flex-shrink: 0;
+    }
+
+    .method-name {
+      flex: 1;
+      font-weight: 500;
+      color: var(--text-primary);
+    }
+  }
+}
+
+// ================================================================
+// AMOUNT SUMMARY - ✅ SIMPLIFIÉ (sans calcul de frais)
+// ================================================================
+
+.amount-summary {
+  background: var(--bg-gray-50);
+  border-radius: var(--radius-lg);
+  padding: 1rem;
+  margin-top: 0.5rem;
+  border: 1px solid var(--border-light);
+
+  @media (max-width: 600px) {
+    padding: 0.875rem;
+  }
+
+  .summary-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.75rem 0;
+
+    &:not(:last-child) {
+      border-bottom: 1px dashed var(--border-light);
+    }
+
+    .summary-label {
+      display: flex;
+      align-items: center;
+      gap: 0.5rem;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+
+      mat-icon {
+        font-size: 1rem;
+        width: 1rem;
+        height: 1rem;
+      }
+    }
+
+    .summary-value {
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    // Première ligne - montant
+    &:first-child {
+      .summary-label {
+        color: var(--primary-500);
+        font-weight: 500;
+      }
+
+      .summary-value {
+        font-size: 1.25rem;
+        color: var(--primary-600);
+
+        @media (max-width: 600px) {
+          font-size: 1.125rem;
+        }
+      }
+    }
+
+    // Ligne méthode
+    &.method {
+      .summary-value {
+        color: var(--text-secondary);
+        font-weight: 500;
+        font-size: 0.875rem;
+      }
+    }
+  }
+}
+
+// ================================================================
+// ERROR MESSAGE
+// ================================================================
+
+.error-message {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  background: #fee;
+  border-left: 3px solid var(--error);
+  border-radius: var(--radius-md);
+  color: var(--error);
+  margin-top: 1rem;
+  animation: slideIn 0.3s ease-out;
+
+  @media (max-width: 600px) {
+    padding: 0.875rem;
+  }
+
+  mat-icon {
+    font-size: 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  span {
+    flex: 1;
+    font-size: 0.875rem;
+    line-height: 1.5;
+  }
+}
+
+// ================================================================
+// NOTICE CARD
+// ================================================================
+
+.notice-card {
+  display: flex;
+  gap: 1rem;
+  padding: 1rem;
+  background: var(--bg-gray-50);
+  border: 1px solid var(--border-light);
+  border-radius: var(--radius-lg);
+  margin-top: 1rem;
+
+  @media (max-width: 600px) {
+    padding: 0.875rem;
+    gap: 0.75rem;
+  }
+
+  mat-icon {
+    color: var(--primary-500);
+    font-size: 1.5rem;
+    width: 1.5rem;
+    height: 1.5rem;
+    flex-shrink: 0;
+  }
+
+  .notice-content {
+    flex: 1;
+
+    .notice-title {
+      font-size: 0.875rem;
+      font-weight: 600;
+      color: var(--text-primary);
+      margin: 0 0 0.5rem 0;
+    }
+
+    .notice-list {
+      margin: 0;
+      padding-left: 1.25rem;
+      list-style: disc;
+
+      li {
+        font-size: 0.875rem;
+        color: var(--text-secondary);
+        line-height: 1.6;
+        margin-bottom: 0.25rem;
+
+        @media (max-width: 600px) {
+          font-size: 0.8125rem;
+        }
+
+        &:last-child {
+          margin-bottom: 0;
+        }
+      }
+    }
+  }
+}
+
+// ================================================================
+// ACTIONS
+// ================================================================
+
+.dialog-actions {
+  display: flex;
+  gap: 1rem;
+  padding: 1.5rem;
+  border-top: 1px solid var(--border-light);
+  background: var(--bg-gray-50);
+
+  @media (max-width: 600px) {
+    padding: 1rem;
+  }
+
+  @media (max-width: 480px) {
+    flex-direction: column;
+
+    button {
+      width: 100%;
+    }
+  }
+
+  .cancel-button {
+    flex: 1;
+    height: 3rem;
+
+    @media (min-width: 481px) {
+      min-width: 100px;
+    }
+  }
+
+  .submit-button {
+    flex: 2;
+    height: 3rem;
+    font-weight: 600;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+
+    mat-spinner {
+      display: inline-block;
+    }
+
+    mat-icon {
+      font-size: 1.125rem;
+      width: 1.125rem;
+      height: 1.125rem;
+    }
+
+    @media (min-width: 481px) {
+      min-width: 180px;
+    }
+  }
+}
+
+// ================================================================
+// ANIMATIONS
+// ================================================================
+
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+// ================================================================
+// MATERIAL OVERRIDES
+// ================================================================
+
+::ng-deep {
+  .payment-dialog {
+    .mat-mdc-dialog-container {
+      padding: 0 !important;
+      border-radius: var(--radius-2xl) !important;
+
+      @media (max-width: 600px) {
+        border-radius: var(--radius-xl) !important;
+        margin: 1rem !important;
+      }
+    }
+  }
+}
+
+// ================================================================
+// SCROLLBAR (Optionnel)
+// ================================================================
+
+.dialog-content {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+
+  &::-webkit-scrollbar-track {
+    background: var(--bg-gray-100);
+    border-radius: 3px;
+  }
+
+  &::-webkit-scrollbar-thumb {
+    background: var(--border-medium);
+    border-radius: 3px;
+
+    &:hover {
+      background: var(--border-dark);
+    }
+  }
+}

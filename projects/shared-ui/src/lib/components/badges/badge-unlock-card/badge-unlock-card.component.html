@@ -1,0 +1,128 @@
+<!-- ================================================================ -->
+<!-- BADGE UNLOCK CARD COMPONENT - HTML -->
+<!-- projects/shared-ui/src/lib/components/badges/badge-unlock-card/badge-unlock-card.component.html -->
+<!-- ================================================================ -->
+
+<div
+  class="badge-unlock-card"
+  [class.compact]="compact"
+  [class.rarity-common]="badge.rarity === 'common'"
+  [class.rarity-rare]="badge.rarity === 'rare'"
+  [class.rarity-epic]="badge.rarity === 'epic'"
+  [class.rarity-legendary]="badge.rarity === 'legendary'"
+  [style.--rarity-color]="rarityColor"
+  [style.--animation-duration]="animationDuration">
+
+  <!-- Background Particles/Confetti Animation -->
+  <div class="celebration-background">
+    <div class="particle particle-1"></div>
+    <div class="particle particle-2"></div>
+    <div class="particle particle-3"></div>
+    <div class="particle particle-4"></div>
+    <div class="particle particle-5"></div>
+    <div class="particle particle-6"></div>
+  </div>
+
+  <!-- Card Header -->
+  <div class="unlock-header">
+    <div class="header-emoji">{{ rarityEmoji }}</div>
+    <h3 class="header-title">{{ congratsMessage }}</h3>
+    <div class="header-date" *ngIf="!compact">
+      {{ formatDate(badge.earned_at) }}
+    </div>
+  </div>
+
+  <!-- Badge Display (Large) -->
+  <div class="badge-display">
+    <!-- Glow Effect -->
+    <div class="badge-glow"></div>
+
+    <!-- Rays Effect -->
+    <div class="badge-rays"></div>
+
+    <!-- Badge Icon Container -->
+    <div class="badge-icon-wrapper">
+      <div class="badge-icon-container">
+        <mat-icon class="badge-icon">{{ badgeIcon }}</mat-icon>
+      </div>
+
+      <!-- Pulse Ring Animation -->
+      <div class="pulse-ring"></div>
+      <div class="pulse-ring pulse-ring-2"></div>
+    </div>
+
+    <!-- Rarity Stars -->
+    <div class="rarity-stars">
+      <mat-icon *ngFor="let star of getStarsArray()" class="star-icon">
+        star
+      </mat-icon>
+    </div>
+  </div>
+
+  <!-- Badge Info -->
+  <div class="badge-info">
+    <!-- Badge Name -->
+    <h2 class="badge-name">{{ badge.name }}</h2>
+
+    <!-- Badge Description -->
+    <p class="badge-description" *ngIf="badge.description && !compact">
+      {{ badge.description }}
+    </p>
+
+    <!-- Rarity Badge -->
+    <div class="rarity-badge">
+      <span class="rarity-dot"></span>
+      <span class="rarity-label">{{ rarityLabel }}</span>
+    </div>
+
+    <!-- XP Awarded (si fourni) -->
+    <div class="xp-awarded" *ngIf="xpAwarded > 0">
+      <div class="xp-icon">
+        <mat-icon>stars</mat-icon>
+      </div>
+      <div class="xp-content">
+        <span class="xp-label">XP Bonus</span>
+        <span class="xp-value">+{{ formatXp(xpAwarded) }}</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Action Buttons -->
+  <div class="unlock-actions" *ngIf="showActions">
+    <button
+      mat-raised-button
+      color="primary"
+      class="action-primary"
+      (click)="handleViewBadge()">
+      <mat-icon>visibility</mat-icon>
+      <span>Voir le badge</span>
+    </button>
+
+    <div class="action-secondary">
+      <button
+        mat-stroked-button
+        class="action-button"
+        (click)="handleViewAllBadges()">
+        <mat-icon>military_tech</mat-icon>
+        <span *ngIf="!compact">Tous mes badges</span>
+      </button>
+
+      <button
+        mat-icon-button
+        class="action-button"
+        (click)="handleShare()">
+        <mat-icon>share</mat-icon>
+      </button>
+    </div>
+  </div>
+
+  <!-- Dismiss Button (petit X en haut à droite) -->
+  <button
+    mat-icon-button
+    class="dismiss-button"
+    (click)="handleDismiss()"
+    *ngIf="!compact">
+    <mat-icon>close</mat-icon>
+  </button>
+
+</div>

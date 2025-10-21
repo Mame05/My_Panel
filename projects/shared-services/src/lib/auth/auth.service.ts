@@ -44,11 +44,66 @@ export interface Role {
 }
 
 export interface User {
+  // Identité de base
   id: number;
   firstname: string;
   lastname: string;
   email: string;
   phone?: string;
+
+  // Profil personnel
+  gender?: string; // ✅ AJOUTÉ
+  birth_date?: string; // ✅ AJOUTÉ - Format ISO: "1990-12-25"
+  address?: string; // ✅ AJOUTÉ
+  city?: string; // Champ texte libre
+
+  // IDs des relations
+  profession_id?: number; // ✅ AJOUTÉ
+  education_level_id?: number; // ✅ AJOUTÉ
+  region_id?: number; // ✅ AJOUTÉ
+  city_id?: number; // ✅ AJOUTÉ - ID de la city_ref
+  country_id?: number;
+  role_id?: number;
+  parent_user_id?: number; // ✅ AJOUTÉ - ID du parrain
+
+  // Relations peuplées (optionnelles, si backend les inclut)
+  role?: Role;
+  country?: { // ✅ COMPLÉTÉ
+    id: number;
+    name: string;
+    short_name?: string;
+    code?: string;
+  };
+  region?: { // ✅ AJOUTÉ
+    id: number;
+    code: string;
+    name: string;
+    country_id: number;
+  };
+  city_ref?: { // ✅ AJOUTÉ - Relation avec la table cities
+    id: number;
+    code: string;
+    name: string;
+    region_id: number;
+  };
+  profession?: { // ✅ AJOUTÉ
+    id: number;
+    key: string;
+    name: string;
+    icon?: string;
+    category?: string;
+  };
+  education_level?: { // ✅ AJOUTÉ
+    id: number;
+    key: string;
+    name: string;
+    level: number;
+    icon?: string;
+  };
+  parent_user?: Partial<User>; // ✅ AJOUTÉ - Parrain
+
+  // Données complémentaires
+  profile_data?: any; // ✅ AJOUTÉ - JSON du backend
 
   // Gamification
   xp: number;
@@ -57,19 +112,36 @@ export interface User {
   total_points: number;
   available_points: number;
 
-  // Status & Role
+  // Status & Vérification
   status: string;
   email_verified: boolean;
   phone_verified: boolean;
-  role_id?: number;
-  role?: Role;
+  phone_verified_at?: string; // ✅ AJOUTÉ
+  email_verified_at?: string; // ✅ AJOUTÉ
 
-  // Autres champs
-  country_id?: number;
-  city?: string;
+  // Parrainage
   referral_code?: string;
+
+  // Préférences
+  language?: string; // ✅ AJOUTÉ - "fr", "en", etc.
+  timezone?: string; // ✅ AJOUTÉ - "Africa/Dakar"
+  notification_prefs?: any; // ✅ AJOUTÉ
+
+  // Timestamps
   created_at: string;
+  updated_at?: string; // ✅ AJOUTÉ
   last_login_at?: string;
+
+  // Sécurité (Admin)
+  failed_login_attempts?: number; // ✅ AJOUTÉ
+  account_locked_until?: string; // ✅ AJOUTÉ
+  two_factor_enabled?: boolean; // ✅ AJOUTÉ
+  last_password_change?: string; // ✅ AJOUTÉ
+
+  // Compteurs calculés (optionnels)
+  surveys_completed?: number; // ✅ AJOUTÉ
+  badges_count?: number; // ✅ AJOUTÉ
+  referrals_count?: number; // ✅ AJOUTÉ
 }
 
 export interface LoginDto {
@@ -155,6 +227,13 @@ export class AuthService {
   // AUTHENTIFICATION
   // ==========================================
 
+   /**
+   * Inscription utilisateur
+   */
+  register(userData: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/register`, userData);
+  }
+
   /**
    * Connexion utilisateur
    */
@@ -179,6 +258,23 @@ export class AuthService {
         })
       );
   }
+
+  /**
+   * Mot de passe oublié
+   */
+  forgotPassword(data: { login: string }) {
+  return this.http.post(`${this.apiUrl}/forgot-password`, data)
+    .pipe(catchError(this.handleError));
+}
+
+/**
+   * Initialiser Mot de passe
+   */
+resetPassword(data: { resetCode: string, newPassword: string, confirmPassword: string }) {
+  return this.http.post(`${this.apiUrl}/reset-password`, data)
+    .pipe(catchError(this.handleError));
+}
+
 
   /**
    * Déconnexion
@@ -323,7 +419,15 @@ export class AuthService {
   /**
    * Changer le mot de passe
    */
-  changePassword(passwordData: {current_password: string, new_password: string}): Observable<any> {
+  /**
+   * Changer le mot de passe
+   * ✅ CORRIGÉ : Envoie maintenant en camelCase pour matcher le backend
+   */
+  changePassword(passwordData: {
+    currentPassword: string;   // ✅ camelCase (pas current_password)
+    newPassword: string;       // ✅ camelCase (pas new_password)
+    confirmPassword?: string;  // ✅ Optionnel mais recommandé
+  }): Observable<any> {
     return this.http.post(`${this.apiUrl}/change-password`, passwordData)
       .pipe(catchError(this.handleError));
   }
@@ -622,7 +726,10 @@ export class AuthService {
   private handleError = (error: HttpErrorResponse): Observable<never> => {
     console.error('🚨 AUTH SERVICE ERROR:', error);
 
-    let errorMessage = 'Une erreur est survenue';
+     // On renvoie l'objet complet, le composant pourra analyser le status et le message
+    return throwError(() => error);
+
+    /*let errorMessage = 'Une erreur est survenue';
 
     if (error.status === 401) {
       errorMessage = 'Identifiants incorrects';
@@ -633,7 +740,49 @@ export class AuthService {
       errorMessage = error.error.message;
     }
 
-    return throwError(errorMessage);
+    return throwError(errorMessage);*/
+  }
+
+
+// ==========================================
+// MÉTHODES À AJOUTER DANS auth.service.ts
+// Section: VÉRIFICATION TÉLÉPHONE (OTP)
+// ==========================================
+
+  /**
+   * Demander un code OTP pour vérifier le téléphone
+   */
+  requestPhoneVerification(): Observable<any> {
+    return this.http.post(`${this.apiUrl}/request-phone-verification`, {})
+      .pipe(catchError(this.handleError));
+  }
+
+  /**
+   * Vérifier le téléphone avec le code OTP
+   */
+  verifyPhone(code: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/verify-phone`, { code })
+      .pipe(
+        tap(() => {
+          // Mettre à jour l'état local si besoin
+          const currentUser = this.currentUser;
+          if (currentUser) {
+            currentUser.phone_verified = true;
+            this.updateUserState(currentUser);
+          }
+        }),
+        catchError(this.handleError)
+      );
+  }
+
+  /**
+   * Renvoyer un code OTP
+   */
+  resendPhoneOtp(phone: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/resend-otp`, {
+      phone,
+      type: 'phone_verification'
+    }).pipe(catchError(this.handleError));
   }
 
 

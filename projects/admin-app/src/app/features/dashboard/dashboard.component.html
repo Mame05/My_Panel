@@ -412,7 +412,7 @@
                 <div class="chart-viewport sm"><canvas #slaChart></canvas></div>
                 <div class="sla-details">
                   <p>Cible: {{ getSLATargetHours() }}h</p>
-                  <p>Demandes en retard: {{ paymentSLA()!.breached_requests?.length || 0 }}</p>
+                  <p>Demandes en retard: {{ paymentSLA()?.breached_requests?.length || 0 }}</p>
                 </div>
               </mat-card-content>
             </mat-card>

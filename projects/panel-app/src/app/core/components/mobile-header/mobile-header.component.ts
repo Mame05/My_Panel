@@ -113,7 +113,8 @@ export class MobileHeaderComponent {
     const url = this.router.url;
     if (url.includes('/dashboard')) return 'Tableau de bord';
     if (url.includes('/surveys'))   return 'Sondages';
-    if (url.includes('/rewards'))   return 'Récompenses';
+    // ✅ NOUVEAU : Titre Analyses
+    if (url.includes('/analysis'))  return 'Analyses';
     if (url.includes('/profile'))   return 'Profil';
     return 'Afrik Survey';
   }

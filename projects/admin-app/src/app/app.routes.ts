@@ -70,6 +70,27 @@ export const routes: Routes = [
   },
 
   // ==========================================
+  // MODULE CONFIGURATION
+  // ==========================================
+  {
+    path: 'reference-data',
+    loadChildren: () =>
+      import('./features/reference-data/reference-data.routes').then(m => m.ReferenceData_ROUTES),
+    canActivate: [RouteDebugGuard, AuthGuard, AdminGuard, PermissionGuard],
+    data: {
+      breadcrumb: 'Configuation',
+      //description: 'Gestion des 6,102 utilisateurs',
+      requiredPermissions: [
+        {
+          resource: 'reference-data',
+          actions: ['read'],
+          operator: 'OR'
+        }
+      ]
+    }
+  },
+
+  // ==========================================
   // MODULE SURVEYS - PERMISSIONS FLEXIBLES
   // ==========================================
   {
@@ -138,6 +159,46 @@ export const routes: Routes = [
       requiredPermissions: [
         {
           resource: 'payments',
+          actions: ['read'],
+          operator: 'OR'
+        }
+      ]
+    }
+  },
+
+
+  // Dans votre app.routes.ts, ajoutez :
+
+  {
+    path: 'survey-analysis',
+    loadChildren: () =>
+      import('./features/survey-analysis/survey-analysis.routes').then(m => m.SURVEY_ANALYSIS_ROUTES),
+    canActivate: [RouteDebugGuard, AuthGuard, AdminGuard, PermissionGuard],
+    data: {
+      breadcrumb: 'Analyses IA',
+      description: 'Analyses de sondages générées par ChatGPT',
+      requiredPermissions: [
+        {
+          resource: 'survey_analysis',
+          actions: ['read'],
+          operator: 'OR'
+        }
+      ]
+    }
+  },
+
+
+  {
+    path: 'rewards',
+    loadChildren: () =>
+      import('./features/rewards/rewards.routes').then(m => m.REWARDS_ROUTES),
+    canActivate: [RouteDebugGuard, AuthGuard, AdminGuard, PermissionGuard],
+    data: {
+      breadcrumb: 'Récompenses',
+      description: 'Gestion des badges, XP et système de récompenses',
+      requiredPermissions: [
+        {
+          resource: 'rewards',
           actions: ['read'],
           operator: 'OR'
         }

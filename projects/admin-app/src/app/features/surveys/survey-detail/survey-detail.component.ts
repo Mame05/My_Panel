@@ -346,15 +346,16 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
     return statusIcons[status || ''] || 'help';
   }
 
-  getCategoryIcon(category: string | undefined): string {
-    const icons: Record<string, string> = {
-      'marketing': 'campaign',
-      'satisfaction': 'sentiment_satisfied',
-      'produit': 'inventory_2',
-      'service': 'support_agent',
-      'autre': 'quiz'
-    };
-    return icons[category || ''] || 'poll';
+
+  getCategoryIcon(category: Survey['category']): string {
+    if (!category) return 'category';
+
+    // ✅ CORRECTION: extraire l'icône de l'objet
+    if (typeof category === 'object' && category.icon) {
+      return category.icon;
+    }
+
+    return 'category';
   }
 
   formatDate(date: string | undefined): string {

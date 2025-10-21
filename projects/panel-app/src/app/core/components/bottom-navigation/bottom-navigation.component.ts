@@ -1,4 +1,4 @@
-// bottom-navigation.component.ts - CORRIGÉ
+// bottom-navigation.component.ts - AVEC FAB BADGES
 import { Component, Input, HostListener, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -25,6 +25,7 @@ import { MatButtonModule } from '@angular/material/button';
         *ngFor="let item of navItems"
         [routerLink]="item.path"
         routerLinkActive="active"
+        [routerLinkActiveOptions]="{ exact: item.path === '/dashboard' }"
         class="nav-item"
         matRipple>
 
@@ -39,12 +40,14 @@ import { MatButtonModule } from '@angular/material/button';
         <span class="nav-label">{{ item.label }}</span>
       </a>
 
+      <!-- ✅ FAB Central pour Mes Badges -->
       <button
         mat-fab
         color="primary"
         class="fab-button"
-        [routerLink]="['/surveys']">
-        <mat-icon>poll</mat-icon>
+        [routerLink]="['/rewards/badges']"
+        aria-label="Mes Badges">
+        <mat-icon>military_tech</mat-icon>
       </button>
     </nav>
 
@@ -59,10 +62,15 @@ export class BottomNavigationComponent {
   shouldHide = signal(false);
 
   navItems = [
-    { path: '/dashboard', icon: 'home', label: 'Accueil' },
-    { path: '/surveys', icon: 'assignment', label: 'Sondages', badge: 5 },
-    { path: '/rewards', icon: 'card_giftcard', label: 'Récompenses' },
-    { path: '/profile', icon: 'person', label: 'Profil' }
+    { path: '/dashboard', icon: 'home',       label: 'Accueil' },
+    { path: '/surveys',   icon: 'poll',       label: 'Sondages', badge: 5 },
+    // ✅ FAB Badges au centre (pas dans la liste)
+    { path: '/analysis',  icon: 'article',    label: 'Analyses' },
+    {
+      path: '/payments',
+      icon: 'account_balance_wallet',
+      label: 'Paiements'
+    },
   ];
 
   @HostListener('window:scroll')

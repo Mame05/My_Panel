@@ -1,0 +1,56 @@
+<div class="education-level-popup">
+
+  <!-- Close texte -->
+  <button mat-dialog-close class="close-text">
+    <mat-icon>close</mat-icon>
+  </button>
+
+  <!-- Header -->
+  <header class="popup-header">
+    <mat-icon class="header-icon">school</mat-icon>
+    <h2>Détails du Niveau d'Éducation</h2>
+  </header>
+
+  <!-- Body -->
+  <section class="popup-body">
+    <div class="detail-row">
+      <span class="label">Clé :</span>
+      <span class="code-chip">{{ level.key }}</span>
+    </div>
+    <div class="detail-row">
+      <span class="label">Nom :</span>
+      <span class="value">{{ level.name }}</span>
+    </div>
+    <div class="detail-row">
+      <span class="label">Ordre :</span>
+      <span class="value">{{ level.level_order }}</span>
+    </div>
+    <div class="detail-row">
+      <span class="label">Icône :</span>
+      <span class="value">
+        <mat-icon *ngIf="level.icon; else noIcon">{{ level.icon }}</mat-icon>
+        <ng-template #noIcon>—</ng-template>
+      </span>
+    </div>
+    <div class="detail-row">
+      <span class="label">Statut :</span>
+      <span class="status-badge" [class.active]="level.is_active" [class.inactive]="!level.is_active">
+        <mat-icon>{{ level.is_active ? 'check_circle' : 'cancel' }}</mat-icon>
+        {{ level.is_active ? 'Actif' : 'Inactif' }}
+      </span>
+    </div>
+    <div class="detail-row">
+      <span class="label">Nombre d'utilisateurs :</span>
+      <span class="value">{{ level.user_count || 0 }}</span>
+    </div>
+  </section>
+
+  <!-- Footer -->
+  <footer class="popup-actions">
+    <button mat-raised-button color="primary" class="edit-btn" (click)="onEdit()">
+      <mat-icon>edit</mat-icon>
+      Modifier
+    </button>
+  </footer>
+
+</div>

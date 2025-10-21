@@ -339,6 +339,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Import/Export', icon: 'sync_alt', route: '/users/import-export' }
       ]
     },
+
     {
       label: 'Sondages',
       icon: 'poll',
@@ -351,6 +352,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Analytics', icon: 'analytics', route: '/surveys/analytics' },
         { label: 'Budget & Coûts', icon: 'payments', route: '/surveys/budget' },
         { label: 'Réponses', icon: 'question_answer', route: '/surveys/all-responses', badge: 127 },
+        { label: 'Catégorie des sondages', icon: 'category', route: '/surveys/categories' },
       ],
       requiredPermissions: [{ resource: 'survey', actions: ['read'] }]
     },
@@ -417,6 +419,56 @@ export class SidebarComponent implements OnInit, OnDestroy {
       ],
       requiredPermissions: [{ resource: 'survey', actions: ['read'] }]
     },
+
+    {
+      label: 'Analyses IA',
+      icon: 'analytics',
+      badge: 10, // À calculer dynamiquement
+      expanded: false,
+      subItems: [
+        {
+          label: 'Dashboard',
+          icon: 'dashboard',
+          route: '/survey-analysis/dashboard'
+        },
+        {
+          label: 'Toutes les analyses',
+          icon: 'list_alt',
+          route: '/survey-analysis'
+        },
+        {
+          label: 'Générer analyse',
+          icon: 'auto_awesome',
+          route: '/survey-analysis/generate'
+        },
+        {
+          label: 'Brouillons',
+          icon: 'edit_note',
+          route: '/survey-analysis/drafts',
+          badge: 0, // Nombre de brouillons
+          badgeColor: 'warn'
+        },
+      ],
+      requiredPermissions: [{ resource: 'survey_analysis', actions: ['read'] }]
+    },
+
+    {
+      label: 'Récompenses',
+      icon: 'emoji_events',
+      badge: 0,
+      expanded: false,
+      subItems: [
+        { label: 'Dashboard', icon: 'dashboard', route: '/rewards/dashboard' },
+        { label: 'Badges', icon: 'military_tech', route: '/rewards/badges' },
+        { label: 'Créer badge', icon: 'add_circle', route: '/rewards/badges/new' },
+        { label: 'Configuration XP', icon: 'settings', route: '/rewards/xp-config' },
+        { label: 'Utilisateurs & Badges', icon: 'people', route: '/rewards/users-badges' },
+        { label: 'Leaderboard', icon: 'leaderboard', route: '/rewards/leaderboard' },
+        { label: 'Transactions XP', icon: 'receipt_long', route: '/rewards/xp-transactions' }
+      ],
+      requiredPermissions: [{ resource: 'rewards', actions: ['read'] }]
+    },
+
     { divider: true, label: '', icon: '', route: '' },
 
     {
@@ -434,7 +486,20 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Logs d\'Audit', icon: 'history', route: '/security/audit-logs' }
       ],
       requiredPermissions: [{ resource: 'security', actions: ['read'] }]
-    }
+    },
+
+    // Reference data 
+    {
+      label: 'Configuration',
+      icon: 'extension',
+      expanded: false,
+      subItems: [
+        { label: 'Dashboard', icon: 'dashboard', route: '/reference-data' },
+        { label: 'Liste des pays', icon: 'public', route: '/reference-data/countries' },
+        { label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
+        { label: 'Niveaux d\'éducation ', icon: 'school', route: '/reference-data/education-levels' },    
+      ]
+    },
 
   ];
 

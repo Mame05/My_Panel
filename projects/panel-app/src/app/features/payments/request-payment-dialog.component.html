@@ -1,0 +1,194 @@
+<!-- ================================================================ -->
+<!-- REQUEST PAYMENT DIALOG - VERSION SIMPLIFIÉE (SANS FRAIS) -->
+<!-- projects/panel-app/src/app/features/payments/request-payment-dialog.component.html -->
+<!-- ================================================================ -->
+
+<div class="dialog-container">
+
+  <!-- Dialog Header -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>account_balance_wallet</mat-icon>
+      </div>
+      <div class="header-text">
+        <h2 mat-dialog-title>Nouvelle Demande</h2>
+        <p class="header-subtitle">Retrait de vos gains</p>
+      </div>
+    </div>
+
+    <button
+      mat-icon-button
+      class="close-button"
+      (click)="cancel()"
+      [disabled]="loading()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- Dialog Content -->
+  <div mat-dialog-content class="dialog-content">
+
+    <!-- Balance Info -->
+    <div class="balance-info">
+      <div class="balance-label">
+        <mat-icon>account_balance_wallet</mat-icon>
+        <span>Solde disponible</span>
+      </div>
+      <div class="balance-value">
+        {{ formatAmount(data.availableBalance) }}
+      </div>
+    </div>
+
+    <!-- Minimum Withdrawal Info -->
+    <div class="min-withdrawal-notice">
+      <mat-icon>info</mat-icon>
+      <span>Montant minimum : {{ formatAmount(data.minWithdrawal) }}</span>
+    </div>
+
+    <!-- Loading State for Payment Methods -->
+    @if (loadingMethods()) {
+      <div class="loading-methods">
+        <mat-spinner diameter="32"></mat-spinner>
+        <p>Chargement des méthodes...</p>
+      </div>
+    }
+
+    <!-- Form -->
+    @if (!loadingMethods()) {
+      <form [formGroup]="requestForm">
+
+        <!-- Payment Method Selection - ✅ SIMPLIFIÉ (sans min/max) -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Méthode de paiement</mat-label>
+          <mat-select formControlName="payment_method_id" required>
+            <!-- ✅ Affichage personnalisé du champ sélectionné (SANS icône) -->
+            <mat-select-trigger>
+              {{ selectedMethod()?.name || 'Sélectionnez une méthode' }}
+            </mat-select-trigger>
+
+            <!-- Options dans la liste déroulante (AVEC icône) -->
+            @for (method of paymentMethods(); track method.id) {
+              <mat-option [value]="method.id">
+                <div class="method-option">
+                  <mat-icon [style.color]="getMethodColor(method.provider)">
+                    {{ getMethodIcon(method.provider) }}
+                  </mat-icon>
+                  <span class="method-name">{{ method.name }}</span>
+                </div>
+              </mat-option>
+            }
+          </mat-select>
+          <mat-icon matPrefix>payment</mat-icon>
+          <mat-hint>Choisissez votre mode de retrait</mat-hint>
+        </mat-form-field>
+
+        <!-- Amount Input -->
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Montant</mat-label>
+          <input
+            matInput
+            type="number"
+            formControlName="amount"
+            placeholder="Ex: 5000"
+            [min]="data.minWithdrawal"
+            [max]="data.availableBalance"
+            required>
+          <span matTextSuffix>FCFA</span>
+          <mat-icon matPrefix>payments</mat-icon>
+          <mat-hint>Entre {{ formatAmount(data.minWithdrawal) }} et {{ formatAmount(data.availableBalance) }}</mat-hint>
+
+          @if (requestForm.get('amount')?.hasError('required') && requestForm.get('amount')?.touched) {
+            <mat-error>Le montant est requis</mat-error>
+          }
+          @if (requestForm.get('amount')?.hasError('min')) {
+            <mat-error>Montant minimum: {{ formatAmount(data.minWithdrawal) }}</mat-error>
+          }
+          @if (requestForm.get('amount')?.hasError('max')) {
+            <mat-error>Solde insuffisant</mat-error>
+          }
+        </mat-form-field>
+
+        <!-- ✅ NOUVEAU : Résumé Simple (sans calcul de frais) -->
+        @if (selectedMethod() && requestForm.get('amount')?.value) {
+          <div class="amount-summary">
+            <div class="summary-row">
+              <span class="summary-label">
+                <mat-icon>account_balance_wallet</mat-icon>
+                Montant à retirer
+              </span>
+              <span class="summary-value">
+                {{ formatAmount(requestForm.get('amount')?.value) }}
+              </span>
+            </div>
+
+            <div class="summary-row method">
+              <span class="summary-label">
+                <mat-icon [style.color]="getMethodColor(selectedMethod()!.provider)">
+                  {{ getMethodIcon(selectedMethod()!.provider) }}
+                </mat-icon>
+                Méthode
+              </span>
+              <span class="summary-value">
+                {{ selectedMethod()?.name }}
+              </span>
+            </div>
+          </div>
+        }
+
+        <!-- Error Message -->
+        @if (hasError()) {
+          <div class="error-message">
+            <mat-icon>error</mat-icon>
+            <span>{{ errorMessage() }}</span>
+          </div>
+        }
+
+        <!-- Important Notice -->
+        <div class="notice-card">
+          <mat-icon>info</mat-icon>
+          <div class="notice-content">
+            <p class="notice-title">Information</p>
+            <ul class="notice-list">
+              <li>Le traitement peut prendre 24-48 heures</li>
+              <li>Vérifiez vos informations de paiement</li>
+              <li>Maximum {{ data.config?.max_requests_per_day || 3 }} demandes par jour</li>
+              <li>Vous serez notifié par SMS/Email</li>
+            </ul>
+          </div>
+        </div>
+
+      </form>
+    }
+  </div>
+
+  <!-- Actions -->
+  @if (!loadingMethods()) {
+    <div mat-dialog-actions class="dialog-actions">
+      <button
+        mat-button
+        type="button"
+        class="cancel-button"
+        (click)="cancel()"
+        [disabled]="loading()">
+        Annuler
+      </button>
+
+      <button
+        mat-raised-button
+        color="primary"
+        type="button"
+        class="submit-button"
+        (click)="submit()"
+        [disabled]="!canSubmit()">
+        @if (loading()) {
+          <mat-spinner diameter="20"></mat-spinner>
+          <span>Traitement...</span>
+        } @else {
+          <mat-icon>send</mat-icon>
+          <span>Envoyer la demande</span>
+        }
+      </button>
+    </div>
+  }
+</div>

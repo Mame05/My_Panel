@@ -9,6 +9,7 @@ import {loadingInterceptor} from '@services/interceptors/loading.interceptor';
 import {errorInterceptor} from '@services/interceptors/error.interceptor';
 import {authInterceptor} from '@services/interceptors/auth.interceptor';
 import {provideHttpClient, withInterceptors} from '@angular/common/http';
+import {provideMarkdown} from 'ngx-markdown';
 
 export const appConfig: ApplicationConfig = {
   providers: [
@@ -35,6 +36,8 @@ export const appConfig: ApplicationConfig = {
 
     // Animations
     provideAnimations(),
+
+    provideMarkdown(),
 
     // Configuration Material
     {

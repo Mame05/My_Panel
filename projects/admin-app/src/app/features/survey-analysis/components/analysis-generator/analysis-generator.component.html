@@ -1,0 +1,333 @@
+<!-- ================================================================
+     TEMPLATE - ANALYSIS GENERATOR
+     ================================================================ -->
+
+<div class="generator-container">
+
+  <!-- Header -->
+  <div class="page-header glass-card">
+    <div class="header-content">
+      <button mat-icon-button (click)="cancel()" class="back-btn">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div class="header-title">
+        <div class="title-icon">
+          <mat-icon>auto_awesome</mat-icon>
+        </div>
+        <div class="title-text">
+          <h1 class="gradient-text">Générer une Analyse</h1>
+          <p class="subtitle">Créez des analyses engageantes avec ChatGPT</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Stepper -->
+  <mat-stepper [linear]="true" #stepper class="generator-stepper">
+
+    <!-- ===== STEP 1: MODE DE GÉNÉRATION ===== -->
+    <mat-step [stepControl]="modeForm">
+      <ng-template matStepLabel>Mode de génération</ng-template>
+
+      <div class="step-content glass-card">
+        <h2>Choisissez votre mode</h2>
+        <p class="step-description">
+          Sélectionnez comment vous souhaitez générer vos analyses
+        </p>
+
+        <form [formGroup]="modeForm" class="mode-form">
+          <mat-radio-group formControlName="mode" class="mode-selection">
+
+            <!-- Mode AUTO -->
+            <mat-card class="mode-card" [class.selected]="isAutoMode">
+              <mat-radio-button [value]="AnalysisMode.AUTO">
+                <div class="mode-content">
+                  <div class="mode-header">
+                    <div class="mode-icon auto">
+                      <mat-icon>auto_awesome</mat-icon>
+                    </div>
+                    <div class="mode-info">
+                      <h3>Mode Automatique</h3>
+                      <span class="badge badge-success">Recommandé</span>
+                    </div>
+                  </div>
+                  <p class="mode-description">
+                    ChatGPT sélectionne intelligemment les questions les plus intéressantes et génère plusieurs analyses variées.
+                  </p>
+                  <ul class="mode-features">
+                    <li><mat-icon>check_circle</mat-icon> Sélection automatique des questions</li>
+                    <li><mat-icon>check_circle</mat-icon> Styles d'analyses variés</li>
+                    <li><mat-icon>check_circle</mat-icon> Génération rapide</li>
+                    <li><mat-icon>check_circle</mat-icon> Parfait pour découvrir des insights</li>
+                  </ul>
+                </div>
+              </mat-radio-button>
+            </mat-card>
+
+            <!-- Mode MANUAL -->
+            <mat-card class="mode-card" [class.selected]="!isAutoMode">
+              <mat-radio-button [value]="AnalysisMode.MANUAL">
+                <div class="mode-content">
+                  <div class="mode-header">
+                    <div class="mode-icon manual">
+                      <mat-icon>tune</mat-icon>
+                    </div>
+                    <div class="mode-info">
+                      <h3>Mode Manuel</h3>
+                      <span class="badge badge-primary">Avancé</span>
+                    </div>
+                  </div>
+                  <p class="mode-description">
+                    Contrôle total sur les questions, le type d'insight, le style et les variables de croisement.
+                  </p>
+                  <ul class="mode-features">
+                    <li><mat-icon>check_circle</mat-icon> Sélection manuelle des questions</li>
+                    <li><mat-icon>check_circle</mat-icon> Choix du type d'analyse</li>
+                    <li><mat-icon>check_circle</mat-icon> Contrôle du ton</li>
+                    <li><mat-icon>check_circle</mat-icon> Variables de croisement</li>
+                  </ul>
+                </div>
+              </mat-radio-button>
+            </mat-card>
+
+          </mat-radio-group>
+        </form>
+
+        <div class="step-actions">
+          <button mat-raised-button color="primary" matStepperNext>
+            Continuer
+            <mat-icon>arrow_forward</mat-icon>
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- ===== STEP 2: CONFIGURATION (MODE AUTO) ===== -->
+    <mat-step [stepControl]="autoForm" *ngIf="isAutoMode">
+      <ng-template matStepLabel>Configuration automatique</ng-template>
+
+      <div class="step-content glass-card">
+        <h2>Configuration du mode automatique</h2>
+        <p class="step-description">
+          Configurez les paramètres de génération automatique
+        </p>
+
+        <form [formGroup]="autoForm" class="config-form">
+
+          <!-- Sélection du sondage -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Sondage à analyser</mat-label>
+            <mat-select
+              formControlName="surveyId"
+              (selectionChange)="onSurveyChange($event.value)">
+              <mat-option *ngFor="let survey of surveys()" [value]="survey.id">
+                <div class="survey-option">
+                  <span class="survey-title">{{ survey.title }}</span>
+                  <span class="survey-meta">
+                    {{ survey._count?.completedResponses || 0 }} réponses
+                  </span>
+                </div>
+              </mat-option>
+            </mat-select>
+            <mat-hint>Sélectionnez le sondage à analyser</mat-hint>
+          </mat-form-field>
+
+          <!-- Info sondage sélectionné -->
+          <div class="survey-info glass-info" *ngIf="selectedSurvey()">
+            <mat-icon>info</mat-icon>
+            <div class="info-content">
+              <strong>{{ selectedSurvey()?.title }}</strong>
+              <p>{{ selectedSurvey()?._count?.completedResponses || 0 }} réponses complètes disponibles</p>
+            </div>
+          </div>
+
+          <!-- Nombre de réponses uniques max -->
+          <div class="slider-field">
+            <label class="slider-label">
+              Nombre maximum de réponses uniques par question
+              <span class="slider-value">{{ autoForm.value.maxUniqueResponses }}</span>
+            </label>
+            <mat-slider
+              [min]="5"
+              [max]="50"
+              [step]="5"
+              [discrete]="true"
+              [displayWith]="formatMaxUniqueValue">
+              <input matSliderThumb formControlName="maxUniqueResponses">
+            </mat-slider>
+            <p class="slider-hint">
+              Les questions avec trop de réponses uniques seront exclues pour garantir des analyses pertinentes
+            </p>
+          </div>
+
+          <!-- Nombre d'analyses à générer -->
+          <div class="slider-field">
+            <label class="slider-label">
+              Nombre d'analyses à générer
+              <span class="slider-value">{{ autoForm.value.analysisCount }}</span>
+            </label>
+            <mat-slider
+              [min]="1"
+              [max]="10"
+              [step]="1"
+              [discrete]="true"
+              [displayWith]="formatAnalysisCountValue">
+              <input matSliderThumb formControlName="analysisCount">
+            </mat-slider>
+            <p class="slider-hint">
+              Plus vous générez d'analyses, plus vous découvrirez d'insights différents
+            </p>
+          </div>
+
+        </form>
+
+        <div class="step-actions">
+          <button mat-button matStepperPrevious>
+            <mat-icon>arrow_back</mat-icon>
+            Retour
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="generate()"
+            [disabled]="!canGenerate">
+            <mat-icon>auto_awesome</mat-icon>
+            Générer {{ autoForm.value.analysisCount }} analyse(s)
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+    <!-- ===== STEP 2: CONFIGURATION (MODE MANUAL) ===== -->
+    <mat-step [stepControl]="manualForm" *ngIf="!isAutoMode">
+      <ng-template matStepLabel>Configuration manuelle</ng-template>
+
+      <div class="step-content glass-card">
+        <h2>Configuration du mode manuel</h2>
+        <p class="step-description">
+          Personnalisez entièrement votre analyse
+        </p>
+
+        <form [formGroup]="manualForm" class="config-form">
+
+          <!-- Sélection du sondage -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Sondage à analyser</mat-label>
+            <mat-select formControlName="surveyId">
+              <mat-option *ngFor="let survey of surveys()" [value]="survey.id">
+                <div class="survey-option">
+                  <span class="survey-title">{{ survey.title }}</span>
+                  <span class="survey-meta">
+                    {{ survey._count?.completedResponses || 0 }} réponses
+                  </span>
+                </div>
+              </mat-option>
+            </mat-select>
+          </mat-form-field>
+
+          <!-- Sélection des questions -->
+          <div class="questions-section" *ngIf="questions().length > 0">
+            <label class="section-label">
+              <mat-icon>quiz</mat-icon>
+              Questions à analyser
+              <span class="selected-count">({{ manualForm.value.questionIds?.length || 0 }} sélectionnée(s))</span>
+            </label>
+
+            <div class="questions-grid">
+              <mat-card
+                *ngFor="let question of questions()"
+                class="question-card"
+                [class.selected]="isQuestionSelected(question.id)"
+                (click)="toggleQuestion(question.id)">
+                <div class="question-checkbox">
+                  <mat-icon *ngIf="isQuestionSelected(question.id)">check_circle</mat-icon>
+                  <mat-icon *ngIf="!isQuestionSelected(question.id)">radio_button_unchecked</mat-icon>
+                </div>
+                <div class="question-icon">
+                  <mat-icon>{{ getQuestionTypeIcon(question.type) }}</mat-icon>
+                </div>
+                <p class="question-text">{{ question.text }}</p>
+                <span class="question-type">{{ question.type }}</span>
+              </mat-card>
+            </div>
+          </div>
+
+          <!-- Type d'insight -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Type d'insight</mat-label>
+            <mat-select formControlName="insightType">
+              <mat-option *ngFor="let type of [InsightType.SIMPLE, InsightType.COMPARATIVE, InsightType.SORTED, InsightType.STATISTICAL, InsightType.TREND]" [value]="type">
+                {{ insightTypeLabels[type] }}
+              </mat-option>
+            </mat-select>
+            <mat-hint>Définit le style d'analyse</mat-hint>
+          </mat-form-field>
+
+          <!-- Style de commentaire -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Style de commentaire</mat-label>
+            <mat-select formControlName="commentStyle">
+              <mat-option *ngFor="let style of [CommentStyle.SERIOUS, CommentStyle.FUN, CommentStyle.NEUTRAL, CommentStyle.MOTIVATING, CommentStyle.CRITICAL]" [value]="style">
+                {{ commentStyleLabels[style] }}
+              </mat-option>
+            </mat-select>
+            <mat-hint>Ton de l'analyse</mat-hint>
+          </mat-form-field>
+
+          <!-- Variable de croisement -->
+          <mat-form-field appearance="outline" class="full-width">
+            <mat-label>Variable de croisement</mat-label>
+            <mat-select formControlName="crossVariable">
+              <mat-option *ngFor="let variable of [CrossVariable.NONE, CrossVariable.GENDER, CrossVariable.COUNTRY, CrossVariable.AGE, CrossVariable.REGION, CrossVariable.EDUCATION, CrossVariable.PROFESSION, CrossVariable.PERIODICITY]" [value]="variable">
+                {{ crossVariableLabels[variable] }}
+              </mat-option>
+            </mat-select>
+            <mat-hint>Segmentation des données</mat-hint>
+          </mat-form-field>
+
+        </form>
+
+        <div class="step-actions">
+          <button mat-button matStepperPrevious>
+            <mat-icon>arrow_back</mat-icon>
+            Retour
+          </button>
+          <button
+            mat-raised-button
+            color="primary"
+            (click)="generate()"
+            [disabled]="!canGenerate">
+            <mat-icon>auto_awesome</mat-icon>
+            Générer l'analyse
+          </button>
+        </div>
+      </div>
+    </mat-step>
+
+  </mat-stepper>
+
+  <!-- Loading overlay -->
+  <div class="loading-overlay" *ngIf="loading()">
+    <div class="loading-content glass-card">
+      <mat-spinner diameter="64"></mat-spinner>
+      <h3>Génération en cours...</h3>
+      <p>ChatGPT analyse vos données et crée les insights</p>
+      <div class="loading-steps">
+        <div class="loading-step">
+          <mat-icon>search</mat-icon>
+          <span>Analyse des données</span>
+        </div>
+        <div class="loading-step">
+          <mat-icon>psychology</mat-icon>
+          <span>Génération des insights</span>
+        </div>
+        <div class="loading-step">
+          <mat-icon>edit</mat-icon>
+          <span>Rédaction des analyses</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>

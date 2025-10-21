@@ -1,0 +1,275 @@
+<!-- ================================================================
+LEADERBOARD COMPONENT - HTML
+projects/admin-app/src/app/features/rewards/components/leaderboard/leaderboard.component.html
+================================================================ -->
+
+<div class="leaderboard-container">
+  <!-- Loading -->
+  <div class="loading-overlay" *ngIf="loading()">
+    <mat-spinner diameter="60"></mat-spinner>
+    <p>Chargement du classement...</p>
+  </div>
+
+  <ng-container *ngIf="!loading()">
+    <!-- Header -->
+    <div class="page-header">
+      <div class="header-content">
+        <div class="header-left">
+          <div class="header-icon">
+            <mat-icon>leaderboard</mat-icon>
+          </div>
+          <div class="header-text">
+            <h1>Classement</h1>
+            <p>Top {{ selectedLimit() }} des utilisateurs les plus performants</p>
+          </div>
+        </div>
+
+        <div class="header-actions">
+          <button
+            mat-stroked-button
+            (click)="refresh()"
+            [disabled]="loading()">
+            <mat-icon>refresh</mat-icon>
+            Actualiser
+          </button>
+
+          <button
+            mat-stroked-button
+            (click)="exportLeaderboard()">
+            <mat-icon>download</mat-icon>
+            Exporter
+          </button>
+        </div>
+      </div>
+
+      <!-- Filters -->
+      <div class="filters-section">
+        <!-- Type selector -->
+        <div class="filter-group">
+          <label>Classer par</label>
+          <div class="type-chips">
+            <mat-chip
+              *ngFor="let type of typeOptions"
+              [class.selected]="selectedType() === type.value"
+              [style.--chip-color]="type.color"
+              (click)="onTypeChange(type.value)">
+              <mat-icon>{{ type.icon }}</mat-icon>
+              <span>{{ type.label }}</span>
+            </mat-chip>
+          </div>
+        </div>
+
+        <!-- Limit selector -->
+        <mat-form-field appearance="outline" class="limit-select">
+          <mat-label>Nombre d'utilisateurs</mat-label>
+          <mat-select [(ngModel)]="selectedLimit" (selectionChange)="onLimitChange()">
+            <mat-option *ngFor="let limit of limitOptions" [value]="limit">
+              Top {{ limit }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+
+      <!-- Stats -->
+      <div class="stats-grid">
+        <div class="stat-card">
+          <mat-icon>people</mat-icon>
+          <div class="stat-content">
+            <span class="stat-value">{{ stats().totalUsers }}</span>
+            <span class="stat-label">Utilisateurs</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <mat-icon>star</mat-icon>
+          <div class="stat-content">
+            <span class="stat-value">{{ formatNumber(stats().avgXp) }}</span>
+            <span class="stat-label">XP moyen</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <mat-icon>trending_up</mat-icon>
+          <div class="stat-content">
+            <span class="stat-value">{{ stats().topLevel }}</span>
+            <span class="stat-label">Niveau max</span>
+          </div>
+        </div>
+
+        <div class="stat-card">
+          <mat-icon>workspace_premium</mat-icon>
+          <div class="stat-content">
+            <span class="stat-value">{{ formatNumber(stats().topXp) }}</span>
+            <span class="stat-label">Top XP</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Main Content -->
+    <div class="leaderboard-content">
+
+      <!-- Podium (Top 3) -->
+      <div class="podium-section" *ngIf="podium().first">
+        <div class="podium-container">
+
+          <!-- 2nd Place -->
+          <div class="podium-item second" *ngIf="podium().second">
+            <div class="podium-card rank-silver">
+              <div class="rank-badge">
+                <mat-icon>military_tech</mat-icon>
+                <span>2</span>
+              </div>
+              <div class="user-avatar silver">
+                {{ podium().second!.user.name.charAt(0) }}
+              </div>
+              <div class="user-info">
+                <h3>{{ podium().second!.user.name }}</h3>
+                <div class="user-stats">
+                  <div class="stat">
+                    <mat-icon>star</mat-icon>
+                    <span>{{ formatNumber(podium().second!.xp) }}</span>
+                  </div>
+                  <div class="stat">
+                    <mat-icon>trending_up</mat-icon>
+                    <span>Niv. {{ podium().second!.user.level }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="podium-stand second-stand">2</div>
+            </div>
+          </div>
+
+          <!-- 1st Place -->
+          <div class="podium-item first">
+            <div class="podium-card rank-gold">
+              <div class="winner-crown">
+                <mat-icon>workspace_premium</mat-icon>
+              </div>
+              <div class="rank-badge">
+                <mat-icon>workspace_premium</mat-icon>
+                <span>1</span>
+              </div>
+              <div class="user-avatar gold">
+                {{ podium().first!.user.name.charAt(0) }}
+              </div>
+              <div class="user-info">
+                <h3>{{ podium().first!.user.name }}</h3>
+                <div class="user-stats">
+                  <div class="stat">
+                    <mat-icon>star</mat-icon>
+                    <span>{{ formatNumber(podium().first!.xp) }}</span>
+                  </div>
+                  <div class="stat">
+                    <mat-icon>trending_up</mat-icon>
+                    <span>Niv. {{ podium().first!.user.level }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="podium-stand first-stand">1</div>
+            </div>
+          </div>
+
+          <!-- 3rd Place -->
+          <div class="podium-item third" *ngIf="podium().third">
+            <div class="podium-card rank-bronze">
+              <div class="rank-badge">
+                <mat-icon>stars</mat-icon>
+                <span>3</span>
+              </div>
+              <div class="user-avatar bronze">
+                {{ podium().third!.user.name.charAt(0) }}
+              </div>
+              <div class="user-info">
+                <h3>{{ podium().third!.user.name }}</h3>
+                <div class="user-stats">
+                  <div class="stat">
+                    <mat-icon>star</mat-icon>
+                    <span>{{ formatNumber(podium().third!.xp) }}</span>
+                  </div>
+                  <div class="stat">
+                    <mat-icon>trending_up</mat-icon>
+                    <span>Niv. {{ podium().third!.user.level }}</span>
+                  </div>
+                </div>
+              </div>
+              <div class="podium-stand third-stand">3</div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+
+      <!-- Rest of Leaderboard -->
+      <mat-card class="rankings-card" *ngIf="restOfLeaderboard().length > 0">
+        <div class="rankings-header">
+          <h3>Classement complet</h3>
+          <span class="count">{{ restOfLeaderboard().length }} utilisateurs</span>
+        </div>
+
+        <div class="rankings-list">
+          <div
+            *ngFor="let entry of restOfLeaderboard(); trackBy: trackByRank"
+            class="ranking-item"
+            [class]="getRankClass(entry.rank)">
+
+            <!-- Rank -->
+            <div class="rank-number">
+              <span>#{{ entry.rank }}</span>
+            </div>
+
+            <!-- User Info -->
+            <div class="user-section">
+              <div class="user-avatar-small">
+                {{ entry.user.name.charAt(0) }}
+              </div>
+              <div class="user-details">
+                <span class="user-name">{{ entry.user.name }}</span>
+                <div class="user-badges-inline">
+                  <div
+                    class="level-badge"
+                    [style.background]="getLevelColor(entry.user.level)">
+                    Niv. {{ entry.user.level }}
+                  </div>
+                  <div class="badge-count" *ngIf="entry.badgeCount">
+                    <mat-icon>emoji_events</mat-icon>
+                    <span>{{ entry.badgeCount }}</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Stats -->
+            <div class="entry-stats">
+              <div class="stat-item primary">
+                <mat-icon>star</mat-icon>
+                <span class="stat-value">{{ formatNumber(entry.xp) }}</span>
+                <span class="stat-label">XP</span>
+              </div>
+
+              <!-- Progress bar -->
+              <div class="progress-section">
+                <div class="progress-bar">
+                  <div
+                    class="progress-fill"
+                    [style.width.%]="getProgressToTop(entry)"
+                    [style.background]="getSelectedTypeColor()"></div>
+                </div>
+                <span class="progress-text">{{ getProgressToTop(entry) }}% du top</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </mat-card>
+
+      <!-- Empty State -->
+      <mat-card class="empty-state" *ngIf="leaderboardData().length === 0 && !loading()">
+        <mat-icon>leaderboard</mat-icon>
+        <h3>Aucune donnée disponible</h3>
+        <p>Le classement sera affiché dès que des utilisateurs auront de l'XP</p>
+      </mat-card>
+
+    </div>
+  </ng-container>
+</div>

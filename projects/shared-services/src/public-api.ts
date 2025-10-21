@@ -9,6 +9,6 @@ export * from './lib/rbac/rbac.service';
 export * from './lib/rbac/index';
 
 
-
+export * from './lib/reference-data/reference-data.service';
 
 export * from './lib/payments/payment.service';
