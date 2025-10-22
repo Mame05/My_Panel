@@ -235,7 +235,7 @@ export class AuthService {
   }
 
   verifyOtp(data: any) {
-  return this.http.post(`${this.apiUrl}/auth/verify-otp`, data);
+  return this.http.post(`${this.apiUrl}/verify-otp`, data);
 }
 
 resendOtp(data: any) {
