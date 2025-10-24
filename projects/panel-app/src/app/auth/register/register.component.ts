@@ -6,6 +6,7 @@ import { MatOptionModule } from "@angular/material/core";
 import { MatInputModule } from "@angular/material/input";
 import { MatSelectModule } from "@angular/material/select";
 import { Router } from "@angular/router";
+import { ReferenceDataService } from "shared-services/lib/reference-data/reference-data.service";
 import { AuthService } from "shared-services/lib/auth/auth.service";
 import Swal from 'sweetalert2';
 
@@ -55,8 +56,10 @@ import Swal from 'sweetalert2';
         <label>Téléphone</label>
         <div class="phone-input-wrapper">
           <div class="phone-code-wrapper">
-            <select formControlName="phoneCode">
-              <option *ngFor="let c of countries" [value]="c.phoneCode">{{ c.flag }} {{ c.phoneCode }}</option>
+            <select formControlName="phoneCode" >
+              <option *ngFor="let c of countries" [value]="c.phoneCode">
+                {{ c.flag }} {{ c.phoneCode }}
+              </option>
             </select>
             <span class="arrow">&#9662;</span> <!-- flèche vers le bas -->
           </div>
@@ -92,7 +95,7 @@ import Swal from 'sweetalert2';
         <div class="select-wrapper">
           <select formControlName="countryId">
             <option value="" disabled hidden>Sélectionner votre pays</option>
-            <option *ngFor="let c of countries" [value]="c.code">
+            <option *ngFor="let c of countries" [value]="c.id">
                {{ c.flag }} {{ c.name }}
             </option>
           </select>
@@ -132,21 +135,17 @@ export class RegisterComponent implements OnInit {
   errorMessage = signal('');
   showPassword: boolean = false;
   showConfirmPassword: boolean = false;
+  countries: any[] = [];
 
 
   genders = ['male', 'female', 'other'];
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private router: Router) {}
+  constructor(private fb: FormBuilder, private authService: AuthService, private referencedataService: ReferenceDataService, private router: Router) {}
 
-  countries: Country[] = [
-    { name: 'Bénin', code: 'BJ', flag: '🇧🇯', phoneCode: '+229' },
-    { name: 'Burkina Faso', code: 'BF', flag: '🇧🇫', phoneCode: '+226' },
-    { name: 'Côte d\'Ivoire', code: 'CI', flag: '🇨🇮', phoneCode: '+225' },
-    { name: 'Mali', code: 'ML', flag: '🇲🇱', phoneCode: '+223' },
-    { name: 'Sénégal', code: 'SN', flag: '🇸🇳', phoneCode: '+221' },
-    { name: 'Togo', code: 'TG', flag: '🇹🇬', phoneCode: '+228' },
-  ];
+  
   ngOnInit(): void {
+    this.loadCountries();
+
     this.registerForm = this.fb.group({
       firstname: ['', [Validators.required, Validators.maxLength(100)]],
       lastname: ['', [Validators.required, Validators.maxLength(100)]],
@@ -155,11 +154,46 @@ export class RegisterComponent implements OnInit {
       phoneNumber: ['', [Validators.pattern(/^\+?[1-9]\d{7,14}$/)]], 
       password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)]],
       confirmPassword: ['', Validators.required],
-      countryId: [''],
+      countryId: ['', Validators.required],
       referralCode: ['', Validators.maxLength(20)],
       acceptTerms: [false, Validators.requiredTrue]
     }, { validators: this.passwordsMatch });
+
+    // Met à jour automatiquement phoneCode quand le pays change
+    this.registerForm.get('countryId')?.valueChanges.subscribe(countryId => {
+      const selectedCountry = this.countries.find(c => c.id == countryId);
+      if (selectedCountry) {
+        this.registerForm.patchValue({
+        phoneCode: selectedCountry.phoneCode  // <- on commente cette partie
+      });
+    }
+  });
+
   }
+
+  loadCountries() {
+  this.referencedataService.getCountries().subscribe({
+    next: (res: any[]) => {
+       // Pour chaque pays, on ajoute phoneCode avec le "+"
+      this.countries = res.map(c => ({
+        ...c,
+        phoneCode: c.code ? `+${c.code}` : ''
+      }));
+      //this.countries = res;
+
+      // ✅ Définir par défaut le phoneCode du Sénégal par exemple
+      const senegal = this.countries.find(c => c.name === 'Sénégal');
+      if (senegal) {
+        this.registerForm.patchValue({
+          phoneCode: senegal.phoneCode
+        });
+      }
+    },
+    error: (err) => {
+      console.error('Erreur lors du chargement des pays', err);
+    }
+  });
+}
 
   // Validation pour vérifier que password et confirmPassword sont identiques
   passwordsMatch(form: FormGroup) {
@@ -169,7 +203,9 @@ export class RegisterComponent implements OnInit {
   }
 
   onSubmit() {
+    console.log('Form submitted');
     if (this.registerForm.invalid) {
+      console.log('Form invalid', this.registerForm.value); 
       this.registerForm.markAllAsTouched();
       return;
     }
