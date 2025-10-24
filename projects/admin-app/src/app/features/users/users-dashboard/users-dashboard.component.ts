@@ -502,7 +502,7 @@ export class UsersDashboardComponent implements OnInit, OnDestroy {
               label: (context) => {
                 const value = context.parsed.x;
                 const country = data[context.dataIndex];
-                return `${value.toLocaleString()} utilisateurs (${country.percentage}%)`;
+                return `${value?.toLocaleString()} utilisateurs (${country.percentage}%)`;
               }
             }
           }

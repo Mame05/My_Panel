@@ -1,5 +1,6 @@
 // ================================================================
-// COMPLETE PROFILE COMPONENT - SANS CHAMP PAYS (déjà sélectionné à l'inscription)
+// COMPLETE PROFILE COMPONENT - VERSION AMÉLIORÉE
+// Gère automatiquement si l'utilisateur a un pays ou pas
 // projects/panel-app/src/app/features/profile/complete-profile.component.ts
 // ================================================================
 
@@ -23,7 +24,8 @@ import {
   Region,
   City,
   Profession,
-  EducationLevel
+  EducationLevel,
+  Country // ✅ AJOUTÉ
 } from '@services/reference-data/reference-data.service';
 
 @Component({
@@ -51,9 +53,13 @@ export class CompleteProfileComponent implements OnInit {
   loading = false;
   loadingData = true;
 
-  // ID du pays de l'utilisateur (récupéré depuis le profil)
+  // ✅ NOUVEAU : Flag pour savoir si le pays doit être sélectionnable
+  userHasCountry = false;
   userCountryId: number | null = null;
   userCountryName: string = '';
+
+  // ✅ NOUVEAU : Liste des pays (si sélection nécessaire)
+  countries: Country[] = [];
 
   // Listes de données
   regions: Region[] = [];
@@ -85,16 +91,22 @@ export class CompleteProfileComponent implements OnInit {
   }
 
   /**
-   * Initialiser le formulaire SANS le champ pays
+   * ✅ MODIFIÉ : Initialiser le formulaire AVEC pays conditionnel
    */
   initForm() {
     this.profileForm = this.fb.group({
+      country_id: [null], // ✅ AJOUTÉ (sera required si pas de pays)
       region_id: [null, Validators.required],
       city_id: [null, Validators.required],
       profession_id: [null, Validators.required],
       education_level_id: [null, Validators.required],
       gender: ['', Validators.required],
       birth_date: [null, Validators.required]
+    });
+
+    // ✅ NOUVEAU : Écouter les changements de pays
+    this.profileForm.get('country_id')?.valueChanges.subscribe(countryId => {
+      this.onCountryChange(countryId);
     });
 
     // Écouter les changements de région pour filtrer les villes
@@ -104,13 +116,13 @@ export class CompleteProfileComponent implements OnInit {
   }
 
   /**
-   * Charger le profil utilisateur ET les données de référence
+   * ✅ MODIFIÉ : Charger le profil utilisateur ET les données de référence
    */
   async loadUserProfileAndData() {
     this.loadingData = true;
 
     try {
-      // 1. Récupérer le profil de l'utilisateur pour obtenir son country_id
+      // 1. Récupérer le profil de l'utilisateur
       const userProfile = await this.authService.getProfile().toPromise();
 
       console.log('👤 USER PROFILE LOADED:', userProfile);
@@ -119,20 +131,37 @@ export class CompleteProfileComponent implements OnInit {
         throw new Error('Impossible de charger le profil utilisateur');
       }
 
-      // Vérifier si l'utilisateur a un pays
-      if (!userProfile.country_id) {
-        this.showError('Aucun pays associé à votre compte. Contactez le support.');
-        this.loadingData = false;
-        return;
+      // ✅ AMÉLIORATION : Gérer country via relation OU champ direct
+      const countryId = userProfile.country?.id || userProfile.country_id;
+      const countryName = userProfile.country?.name ||
+        (userProfile.country_id ? `Pays ${userProfile.country_id}` : null);
+
+      // ✅ NOUVEAU : Déterminer si l'utilisateur a un pays
+      if (countryId) {
+        // User A un pays → Lecture seule
+        this.userHasCountry = true;
+        this.userCountryId = countryId;
+        this.userCountryName = countryName || `Pays ${countryId}`;
+
+        console.log('✅ USER HAS COUNTRY:', {
+          id: this.userCountryId,
+          name: this.userCountryName
+        });
+      } else {
+        // User N'A PAS de pays → Sélection obligatoire
+        this.userHasCountry = false;
+
+        console.log('⚠️ USER HAS NO COUNTRY - Loading countries list');
+
+        // Charger la liste des pays
+        this.countries = await this.referenceDataService.getCountries().toPromise() || [];
+
+        // Rendre le champ pays obligatoire
+        this.profileForm.get('country_id')?.setValidators([Validators.required]);
+        this.profileForm.get('country_id')?.updateValueAndValidity();
+
+        console.log('📦 COUNTRIES LOADED:', this.countries.length);
       }
-
-      this.userCountryId = userProfile.country_id;
-      this.userCountryName = userProfile.country?.name || `Pays ${this.userCountryId}`;
-
-      console.log('🌍 USER COUNTRY:', {
-        id: this.userCountryId,
-        name: this.userCountryName
-      });
 
       // 2. Charger les données de référence en parallèle
       const [professions, educationLevels] = await Promise.all([
@@ -148,8 +177,10 @@ export class CompleteProfileComponent implements OnInit {
         educationLevels: this.educationLevels.length
       });
 
-      // 3. Charger les régions du pays de l'utilisateur
-      await this.loadRegionsForUserCountry();
+      // 3. Charger les régions (si pays connu)
+      if (this.userHasCountry) {
+        await this.loadRegionsForUserCountry();
+      }
 
     } catch (error) {
       console.error('❌ ERROR LOADING DATA:', error);
@@ -160,7 +191,29 @@ export class CompleteProfileComponent implements OnInit {
   }
 
   /**
-   * Charger les régions du pays de l'utilisateur
+   * ✅ NOUVEAU : Changement de pays → Charger les régions
+   */
+  async onCountryChange(countryId: number) {
+    if (!countryId) {
+      this.filteredRegions = [];
+      this.filteredCities = [];
+      this.profileForm.patchValue({ region_id: null, city_id: null });
+      return;
+    }
+
+    console.log('🌍 COUNTRY CHANGED:', countryId);
+
+    // Mettre à jour les infos pays
+    this.userCountryId = countryId;
+    const selectedCountry = this.countries.find(c => c.id === countryId);
+    this.userCountryName = selectedCountry?.name || `Pays ${countryId}`;
+
+    // Charger les régions pour ce pays
+    await this.loadRegionsForCountry(countryId);
+  }
+
+  /**
+   * ✅ RENOMMÉ : Charger les régions du pays de l'utilisateur
    */
   async loadRegionsForUserCountry() {
     if (!this.userCountryId) {
@@ -168,23 +221,33 @@ export class CompleteProfileComponent implements OnInit {
       return;
     }
 
-    console.log('🗺️ LOADING REGIONS FOR COUNTRY:', this.userCountryId);
+    await this.loadRegionsForCountry(this.userCountryId);
+  }
+
+  /**
+   * ✅ NOUVEAU : Charger les régions pour un pays donné
+   */
+  async loadRegionsForCountry(countryId: number) {
+    console.log('🗺️ LOADING REGIONS FOR COUNTRY:', countryId);
 
     try {
-      const regions = await this.referenceDataService.getRegionsByCountry(this.userCountryId).toPromise();
+      const regions = await this.referenceDataService.getRegionsByCountry(countryId).toPromise();
 
       console.log('📦 RAW REGIONS RESPONSE:', regions);
-      console.log('📦 RESPONSE TYPE:', typeof regions);
-      console.log('📦 IS ARRAY:', Array.isArray(regions));
 
       this.regions = regions || [];
       this.filteredRegions = this.regions;
 
+      // Reset région et ville
+      this.profileForm.patchValue({ region_id: null, city_id: null });
+      this.filteredCities = [];
+
       console.log('✅ REGIONS LOADED:', this.filteredRegions.length);
 
       if (this.filteredRegions.length === 0) {
-        console.warn('⚠️ NO REGIONS FOUND FOR COUNTRY:', this.userCountryId);
-        this.showError(`Aucune région trouvée pour ${this.userCountryName}. Veuillez contacter le support.`);
+        const countryName = this.userCountryName || 'ce pays';
+        console.warn('⚠️ NO REGIONS FOUND FOR COUNTRY:', countryId);
+        this.showError(`Aucune région trouvée pour ${countryName}. Veuillez contacter le support.`);
       }
 
     } catch (error) {
@@ -229,7 +292,7 @@ export class CompleteProfileComponent implements OnInit {
   }
 
   /**
-   * Soumettre le formulaire
+   * ✅ MODIFIÉ : Soumettre le formulaire (avec pays optionnel)
    */
   async onSubmit() {
     if (this.profileForm.invalid) {
@@ -244,7 +307,7 @@ export class CompleteProfileComponent implements OnInit {
       const formData = this.profileForm.value;
 
       // ✅ CONVERTIR EN CAMELCASE POUR LE BACKEND
-      const payload = {
+      const payload: any = {
         regionId: formData.region_id,
         cityId: formData.city_id,
         professionId: formData.profession_id,
@@ -252,6 +315,11 @@ export class CompleteProfileComponent implements OnInit {
         gender: formData.gender,
         birthDate: formData.birth_date ? new Date(formData.birth_date).toISOString().split('T')[0] : null
       };
+
+      // ✅ NOUVEAU : Ajouter countryId si l'utilisateur n'en avait pas
+      if (!this.userHasCountry && formData.country_id) {
+        payload.countryId = formData.country_id;
+      }
 
       console.log('📤 SUBMITTING PROFILE:', payload);
 

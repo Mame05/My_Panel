@@ -237,7 +237,7 @@ export class PaymentDashboardComponent implements OnInit, OnDestroy {
             bodyFont: { size: 13 },
             callbacks: {
               label: (context) => {
-                return `${this.paymentsService.formatAmount(context.parsed.y)}`;
+                return `${this.paymentsService.formatAmount(context?.parsed.y!)}`;
               }
             }
           }
