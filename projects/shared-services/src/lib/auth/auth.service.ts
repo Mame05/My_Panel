@@ -239,7 +239,7 @@ export class AuthService {
 }
 
 resendOtp(data: any) {
-  return this.http.post(`${this.apiUrl}/auth/resend-otp`, data);
+  return this.http.post(`${this.apiUrl}/resend-otp`, data);
 }
 
 

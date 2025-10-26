@@ -17,7 +17,7 @@ export class Otp {
   otp: string[] = ['', '', '', '', '', ''];
   isLoading = signal(false);
   isSubmitted = false;
-  countdown = 30; // Compte à rebours initial
+  countdown = 10; // Compte à rebours initial
   phone!: string; // ✅ Stocke le téléphone
   private timer: any;
 
@@ -109,7 +109,7 @@ export class Otp {
 
 
   startCountdown() {
-    this.countdown = 30;
+    this.countdown = 10;
     clearInterval(this.timer);
     this.timer = setInterval(() => {
       if (this.countdown > 0) this.countdown--;
