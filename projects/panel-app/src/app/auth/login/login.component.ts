@@ -167,15 +167,14 @@ import { HttpErrorResponse } from '@angular/common/http';
         
         <!-- Bouton de connexion --> 
         <button type="submit" class="btn-login" [disabled]="isLoading()" > 
-          <span *ngIf="!isLoading()"> 
+          <span> 
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
               <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path> 
               <polyline points="10 17 15 12 10 7"></polyline> 
               <line x1="15" y1="12" x2="3" y2="12"></line> 
             </svg> 
-            SE CONNECTER 
+            {{ isLoading() ? 'Connection...' : ' SE CONNECTER' }}
           </span> 
-          <span *ngIf="isLoading()" class="spinner"></span> 
         </button> 
         
         <!-- Divider --> 
@@ -242,7 +241,7 @@ export class LoginComponent implements OnInit {
   constructor() {
     this.loginForm = this.fb.group({
       login: ['', [Validators.required, this.validateLoginField.bind(this)]],
-      password: ['', [Validators.required, Validators.minLength(8)]],
+      password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)]],
       rememberMe: [false]
     });
   }
@@ -326,6 +325,42 @@ export class LoginComponent implements OnInit {
     localStorage.removeItem('panel_login_block');
   }
 
+  // ================================================================
+// CONFIGURATION DES PAYS SUPPORTÉS
+// ================================================================
+private readonly SUPPORTED_COUNTRIES = {
+  senegal: {
+    code: '221',
+    pattern: /^[67]\d{8}$/,  // 77... ou 70... (9 chiffres)
+    example: '771234567'
+  },
+  mali: {
+    code: '223',
+    pattern: /^[567]\d{7}$/,  // 5X, 6X, 7X (8 chiffres)
+    example: '70123456'
+  },
+  togo: {
+    code: '228',
+    pattern: /^[79]\d{7}$/,  // 7X ou 9X (8 chiffres)
+    example: '90123456'
+  },
+  burkinaFaso: {
+    code: '226',
+    pattern: /^[567]\d{7}$/,  // 5X, 6X, 7X (8 chiffres)
+    example: '70123456'
+  },
+  coteDivoire: {
+    code: '225',
+    pattern: /^[0157]\d{9}$/,  // 0X, 1X, 5X, 7X (10 chiffres)
+    example: '0701234567'
+  },
+  benin: {
+    code: '229',
+    pattern: /^[569]\d{7}$/,  // 5X, 6X, 9X (8 chiffres)
+    example: '90123456'
+  }
+};
+
 
   // ================================================================
   // VALIDATION PERSONNALISÉE DU CHAMP LOGIN
@@ -338,30 +373,127 @@ export class LoginComponent implements OnInit {
     }
 
     const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    const phonePattern = /^[67]\d{7}$/; // Format Sénégal : 7X XXX XXX ou 6X XXX XXX
+    // Patterns téléphone - Support plusieurs formats
+  /*const phonePatterns = {
+    // Format local Sénégal : 771234567 ou 701234567
+    local: /^[67]\d{8}$/,
+    // Format avec indicatif : +221771234567
+    withPlus: /^\+221[67]\d{8}$/,
+    // Format avec indicatif sans + : 221771234567
+    withoutPlus: /^221[67]\d{8}$/,
+    // Format avec espaces : +221 77 123 45 67 ou 77 123 45 67
+    withSpaces: /^(\+221\s?)?[67]\d(\s?\d{3}){2}\s?\d{2}$/
+  };*/
 
     // Déterminer le type de saisie
-    const containsAt = value.includes('@');
-    const isNumeric = /^\d+$/.test(value);
+  const containsAt = value.includes('@');
+  const cleanValue = value.replace(/\s/g, ''); // Enlever les espaces pour la validation
 
     if (containsAt) {
       // L'utilisateur semble vouloir saisir un email
       if (!emailPattern.test(value)) {
         return { invalidEmail: true };
       }
-    } else if (isNumeric) {
-      // L'utilisateur semble vouloir saisir un téléphone
-      if (!phonePattern.test(value)) {
+    }  else {
+    // Validation téléphone multi-pays
+    const isValidPhone = this.validatePhoneNumber(cleanValue);
+
+    if (!isValidPhone) {
+      const isNumeric = /^[\d\s\+]+$/.test(value);
+      if (isNumeric) {
         return { invalidPhone: true };
+      } else {
+        return { invalidFormat: true };
       }
-    } else {
-      // Format non reconnu
-      return { invalidFormat: true };
     }
+  }
 
     return null;
   }
 
+  // ================================================================
+// VALIDATION D'UN NUMÉRO DE TÉLÉPHONE (tous pays supportés)
+// ================================================================
+private validatePhoneNumber(phoneNumber: string): boolean {
+  // Enlever les espaces et le + pour la validation
+  const cleanPhone = phoneNumber.replace(/[\s\+]/g, '');
+
+  // Pour chaque pays supporté
+  for (const country of Object.values(this.SUPPORTED_COUNTRIES)) {
+    // Format avec indicatif complet : +221771234567 ou 221771234567
+    const withCodePattern = new RegExp(`^${country.code}${country.pattern.source.slice(1)}`);
+    if (withCodePattern.test(cleanPhone)) {
+      return true;
+    }
+
+    // Format local (sans indicatif) : 771234567
+    if (country.pattern.test(cleanPhone)) {
+      return true;
+    }
+  }
+
+  return false;
+}
+
+// ================================================================
+// DÉTECTION DU PAYS À PARTIR DU NUMÉRO
+// ================================================================
+private detectCountryFromPhone(phoneNumber: string): { code: string; pattern: RegExp } | null {
+  const cleanPhone = phoneNumber.replace(/[\s\+]/g, '');
+
+  // Vérifier d'abord si le numéro commence par un indicatif connu
+  for (const country of Object.values(this.SUPPORTED_COUNTRIES)) {
+    if (cleanPhone.startsWith(country.code)) {
+      return country;
+    }
+  }
+
+  // Sinon, essayer de détecter par le pattern local
+  for (const country of Object.values(this.SUPPORTED_COUNTRIES)) {
+    if (country.pattern.test(cleanPhone)) {
+      return country;
+    }
+  }
+
+  return null;
+}
+
+// ================================================================
+// NORMALISATION DU TÉLÉPHONE AVANT ENVOI (Multi-pays)
+// ================================================================
+private normalizePhoneNumber(phoneNumber: string): string {
+  let cleanPhone = phoneNumber.replace(/\s/g, ''); // Enlever espaces
+
+  // Si déjà au format international complet (+XXX...)
+  if (cleanPhone.startsWith('+')) {
+    return cleanPhone;
+  }
+
+  // Détecter le pays
+  const detectedCountry = this.detectCountryFromPhone(cleanPhone);
+
+  if (detectedCountry) {
+    // Si le numéro commence déjà par l'indicatif (sans +)
+    if (cleanPhone.startsWith(detectedCountry.code)) {
+      return '+' + cleanPhone;
+    }
+    
+    // Si c'est un format local, ajouter l'indicatif
+    if (detectedCountry.pattern.test(cleanPhone)) {
+      return '+' + detectedCountry.code + cleanPhone;
+    }
+  }
+
+  // Si on ne peut pas détecter le pays, on tente avec le Sénégal par défaut
+  // (car c'est probablement le pays principal de votre application)
+  const senegalPattern = this.SUPPORTED_COUNTRIES.senegal.pattern;
+  if (senegalPattern.test(cleanPhone)) {
+    return '+' + this.SUPPORTED_COUNTRIES.senegal.code + cleanPhone;
+  }
+
+  // Si rien ne marche, retourner tel quel
+  return cleanPhone.startsWith('+') ? cleanPhone : '+' + cleanPhone;
+}
   // ================================================================
   // GESTION DE LA VISIBILITÉ DU MOT DE PASSE
   // ================================================================
@@ -408,7 +540,7 @@ export class LoginComponent implements OnInit {
     }
 
     if (control.errors['invalidPhone']) {
-      return 'Format de téléphone invalide. Exemple : 771234567';
+      return 'Format de téléphone invalide. Exemple : 771234567, +221771234567 ou 77 123 45 67';
     }
 
     if (control.errors['invalidFormat']) {
@@ -434,6 +566,9 @@ export class LoginComponent implements OnInit {
       const actualLength = control.errors['minlength'].actualLength;
       return `Le mot de passe doit contenir au moins ${minLength} caractères (actuellement ${actualLength})`;
     }
+     if (control.errors['pattern']) {
+    return 'Le mot de passe doit contenir au moins une lettre majuscule, une lettre minuscule et un chiffre';
+  }
 
     return 'Mot de passe invalide';
   }
@@ -466,6 +601,15 @@ export class LoginComponent implements OnInit {
     this.errorMessage.set('');
 
     const credentials = this.loginForm.value;
+
+    // ✅ NORMALISATION : Nettoyer et formater le login avant envoi
+  let normalizedLogin = credentials.login.trim();
+  
+   // Si ce n'est pas un email, normaliser le téléphone
+  if (!normalizedLogin.includes('@')) {
+    normalizedLogin = this.normalizePhoneNumber(normalizedLogin);
+    console.log('📞 Numéro normalisé envoyé au backend :', normalizedLogin);
+  }
 
     this.authService.login({
       login: credentials.login.trim(),
