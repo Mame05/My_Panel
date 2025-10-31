@@ -234,6 +234,15 @@ export class AuthService {
     return this.http.post(`${this.apiUrl}/register`, userData);
   }
 
+  verifyOtp(data: any) {
+  return this.http.post(`${this.apiUrl}/verify-otp`, data);
+}
+
+resendOtp(data: any) {
+  return this.http.post(`${this.apiUrl}/resend-otp`, data);
+}
+
+
   /**
    * Connexion utilisateur
    */
