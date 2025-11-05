@@ -1,18 +1,12 @@
-// desktop-sidebar.component.scss - SANS DARK MODE
-
 .desktop-sidebar {
   position: fixed;
-  top: 0;
-  left: 0;
-  height: 100vh;
-  width: 260px;
-  background: white;
-  box-shadow: 2px 0 12px rgba(0, 0, 0, 0.05);
-  display: flex;
-  flex-direction: column;
-  transition: width 0.3s cubic-bezier(0.4, 0, 0.2, 1);
-  z-index: 90;
-  overflow: hidden;
+  top: 0; left: 0;
+  height: 100vh; width: 260px;
+  background: #fff;
+  box-shadow: 2px 0 12px rgba(0,0,0,.05);
+  display: flex; flex-direction: column;
+  transition: width .3s cubic-bezier(.4,0,.2,1);
+  z-index: 90; overflow: hidden;
 
   &.collapsed {
     width: 80px;
@@ -21,274 +15,162 @@
     .user-info,
     .stats-section,
     .nav-label,
-    .nav-badge {
-      display: none;
-    }
+    .nav-badge { display: none; }
 
-    .user-section {
-      padding: 12px;
-      justify-content: center;
-    }
-
-    .nav-item {
-      justify-content: center;
-      padding: 12px;
-    }
+    .user-section { padding: 12px; justify-content: center; }
+    .nav-item { justify-content: center; padding: 12px; }
   }
 }
 
+/* ---------- Header ---------- */
 .sidebar-header {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 20px;
-  border-bottom: 1px solid var(--border-light);
-  min-height: 72px;
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 20px; border-bottom: 1px solid var(--border-light); min-height: 72px;
 
   .logo {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    text-decoration: none;
-    cursor: pointer;
-    transition: transform 0.2s ease;
+    display: flex; align-items: center; gap: 12px;
+    text-decoration: none; cursor: pointer; transition: transform .2s ease;
 
-    &:hover {
-      transform: scale(1.05);
-    }
+    &:hover { transform: scale(1.05); }
 
     .logo-icon {
-      width: 40px;
-      height: 40px;
+      width: 40px; height: 40px;
       background: linear-gradient(135deg, var(--primary-500), var(--primary-600));
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      color: white;
-      font-weight: 700;
-      font-size: 16px;
-      flex-shrink: 0;
-      box-shadow: 0 4px 12px rgba(249, 115, 22, 0.25);
+      border-radius: 12px; display: flex; align-items: center; justify-content: center;
+      color: #fff; font-weight: 700; font-size: 16px; flex-shrink: 0;
+      box-shadow: 0 4px 12px rgba(249,115,22,.25);
     }
 
-    .logo-text {
-      font-size: 18px;
-      font-weight: 600;
-      color: var(--text-primary);
-      white-space: nowrap;
-    }
+    .logo-text { font-size: 18px; font-weight: 600; color: var(--text-primary); white-space: nowrap; }
   }
 
   .toggle-btn {
     flex-shrink: 0;
-    transition: transform 0.3s ease;
+    transition: transform .3s ease;
 
-    &:hover {
-      background: var(--bg-gray-100);
-    }
-
-    mat-icon {
-      transition: transform 0.3s ease;
-    }
+    &:hover { background: var(--bg-gray-100); }
+    mat-icon { transition: transform .3s ease; }
   }
 }
 
+/* ---------- User ---------- */
 .user-section {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  padding: 20px;
-  border-bottom: 1px solid var(--border-light);
+  display: flex; align-items: center; gap: 12px;
+  padding: 20px; border-bottom: 1px solid var(--border-light);
   background: linear-gradient(135deg, var(--primary-50), transparent);
-  transition: all 0.3s ease;
+  transition: all .3s ease;
 
-  .user-avatar {
-    width: 40px;
-    height: 40px;
+  /* Avatar réutilisable (même logique que profile page, version compacte) */
+  .avatar {
+    position: relative; overflow: visible;  /* important pour le badge */
+  }
+  .avatar-40 { width: 40px; height: 40px; }
+
+  .avatar-inner {
+    width: 100%; height: 100%; border-radius: 50%;
     background: linear-gradient(135deg, var(--primary-400), var(--primary-600));
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    color: white;
-    font-weight: 600;
-    font-size: 14px;
-    flex-shrink: 0;
-    box-shadow: 0 2px 8px rgba(249, 115, 22, 0.25);
+    display: flex; align-items: center; justify-content: center;
+    overflow: hidden; position: relative;
+    border: 2px solid #fff;
+    box-shadow: 0 2px 8px rgba(249,115,22,.25);
+  }
+  .avatar-inner.has-image { background: none; }
+
+  .avatar-inner img { width: 100%; height: 100%; object-fit: cover; display: block; }
+  .avatar-inner .initials { font-size: 14px; font-weight: 700; color: #fff; line-height: 1; }
+
+  .level-badge {
+    position: absolute; bottom: -6px; right: -6px;
+    background: var(--primary-700); color: #fff;
+    padding: 2px 6px; border-radius: 10px; font-size: 10px; font-weight: 700;
+    border: 2px solid #fff; text-shadow: 0 1px 0 rgba(0,0,0,.25);
+    z-index: 2; /* au-dessus de tout dans la vignette */
+    white-space: nowrap;
   }
 
   .user-info {
-    flex: 1;
-    min-width: 0;
+    flex: 1; min-width: 0;
 
     .user-name {
-      font-weight: 600;
-      margin: 0;
-      font-size: 14px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      font-weight: 600; margin: 0; font-size: 14px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
       color: var(--text-primary);
     }
-
-    .user-level {
-      font-size: 12px;
-      color: var(--text-secondary);
-      margin: 2px 0 0;
-    }
+    .user-level { font-size: 12px; color: var(--text-secondary); margin: 2px 0 0; }
   }
 }
 
+/* ---------- Stats ---------- */
 .stats-section {
-  display: flex;
-  gap: 16px;
-  padding: 16px 20px;
-  border-bottom: 1px solid var(--border-light);
-  background: var(--bg-gray-50);
+  display: flex; gap: 16px; padding: 16px 20px;
+  border-bottom: 1px solid var(--border-light); background: var(--bg-gray-50);
 
   .stat-item {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    font-size: 13px;
-    font-weight: 600;
-    color: var(--primary-700);
+    display: flex; align-items: center; gap: 6px;
+    font-size: 13px; font-weight: 600; color: var(--primary-700);
 
-    mat-icon {
-      font-size: 16px;
-      width: 16px;
-      height: 16px;
-      color: var(--primary-500);
-    }
+    mat-icon { font-size: 16px; width: 16px; height: 16px; color: var(--primary-500); }
   }
 }
 
+/* ---------- Nav ---------- */
 .sidebar-nav {
-  flex: 1;
-  padding: 12px;
-  overflow-y: auto;
-  overflow-x: hidden;
-  scrollbar-width: thin;
-  scrollbar-color: var(--border-light) transparent;
+  flex: 1; padding: 12px; overflow-y: auto; overflow-x: hidden;
+  scrollbar-width: thin; scrollbar-color: var(--border-light) transparent;
 
-  &::-webkit-scrollbar {
-    width: 4px;
-  }
-
-  &::-webkit-scrollbar-track {
-    background: transparent;
-  }
-
-  &::-webkit-scrollbar-thumb {
-    background: var(--border-light);
-    border-radius: 2px;
-  }
+  &::-webkit-scrollbar { width: 4px; }
+  &::-webkit-scrollbar-track { background: transparent; }
+  &::-webkit-scrollbar-thumb { background: var(--border-light); border-radius: 2px; }
 
   .nav-item {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding: 12px 16px;
-    margin-bottom: 4px;
-    border-radius: 12px;
-    text-decoration: none;
-    color: var(--text-secondary);
-    transition: all 0.2s ease;
-    position: relative;
-    min-height: 48px;
+    display: flex; align-items: center; gap: 12px;
+    padding: 12px 16px; margin-bottom: 4px; border-radius: 12px;
+    text-decoration: none; color: var(--text-secondary);
+    transition: all .2s ease; position: relative; min-height: 48px;
 
-    &:hover {
-      background: var(--bg-gray-100);
-      color: var(--text-primary);
-      transform: translateX(2px);
-    }
+    &:hover { background: var(--bg-gray-100); color: var(--text-primary); transform: translateX(2px); }
 
     &.active {
       background: linear-gradient(135deg, var(--primary-50), var(--primary-100));
-      color: var(--primary-600);
-      font-weight: 600;
+      color: var(--primary-600); font-weight: 600;
 
-      mat-icon {
-        color: var(--primary-600);
-      }
-
+      mat-icon { color: var(--primary-600); }
       &::before {
-        content: '';
-        position: absolute;
-        left: 0;
-        top: 50%;
-        transform: translateY(-50%);
-        width: 3px;
-        height: 24px;
-        background: var(--primary-500);
-        border-radius: 0 2px 2px 0;
+        content: ''; position: absolute; left: 0; top: 50%; transform: translateY(-50%);
+        width: 3px; height: 24px; background: var(--primary-500); border-radius: 0 2px 2px 0;
       }
     }
 
-    mat-icon {
-      flex-shrink: 0;
-      transition: transform 0.2s ease;
-    }
+    mat-icon { flex-shrink: 0; transition: transform .2s ease; }
 
     .nav-label {
-      flex: 1;
-      font-weight: 500;
-      font-size: 14px;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      flex: 1; font-weight: 500; font-size: 14px;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
     }
 
     .nav-badge {
-      background: var(--primary-500);
-      color: white;
-      padding: 2px 8px;
-      border-radius: 12px;
-      font-size: 11px;
-      font-weight: 600;
-      min-width: 20px;
-      text-align: center;
-      flex-shrink: 0;
+      background: var(--primary-500); color: #fff;
+      padding: 2px 8px; border-radius: 12px; font-size: 11px; font-weight: 600;
+      min-width: 20px; text-align: center; flex-shrink: 0;
     }
 
-    &:active {
-      transform: scale(0.98);
-    }
+    &:active { transform: scale(.98); }
   }
 }
 
+/* ---------- Footer ---------- */
 .sidebar-footer {
-  padding: 12px;
-  border-top: 1px solid var(--border-light);
-  background: var(--bg-gray-50);
-  margin-top: auto;
+  padding: 12px; border-top: 1px solid var(--border-light);
+  background: var(--bg-gray-50); margin-top: auto;
 
   button {
-    width: 100%;
-    justify-content: flex-start;
-    padding: 12px 16px;
-    border-radius: 12px;
-    color: var(--text-secondary);
-    transition: all 0.2s ease;
+    width: 100%; justify-content: flex-start; padding: 12px 16px;
+    border-radius: 12px; color: var(--text-secondary); transition: all .2s ease;
 
-    &:hover {
-      background: var(--bg-gray-100);
-      color: var(--error);
-    }
-
-    mat-icon {
-      margin-right: 12px;
-    }
+    &:hover { background: var(--bg-gray-100); color: var(--error); }
+    mat-icon { margin-right: 12px; }
   }
 }
 
-// Animations
-@keyframes slideIn {
-  from {
-    transform: translateX(-100%);
-  }
-  to {
-    transform: translateX(0);
-  }
-}
+/* Animations */
+@keyframes slideIn { from { transform: translateX(-100%);} to { transform: translateX(0);} }

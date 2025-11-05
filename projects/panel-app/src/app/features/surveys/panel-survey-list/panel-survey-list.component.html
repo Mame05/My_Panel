@@ -12,23 +12,7 @@
           <span>Sondages</span>
         </h1>
 
-        <!-- <div class="header-stats" *ngIf="!isLoading()">
-          <div class="stat-card points">
-            <mat-icon>monetization_on</mat-icon>
-            <div class="stat-info">
-              <span class="stat-value">{{ totalPointsAvailable() | number:'1.0-0' }}</span>
-              <span class="stat-label">Points</span>
-            </div>
-          </div>
 
-          <div class="stat-card surveys">
-            <mat-icon>poll</mat-icon>
-            <div class="stat-info">
-              <span class="stat-value">{{ availableCount() }}</span>
-              <span class="stat-label">Dispo</span>
-            </div>
-          </div>
-        </div> -->
 
 
       </div>
@@ -167,7 +151,7 @@
     <app-survey-card
       *ngFor="let survey of surveys(); trackBy: trackBySurveyId"
       [survey]="survey"
-      [mode]="'list'"
+      [mode]="'compact'"
       [showActions]="true"
       [showSocialActions]="true"
       (onStart)="handleStartSurvey($event)"

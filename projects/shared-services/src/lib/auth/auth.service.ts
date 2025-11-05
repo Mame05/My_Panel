@@ -142,6 +142,20 @@ export interface User {
   surveys_completed?: number; // ✅ AJOUTÉ
   badges_count?: number; // ✅ AJOUTÉ
   referrals_count?: number; // ✅ AJOUTÉ
+
+
+  // ✅ AJOUTEZ CES 3 CHAMPS POUR L'AVATAR :
+  avatar_url?: string | null;         // URL de l'avatar
+  avatar_public_id?: string | null;   // ID Cloudinary pour suppression
+  avatar_metadata?: {                 // Métadonnées de l'image
+    width: number;
+    height: number;
+    format: string;
+    size: number;
+    createdAt: string;
+  } | null;
+
+
 }
 
 export interface LoginDto {

@@ -1826,3 +1826,340 @@
     }
   }
 }
+
+
+.survey-cell {
+  .survey-icon-container {
+    position: relative;
+    flex-shrink: 0;
+
+    // ✅ NOUVEAU : Wrapper pour l'image
+    .survey-image-wrapper {
+      position: relative;
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      overflow: hidden;
+      box-shadow: var(--shadow-sm);
+
+      .survey-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.3s;
+      }
+
+      // Badge catégorie en overlay
+      .image-badge {
+        position: absolute;
+        bottom: 4px;
+        right: 4px;
+        width: 24px;
+        height: 24px;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(4px);
+        border-radius: 6px;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+
+        mat-icon {
+          font-size: 14px;
+          width: 14px;
+          height: 14px;
+          color: var(--text-white);
+        }
+      }
+
+      // Hover effect
+      &:hover {
+        .survey-image {
+          transform: scale(1.05);
+        }
+      }
+    }
+
+    // Style existant pour l'icône (fallback)
+    .survey-icon {
+      width: 64px;
+      height: 64px;
+      border-radius: var(--radius-md);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-white);
+      box-shadow: var(--shadow-sm);
+      transition: transform 0.3s;
+
+      mat-icon {
+        font-size: 28px;
+      }
+
+      &:hover {
+        transform: scale(1.05);
+      }
+    }
+  }
+}
+
+
+// ================================================================
+// IMAGES DE COUVERTURE - VUE GRID
+// ================================================================
+.survey-card {
+  .card-body {
+    // ✅ NOUVEAU : Wrapper pour l'image dans les cards
+    .survey-card-image-wrapper {
+      position: relative;
+      width: 100%;
+      height: 180px;
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      margin-bottom: 1.5rem;
+      box-shadow: var(--shadow-md);
+
+      .survey-card-image {
+        width: 100%;
+        height: 100%;
+        object-fit: cover;
+        display: block;
+        transition: transform 0.4s;
+      }
+
+      // Badge catégorie en overlay
+      .image-category-badge {
+        position: absolute;
+        bottom: 12px;
+        right: 12px;
+        width: 40px;
+        height: 40px;
+        background: rgba(0, 0, 0, 0.7);
+        backdrop-filter: blur(8px);
+        border-radius: var(--radius-md);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        box-shadow: var(--shadow-md);
+
+        mat-icon {
+          font-size: 20px;
+          width: 20px;
+          height: 20px;
+          color: var(--text-white);
+        }
+      }
+
+      // Effet hover
+      &:hover {
+        .survey-card-image {
+          transform: scale(1.1);
+        }
+      }
+    }
+
+    // Style existant pour l'icône large (fallback)
+    .survey-icon-large {
+      width: 100%;
+      height: 180px;
+      border-radius: var(--radius-lg);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--text-white);
+      box-shadow: var(--shadow-md);
+      margin-bottom: 1.5rem;
+      transition: transform 0.4s;
+
+      mat-icon {
+        font-size: 48px;
+        width: 48px;
+        height: 48px;
+      }
+
+      &:hover {
+        transform: translateY(-4px);
+        box-shadow: var(--shadow-lg);
+      }
+    }
+  }
+}
+
+
+// ================================================================
+// EFFET DE CHARGEMENT DES IMAGES
+// ================================================================
+.survey-image,
+.survey-card-image {
+  // Placeholder pendant le chargement
+  background: linear-gradient(
+      90deg,
+      var(--bg-gray-100) 0%,
+      var(--bg-gray-200) 50%,
+      var(--bg-gray-100) 100%
+  );
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+
+  // Une fois chargée
+  &[src]:not([src=""]) {
+    animation: fadeIn 0.5s ease-in;
+    background: none;
+  }
+}
+
+@keyframes shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+
+// ================================================================
+// ÉTAT D'ERREUR (image cassée)
+// ================================================================
+.survey-image-wrapper,
+.survey-card-image-wrapper {
+  // Si l'image échoue à charger, on affiche un fond de fallback
+  &.image-error {
+    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    &::before {
+      content: '📷';
+      font-size: 32px;
+      opacity: 0.5;
+    }
+
+    .survey-image,
+    .survey-card-image {
+      display: none;
+    }
+  }
+}
+
+
+// ================================================================
+// RESPONSIVE - AJUSTEMENTS POUR MOBILE
+// ================================================================
+@media (max-width: 768px) {
+  .survey-cell {
+    .survey-icon-container {
+      .survey-image-wrapper {
+        width: 48px;
+        height: 48px;
+
+        .image-badge {
+          width: 20px;
+          height: 20px;
+
+          mat-icon {
+            font-size: 12px;
+            width: 12px;
+            height: 12px;
+          }
+        }
+      }
+
+      .survey-icon {
+        width: 48px;
+        height: 48px;
+
+        mat-icon {
+          font-size: 20px;
+        }
+      }
+    }
+  }
+
+  .survey-card {
+    .card-body {
+      .survey-card-image-wrapper,
+      .survey-icon-large {
+        height: 140px;
+      }
+    }
+  }
+}
+
+
+// ================================================================
+// OPTIMISATIONS PERFORMANCE
+// ================================================================
+// Utiliser transform au lieu de width/height pour de meilleures performances
+.survey-image,
+.survey-card-image {
+  will-change: transform;
+  backface-visibility: hidden;
+  transform: translateZ(0);
+}
+
+
+// ================================================================
+// ACCESSIBILITÉ
+// ================================================================
+.survey-image-wrapper,
+.survey-card-image-wrapper {
+  // Focus visible pour l'accessibilité au clavier
+  &:focus-within {
+    outline: 2px solid var(--primary-500);
+    outline-offset: 2px;
+  }
+
+  // Indice visuel si l'image est cliquable
+  &.clickable {
+    cursor: pointer;
+
+    &:hover {
+      box-shadow: var(--shadow-lg);
+    }
+  }
+}
+
+
+// ================================================================
+// DARK MODE SUPPORT
+// ================================================================
+@media (prefers-color-scheme: dark) {
+  .image-badge,
+  .image-category-badge {
+    background: rgba(255, 255, 255, 0.15);
+
+    mat-icon {
+      color: var(--text-white);
+    }
+  }
+
+  .survey-image,
+  .survey-card-image {
+    // Légère opacité en mode sombre pour réduire l'éblouissement
+    opacity: 0.95;
+  }
+}
+
+
+// ================================================================
+// PRINT STYLES
+// ================================================================
+@media print {
+  .survey-image-wrapper,
+  .survey-card-image-wrapper {
+    // Assurer que les images s'impriment correctement
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+  }
+}

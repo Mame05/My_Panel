@@ -33,6 +33,17 @@ export interface PanelSurveyListItem {
   // ✅ APRÈS: category?: SurveyCategory;
   category?: SurveyCategory;
 
+  // ✅ NOUVEAU : Images de couverture
+  cover_image_url?: string | null;
+  cover_image_public_id?: string | null;
+  cover_image_metadata?: {
+    width: number;
+    height: number;
+    format: string;
+    size: number;
+    uploadedAt: string;
+  } | null;
+
   tags?: string[];
   view_count?: number;
   status: string;

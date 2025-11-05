@@ -315,6 +315,80 @@ export class SurveysService {
     return this.http.get<Survey[]>(`${this.apiUrl}/search`, { params });
   }
 
+
+
+
+
+  // ================================================================
+  // GESTION DES IMAGES (ADMIN)
+  // ================================================================
+
+  /**
+   * 📸 Upload image de couverture du survey (ADMIN)
+   */
+  uploadCoverImage(surveyId: number, file: File): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<any>(
+      `${this.apiUrl}/${surveyId}/cover-image`,
+      formData
+    );
+  }
+
+  /**
+   * 🗑️ Supprimer image de couverture du survey (ADMIN)
+   */
+  deleteCoverImage(surveyId: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(
+      `${this.apiUrl}/${surveyId}/cover-image`
+    );
+  }
+
+  /**
+   * 📸 Upload image pour une question (ADMIN)
+   * ⚠️ Endpoint prêt mais pas encore utilisé par le frontend
+   */
+  uploadQuestionImage(
+    surveyId: number,
+    file: File,
+    questionName: string,
+    type: 'question' | 'choice',
+    choiceName?: string
+  ): Observable<any> {
+    const formData = new FormData();
+    formData.append('file', file);
+    formData.append('questionName', questionName);
+    formData.append('type', type);
+    if (choiceName) {
+      formData.append('choiceName', choiceName);
+    }
+
+    return this.http.post<any>(
+      `${this.apiUrl}/${surveyId}/question-image`,
+      formData
+    );
+  }
+
+  /**
+   * 🗑️ Supprimer image d'une question (ADMIN)
+   * ⚠️ Endpoint prêt mais pas encore utilisé par le frontend
+   */
+  deleteQuestionImage(surveyId: number, publicId: string): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(
+      `${this.apiUrl}/${surveyId}/question-image`,
+      {
+        body: { publicId }
+      }
+    );
+  }
+
+
+
+
+
+
+
   // ================================================================
   // HELPER METHODS
   // ================================================================

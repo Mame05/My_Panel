@@ -17,6 +17,33 @@ import { ChangePasswordDto } from '../dto/change-password.dto';
 import {UserSession} from '../../auth/auth.service';
 import {environment} from '@env/admin';
 
+
+export interface AvatarUrls {
+  thumbnail: string;  // 50x50
+  small: string;      // 100x100
+  medium: string;     // 200x200
+  large: string;      // 400x400
+}
+
+export interface UploadAvatarResponse {
+  message: string;
+  user: {
+    id: number;
+    firstname: string;
+    lastname: string;
+    email: string;
+    avatar_url: string;
+    avatar_metadata: {
+      width: number;
+      height: number;
+      format: string;
+      size: number;
+      createdAt: string;
+    };
+  };
+  avatarUrls: AvatarUrls;
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -415,6 +442,74 @@ export class UsersService {
     const last = user.lastname?.charAt(0) || '';
     return `${first}${last}`.toUpperCase() || 'U';
   }
+
+
+
+
+
+
+
+
+
+
+  // ================================================================
+  // AVATAR MANAGEMENT - Gestion des avatars utilisateurs
+  // ================================================================
+
+  /**
+   * 📸 Upload mon avatar (utilisateur connecté)
+   */
+  uploadMyAvatar(file: File): Observable<UploadAvatarResponse> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<UploadAvatarResponse>(
+      `${this.apiUrl}/me/avatar`,
+      formData
+    );
+  }
+
+  /**
+   * 🗑️ Supprimer mon avatar (utilisateur connecté)
+   */
+  deleteMyAvatar(): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(
+      `${this.apiUrl}/me/avatar`
+    );
+  }
+
+  /**
+   * 🖼️ Obtenir les URLs de mon avatar en différentes tailles
+   */
+  getMyAvatarUrls(): Observable<AvatarUrls | null> {
+    return this.http.get<AvatarUrls | null>(
+      `${this.apiUrl}/me/avatar/urls`
+    );
+  }
+
+  /**
+   * 📸 Upload avatar d'un utilisateur (Admin)
+   */
+  uploadUserAvatar(userId: number, file: File): Observable<UploadAvatarResponse> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<UploadAvatarResponse>(
+      `${this.apiUrl}/${userId}/avatar`,
+      formData
+    );
+  }
+
+  /**
+   * 🗑️ Supprimer avatar d'un utilisateur (Admin)
+   */
+  deleteUserAvatar(userId: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(
+      `${this.apiUrl}/${userId}/avatar`
+    );
+  }
+
+
 
 
 }

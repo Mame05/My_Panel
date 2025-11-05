@@ -1,22 +1,17 @@
 // ================================================================
-// MY BADGES PAGE - SCSS (Mobile-First)
+// MY BADGES PAGE - SCSS (Mobile-First) - CORRIGÉ
 // projects/panel-app/src/app/features/rewards/pages/my-badges/my-badges.component.scss
 // ================================================================
-
-// Utilise les variables CSS de la charte Panel App
 
 .my-badges-page {
   min-height: 100vh;
   background: var(--bg-gray-50);
-  padding-bottom: 80px; // Safe zone pour bottom nav
+  /* Safe-zone pour bottom nav + iOS safe area */
+  padding-bottom: calc(80px + env(safe-area-inset-bottom, 0px));
 
   // ============ HEADER ============
   .page-header {
-    background: linear-gradient(
-        135deg,
-        var(--primary-500) 0%,
-        var(--primary-600) 100%
-    );
+    background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
     padding: 16px;
     box-shadow: 0 4px 12px rgba(249, 115, 22, 0.2);
 
@@ -31,6 +26,10 @@
         width: 44px !important;
         height: 44px !important;
         background: rgba(255, 255, 255, 0.15);
+        /* Fallback si pas de blur */
+        @supports not (backdrop-filter: blur(8px)) {
+          background: rgba(255, 255, 255, 0.25);
+        }
         backdrop-filter: blur(8px);
 
         mat-icon {
@@ -49,7 +48,7 @@
       .page-title {
         flex: 1;
         text-align: center;
-        font-size: 20px;
+        font-size: clamp(20px, 2.8vw, 24px);
         font-weight: 700;
         color: white;
         margin: 0;
@@ -58,8 +57,13 @@
 
     // User Stats Card
     .user-stats-card {
-      background: rgba(255, 255, 255, 0.15);
-      backdrop-filter: blur(12px);
+      /* Fallback + blur lorsque supporté */
+      background: rgba(255, 255, 255, 0.9);
+      @supports (backdrop-filter: blur(12px)) {
+        background: rgba(255, 255, 255, 0.15);
+        backdrop-filter: blur(12px);
+      }
+
       border-radius: var(--radius-xl);
       padding: 16px;
       border: 1px solid rgba(255, 255, 255, 0.2);
@@ -69,73 +73,59 @@
         grid-template-columns: repeat(3, 1fr);
         gap: 12px;
         margin-bottom: 16px;
+        min-width: 0; // anti-overflow
+      }
 
-        .stat-item {
+      .stat-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 8px;
+        padding: 12px;
+        background: rgba(255, 255, 255, 0.9);
+        border-radius: var(--radius-lg);
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+
+        mat-icon {
+          font-size: 28px !important;
+          width: 28px !important;
+          height: 28px !important;
+        }
+
+        .stat-content {
           display: flex;
           flex-direction: column;
           align-items: center;
-          gap: 8px;
-          padding: 12px;
-          background: rgba(255, 255, 255, 0.9);
-          border-radius: var(--radius-lg);
-          box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+          gap: 2px;
 
-          mat-icon {
-            font-size: 28px !important;
-            width: 28px !important;
-            height: 28px !important;
+          .stat-value {
+            font-size: 18px;
+            font-weight: 700;
+            line-height: 1;
           }
 
-          .stat-content {
-            display: flex;
-            flex-direction: column;
-            align-items: center;
-            gap: 2px;
-
-            .stat-value {
-              font-size: 18px;
-              font-weight: 700;
-              line-height: 1;
-            }
-
-            .stat-label {
-              font-size: 11px;
-              font-weight: 500;
-              color: var(--text-secondary);
-              text-transform: uppercase;
-              letter-spacing: 0.3px;
-            }
+          .stat-label {
+            font-size: 11px;
+            font-weight: 500;
+            color: var(--text-secondary);
+            text-transform: uppercase;
+            letter-spacing: 0.3px;
           }
+        }
 
-          &.primary {
-            mat-icon {
-              color: var(--primary-500);
-            }
+        &.primary {
+          mat-icon { color: var(--primary-500); }
+          .stat-value { color: var(--primary-500); }
+        }
 
-            .stat-value {
-              color: var(--primary-500);
-            }
-          }
+        &.secondary {
+          mat-icon { color: var(--warning); }
+          .stat-value { color: var(--warning); }
+        }
 
-          &.secondary {
-            mat-icon {
-              color: var(--warning);
-            }
-
-            .stat-value {
-              color: var(--warning);
-            }
-          }
-
-          &.accent {
-            mat-icon {
-              color: var(--success);
-            }
-
-            .stat-value {
-              color: var(--success);
-            }
-          }
+        &.accent {
+          mat-icon { color: var(--success); }
+          .stat-value { color: var(--success); }
         }
       }
 
@@ -172,11 +162,7 @@
 
           .progress-fill {
             height: 100%;
-            background: linear-gradient(
-                90deg,
-                white 0%,
-                rgba(255, 255, 255, 0.9) 100%
-            );
+            background: linear-gradient(90deg, white 0%, rgba(255, 255, 255, 0.9) 100%);
             border-radius: 4px;
             transition: width 0.5s ease;
             box-shadow: 0 0 8px rgba(255, 255, 255, 0.5);
@@ -209,9 +195,7 @@
           height: 48px !important;
           color: var(--primary-500);
 
-          &.spin {
-            animation: spin 1s linear infinite;
-          }
+          &.spin { animation: spin 1s linear infinite; }
         }
 
         p {
@@ -228,6 +212,7 @@
       display: flex;
       flex-direction: column;
       gap: 24px;
+      min-width: 0; // anti-overflow
     }
 
     // Section Headers
@@ -238,7 +223,7 @@
         display: flex;
         align-items: center;
         gap: 8px;
-        font-size: 18px;
+        font-size: clamp(18px, 2.2vw, 20px);
         font-weight: 700;
         color: var(--text-primary);
         margin: 0;
@@ -259,33 +244,25 @@
         flex-direction: column;
         gap: 16px;
         padding: 20px;
-        background: linear-gradient(
-            135deg,
-            rgba(249, 115, 22, 0.05) 0%,
-            rgba(251, 191, 36, 0.05) 100%
-        );
+        background: linear-gradient(135deg, rgba(249, 115, 22, 0.05) 0%, rgba(251, 191, 36, 0.05) 100%);
         border: 2px solid var(--primary-500);
         border-radius: var(--radius-xl);
 
-        .badge-preview {
-          display: flex;
-          justify-content: center;
+        .badge-preview { display: flex; justify-content: center; }
+        .badge-details  { min-width: 0; }
+
+        .badge-name {
+          font-size: clamp(18px, 2.2vw, 20px);
+          font-weight: 700;
+          color: var(--text-primary);
+          margin: 0 0 8px 0;
         }
 
-        .badge-details {
-          .badge-name {
-            font-size: 18px;
-            font-weight: 700;
-            color: var(--text-primary);
-            margin: 0 0 8px 0;
-          }
-
-          .badge-description {
-            font-size: 14px;
-            color: var(--text-secondary);
-            line-height: 1.5;
-            margin: 0 0 16px 0;
-          }
+        .badge-description {
+          font-size: 14px;
+          color: var(--text-secondary);
+          line-height: 1.5;
+          margin: 0 0 16px 0;
         }
       }
     }
@@ -296,6 +273,7 @@
         display: flex;
         flex-direction: column;
         gap: 12px;
+        min-width: 0;
       }
     }
 
@@ -342,16 +320,10 @@
             color: var(--text-secondary);
           }
 
-          &:hover {
-            background: var(--bg-gray-50);
-          }
+          &:hover { background: var(--bg-gray-50); }
 
           &.active {
-            background: linear-gradient(
-                135deg,
-                var(--primary-500) 0%,
-                var(--primary-600) 100%
-            );
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
             color: white;
             box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
 
@@ -368,40 +340,28 @@
     .tab-content {
       animation: fadeIn 0.3s ease-out;
 
-      // Rarity Breakdown
+      // Rarity Breakdown (corrigé responsive)
       .rarity-breakdown {
         display: grid;
-        grid-template-columns: repeat(4, 1fr);
+        grid-template-columns: repeat(2, minmax(0, 1fr)); // mobile
         gap: 8px;
         margin-bottom: 20px;
+      }
 
-        .breakdown-item {
-          display: flex;
-          flex-direction: column;
-          align-items: center;
-          gap: 6px;
-          padding: 12px 8px;
-          background: var(--bg-white);
-          border-radius: var(--radius-lg);
-          box-shadow: var(--shadow-sm);
+      .breakdown-item {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        gap: 6px;
+        padding: 12px 8px;
+        background: var(--bg-white);
+        border-radius: var(--radius-lg);
+        box-shadow: var(--shadow-sm);
+        min-width: 0;
 
-          .rarity-icon {
-            font-size: 24px;
-          }
-
-          .rarity-count {
-            font-size: 16px;
-            font-weight: 700;
-            color: var(--text-primary);
-          }
-
-          .rarity-label {
-            font-size: 11px;
-            font-weight: 500;
-            color: var(--text-secondary);
-            text-align: center;
-          }
-        }
+        .rarity-icon   { font-size: 24px; }
+        .rarity-count  { font-size: 16px; font-weight: 700; color: var(--text-primary); }
+        .rarity-label  { font-size: 11px; font-weight: 500; color: var(--text-secondary); text-align: center; }
       }
 
       // Progress List
@@ -409,6 +369,7 @@
         display: flex;
         flex-direction: column;
         gap: 16px;
+        min-width: 0;
 
         .progress-item {
           display: flex;
@@ -417,11 +378,9 @@
           background: var(--bg-white);
           border-radius: var(--radius-lg);
           box-shadow: var(--shadow-sm);
+          min-width: 0;
 
-          .progress-badge-preview {
-            flex-shrink: 0;
-          }
-
+          .progress-badge-preview { flex-shrink: 0; }
           .progress-details {
             flex: 1;
             display: flex;
@@ -471,39 +430,25 @@
   // ============ FAB (Floating Action Button) ============
   .fab-check-badges {
     position: fixed;
-    bottom: 96px; // Au-dessus de la bottom nav
+    bottom: calc(96px + env(safe-area-inset-bottom, 0px)); // au-dessus de la bottom nav
     right: 16px;
     z-index: 100;
     box-shadow: 0 6px 20px rgba(249, 115, 22, 0.4) !important;
 
-    &:active {
-      transform: scale(0.95);
-    }
+    &:active { transform: scale(0.95); }
   }
 }
 
 // ================================================================
 // ANIMATIONS
 // ================================================================
-
 @keyframes spin {
-  from {
-    transform: rotate(0deg);
-  }
-  to {
-    transform: rotate(360deg);
-  }
+  from { transform: rotate(0deg); }
+  to   { transform: rotate(360deg); }
 }
-
 @keyframes fadeIn {
-  from {
-    opacity: 0;
-    transform: translateY(10px);
-  }
-  to {
-    opacity: 1;
-    transform: translateY(0);
-  }
+  from { opacity: 0; transform: translateY(10px); }
+  to   { opacity: 1; transform: translateY(0); }
 }
 
 // ================================================================
@@ -519,9 +464,7 @@
       .header-top {
         margin-bottom: 24px;
 
-        .page-title {
-          font-size: 24px;
-        }
+        .page-title { font-size: clamp(22px, 2.4vw, 26px); }
       }
 
       .user-stats-card {
@@ -530,102 +473,78 @@
         .stats-row {
           gap: 16px;
           margin-bottom: 20px;
+        }
 
-          .stat-item {
-            padding: 16px;
+        .stat-item {
+          padding: 16px;
 
-            mat-icon {
-              font-size: 32px !important;
-              width: 32px !important;
-              height: 32px !important;
-            }
+          mat-icon {
+            font-size: 32px !important;
+            width: 32px !important;
+            height: 32px !important;
+          }
 
-            .stat-content {
-              .stat-value {
-                font-size: 22px;
-              }
-
-              .stat-label {
-                font-size: 12px;
-              }
-            }
+          .stat-content {
+            .stat-value { font-size: 22px; }
+            .stat-label { font-size: 12px; }
           }
         }
 
-        .level-progress {
-          .progress-bar {
-            height: 10px;
-          }
-        }
+        .level-progress .progress-bar { height: 10px; }
       }
     }
 
     .page-content {
       padding: 24px 32px;
 
-      .highlight-section {
-        .next-badge-card {
-          flex-direction: row;
-          align-items: center;
-          gap: 24px;
-          padding: 24px;
+      .highlight-section .next-badge-card {
+        flex-direction: row;
+        align-items: center;
+        gap: 24px;
+        padding: 24px;
 
-          .badge-preview {
-            flex-shrink: 0;
-          }
-
-          .badge-details {
-            flex: 1;
-          }
-        }
+        .badge-preview { flex-shrink: 0; }
+        .badge-details { flex: 1; }
       }
 
-      .tabs-container {
-        .tabs-wrapper {
-          max-width: 600px;
-          margin: 0 auto;
-        }
+      .tabs-container .tabs-wrapper {
+        max-width: 600px;
+        margin: 0 auto;
       }
 
-      .tab-content {
-        .rarity-breakdown {
-          max-width: 600px;
-          margin: 0 auto 24px;
-        }
+      .tab-content .rarity-breakdown {
+        max-width: 600px;
+        margin: 0 auto 24px;
+        grid-template-columns: repeat(4, minmax(0, 1fr)); // passe à 4 colonnes
       }
     }
 
-    .fab-check-badges {
-      right: 32px;
-    }
+    .fab-check-badges { right: 32px; }
   }
 }
 
 // Desktop (768px)
 @media (min-width: 768px) {
-  .my-badges-page {
-    .page-content {
-      max-width: 1200px;
-      margin: 0 auto;
-    }
+  .my-badges-page .page-content {
+    max-width: 1200px;
+    margin: 0 auto;
   }
 }
 
 // Large Desktop (1024px)
 @media (min-width: 1024px) {
-  .my-badges-page {
-    .page-header {
-      .user-stats-card {
-        .stats-row {
-          max-width: 800px;
-          margin: 0 auto 20px;
-        }
+  .my-badges-page .page-header .user-stats-card {
+    .stats-row { max-width: 800px; margin: 0 auto 20px; }
+    .level-progress { max-width: 600px; margin: 0 auto; }
+  }
+}
 
-        .level-progress {
-          max-width: 600px;
-          margin: 0 auto;
-        }
-      }
-    }
+// Très petit mobile (amélioration d’ergonomie)
+@media (max-width: 480px) {
+  .my-badges-page .tab-content .progress-item {
+    flex-wrap: wrap;
+  }
+  .my-badges-page .tab-content .progress-badge-preview {
+    width: 100%;
   }
 }

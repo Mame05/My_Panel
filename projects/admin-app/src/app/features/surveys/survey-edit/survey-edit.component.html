@@ -33,11 +33,13 @@
     <div class="progress-track">
       <div class="step" [class.active]="selectedTab === 0" [class.done]="infoValid()">1</div>
       <div class="line"></div>
-      <div class="step" [class.active]="selectedTab === 1" [class.done]="questionsValid()">2</div>
+      <div class="step" [class.active]="selectedTab === 1" [class.done]="coverImageUrl()">2</div>  <!-- ✅ NOUVEAU -->
       <div class="line"></div>
-      <div class="step" [class.active]="selectedTab === 2">3</div>
+      <div class="step" [class.active]="selectedTab === 2" [class.done]="questionsValid()">3</div>
       <div class="line"></div>
       <div class="step" [class.active]="selectedTab === 3">4</div>
+      <div class="line"></div>
+      <div class="step" [class.active]="selectedTab === 4">5</div>  <!-- ✅ NOUVEAU -->
     </div>
   </header>
 
@@ -103,6 +105,77 @@
 
         </div>
       </mat-tab>
+
+
+
+      <!-- ================================================================ -->
+      <!-- TAB 2: MÉDIAS (✅ NOUVEAU) -->
+      <!-- ================================================================ -->
+      <mat-tab label="Médias">
+        <div class="tab-content">
+
+          @if (!canUploadImage()) {
+            <!-- Message d'info si le survey n'est pas encore créé -->
+            <div class="info-box warning">
+              <mat-icon>info</mat-icon>
+              <div>
+                <p><strong>Sauvegardez d'abord le sondage</strong></p>
+                <p>Vous pourrez ajouter une image de couverture après avoir enregistré les informations de base.</p>
+                <button mat-raised-button color="primary" (click)="selectedTab = 0">
+                  <mat-icon>arrow_back</mat-icon>
+                  Retour aux informations
+                </button>
+              </div>
+            </div>
+          } @else {
+            <!-- Composant d'upload d'image -->
+            <div class="card">
+              <h2>Image de couverture</h2>
+              <p class="subtitle">
+                Cette image s'affichera sur la liste des sondages disponibles pour attirer les panélistes.
+              </p>
+
+              <admin-survey-image-upload
+                [surveyId]="surveyId()!"
+                [imageUrl]="coverImageUrl"
+                label="Image de couverture"
+                [showInfo]="true"
+                [disabled]="isSaving()"
+                (imageUploaded)="onCoverImageUploaded($event)"
+                (imageDeleted)="onCoverImageDeleted()">
+              </admin-survey-image-upload>
+            </div>
+
+            <!-- Info supplémentaire -->
+            <div class="card info-card">
+              <div class="info-header">
+                <mat-icon>lightbulb</mat-icon>
+                <h3>Conseils pour une bonne image</h3>
+              </div>
+              <ul class="tips-list">
+                <li>
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Utilisez une image claire et attrayante</span>
+                </li>
+                <li>
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Format recommandé : 1200x630px (ratio 16:9)</span>
+                </li>
+                <li>
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Évitez le texte sur l'image (il pourrait être coupé sur mobile)</span>
+                </li>
+                <li>
+                  <mat-icon>check_circle</mat-icon>
+                  <span>Privilégiez des images en rapport avec le thème du sondage</span>
+                </li>
+              </ul>
+            </div>
+          }
+
+        </div>
+      </mat-tab>
+
 
       <!-- ================================================================ -->
       <!-- TAB 2: QUESTIONS -->

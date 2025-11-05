@@ -31,6 +31,7 @@ import {AnalysisCardComponent} from '@shared/components/analysis-card/analysis-c
 
 // ✅ NOUVEAU : Import du PanelSurveysService
 import {PanelSurveyListItem, PanelSurveysService} from '@panel/features/surveys/panel-surveys.service';
+import {AvatarUploadComponent} from '@panel/features/profile/components/avatar-upload.component';
 
 // ✨ NOUVELLES INTERFACES pour les nouvelles fonctionnalités
 export interface UserBadgeProgress {
@@ -96,6 +97,7 @@ export interface LatestUpdates {
     AnalysisCardComponent,
     SurveyCardComponent,
     BadgeUnlockCardComponent,
+    AvatarUploadComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
@@ -360,7 +362,7 @@ export class DashboardComponent implements OnInit {
   }
 
   goToPayments(): void {
-    this.router.navigate(['/payments', 'request']);
+    this.router.navigate(['/payments']);
   }
 
   goToProfile(): void {
@@ -376,7 +378,7 @@ export class DashboardComponent implements OnInit {
   }
 
   goToBadges(): void {
-    this.router.navigate(['/badges']);
+    this.router.navigate(['/rewards/badges']);
   }
 
   readAnalysis(analysisId: number): void {
@@ -472,7 +474,7 @@ export class DashboardComponent implements OnInit {
   }
 
   handleReadAnalysis(analysis: any): void {
-    this.router.navigate(['/analyses', analysis.id]);
+    this.router.navigate(['/analysis', analysis.id]);
   }
 
   handleLikeAnalysis(event: { analysis: any; liked: boolean }): void {
@@ -516,4 +518,12 @@ export class DashboardComponent implements OnInit {
     };
     return colors[rarity.toUpperCase()] || '#9ca3af';
   }
+
+  onAvatarUpdated(newAvatarUrl: string) {
+    console.log('🖼️ Avatar updated in dashboard:', newAvatarUrl);
+    // Optionnel : Rafraîchir les stats
+    this.refresh();
+  }
+
+
 }

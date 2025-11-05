@@ -1,7 +1,20 @@
 /* ================================================================
-   ANALYSIS LIST - SCSS PREMIUM MOBILE-FIRST
+   ANALYSIS LIST - SCSS 100% RESPONSIVE CORRIGÉ
    projects/panel-app/src/app/features/analysis/components/analysis-list/analysis-list.component.scss
    ================================================================ */
+
+// ============================================
+// BREAKPOINTS PRÉCIS
+// ============================================
+$mobile-xs: 320px;   // Très petits mobiles
+$mobile: 480px;      // Mobiles standards
+$mobile-lg: 640px;   // Grands mobiles / Petites tablettes
+$tablet: 768px;      // Tablettes
+$tablet-lg: 960px;   // Grandes tablettes
+$desktop: 1024px;    // Desktop
+$desktop-md: 1280px; // Desktop moyen
+$desktop-lg: 1440px; // Grand desktop
+$desktop-xl: 1920px; // Très grand écran
 
 // Variables Design System
 :host {
@@ -37,6 +50,7 @@
   --radius-full: 9999px;
 
   display: block;
+  width: 100%;
 }
 
 // ============================================
@@ -48,38 +62,44 @@
   background: linear-gradient(180deg, #fef3f2 0%, #fff7ed 50%, #fef3f2 100%);
   padding-bottom: 100px;
   overflow-x: hidden;
+  width: 100%;
 
-  @media (min-width: 768px) {
+  @media (min-width: $tablet) {
     padding-bottom: 80px;
   }
 }
 
 // ============================================
-// Hero Section Premium
+// Hero Section - MOBILE FIRST
 // ============================================
 
 .hero-section {
   position: relative;
-  padding: 60px 20px 50px;
+  padding: 40px 16px 35px; // Réduit sur mobile
   overflow: hidden;
-  min-height: 280px;
+  min-height: 220px;
   display: flex;
   align-items: center;
   justify-content: center;
 
-  @media (min-width: 480px) {
-    padding: 70px 24px 60px;
-    min-height: 320px;
+  @media (min-width: $mobile) {
+    padding: 50px 20px 45px;
+    min-height: 260px;
   }
 
-  @media (min-width: 768px) {
-    padding: 90px 32px 70px;
-    min-height: 380px;
+  @media (min-width: $mobile-lg) {
+    padding: 60px 24px 50px;
+    min-height: 300px;
   }
 
-  @media (min-width: 1024px) {
-    padding: 110px 48px 90px;
-    min-height: 440px;
+  @media (min-width: $tablet) {
+    padding: 70px 32px 60px;
+    min-height: 340px;
+  }
+
+  @media (min-width: $desktop) {
+    padding: 90px 48px 75px;
+    min-height: 400px;
   }
 }
 
@@ -102,18 +122,37 @@
 .gradient-orb {
   position: absolute;
   border-radius: 50%;
-  filter: blur(60px);
-  opacity: 0.4;
+  filter: blur(50px);
+  opacity: 0.3;
   animation: float 20s infinite ease-in-out;
 
-  &.orb-1 {
-    width: 250px;
-    height: 250px;
-    background: rgba(255, 255, 255, 0.2);
-    top: -80px;
-    left: -40px;
+  @media (min-width: $tablet) {
+    filter: blur(60px);
+    opacity: 0.4;
+  }
 
-    @media (min-width: 768px) {
+  &.orb-1 {
+    width: 180px;
+    height: 180px;
+    background: rgba(255, 255, 255, 0.2);
+    top: -60px;
+    left: -30px;
+
+    @media (min-width: $mobile-lg) {
+      width: 220px;
+      height: 220px;
+      top: -70px;
+      left: -40px;
+    }
+
+    @media (min-width: $tablet) {
+      width: 280px;
+      height: 280px;
+      top: -90px;
+      left: -50px;
+    }
+
+    @media (min-width: $desktop) {
       width: 350px;
       height: 350px;
       top: -120px;
@@ -122,14 +161,28 @@
   }
 
   &.orb-2 {
-    width: 200px;
-    height: 200px;
+    width: 150px;
+    height: 150px;
     background: rgba(255, 200, 100, 0.3);
-    bottom: -60px;
-    right: -60px;
+    bottom: -50px;
+    right: -50px;
     animation-delay: 7s;
 
-    @media (min-width: 768px) {
+    @media (min-width: $mobile-lg) {
+      width: 180px;
+      height: 180px;
+      bottom: -60px;
+      right: -60px;
+    }
+
+    @media (min-width: $tablet) {
+      width: 220px;
+      height: 220px;
+      bottom: -70px;
+      right: -70px;
+    }
+
+    @media (min-width: $desktop) {
       width: 280px;
       height: 280px;
       bottom: -90px;
@@ -138,14 +191,24 @@
   }
 
   &.orb-3 {
-    width: 150px;
-    height: 150px;
+    width: 120px;
+    height: 120px;
     background: rgba(255, 150, 50, 0.2);
     top: 50%;
     right: 20%;
     animation-delay: 14s;
 
-    @media (min-width: 768px) {
+    @media (min-width: $mobile-lg) {
+      width: 140px;
+      height: 140px;
+    }
+
+    @media (min-width: $tablet) {
+      width: 170px;
+      height: 170px;
+    }
+
+    @media (min-width: $desktop) {
       width: 220px;
       height: 220px;
     }
@@ -164,37 +227,64 @@
   text-align: center;
   margin: 0 auto;
   max-width: 900px;
+  width: 100%;
+  padding: 0 8px;
   animation: fadeInUp 0.8s ease-out;
 }
 
 .hero-badge {
   display: inline-flex;
   align-items: center;
-  gap: 8px;
-  padding: 8px 16px;
+  gap: 6px;
+  padding: 6px 14px;
   background: rgba(255, 255, 255, 0.25);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
   border-radius: var(--radius-full);
   color: white;
-  font-size: 13px;
+  font-size: 12px;
   font-weight: 700;
-  margin-bottom: 20px;
+  margin-bottom: 16px;
   border: 2px solid rgba(255, 255, 255, 0.4);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.1);
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    font-size: 13px;
+    padding: 7px 15px;
+    gap: 7px;
+    margin-bottom: 18px;
+  }
+
+  @media (min-width: $mobile-lg) {
     font-size: 14px;
+    padding: 8px 16px;
+    gap: 8px;
+    margin-bottom: 20px;
+  }
+
+  @media (min-width: $tablet) {
     padding: 10px 18px;
     margin-bottom: 24px;
   }
 
   mat-icon {
-    font-size: 18px;
-    width: 18px;
-    height: 18px;
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
 
-    @media (min-width: 480px) {
+    @media (min-width: $mobile) {
+      font-size: 17px;
+      width: 17px;
+      height: 17px;
+    }
+
+    @media (min-width: $mobile-lg) {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+    }
+
+    @media (min-width: $tablet) {
       font-size: 20px;
       width: 20px;
       height: 20px;
@@ -203,29 +293,35 @@
 }
 
 .hero-title {
-  font-size: 32px;
+  font-size: 28px;
   font-weight: 900;
   color: white;
-  margin: 0 0 16px 0;
+  margin: 0 0 12px 0;
   line-height: 1.2;
   text-shadow: 0 4px 20px rgba(0, 0, 0, 0.2);
   letter-spacing: -0.5px;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    font-size: 32px;
+    margin-bottom: 14px;
+  }
+
+  @media (min-width: $mobile-lg) {
     font-size: 38px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: $tablet) {
+    font-size: 46px;
     margin-bottom: 20px;
   }
 
-  @media (min-width: 640px) {
-    font-size: 46px;
-  }
-
-  @media (min-width: 768px) {
+  @media (min-width: $desktop) {
     font-size: 54px;
     margin-bottom: 24px;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: $desktop-lg) {
     font-size: 64px;
   }
 
@@ -240,15 +336,20 @@
     &::after {
       content: '';
       position: absolute;
-      bottom: -4px;
+      bottom: -3px;
       left: 0;
       right: 0;
-      height: 3px;
+      height: 2px;
       background: rgba(255, 255, 255, 0.6);
       border-radius: 2px;
 
-      @media (min-width: 768px) {
-        bottom: -6px;
+      @media (min-width: $mobile-lg) {
+        bottom: -4px;
+        height: 3px;
+      }
+
+      @media (min-width: $tablet) {
+        bottom: -5px;
         height: 4px;
       }
     }
@@ -256,27 +357,37 @@
 }
 
 .hero-subtitle {
-  font-size: 14px;
+  font-size: 13px;
   color: rgba(255, 255, 255, 0.95);
-  margin: 0 0 28px 0;
+  margin: 0 0 20px 0;
   line-height: 1.6;
-  max-width: 600px;
+  max-width: 500px;
   margin-left: auto;
   margin-right: auto;
   padding: 0 10px;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    font-size: 14px;
+    margin-bottom: 24px;
+    max-width: 550px;
+  }
+
+  @media (min-width: $mobile-lg) {
     font-size: 15px;
-    margin-bottom: 32px;
+    margin-bottom: 28px;
+    max-width: 600px;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: $tablet) {
     font-size: 16px;
+    margin-bottom: 32px;
+    max-width: 650px;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: $desktop) {
     font-size: 17px;
     margin-bottom: 40px;
+    max-width: 700px;
   }
 }
 
@@ -284,14 +395,22 @@
   display: flex;
   justify-content: center;
   align-items: center;
-  gap: 24px;
+  gap: 16px;
   flex-wrap: wrap;
 
-  @media (min-width: 480px) {
-    gap: 32px;
+  @media (min-width: $mobile) {
+    gap: 20px;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: $mobile-lg) {
+    gap: 28px;
+  }
+
+  @media (min-width: $tablet) {
+    gap: 36px;
+  }
+
+  @media (min-width: $desktop) {
     gap: 48px;
   }
 
@@ -299,42 +418,67 @@
     display: flex;
     flex-direction: column;
     align-items: center;
-    gap: 6px;
+    gap: 5px;
+
+    @media (min-width: $tablet) {
+      gap: 6px;
+    }
   }
 
   .stat-value {
-    font-size: 22px;
+    font-size: 20px;
     font-weight: 900;
     color: white;
     text-shadow: 0 2px 8px rgba(0, 0, 0, 0.15);
 
-    @media (min-width: 480px) {
+    @media (min-width: $mobile) {
+      font-size: 22px;
+    }
+
+    @media (min-width: $mobile-lg) {
+      font-size: 24px;
+    }
+
+    @media (min-width: $tablet) {
       font-size: 26px;
     }
 
-    @media (min-width: 768px) {
+    @media (min-width: $desktop) {
       font-size: 30px;
     }
   }
 
   .stat-label {
-    font-size: 11px;
+    font-size: 10px;
     color: rgba(255, 255, 255, 0.9);
     text-transform: uppercase;
-    letter-spacing: 1px;
+    letter-spacing: 0.8px;
     font-weight: 700;
 
-    @media (min-width: 480px) {
+    @media (min-width: $mobile) {
+      font-size: 11px;
+      letter-spacing: 1px;
+    }
+
+    @media (min-width: $tablet) {
       font-size: 12px;
     }
   }
 
   .divider {
     width: 1px;
-    height: 36px;
+    height: 30px;
     background: rgba(255, 255, 255, 0.3);
 
-    @media (min-width: 480px) {
+    @media (min-width: $mobile) {
+      height: 34px;
+    }
+
+    @media (min-width: $mobile-lg) {
+      height: 38px;
+    }
+
+    @media (min-width: $tablet) {
       height: 42px;
     }
   }
@@ -352,29 +496,38 @@
 }
 
 // ============================================
-// Search Section Premium
+// Search Section - MOBILE FIRST
 // ============================================
 
 .search-section {
-  padding: 0 20px;
-  margin-top: -32px;
-  margin-bottom: 24px;
+  padding: 0 16px;
+  margin-top: -28px;
+  margin-bottom: 20px;
   position: relative;
   z-index: 2;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    padding: 0 20px;
+    margin-top: -30px;
+    margin-bottom: 22px;
+  }
+
+  @media (min-width: $mobile-lg) {
     padding: 0 24px;
+    margin-top: -32px;
+    margin-bottom: 24px;
+  }
+
+  @media (min-width: $tablet) {
+    padding: 0 32px;
+    margin-top: -36px;
     margin-bottom: 28px;
   }
 
-  @media (min-width: 768px) {
-    padding: 0 32px;
+  @media (min-width: $desktop) {
+    padding: 0 48px;
     margin-top: -40px;
     margin-bottom: 32px;
-  }
-
-  @media (min-width: 1024px) {
-    padding: 0 48px;
   }
 }
 
@@ -382,9 +535,13 @@
   max-width: 1200px;
   margin: 0 auto;
   display: flex;
-  gap: 12px;
+  gap: 10px;
 
-  @media (min-width: 640px) {
+  @media (min-width: $mobile-lg) {
+    gap: 12px;
+  }
+
+  @media (min-width: $tablet) {
     gap: 16px;
   }
 }
@@ -408,18 +565,32 @@
   flex: 1;
   display: flex;
   align-items: center;
-  padding: 0 18px;
-  height: 52px;
-  border-radius: 26px;
-  gap: 12px;
+  padding: 0 16px;
+  height: 48px;
+  border-radius: 24px;
+  gap: 10px;
+  min-width: 0; // Important pour flex
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    padding: 0 18px;
+    height: 50px;
+    border-radius: 25px;
+    gap: 12px;
+  }
+
+  @media (min-width: $mobile-lg) {
     padding: 0 20px;
+    height: 52px;
+    border-radius: 26px;
+  }
+
+  @media (min-width: $tablet) {
+    padding: 0 22px;
     height: 54px;
     border-radius: 27px;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: $desktop) {
     padding: 0 24px;
     height: 56px;
     border-radius: 28px;
@@ -434,12 +605,18 @@
 
 .search-icon {
   color: var(--primary);
-  font-size: 22px;
-  width: 22px;
-  height: 22px;
+  font-size: 20px;
+  width: 20px;
+  height: 20px;
   flex-shrink: 0;
 
-  @media (min-width: 640px) {
+  @media (min-width: $mobile-lg) {
+    font-size: 22px;
+    width: 22px;
+    height: 22px;
+  }
+
+  @media (min-width: $tablet) {
     font-size: 24px;
     width: 24px;
     height: 24px;
@@ -451,11 +628,16 @@
   border: none;
   outline: none;
   background: transparent;
-  font-size: 15px;
+  font-size: 14px;
   color: var(--text-primary);
   font-weight: 500;
+  min-width: 0; // Important
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    font-size: 15px;
+  }
+
+  @media (min-width: $tablet) {
     font-size: 16px;
   }
 
@@ -475,37 +657,57 @@
 }
 
 .sort-button {
-  height: 52px;
-  border-radius: 26px;
-  padding: 0 18px;
+  height: 48px;
+  border-radius: 24px;
+  padding: 0 16px;
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   font-weight: 700;
   color: var(--text-primary);
   font-size: 14px;
   white-space: nowrap;
+  flex-shrink: 0;
 
-  @media (min-width: 480px) {
-    height: 54px;
-    border-radius: 27px;
-    padding: 0 20px;
+  @media (min-width: $mobile) {
+    height: 50px;
+    border-radius: 25px;
+    padding: 0 18px;
   }
 
-  @media (min-width: 640px) {
+  @media (min-width: $mobile-lg) {
+    height: 52px;
+    border-radius: 26px;
+    padding: 0 20px;
+    gap: 8px;
+  }
+
+  @media (min-width: $tablet) {
+    height: 54px;
+    border-radius: 27px;
+    padding: 0 22px;
+    font-size: 15px;
+  }
+
+  @media (min-width: $desktop) {
     height: 56px;
     border-radius: 28px;
     padding: 0 24px;
-    font-size: 15px;
   }
 
   mat-icon {
     color: var(--primary);
-    font-size: 22px;
-    width: 22px;
-    height: 22px;
+    font-size: 20px;
+    width: 20px;
+    height: 20px;
 
-    @media (min-width: 640px) {
+    @media (min-width: $mobile-lg) {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+    }
+
+    @media (min-width: $tablet) {
       font-size: 24px;
       width: 24px;
       height: 24px;
@@ -516,30 +718,37 @@
 .hide-mobile {
   display: none;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
     display: inline;
   }
 }
 
 // ============================================
-// Tabs Pills Premium
+// Tabs Pills - MOBILE FIRST
 // ============================================
 
 .tabs-section {
-  padding: 0 20px 24px;
-  margin-bottom: 16px;
+  padding: 0 16px 20px;
+  margin-bottom: 12px;
 
-  @media (min-width: 480px) {
-    padding: 0 24px 28px;
+  @media (min-width: $mobile) {
+    padding: 0 20px 22px;
+    margin-bottom: 14px;
   }
 
-  @media (min-width: 768px) {
-    padding: 0 32px 32px;
+  @media (min-width: $mobile-lg) {
+    padding: 0 24px 24px;
+    margin-bottom: 16px;
+  }
+
+  @media (min-width: $tablet) {
+    padding: 0 32px 28px;
+    margin-bottom: 18px;
+  }
+
+  @media (min-width: $desktop) {
+    padding: 0 48px 32px;
     margin-bottom: 20px;
-  }
-
-  @media (min-width: 1024px) {
-    padding: 0 48px 40px;
   }
 }
 
@@ -557,8 +766,8 @@
 
 .tabs-pills {
   display: flex;
-  gap: 10px;
-  padding: 8px;
+  gap: 8px;
+  padding: 6px;
   background: white;
   border-radius: var(--radius-full);
   box-shadow: 0 4px 20px rgba(249, 115, 22, 0.08);
@@ -566,7 +775,12 @@
   width: fit-content;
   min-width: 100%;
 
-  @media (min-width: 640px) {
+  @media (min-width: $mobile) {
+    gap: 10px;
+    padding: 8px;
+  }
+
+  @media (min-width: $tablet) {
     gap: 12px;
     padding: 10px;
     min-width: auto;
@@ -576,30 +790,53 @@
 .tab-pill {
   display: flex;
   align-items: center;
-  gap: 8px;
-  padding: 12px 18px;
+  gap: 6px;
+  padding: 10px 14px;
   border-radius: var(--radius-full);
   background: transparent;
   border: none;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-secondary);
   white-space: nowrap;
 
-  @media (min-width: 480px) {
-    padding: 14px 20px;
+  @media (min-width: $mobile) {
+    padding: 11px 16px;
+    font-size: 13px;
+    gap: 7px;
+  }
+
+  @media (min-width: $mobile-lg) {
+    padding: 12px 18px;
     font-size: 14px;
+    gap: 8px;
+  }
+
+  @media (min-width: $tablet) {
+    padding: 14px 20px;
   }
 
   mat-icon {
-    font-size: 20px;
-    width: 20px;
-    height: 20px;
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
     transition: transform 0.3s ease;
 
-    @media (min-width: 480px) {
+    @media (min-width: $mobile) {
+      font-size: 19px;
+      width: 19px;
+      height: 19px;
+    }
+
+    @media (min-width: $mobile-lg) {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+
+    @media (min-width: $tablet) {
       font-size: 22px;
       width: 22px;
       height: 22px;
@@ -630,147 +867,69 @@
 
 .tab-badge {
   background: rgba(255, 255, 255, 0.3);
-  padding: 3px 9px;
+  padding: 2px 7px;
   border-radius: var(--radius-full);
-  font-size: 11px;
+  font-size: 10px;
   font-weight: 800;
-  min-width: 22px;
+  min-width: 20px;
   text-align: center;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    padding: 3px 8px;
+    font-size: 11px;
+    min-width: 22px;
+  }
+
+  @media (min-width: $mobile-lg) {
     padding: 4px 10px;
     font-size: 12px;
   }
 }
 
 // ============================================
-// Content Section
+// Content Section - MOBILE FIRST
 // ============================================
 
 .content-section {
-  padding: 0 20px;
-  max-width: 1400px;
+  padding: 0 16px;
+  max-width: 1600px; // Augmenté pour desktop
   margin: 0 auto;
+  width: 100%;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    padding: 0 20px;
+  }
+
+  @media (min-width: $mobile-lg) {
     padding: 0 24px;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: $tablet) {
     padding: 0 32px;
   }
 
-  @media (min-width: 1024px) {
+  @media (min-width: $desktop) {
     padding: 0 48px;
   }
 }
 
 // ============================================
-// Skeleton Loading Premium
+// 🎯 GRILLES RESPONSIVES CORRIGÉES
 // ============================================
 
-.skeleton-grid {
-  display: grid;
-  gap: 20px;
-  grid-template-columns: 1fr;
-
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-  }
-
-  @media (min-width: 960px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  @media (min-width: 1280px) {
-    grid-template-columns: repeat(4, 1fr);
-  }
-}
-
-.skeleton-card {
-  background: white;
-  border-radius: var(--radius-2xl);
-  overflow: hidden;
-  box-shadow: var(--shadow-sm);
-  border: 2px solid rgba(249, 115, 22, 0.05);
-}
-
-.skeleton-header,
-.skeleton-image,
-.skeleton-line {
-  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
-  background-size: 200% 100%;
-  animation: shimmer 1.5s infinite;
-}
-
-.skeleton-header {
-  height: 50px;
-}
-
-.skeleton-image {
-  height: 180px;
-
-  @media (min-width: 768px) {
-    height: 200px;
-  }
-}
-
-.skeleton-content {
-  padding: 18px;
-
-  @media (min-width: 768px) {
-    padding: 20px;
-  }
-}
-
-.skeleton-line {
-  height: 12px;
-  border-radius: 6px;
-  margin-bottom: 12px;
-
-  &.skeleton-title {
-    height: 16px;
-    width: 80%;
-    margin-bottom: 16px;
-  }
-
-  &.skeleton-text {
-    width: 100%;
-  }
-
-  &.short {
-    width: 60%;
-  }
-}
-
-@keyframes shimmer {
-  0% { background-position: -200% 0; }
-  100% { background-position: 200% 0; }
-}
-
-// ============================================
-// Analyses Grid Premium
-// ============================================
-
+.skeleton-grid,
 .analyses-grid {
   display: grid;
-  gap: 20px;
-  grid-template-columns: 1fr;
+  gap: clamp(12px, 2vw, 28px);
+  width: 100%;
+  grid-template-columns: repeat(
+    auto-fit,
+      minmax(clamp(250px, 28vw, 320px), 1fr)
+  );
+}
 
-  @media (min-width: 640px) {
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-  }
 
-  @media (min-width: 960px) {
-    grid-template-columns: repeat(3, 1fr);
-  }
-
-  @media (min-width: 1280px) {
-    grid-template-columns: repeat(4, 1fr);
-  }
-
+.analyses-grid {
   &.animate-in {
     animation: fadeIn 0.5s ease-out;
   }
@@ -797,34 +956,145 @@
 }
 
 // ============================================
-// Empty State Premium
+// Skeleton Loading
+// ============================================
+
+.skeleton-card {
+  background: white;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  box-shadow: var(--shadow-sm);
+  border: 2px solid rgba(249, 115, 22, 0.05);
+
+  @media (min-width: $tablet) {
+    border-radius: var(--radius-2xl);
+  }
+}
+
+.skeleton-header,
+.skeleton-image,
+.skeleton-line {
+  background: linear-gradient(90deg, #f3f4f6 25%, #e5e7eb 50%, #f3f4f6 75%);
+  background-size: 200% 100%;
+  animation: shimmer 1.5s infinite;
+}
+
+.skeleton-header {
+  height: 44px;
+
+  @media (min-width: $mobile-lg) {
+    height: 48px;
+  }
+
+  @media (min-width: $tablet) {
+    height: 50px;
+  }
+}
+
+.skeleton-image {
+  height: 140px;
+
+  @media (min-width: $mobile-lg) {
+    height: 160px;
+  }
+
+  @media (min-width: $tablet) {
+    height: 180px;
+  }
+
+  @media (min-width: $desktop) {
+    height: 200px;
+  }
+}
+
+.skeleton-content {
+  padding: 14px;
+
+  @media (min-width: $mobile-lg) {
+    padding: 16px;
+  }
+
+  @media (min-width: $tablet) {
+    padding: 18px;
+  }
+
+  @media (min-width: $desktop) {
+    padding: 20px;
+  }
+}
+
+.skeleton-line {
+  height: 12px;
+  border-radius: 6px;
+  margin-bottom: 12px;
+
+  &.skeleton-title {
+    height: 14px;
+    width: 80%;
+    margin-bottom: 14px;
+
+    @media (min-width: $tablet) {
+      height: 16px;
+      margin-bottom: 16px;
+    }
+  }
+
+  &.skeleton-text {
+    width: 100%;
+  }
+
+  &.short {
+    width: 60%;
+  }
+}
+
+@keyframes shimmer {
+  0% { background-position: -200% 0; }
+  100% { background-position: 200% 0; }
+}
+
+// ============================================
+// Empty State
 // ============================================
 
 .empty-state {
+  grid-column: 1 / -1; // Prend toute la largeur
   display: flex;
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 60px 24px;
+  padding: 50px 20px;
   text-align: center;
   animation: fadeInUp 0.5s ease-out;
 
-  @media (min-width: 768px) {
-    padding: 80px 32px;
+  @media (min-width: $mobile-lg) {
+    padding: 60px 24px;
+  }
+
+  @media (min-width: $tablet) {
+    padding: 70px 32px;
+  }
+
+  @media (min-width: $desktop) {
+    padding: 80px 48px;
   }
 }
 
 .empty-illustration {
-  margin-bottom: 28px;
+  margin-bottom: 24px;
 
-  @media (min-width: 768px) {
+  @media (min-width: $tablet) {
+    margin-bottom: 28px;
+  }
+
+  @media (min-width: $desktop) {
     margin-bottom: 32px;
   }
 }
 
 .empty-circle {
-  width: 100px;
-  height: 100px;
+  width: 90px;
+  height: 90px;
   background: linear-gradient(135deg, var(--primary-100), var(--primary-200));
   border-radius: 50%;
   display: flex;
@@ -834,7 +1104,17 @@
   position: relative;
   animation: float 3s infinite ease-in-out;
 
-  @media (min-width: 768px) {
+  @media (min-width: $mobile-lg) {
+    width: 100px;
+    height: 100px;
+  }
+
+  @media (min-width: $tablet) {
+    width: 110px;
+    height: 110px;
+  }
+
+  @media (min-width: $desktop) {
     width: 120px;
     height: 120px;
   }
@@ -848,20 +1128,32 @@
     opacity: 0.3;
     animation: pulse 2s infinite;
 
-    @media (min-width: 768px) {
+    @media (min-width: $desktop) {
       inset: -10px;
     }
   }
 
   mat-icon {
-    font-size: 44px;
-    width: 44px;
-    height: 44px;
+    font-size: 40px;
+    width: 40px;
+    height: 40px;
     color: var(--primary);
     position: relative;
     z-index: 1;
 
-    @media (min-width: 768px) {
+    @media (min-width: $mobile-lg) {
+      font-size: 44px;
+      width: 44px;
+      height: 44px;
+    }
+
+    @media (min-width: $tablet) {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+    }
+
+    @media (min-width: $desktop) {
       font-size: 52px;
       width: 52px;
       height: 52px;
@@ -875,43 +1167,77 @@
 }
 
 .empty-title {
-  font-size: 20px;
+  font-size: 18px;
   font-weight: 800;
-  margin: 0 0 10px 0;
+  margin: 0 0 8px 0;
   color: var(--text-primary);
 
-  @media (min-width: 768px) {
+  @media (min-width: $mobile-lg) {
+    font-size: 20px;
+    margin-bottom: 10px;
+  }
+
+  @media (min-width: $tablet) {
+    font-size: 22px;
+  }
+
+  @media (min-width: $desktop) {
     font-size: 24px;
     margin-bottom: 12px;
   }
 }
 
 .empty-text {
-  font-size: 14px;
+  font-size: 13px;
   color: var(--text-secondary);
-  margin: 0 0 28px 0;
-  max-width: 360px;
+  margin: 0 0 24px 0;
+  max-width: 340px;
   line-height: 1.6;
 
-  @media (min-width: 768px) {
+  @media (min-width: $mobile) {
+    font-size: 14px;
+    margin-bottom: 26px;
+    max-width: 360px;
+  }
+
+  @media (min-width: $mobile-lg) {
+    font-size: 15px;
+    max-width: 400px;
+  }
+
+  @media (min-width: $tablet) {
     font-size: 16px;
-    margin-bottom: 32px;
+    margin-bottom: 28px;
     max-width: 420px;
+  }
+
+  @media (min-width: $desktop) {
+    margin-bottom: 32px;
   }
 }
 
 // ============================================
-// Pagination Premium
+// Pagination
 // ============================================
 
 .pagination-section {
-  margin-top: 48px;
+  margin-top: 40px;
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 16px;
+  gap: 14px;
 
-  @media (min-width: 768px) {
+  @media (min-width: $mobile-lg) {
+    margin-top: 44px;
+    gap: 16px;
+  }
+
+  @media (min-width: $tablet) {
+    margin-top: 48px;
+    gap: 18px;
+  }
+
+  @media (min-width: $desktop) {
     margin-top: 56px;
     gap: 20px;
   }
@@ -920,11 +1246,21 @@
 .pagination-container {
   display: flex;
   align-items: center;
-  gap: 12px;
-  padding: 12px 20px;
+  gap: 10px;
+  padding: 10px 16px;
   border-radius: var(--radius-full);
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    gap: 12px;
+    padding: 12px 18px;
+  }
+
+  @media (min-width: $mobile-lg) {
+    gap: 14px;
+    padding: 12px 20px;
+  }
+
+  @media (min-width: $tablet) {
     gap: 16px;
     padding: 14px 24px;
   }
@@ -933,10 +1269,15 @@
 .pagination-btn {
   color: var(--text-primary);
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  width: 40px;
-  height: 40px;
+  width: 38px;
+  height: 38px;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    width: 40px;
+    height: 40px;
+  }
+
+  @media (min-width: $tablet) {
     width: 44px;
     height: 44px;
   }
@@ -958,30 +1299,40 @@
 
 .page-indicators {
   display: flex;
-  gap: 8px;
+  gap: 7px;
   align-items: center;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    gap: 8px;
+  }
+
+  @media (min-width: $tablet) {
     gap: 10px;
   }
 }
 
 .page-dot {
-  width: 36px;
-  height: 36px;
+  width: 34px;
+  height: 34px;
   border-radius: 50%;
   border: none;
   background: var(--bg-gray-50);
   color: var(--text-secondary);
   font-weight: 700;
-  font-size: 13px;
+  font-size: 12px;
   cursor: pointer;
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
   display: flex;
   align-items: center;
   justify-content: center;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    width: 36px;
+    height: 36px;
+    font-size: 13px;
+  }
+
+  @media (min-width: $tablet) {
     width: 40px;
     height: 40px;
     font-size: 14px;
@@ -1011,11 +1362,15 @@
 }
 
 .page-info {
-  font-size: 13px;
+  font-size: 12px;
   color: var(--text-secondary);
   font-weight: 600;
 
-  @media (min-width: 480px) {
+  @media (min-width: $mobile) {
+    font-size: 13px;
+  }
+
+  @media (min-width: $tablet) {
     font-size: 14px;
   }
 
@@ -1026,13 +1381,13 @@
 }
 
 // ============================================
-// FAB Premium
+// FAB
 // ============================================
 
 .fab-scroll-top {
   position: fixed;
-  bottom: 90px;
-  right: 20px;
+  bottom: 80px;
+  right: 16px;
   background: linear-gradient(135deg, var(--primary), var(--primary-light));
   box-shadow: 0 8px 24px rgba(249, 115, 22, 0.4);
   z-index: 100;
@@ -1040,17 +1395,25 @@
   visibility: hidden;
   transform: scale(0);
   transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
-  width: 52px;
-  height: 52px;
+  width: 50px;
+  height: 50px;
 
-  @media (min-width: 480px) {
-    width: 56px;
-    height: 56px;
-    right: 24px;
-    bottom: 100px;
+  @media (min-width: $mobile) {
+    width: 52px;
+    height: 52px;
+    right: 20px;
+    bottom: 90px;
   }
 
-  @media (min-width: 768px) {
+  @media (min-width: $mobile-lg) {
+    width: 54px;
+    height: 54px;
+    right: 24px;
+  }
+
+  @media (min-width: $tablet) {
+    width: 56px;
+    height: 56px;
     right: 32px;
     bottom: 80px;
   }
@@ -1076,44 +1439,7 @@
 }
 
 // ============================================
-// Sort Menu Custom
-// ============================================
-
-::ng-deep .sort-menu {
-  .mat-mdc-menu-content {
-    padding: 8px;
-  }
-
-  .mat-mdc-menu-item {
-    border-radius: var(--radius-md);
-    margin-bottom: 4px;
-    min-height: 48px;
-    font-size: 15px;
-    font-weight: 600;
-    transition: all 0.3s ease;
-
-    &:hover {
-      background: var(--primary-50);
-      transform: translateX(4px);
-    }
-
-    &.active {
-      background: var(--primary-50);
-      color: var(--primary);
-
-      mat-icon {
-        color: var(--primary);
-      }
-    }
-
-    mat-icon {
-      margin-right: 12px;
-    }
-  }
-}
-
-// ============================================
-// Animations Responsive
+// Animations
 // ============================================
 
 @media (prefers-reduced-motion: reduce) {
@@ -1125,3 +1451,24 @@
     transition-duration: 0.01ms !important;
   }
 }
+
+:host,
+.analysis-list-container,
+.content-section,
+.tabs-container {
+  min-width: 0;
+}
+
+app-analysis-card, .skeleton-card {
+  width: 100%;
+  min-width: 0;
+  display: block;
+}
+
+/* Sécurise le hero (les orbes animées ne captent pas la souris et ne débordent pas) */
+.hero-background { pointer-events: none; }
+.hero-section { overflow: hidden; }
+
+/* Sur très petits écrans, on autorise le scroll horizontal UNIQUEMENT pour les pills */
+.tabs-container { overflow-x: auto; }
+.tabs-pills { width: max-content; min-width: auto; }

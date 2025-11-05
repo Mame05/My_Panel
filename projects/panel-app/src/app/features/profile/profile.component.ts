@@ -16,7 +16,8 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService, User } from '@services/auth/auth.service';
 import { EditProfileDialogComponent } from './components/edit-profile-dialog.component';
 import { ChangePasswordDialogComponent } from './components/change-password-dialog.component'; // 🆕 AJOUTÉ
-import { VerifyPhoneDialogComponent } from './components/verify-phone-dialog.component'; // 🆕 AJOUTÉ
+import { VerifyPhoneDialogComponent } from './components/verify-phone-dialog.component';
+import {AvatarUploadComponent} from '@panel/features/profile/components/avatar-upload.component'; // 🆕 AJOUTÉ
 
 @Component({
   selector: 'panel-profile',
@@ -29,7 +30,8 @@ import { VerifyPhoneDialogComponent } from './components/verify-phone-dialog.com
     MatDividerModule,
     MatProgressBarModule,
     MatSnackBarModule,
-    MatTooltipModule
+    MatTooltipModule,
+    AvatarUploadComponent  // ✅ AJOUTER ICI
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
@@ -296,4 +298,21 @@ export class ProfileComponent implements OnInit {
       panelClass: ['error-snackbar']
     });
   }
+
+  /**
+   * Callback quand l'avatar est mis à jour
+   */
+  onAvatarUpdated(newAvatarUrl: string) {
+    console.log('🖼️ Avatar updated:', newAvatarUrl);
+
+    if (this.user) {
+      // Mettre à jour l'URL localement
+      this.user.avatar_url = newAvatarUrl;
+
+      // Optionnel : Recharger le profil complet
+      this.loadProfile();
+    }
+  }
+
+
 }

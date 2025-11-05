@@ -25,13 +25,12 @@
         <!-- Avatar & Welcome -->
         <div class="welcome-card glass-card">
           <div class="avatar-wrapper">
-            <div class="user-avatar">
-              {{ (currentUser()?.firstname?.[0] || 'U') + (currentUser()?.lastname?.[0] || '') }}
-            </div>
-            <div class="level-badge">
-              <mat-icon>emoji_events</mat-icon>
-              <span>{{ s.gamification.level }}</span>
-            </div>
+            <panel-avatar-upload
+              [user]="currentUser()"
+              (avatarUpdated)="onAvatarUpdated($event)"
+              class="dashboard-avatar">
+            </panel-avatar-upload>
+            
           </div>
 
           <div class="welcome-text">

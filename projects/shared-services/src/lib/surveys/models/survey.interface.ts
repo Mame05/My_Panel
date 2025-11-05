@@ -12,6 +12,18 @@ export interface Survey {
   definition: any;
   version: number;
 
+
+  // ✅ NOUVEAU : Images de couverture
+  cover_image_url?: string | null;
+  cover_image_public_id?: string | null;
+  cover_image_metadata?: {
+    width: number;
+    height: number;
+    format: string;
+    size: number;
+    uploadedAt: string;
+  } | null;
+
   // Targeting & Limits
   target_criteria: any;
   max_participants: number;

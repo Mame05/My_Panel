@@ -48,6 +48,9 @@ import {
 import 'survey-creator-core/i18n/french';
 import 'survey-core/i18n/french';
 
+// Après les imports Material et avant SurveyJS
+import { SurveyImageUploadComponent } from '../components/survey-image-upload.component';
+
 @Component({
   selector: 'app-survey-edit',
   standalone: true,
@@ -72,7 +75,8 @@ import 'survey-core/i18n/french';
     MatExpansionModule,
     MatTooltipModule,
     SurveyCreatorModule,
-    SurveyModule
+    SurveyModule,
+    SurveyImageUploadComponent,  // ✅ AJOUTER ICI
   ],
   templateUrl: './survey-edit.component.html',
   styleUrls: ['./survey-edit.component.scss']
@@ -96,6 +100,11 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
   hasUnsavedChanges = signal(false);
   selectedTab = 0;
   previewMode = signal<'desktop' | 'tablet' | 'mobile'>('desktop');
+
+  // ✅ NOUVEAUX SIGNALS POUR LES IMAGES
+  coverImageUrl = signal<string | null>(null);
+  isUploadingImage = signal(false);
+
 
   // Signals de ciblage
   audienceEstimation = signal<any>(null);
@@ -324,6 +333,11 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
       xpReward: survey.xp_reward,
       pointsReward: survey.points_reward
     });
+
+    // ✅ AJOUTER : Charger l'image de couverture si présente
+    if ((survey as any).cover_image_url) {
+      this.coverImageUrl.set((survey as any).cover_image_url);
+    }
 
     if ((survey as any).target_criteria) {
       const criteria = (survey as any).target_criteria;
@@ -664,4 +678,44 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
       this.router.navigate(['/admin/surveys']);
     }
   }
+
+
+
+
+  /**
+   * Callback quand l'image de couverture est uploadée
+   */
+  onCoverImageUploaded(event: { url: string; urls: any }) {
+    console.log('✅ Cover image uploaded:', event);
+    this.coverImageUrl.set(event.url);
+    this.hasUnsavedChanges.set(true);
+
+    this.snackBar.open('Image de couverture ajoutée !', 'OK', {
+      duration: 3000,
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom'
+    });
+  }
+
+  /**
+   * Callback quand l'image de couverture est supprimée
+   */
+  onCoverImageDeleted() {
+    console.log('✅ Cover image deleted');
+    this.coverImageUrl.set(null);
+    this.hasUnsavedChanges.set(true);
+
+    this.snackBar.open('Image de couverture supprimée', 'OK', {
+      duration: 3000
+    });
+  }
+
+  /**
+   * Vérifier si on peut uploader une image (survey doit exister)
+   */
+  canUploadImage(): boolean {
+    return this.isEditMode() && this.surveyId() !== null;
+  }
+
+
 }

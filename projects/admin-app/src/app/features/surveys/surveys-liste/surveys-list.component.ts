@@ -818,15 +818,15 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   }
 
   editSurvey(survey: Survey): void {
-    this.router.navigate(['/admin/surveys', survey.id, 'edit']);
+    this.router.navigate(['/surveys', survey.id, 'edit']);
   }
 
   duplicateSurvey(survey: Survey): void {
-    this.router.navigate(['/admin/surveys', survey.id, 'duplicate']);
+    this.router.navigate(['/surveys', survey.id, 'duplicate']);
   }
 
   previewSurvey(survey: Survey): void {
-    this.router.navigate(['/admin/surveys', survey.id, 'preview']);
+    this.router.navigate(['/surveys', survey.id, 'preview']);
   }
 
   async publishSurvey(survey: Survey): Promise<void> {
@@ -1067,4 +1067,31 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   trackByColumnKey(index: number, column: any): string {
     return column.key;
   }
+
+
+
+
+
+  /**
+   * 🖼️ Gérer les erreurs de chargement d'image
+   * Si une image échoue à charger, on affiche l'icône de fallback
+   */
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+
+    // Ajouter la classe d'erreur au wrapper parent
+    const wrapper = img.closest('.survey-image-wrapper, .survey-card-image-wrapper');
+    if (wrapper) {
+      wrapper.classList.add('image-error');
+    }
+
+    // Log pour debug (à retirer en production)
+    console.warn('Erreur de chargement d\'image:', img.src);
+
+    // Optionnel : Tenter de charger une image de fallback
+    // img.src = '/assets/images/survey-placeholder.png';
+  }
+
+
+
 }
