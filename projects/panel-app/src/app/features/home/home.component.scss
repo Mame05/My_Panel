@@ -475,27 +475,27 @@
 }
 
 // ===== LATEST SURVEYS (COMPACT avec bouton "Voir plus") =====
+// ===== LATEST SURVEYS (COMPACT avec bouton "Voir plus") =====
 .latest-surveys-section {
   padding: 0 16px 16px;
 
   .surveys-grid-compact {
     display: grid;
     gap: 12px;
-    grid-template-columns: 1fr; /* mobile */
+    grid-template-columns: 1fr;
 
     @media (min-width: 600px) {
-      grid-template-columns: repeat(2, 1fr); /* tablette portrait */
+      grid-template-columns: repeat(2, 1fr);
     }
 
     @media (min-width: 900px) {
-      grid-template-columns: repeat(3, 1fr); /* tablette paysage / laptop */
+      grid-template-columns: repeat(3, 1fr);
     }
 
     @media (min-width: 1280px) {
-      grid-template-columns: repeat(4, 1fr); /* large desktop (optionnel) */
+      grid-template-columns: repeat(3, 1fr);
     }
   }
-
 
   .view-more-container {
     margin-top: 16px;
@@ -525,53 +525,20 @@
       }
     }
   }
+}
 
-  // Empty State
-  .surveys-empty-state {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    padding: 48px 24px;
-    text-align: center;
-    background: white;
-    border-radius: 16px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+// ✅ AJOUTER CETTE SECTION MOBILE
+@media (max-width: 600px) {
+  .latest-surveys-section {
+    padding: 0 12px 12px !important;  // ✅ Important pour forcer
 
-    .empty-icon {
-      width: 80px;
-      height: 80px;
-      border-radius: 50%;
-      background: linear-gradient(135deg, rgba(59, 130, 246, 0.1), rgba(37, 99, 235, 0.05));
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      margin-bottom: 20px;
+    .surveys-grid-compact {
+      gap: 10px;
 
-      mat-icon {
-        font-size: 40px;
-        width: 40px;
-        height: 40px;
-        color: #3b82f6;
-      }
-    }
-
-    h4 {
-      font-size: 18px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin: 0 0 8px 0;
-    }
-
-    p {
-      font-size: 14px;
-      color: var(--text-secondary);
-      margin: 0 0 24px 0;
-    }
-
-    button {
-      mat-icon {
-        margin-right: 8px;
+      // ✅ S'assurer que les cards ne dépassent pas
+      app-survey-card {
+        max-width: 100%;
+        overflow: hidden;
       }
     }
   }

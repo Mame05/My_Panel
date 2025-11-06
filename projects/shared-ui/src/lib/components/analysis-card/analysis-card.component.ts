@@ -16,6 +16,7 @@ import { CommentSheetComponent } from '../comment-sheet/comment-sheet.component'
 export interface AnalysisCardData {
   id: number;
   title: string;
+
   content: string;
   isPublished: boolean;
   aiGenerated: boolean;
@@ -31,10 +32,23 @@ export interface AnalysisCardData {
   survey?: {
     id: number;
     title: string;
+
+    // ✅ CORRIGER EN camelCase (comme l'API)
+    coverImageUrl?: string | null;
+    coverImagePublicId?: string | null;
+    coverImageMetadata?: {
+      width: number;
+      height: number;
+      format: string;
+      size: number;
+      uploadedAt: string;
+    } | null;
+
     category?: {
       id: number;
       name: string;
       icon?: string;
+      color?: string;
     };
   };
 }
@@ -88,6 +102,7 @@ export class AnalysisCardComponent implements OnInit {
 
     // ✅ Vérifier si l'utilisateur a déjà liké
     await this.checkUserLikeStatus();
+
   }
 
   /**
@@ -112,6 +127,20 @@ export class AnalysisCardComponent implements OnInit {
       this.hasCheckedLikeStatus = true;
     }
   }
+
+
+
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    const container = img.closest('.card-image');
+    if (container) {
+      container.classList.add('image-error');
+    }
+    console.warn('Survey image failed to load:', img.src);
+  }
+
+
+
 
   // ============================================
   // Actions principales

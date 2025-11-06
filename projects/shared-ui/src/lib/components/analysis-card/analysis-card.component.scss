@@ -164,6 +164,51 @@
       height: 24px;
     }
   }
+
+  .cover-image {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+    transition: transform 0.4s ease;
+    animation: shimmer 1.5s infinite;
+  }
+
+  .image-category-overlay {
+    position: absolute;
+    bottom: 12px;
+    left: 12px;  // ← GAUCHE (pour ne pas cacher badge article)
+    width: 48px;
+    height: 48px;
+    background: rgba(0, 0, 0, 0.75);
+    backdrop-filter: blur(8px);
+    border-radius: 12px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 2;
+
+    .overlay-icon {
+      font-size: 28px;
+    }
+  }
+
+  &:hover .cover-image {
+    transform: scale(1.05);
+  }
+
+  &.image-error .cover-image { display: none; }
+  &.image-error::before {
+    content: '📷';
+    font-size: 48px;
+    opacity: 0.5;
+  }
+
+  @keyframes shimmer {
+    0% { background-position: -200% 0; }
+    100% { background-position: 200% 0; }
+  }
+
 }
 
 // ============================================

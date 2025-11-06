@@ -30,10 +30,23 @@ export interface AnalysisCardData {
   survey?: {
     id: number;
     title: string;
+
+    // ✅ CORRIGER EN camelCase (comme l'API)
+    coverImageUrl?: string | null;
+    coverImagePublicId?: string | null;
+    coverImageMetadata?: {
+      width: number;
+      height: number;
+      format: string;
+      size: number;
+      uploadedAt: string;
+    } | null;
+
     category?: {
       id: number;
       name: string;
       icon?: string;
+      color?: string;
     };
   };
   // Informations enrichies si utilisateur connecté

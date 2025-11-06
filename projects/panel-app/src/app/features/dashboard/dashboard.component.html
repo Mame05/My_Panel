@@ -30,7 +30,6 @@
               (avatarUpdated)="onAvatarUpdated($event)"
               class="dashboard-avatar">
             </panel-avatar-upload>
-            
           </div>
 
           <div class="welcome-text">
@@ -284,7 +283,6 @@
         </div>
 
         <!-- Badges Card -->
-        <!-- ✅ VERSION CORRIGÉE - Section Badges -->
         <div class="stat-card badges-card glass-card" *ngIf="badgeProgress() as bp">
           <div class="card-header">
             <div class="icon-wrapper badges">
@@ -308,7 +306,7 @@
               size="medium">
             </app-badge-progress-bar>
 
-            <!-- ✅ Recent Badges avec badge-unlock-card -->
+            <!-- Recent Badges -->
             <div class="recent-badges-section" *ngIf="adaptedRecentBadges().length > 0; else noBadges">
               <h4 class="section-subtitle">
                 <mat-icon>new_releases</mat-icon>
@@ -396,27 +394,8 @@
         </div>
       </div>
 
-      <!-- Message si aucun sondage -->
-      <section class="surveys-section" *ngIf="adaptedEligibleSurveys().length === 0">
-        <div class="section-header">
-          <div class="header-left">
-            <mat-icon>assignment</mat-icon>
-            <div>
-              <h2>Sondages Disponibles</h2>
-              <p>Aucun sondage pour le moment</p>
-            </div>
-          </div>
-        </div>
-
-        <div class="surveys-empty">
-          <mat-icon>search_off</mat-icon>
-          <h3>Aucun sondage disponible</h3>
-          <p>Revenez plus tard pour de nouveaux sondages</p>
-        </div>
-      </section>
-
-      <!-- ✅ SECTION DERNIÈRES NOUVEAUTÉS - AVEC COMPOSANTS -->
-      <section class="latest-updates-section" *ngIf="latestUpdates() as lu">
+      <!-- ✅ SECTION DERNIÈRES NOUVEAUTÉS - SIMPLIFIÉE -->
+      <section class="latest-updates-section" *ngIf="adaptedLatestSurvey() || latestAnalysis()">
         <div class="section-header">
           <div class="header-left">
             <mat-icon>fiber_new</mat-icon>
@@ -428,21 +407,20 @@
         </div>
 
         <div class="updates-grid">
-
-          <!-- ✅ Dernier Sondage - Utiliser SurveyCard -->
+          <!-- ✅ Dernier Sondage - Directement depuis eligibleSurveys -->
           <app-survey-card
-            *ngIf="adaptedLatestSurvey() as ls"
-            [survey]="ls"
+            *ngIf="adaptedLatestSurvey() as survey"
+            [survey]="survey"
             [mode]="'featured'"
             [showSocialActions]="true"
             [showActions]="true"
             (onStart)="startSurvey($event)">
           </app-survey-card>
 
-          <!-- Dernière Analyse -->
+          <!-- ✅ Dernière Analyse - Directement depuis PanelAnalysisService -->
           <app-analysis-card
-            *ngIf="adaptedLatestAnalysis() as la"
-            [analysis]="la"
+            *ngIf="latestAnalysis() as analysis"
+            [analysis]="analysis"
             [mode]="'grid'"
             [showSocialActions]="true"
             [showActions]="true"
@@ -452,9 +430,21 @@
             (onShare)="handleShareAnalysis($event)">
           </app-analysis-card>
         </div>
+      </section>
 
-        <!-- Message si aucune nouveauté -->
-        <div class="updates-empty" *ngIf="!adaptedLatestSurvey() && !adaptedLatestAnalysis()">
+      <!-- Message si aucune nouveauté -->
+      <section class="latest-updates-section" *ngIf="!adaptedLatestSurvey() && !latestAnalysis()">
+        <div class="section-header">
+          <div class="header-left">
+            <mat-icon>fiber_new</mat-icon>
+            <div>
+              <h2>Dernières Nouveautés</h2>
+              <p>Ce qui vient d'arriver sur Afrik Survey</p>
+            </div>
+          </div>
+        </div>
+
+        <div class="updates-empty">
           <mat-icon>info</mat-icon>
           <p>Aucune nouveauté pour le moment</p>
         </div>
