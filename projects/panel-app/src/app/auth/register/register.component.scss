@@ -453,6 +453,68 @@ button {
   margin-bottom: 0.8rem;
 }
 
+/* === Message de pays non autorisé === */
+.blocked-message {
+  position: relative;
+  z-index: 2; /* ✅ s'assure qu'il passe au-dessus du voile blanc */
+  background: rgba(255, 255, 255, 0.95);
+  border: 1px solid rgba(249, 115, 22, 0.2);
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.08);
+  border-radius: 1rem;
+  padding: 2rem;
+  max-width: 500px;
+  width: 90%;
+  text-align: center;
+  color: #222;
+  backdrop-filter: blur(4px);
+  animation: fadeInUp 0.5s ease;
+
+  h2 {
+    color: #e11d48; /* rouge clair */
+    font-size: 1.4rem;
+    margin-bottom: 1rem;
+    font-weight: 600;
+  }
+
+  p {
+    font-size: 1rem;
+    color: #444;
+    margin: 0.5rem 0;
+    line-height: 1.5;
+  }
+
+  strong {
+    color: #000;
+  }
+}
+
+/* === Animation légère d’apparition === */
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(15px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* === Pour la zone de chargement === */
+.loading-message {
+  position: relative;
+  z-index: 2;
+  background: rgba(255, 255, 255, 0.95);
+  border-radius: 1rem;
+  padding: 1.5rem 2rem;
+  text-align: center;
+  box-shadow: 0 6px 15px rgba(0, 0, 0, 0.08);
+  font-size: 1rem;
+  color: #555;
+  font-weight: 500;
+}
+
+
 /* Animation */
 @keyframes fadeInUp {
   from {

@@ -9,6 +9,7 @@ import { Router } from "@angular/router";
 import { ReferenceDataService } from "shared-services/lib/reference-data/reference-data.service";
 import { AuthService } from "shared-services/lib/auth/auth.service";
 import Swal from 'sweetalert2';
+import { GeoService } from "shared-services/lib/auth/geo.service";
 
 
 @Component({
@@ -25,163 +26,184 @@ import Swal from 'sweetalert2';
     <img src="/images/logo_panel_orange.png" alt="Logo" class="logo" />
   </div>
 
-  <!-- Slogan -->
-  <p class="slogan">Participez, donnez votre avis et influencez l'avenir ✨</p>
+  <!-- Message de chargement -->
+  <div *ngIf="isGeoLoading" class="loading-message">
+    <p>Vérification de votre pays...</p>
+  </div>
 
-  <!-- Carte d'inscription -->
-  <div class="register-card animate">
-    <h2 class="title">Créer un compte</h2>
-    <p class="subtitle">Rejoignez notre communauté de participants et soyez récompensé 🎁</p>
+  <!-- Quand la détection est terminée -->
+  <div *ngIf="!isGeoLoading">
+    <!-- Slogan -->
+    <p class="slogan">Participez, donnez votre avis et influencez l'avenir ✨</p>
+    
+    <!-- Si le pays est autorisé -->
+    <div *ngIf="countryAllowed; else notAllowed">
+    <!-- Carte d'inscription -->
+    <div class="register-card animate">
+      <h2 class="title">Créer un compte</h2>
+      <p class="subtitle">Rejoignez notre communauté de participants et soyez récompensé 🎁</p>
 
-    <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
+      <form [formGroup]="registerForm" (ngSubmit)="onSubmit()" novalidate>
 
-      <div class="form-row">
-        <div class="form-group">
-          <label>Prénom</label>
-          <input type="text" formControlName="firstname" 
+        <div class="form-row">
+          <div class="form-group">
+            <label>Prénom</label>
+            <input type="text" formControlName="firstname" 
                  placeholder="Ex: Amadou" 
                  [class.input-error]="firstnameInvalid" />
-          <div *ngIf="firstnameInvalid" class="error-message">
-            {{ getFirstnameError() }}
+            <div *ngIf="firstnameInvalid" class="error-message">
+              {{ getFirstnameError() }}
+            </div>
           </div>
-        </div>
-        <div class="form-group">
-          <label>Nom</label>
-          <input type="text" formControlName="lastname" 
+          <div class="form-group">
+            <label>Nom</label>
+            <input type="text" formControlName="lastname" 
                  placeholder="Ex: Diallo" 
                  [class.input-error]="lastnameInvalid" />
-          <div *ngIf="lastnameInvalid" class="error-message">
-            {{ getLastnameError() }}
+            <div *ngIf="lastnameInvalid" class="error-message">
+              {{ getLastnameError() }}
+            </div>
           </div>
         </div>
-      </div>
 
-      <div class="form-group">
-        <label>Email</label>
-        <input type="email" formControlName="email" 
+        <div class="form-group">
+          <label>Email</label>
+          <input type="email" formControlName="email" 
                placeholder="exemple@email.com" 
                [class.input-error]="emailInvalid" />
-        <div *ngIf="emailInvalid" class="error-message">
-          {{ getEmailError() }}
+          <div *ngIf="emailInvalid" class="error-message">
+            {{ getEmailError() }}
+          </div>
         </div>
-      </div>
 
-      <!-- Champ téléphone combiné -->
-      <div class="form-group phone-combined">
-        <label>Téléphone</label>
-        <div class="phone-input-wrapper" [class.input-error]="phoneNumberInvalid || phoneCodeMismatch">
-          <div class="phone-code-wrapper">
-            <select formControlName="phoneCode">
-              <option *ngFor="let c of countries" [value]="c.phoneCode">
-                {{ c.short_name }} {{ c.phoneCode }}
+        <!-- Champ téléphone combiné -->
+        <div class="form-group phone-combined">
+          <label>Téléphone</label>
+          <div class="phone-input-wrapper" [class.input-error]="phoneNumberInvalid || phoneCodeMismatch">
+            <div class="phone-code-wrapper">
+              <select formControlName="phoneCode">
+                <option *ngFor="let c of countries" [value]="c.phoneCode">
+                  {{ c.short_name }} {{ c.phoneCode }}
+                </option>
+              </select>
+              <span class="arrow">&#9662;</span>
+            </div>
+            <input type="text" formControlName="phoneNumber" 
+                 placeholder="771234567" />
+          </div>
+          <!-- message d'erreur indicatif -->
+          <div *ngIf="phoneCodeMismatch" class="error-message">
+            L'indicatif téléphonique ne correspond pas au pays sélectionné.
+          </div>
+          <div *ngIf="phoneNumberInvalid && !phoneCodeMismatch" class="error-message">
+            {{ getPhoneNumberError() }}
+          </div>
+        </div>
+
+        <div class="form-group password-group">
+          <label for="password">Mot de passe</label>
+          <div class="input-wrapper">
+            <input id="password" [type]="showPassword ? 'text' : 'password'"
+              formControlName="password" 
+              placeholder="Minimum 8 caractères" 
+              [class.input-error]="passwordInvalid"/>
+            <button type="button" class="toggle-password" (click)="showPassword = !showPassword" 
+                  aria-label="Afficher / masquer mot de passe">
+              <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                 stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                 stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <div *ngIf="passwordInvalid" class="error-message">
+            {{ getPasswordError() }}
+          </div>
+        </div>
+
+        <div class="form-group password-group">
+          <label for="confirmPassword">Confirmation mot de passe</label>
+          <div class="input-wrapper">
+            <input id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
+               formControlName="confirmPassword" 
+               placeholder="Retapez votre mot de passe" 
+               [class.input-error]="confirmPasswordInvalid || passwordMismatchError"/>
+            <button type="button" class="toggle-password" (click)="showConfirmPassword = !showConfirmPassword" 
+                  aria-label="Afficher / masquer confirmation mot de passe">
+              <svg *ngIf="!showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                 stroke="currentColor" stroke-width="2">
+                <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                <circle cx="12" cy="12" r="3"></circle>
+              </svg>
+              <svg *ngIf="showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" 
+                 stroke="currentColor" stroke-width="2">
+                <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+                <line x1="1" y1="1" x2="23" y2="23"></line>
+              </svg>
+            </button>
+          </div>
+          <div *ngIf="confirmPasswordInvalid || passwordMismatchError" class="error-message">
+            {{ getConfirmPasswordError() }}
+          </div>
+        </div>
+
+        <div class="form-group country-select">
+          <label>Pays</label>
+          <div class="select-wrapper">
+            <select formControlName="countryId" [class.input-error]="countryInvalid">
+              <option value="" disabled hidden>Sélectionner votre pays</option>
+              <option *ngFor="let c of countries" [value]="c.id">
+                {{ c.name }}
               </option>
             </select>
             <span class="arrow">&#9662;</span>
           </div>
-          <input type="text" formControlName="phoneNumber" 
-                 placeholder="771234567" />
+          <div *ngIf="countryInvalid" class="error-message">
+            {{ getCountryError() }}
+          </div>
         </div>
-        <!-- message d'erreur indicatif -->
-        <div *ngIf="phoneCodeMismatch" class="error-message">
-          L'indicatif téléphonique ne correspond pas au pays sélectionné.
-        </div>
-        <div *ngIf="phoneNumberInvalid && !phoneCodeMismatch" class="error-message">
-          {{ getPhoneNumberError() }}
-        </div>
-      </div>
 
-      <div class="form-group password-group">
-        <label for="password">Mot de passe</label>
-        <div class="input-wrapper">
-          <input id="password" [type]="showPassword ? 'text' : 'password'"
-            formControlName="password" 
-            placeholder="Minimum 8 caractères" 
-            [class.input-error]="passwordInvalid"/>
-          <button type="button" class="toggle-password" (click)="showPassword = !showPassword" 
-                  aria-label="Afficher / masquer mot de passe">
-            <svg *ngIf="!showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                 stroke="currentColor" stroke-width="2">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg *ngIf="showPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                 stroke="currentColor" stroke-width="2">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
-          </button>
-        </div>
-        <div *ngIf="passwordInvalid" class="error-message">
-          {{ getPasswordError() }}
-        </div>
-      </div>
-
-      <div class="form-group password-group">
-        <label for="confirmPassword">Confirmation mot de passe</label>
-        <div class="input-wrapper">
-          <input id="confirmPassword" [type]="showConfirmPassword ? 'text' : 'password'"
-               formControlName="confirmPassword" 
-               placeholder="Retapez votre mot de passe" 
-               [class.input-error]="confirmPasswordInvalid || passwordMismatchError"/>
-          <button type="button" class="toggle-password" (click)="showConfirmPassword = !showConfirmPassword" 
-                  aria-label="Afficher / masquer confirmation mot de passe">
-            <svg *ngIf="!showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                 stroke="currentColor" stroke-width="2">
-              <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle>
-            </svg>
-            <svg *ngIf="showConfirmPassword" width="20" height="20" viewBox="0 0 24 24" fill="none" 
-                 stroke="currentColor" stroke-width="2">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
-              <line x1="1" y1="1" x2="23" y2="23"></line>
-            </svg>
-          </button>
-        </div>
-        <div *ngIf="confirmPasswordInvalid || passwordMismatchError" class="error-message">
-          {{ getConfirmPasswordError() }}
-        </div>
-      </div>
-
-      <div class="form-group country-select">
-        <label>Pays</label>
-        <div class="select-wrapper">
-          <select formControlName="countryId" [class.input-error]="countryInvalid">
-            <option value="" disabled hidden>Sélectionner votre pays</option>
-            <option *ngFor="let c of countries" [value]="c.id">
-                {{ c.name }}
-            </option>
-          </select>
-          <span class="arrow">&#9662;</span>
-        </div>
-        <div *ngIf="countryInvalid" class="error-message">
-          {{ getCountryError() }}
-        </div>
-      </div>
-
-      <div class="form-group">
-        <label>Code parrainage <span class="optional">(optionnel)</span></label>
-        <input type="text" formControlName="referralCode" 
+        <div class="form-group">
+          <label>Code parrainage <span class="optional">(optionnel)</span></label>
+          <input type="text" formControlName="referralCode" 
                placeholder="Entrez le code si vous en avez un" />
-      </div>
+        </div>
 
-      <div class="form-check">
-        <input type="checkbox" formControlName="acceptTerms" id="acceptTerms" 
+        <div class="form-check">
+          <input type="checkbox" formControlName="acceptTerms" id="acceptTerms" 
                [class.checkbox-error]="termsInvalid"/>
-        <label for="acceptTerms">J'accepte les conditions d'utilisation</label>
-      </div>
-      <div *ngIf="termsInvalid" class="error-message">
-        Vous devez accepter les conditions d'utilisation
-      </div>
+          <label for="acceptTerms">J'accepte les conditions d'utilisation</label>
+        </div>
+        <div *ngIf="termsInvalid" class="error-message">
+          Vous devez accepter les conditions d'utilisation
+        </div>
 
-      <button type="submit" [disabled]="isLoading()">
-        {{ isLoading() ? 'Inscription...' : 'S’inscrire' }}
-      </button>
-    </form>
+        <button type="submit" [disabled]="isLoading()">
+          {{ isLoading() ? 'Inscription...' : 'S’inscrire' }}
+        </button>
+      </form>
 
-    <p class="login-link">
-      Déjà membre ? <a href="/login">Connectez-vous</a>
-    </p>
+      <p class="login-link">
+        Déjà membre ? <a href="/login">Connectez-vous</a>
+      </p>
+    </div>
   </div>
+  </div>
+
+  <!-- Si pays non autorisé -->
+  <ng-template #notAllowed>
+    <div class="blocked-message">
+      <h2>Accès restreint 🚫</h2>
+      <p>La plateforme n’est pas encore disponible dans votre pays.</p>
+      <p><strong>Pays détecté :</strong> {{ countryDetected || 'Inconnu' }}</p>
+    </div>
+  </ng-template>
+
 </div>
 
 
@@ -196,11 +218,15 @@ export class RegisterComponent implements OnInit {
   showPassword: boolean = false;
   showConfirmPassword: boolean = false;
   countries: any[] = [];
-
+  // Variables pour la géolocalisation
+  allowedCountries = ['SN', 'ML', 'CI', 'BF', 'TG', 'BJ']; // ex : Sénégal, Mali, Côte d’Ivoire
+  countryDetected: string | null = null;
+  countryAllowed : boolean | null = null;
+  isGeoLoading = true;
 
   genders = ['male', 'female', 'other'];
 
-  constructor(private fb: FormBuilder, private authService: AuthService, private referencedataService: ReferenceDataService, private router: Router) {}
+  constructor(private fb: FormBuilder, private authService: AuthService, private referencedataService: ReferenceDataService, private router: Router, private geoService: GeoService) {}
 
   
   ngOnInit(): void {
@@ -220,6 +246,31 @@ export class RegisterComponent implements OnInit {
     }, { 
       validators: [this.passwordsMatch , this.phoneCodeValidator]
     });
+
+    // Détecter automatiquement le pays de l'utilisateur via IP
+  this.geoService.getUserCountry().subscribe({
+    next: (res: any) => {
+      // 🌍 certains services renvoient 'country_code' au lieu de 'country'
+      this.countryDetected = res.country_code || res.country || null;  
+
+      this.countryAllowed = this.allowedCountries.includes(this.countryDetected ?? '');
+      this.isGeoLoading = false; // ✅ on arrête le chargement
+
+
+      if (!this.countryAllowed) {
+        // désactiver tout le formulaire si pays non supporté
+        this.registerForm.disable();
+      } else {
+      this.registerForm.enable(); // au cas où il aurait été désactivé avant
+     }
+    },
+    error: (err) => {
+      console.error('Erreur détection IP', err);
+      this.countryAllowed = false;
+      this.isGeoLoading = false;
+      this.registerForm.disable();
+    }
+  });
 
     // Met à jour automatiquement phoneCode quand le pays change
     this.registerForm.get('countryId')?.valueChanges.subscribe(countryId => {
