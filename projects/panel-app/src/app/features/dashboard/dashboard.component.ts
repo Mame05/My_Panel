@@ -74,6 +74,8 @@ export interface UserBadgeProgress {
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
+
+
   private router = inject(Router);
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
