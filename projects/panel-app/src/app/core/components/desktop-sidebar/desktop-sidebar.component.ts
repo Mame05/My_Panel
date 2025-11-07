@@ -1,4 +1,3 @@
-// components/desktop-sidebar/desktop-sidebar.component.ts
 import { Component, Input, Output, EventEmitter } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink, RouterLinkActive } from '@angular/router';
@@ -10,7 +9,7 @@ import { MatBadgeModule } from '@angular/material/badge';
 
 interface MenuItem {
   path: string;
-  icon: string;   // nom de l'icône Material (ligature), ex: 'dashboard'
+  icon: string;
   label: string;
   badge?: number;
 }
@@ -43,7 +42,15 @@ interface MenuItem {
 
       <!-- User -->
       <div class="user-section">
-        <div class="user-avatar">{{ getUserInitials() }}</div>
+        <!-- Avatar + badge niveau -->
+        <div class="avatar avatar-40" [matTooltip]="collapsed ? getUserName() : ''" matTooltipPosition="right">
+          <div class="avatar-inner" [class.has-image]="!!currentUser?.avatar_url">
+            <img *ngIf="currentUser?.avatar_url" [src]="currentUser?.avatar_url" [alt]="getUserName()" />
+            <span *ngIf="!currentUser?.avatar_url" class="initials">{{ getUserInitials() }}</span>
+          </div>
+          <div *ngIf="currentUser?.level" class="level-badge">Niv. {{ currentUser.level }}</div>
+        </div>
+
         <div class="user-info" *ngIf="!collapsed">
           <p class="user-name">{{ getUserName() }}</p>
           <p class="user-level">Niveau {{ currentUser?.level || 1 }}</p>
@@ -72,7 +79,6 @@ interface MenuItem {
           [matTooltip]="collapsed ? item.label : ''"
           matTooltipPosition="right">
 
-          <!-- Badge visible UNIQUEMENT en mode collapsed, sur l'icône -->
           <mat-icon
             [matBadge]="item.badge"
             [matBadgeHidden]="!item.badge || !collapsed"
@@ -83,8 +89,6 @@ interface MenuItem {
           </mat-icon>
 
           <span class="nav-label" *ngIf="!collapsed">{{ item.label }}</span>
-
-          <!-- Badge texte en mode étendu -->
           <span class="nav-badge" *ngIf="item.badge && !collapsed">{{ item.badge }}</span>
         </a>
       </nav>
@@ -111,13 +115,8 @@ export class DesktopSidebarComponent {
     { path: '/home',           icon: 'home',           label: 'Accueil' },
     { path: '/surveys',        icon: 'poll',           label: 'Sondages',   badge: 5 },
     { path: '/analysis',       icon: 'article',        label: 'Analyses' },
-    // ✅ NOUVEAU : Mes Badges
     { path: '/rewards/badges', icon: 'military_tech',  label: 'Mes Badges' },
-    {
-      path: '/payments',
-      icon: 'account_balance_wallet',
-      label: 'Paiements'
-    },
+    { path: '/payments',       icon: 'account_balance_wallet', label: 'Paiements' },
     { path: '/profile',        icon: 'person',         label: 'Mon Profil' },
   ];
 

@@ -166,20 +166,6 @@
         </div>
       </section>
 
-      <!-- ============ FEATURED PLACEHOLDER (si aucun featured) ============ -->
-      <section class="featured-section" *ngIf="!featuredSurvey() && !loading()">
-        <div class="featured-placeholder">
-          <div class="placeholder-icon">
-            <mat-icon>assignment</mat-icon>
-          </div>
-          <p class="placeholder-text">Aucun sondage à la une pour le moment</p>
-          <button mat-button color="primary" (click)="navigateTo('/surveys')">
-            <span>Voir tous les sondages</span>
-            <mat-icon>arrow_forward</mat-icon>
-          </button>
-        </div>
-      </section>
-
       <!-- ============ LATEST SURVEYS (COMPACT avec bouton "Voir plus") ============ -->
       <section class="latest-surveys-section" *ngIf="latestSurveys().length > 0">
         <div class="section-header">
@@ -207,13 +193,32 @@
             (onViewResults)="viewResults($event)">
           </app-survey-card>
         </div>
+      </section>
 
-        <!-- Bouton "Voir plus" si plus de 3 sondages -->
-        <div class="view-more-container" *ngIf="latestSurveys().length > 3">
-          <button mat-stroked-button color="primary" (click)="navigateTo('/surveys')" class="view-more-btn">
-            <mat-icon>add</mat-icon>
-            <span>Voir {{ latestSurveys().length - 3 }} sondage{{ latestSurveys().length - 3 > 1 ? 's' : '' }} de plus</span>
+
+      <!-- ============ TRENDING ANALYSES ============ -->
+      <section class="trending-analyses-section" *ngIf="trendingAnalyses().length > 0">
+        <div class="section-header">
+          <h3 class="section-title">
+            <mat-icon>local_fire_department</mat-icon>
+            <span>Analyses tendances</span>
+          </h3>
+          <button mat-button (click)="navigateTo('/analysis')">
+            <span>Tout voir</span>
+            <mat-icon>arrow_forward</mat-icon>
           </button>
+        </div>
+
+        <div class="analyses-list">
+          <app-analysis-card
+            *ngFor="let analysis of trendingAnalyses()"
+            [analysis]="analysis"
+            [mode]="'list'"
+            [compact]="true"
+            [showActions]="true"
+            [showSocialActions]="true"
+            (onRead)="readAnalysis($event)">
+          </app-analysis-card>
         </div>
       </section>
 
@@ -277,32 +282,6 @@
             </div>
           </div>
 
-        </div>
-      </section>
-
-      <!-- ============ TRENDING ANALYSES ============ -->
-      <section class="trending-analyses-section" *ngIf="trendingAnalyses().length > 0">
-        <div class="section-header">
-          <h3 class="section-title">
-            <mat-icon>local_fire_department</mat-icon>
-            <span>Analyses tendances</span>
-          </h3>
-          <button mat-button (click)="navigateTo('/analysis')">
-            <span>Tout voir</span>
-            <mat-icon>arrow_forward</mat-icon>
-          </button>
-        </div>
-
-        <div class="analyses-list">
-          <app-analysis-card
-            *ngFor="let analysis of trendingAnalyses()"
-            [analysis]="analysis"
-            [mode]="'list'"
-            [compact]="true"
-            [showActions]="true"
-            [showSocialActions]="true"
-            (onRead)="readAnalysis($event)">
-          </app-analysis-card>
         </div>
       </section>
 

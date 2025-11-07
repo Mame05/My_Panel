@@ -1,4 +1,5 @@
 // ===== projects/shared-ui/src/lib/components/survey-card/survey-card.component.ts =====
+// ✅ VERSION AVEC SUPPORT DES IMAGES DE COUVERTURE
 
 import { Component, Input, Output, EventEmitter, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -87,6 +88,27 @@ export class SurveyCardComponent implements OnInit {
       this.isLiked = false;
       this.hasCheckedLikeStatus = true;
     }
+  }
+
+  // ============================================
+  // ✅ NOUVEAU : Gestion des erreurs d'image
+  // ============================================
+
+  /**
+   * Gérer les erreurs de chargement d'image
+   * Affiche le placeholder si l'image échoue à charger
+   */
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    const container = img.closest('.card-image');
+
+    if (container) {
+      // Ajouter la classe d'erreur pour afficher le fallback CSS
+      container.classList.add('image-error');
+    }
+
+    // Log pour debug (à retirer en production si besoin)
+    console.warn('Image failed to load:', img.src);
   }
 
   // ============================================

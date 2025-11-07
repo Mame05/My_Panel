@@ -22,17 +22,19 @@ import {
   PublicInformationDto
 } from '@services/dashboard/dashboard.service';
 import { AuthService } from '@services/auth/auth.service';
-import {finalize, forkJoin, Observable, of} from 'rxjs';
-import {BadgeProgressBarComponent} from 'shared-ui';
-import {BadgeUnlockCardComponent} from '@shared/components/badges/badge-unlock-card/badge-unlock-card.component';
-import {SurveyCardComponent} from '@shared/components/survey-card/survey-card.component';
-import {catchError} from 'rxjs/operators';
-import {AnalysisCardComponent} from '@shared/components/analysis-card/analysis-card.component';
+import { finalize, forkJoin, Observable, of } from 'rxjs';
+import { BadgeProgressBarComponent } from 'shared-ui';
+import { BadgeUnlockCardComponent } from '@shared/components/badges/badge-unlock-card/badge-unlock-card.component';
+import { SurveyCardComponent } from '@shared/components/survey-card/survey-card.component';
+import { catchError } from 'rxjs/operators';
+import { AnalysisCardComponent } from '@shared/components/analysis-card/analysis-card.component';
 
-// ✅ NOUVEAU : Import du PanelSurveysService
-import {PanelSurveyListItem, PanelSurveysService} from '@panel/features/surveys/panel-surveys.service';
+// ✅ IMPORTS DES SERVICES DIRECTS
+import { PanelSurveyListItem, PanelSurveysService } from '@panel/features/surveys/panel-surveys.service';
+import { PanelAnalysisService, AnalysisCardData } from '@panel/features/analysis/services/panel-analysis.service';
+import { AvatarUploadComponent } from '@panel/features/profile/components/avatar-upload.component';
 
-// ✨ NOUVELLES INTERFACES pour les nouvelles fonctionnalités
+// ✅ INTERFACE SIMPLIFIÉE pour les badges
 export interface UserBadgeProgress {
   unlockedCount: number;
   totalBadges: number;
@@ -47,36 +49,6 @@ export interface UserBadgeProgress {
     };
     unlockedAt: Date;
   }>;
-}
-
-export interface LatestSurvey {
-  id: number;
-  title: string;
-  description: string | null;
-  category: string;
-  estimatedDuration: number;
-  rewardPoints: number;
-  rewardXp: number;
-  views: number;
-  completionRate: number;
-  publishedAt: Date;
-}
-
-export interface LatestAnalysis {
-  id: number;
-  title: string;
-  excerpt: string;
-  surveyTitle: string;
-  isAiGenerated: boolean;
-  views: number;
-  likes: number;
-  comments: number;
-  publishedAt: Date;
-}
-
-export interface LatestUpdates {
-  latestSurvey: LatestSurvey | null;
-  latestAnalysis: LatestAnalysis | null;
 }
 
 @Component({
@@ -96,20 +68,24 @@ export interface LatestUpdates {
     AnalysisCardComponent,
     SurveyCardComponent,
     BadgeUnlockCardComponent,
+    AvatarUploadComponent,
   ],
   templateUrl: './dashboard.component.html',
   styleUrls: ['./dashboard.component.scss']
 })
 export class DashboardComponent implements OnInit {
+
+
   private router = inject(Router);
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
   private snackBar = inject(MatSnackBar);
 
-  // ✅ NOUVEAU : Injection du PanelSurveysService
+  // ✅ SERVICES DIRECTS (comme dans vos autres pages)
   private surveysService = inject(PanelSurveysService);
+  private analysisService = inject(PanelAnalysisService);
 
-  // State
+  // ===== STATE SIGNALS =====
   loading = signal(true);
   stats = signal<DashboardStats | null>(null);
   overview = signal<OverviewDto | null>(null);
@@ -120,18 +96,15 @@ export class DashboardComponent implements OnInit {
   publicInfo = signal<PublicInformationDto | null>(null);
   recentActivity = signal<any[] | null>(null);
   pointsHistory = signal<Array<{ month: string; points: number }> | null>(null);
-
-  // ✨ NOUVEAUX SIGNALS pour les nouvelles fonctionnalités
   badgeProgress = signal<UserBadgeProgress | null>(null);
-  latestUpdates = signal<LatestUpdates | null>(null);
 
-  // ✅ NOUVEAU : Signal pour les sondages éligibles depuis PanelSurveysService
-  eligibleSurveys = signal<any[]>([]);
+  // ✅ SIGNALS DIRECTS (comme dans vos autres pages)
+  eligibleSurveys = signal<PanelSurveyListItem[]>([]);
+  latestAnalysis = signal<AnalysisCardData | null>(null);
 
-  // Getter currentUser
+  // ===== COMPUTED =====
   currentUser = computed(() => this.authService.currentUser);
 
-  // Computed
   xpProgress = computed(() => {
     const s = this.stats();
     if (!s) return 0;
@@ -143,105 +116,49 @@ export class DashboardComponent implements OnInit {
 
   canWithdraw = computed(() => (this.stats()?.earnings.availablePoints || 0) >= 5000);
 
-  // ✅ MODIFIÉ : Utiliser le nouveau signal eligibleSurveys au lieu de stats
-  adaptedEligibleSurveys = computed(() => {
-    return this.eligibleSurveys();
-  });
-
-  // ✅ NOUVEAU : Adapter le dernier sondage
+  // ✅ SIMPLIFIÉ : Prendre le premier sondage éligible
   adaptedLatestSurvey = computed(() => {
-    try {
-      const updates = this.latestUpdates();
-      if (!updates || !updates.latestSurvey) {
-        console.log('📰 No latest survey yet');
-        return null;
-      }
-
-      const survey = updates.latestSurvey;
-      console.log('📰 Adapting latest survey:', survey.id);
-
-      return {
-        id: survey.id,
-        title: survey.title || '',
-        description: survey.description || '',
-        status: 'active',
-        points_reward: survey.rewardPoints || 0,
-        xp_reward: survey.rewardXp || 0,
-        estimated_duration: survey.estimatedDuration || 0,
-        published_at: survey.publishedAt
-          ? new Date(survey.publishedAt).toISOString()
-          : new Date().toISOString(),
-        expires_at: undefined,
-        priority: 10,
-        view_count: survey.views || 0,
-        completion_rate: survey.completionRate || 0,
-        category: {
-          id: 0,
-          key: typeof survey.category === 'string' ? survey.category.toLowerCase() : 'general',
-          name: typeof survey.category === 'string' ? survey.category : 'Général',
-          icon: this.getCategoryIcon(typeof survey.category === 'string' ? survey.category : undefined),
-          color: '#6B7280',
-          is_active: true,
-          sort_order: 0
-        },
-        _count: {
-          user_surveys: 0,
-          likes: 0,
-          comments: 0,
-          shares: 0,
-        },
-        my_status: 'none' as const,
-        my_progress: 0,
-        my_quality_score: null,
-        is_new: this.isNew(survey.publishedAt),
-        slots_remaining: null,
-        can_participate: true,
-      };
-    } catch (error) {
-      console.error('❌ Error in adaptedLatestSurvey:', error);
+    const surveys = this.eligibleSurveys();
+    if (!surveys || surveys.length === 0) {
+      console.log('📰 No eligible surveys');
       return null;
     }
+    console.log('📰 Using first eligible survey:', surveys[0].id);
+    return surveys[0];
   });
 
-  // ✅ NOUVEAU : Adapter l'analyse pour le composant
-  adaptedLatestAnalysis = computed(() => {
-    const analysis = this.latestUpdates()?.latestAnalysis;
-    if (!analysis) return null;
+  // ✅ SIMPLIFIÉ : Adapter les badges pour le composant
+  adaptedRecentBadges = computed(() => {
+    const progress = this.badgeProgress();
+    if (!progress || !progress.recentBadges) return [];
 
-    return {
-      id: analysis.id,
-      title: analysis.title,
-      content: analysis.excerpt || '',
-      isPublished: true,
-      aiGenerated: analysis.isAiGenerated || false,
-      viewCount: analysis.views || 0,
-      likeCount: analysis.likes || 0,
-      commentCount: analysis.comments || 0,
-      shareCount: 0,
-      popularityScore: 0,
-      trendingScore: 0,
-      createdAt: analysis.publishedAt || new Date(),
-      updatedAt: analysis.publishedAt || new Date(),
-      publishedAt: analysis.publishedAt,
-      survey: {
-        id: 0,
-        title: analysis.surveyTitle || '',
-        category: {
-          id: 0,
-          name: 'Général',
-          icon: '📊'
-        }
+    return progress.recentBadges.map(item => ({
+      badge: {
+        id: item.badge.id,
+        name: item.badge.name,
+        description: item.badge.description,
+        icon: item.badge.icon,
+        image_url: null,
+        color: this.getBadgeRarityColor(item.badge.rarity),
+        rarity: item.badge.rarity.toLowerCase() as 'common' | 'rare' | 'epic' | 'legendary',
+        xp_required: 0,
+        earned_at: new Date(item.unlockedAt)
       },
-    };
+      xpAwarded: 0
+    }));
   });
 
+  // ===== LIFECYCLE =====
   ngOnInit(): void {
     this.loadAll();
-    this.loadEligibleSurveys(); // ✅ NOUVEAU : Charger les sondages éligibles
+    this.loadEligibleSurveys();     // ✅ Charger les sondages
+    this.loadLatestAnalysis();      // ✅ Charger la dernière analyse
 
-    // timeout anti-overlay
+    // Timeout anti-overlay
     setTimeout(() => this.loading.set(false), 8000);
   }
+
+  // ===== CHARGEMENT DES DONNÉES =====
 
   private safe<T>(obs: Observable<T>, fallback: T) {
     return obs.pipe(
@@ -268,9 +185,6 @@ export class DashboardComponent implements OnInit {
       badgeProgress: this.safe(this.dashboardService.getUserBadgeProgress(), {
         unlockedCount: 0, totalBadges: 0, recentBadges: []
       }),
-      latestUpdates: this.safe(this.dashboardService.getLatestUpdates(), {
-        latestSurvey: null, latestAnalysis: null
-      })
     })
       .pipe(finalize(() => this.loading.set(false)))
       .subscribe({
@@ -285,7 +199,6 @@ export class DashboardComponent implements OnInit {
           this.recentActivity.set(res.recentActivity);
           this.pointsHistory.set(res.pointsHistory);
           this.badgeProgress.set(res.badgeProgress as any);
-          this.latestUpdates.set(res.latestUpdates as any);
 
           console.log('🏆 Badge Progress:', res.badgeProgress);
         },
@@ -296,19 +209,22 @@ export class DashboardComponent implements OnInit {
       });
   }
 
-  // ✅ NOUVELLE MÉTHODE : Charger les sondages éligibles avec PanelSurveysService
+  // ✅ NOUVELLE MÉTHODE : Charger les sondages éligibles
   private loadEligibleSurveys(): void {
     console.log('🔍 Loading eligible surveys from PanelSurveysService...');
 
     this.surveysService.list({
       page: 1,
       limit: 6,
-      status: 'available', // Seulement les sondages non faits
+      status: 'all',
       sort: 'published_at',
       order: 'desc'
     }).subscribe({
       next: (response) => {
         console.log('✅ Eligible surveys loaded:', response.data.length);
+        if (response.data.length > 0) {
+          console.log('📊 First survey:', response.data[0]);
+        }
         this.eligibleSurveys.set(response.data || []);
       },
       error: (error) => {
@@ -318,13 +234,40 @@ export class DashboardComponent implements OnInit {
     });
   }
 
+  // ✅ NOUVELLE MÉTHODE : Charger la dernière analyse
+  private loadLatestAnalysis(): void {
+    console.log('🔍 Loading latest analysis from PanelAnalysisService...');
+
+    this.analysisService.getAll({
+      sortBy: 'recent',
+      page: 1,
+      limit: 1
+    }).subscribe({
+      next: (response) => {
+        if (response.data && response.data.length > 0) {
+          console.log('✅ Latest analysis loaded:', response.data[0]);
+          this.latestAnalysis.set(response.data[0]);
+        } else {
+          console.log('📰 No analysis found');
+          this.latestAnalysis.set(null);
+        }
+      },
+      error: (error) => {
+        console.error('❌ Error loading latest analysis:', error);
+        this.latestAnalysis.set(null);
+      }
+    });
+  }
+
+  // ===== ACTIONS =====
+
   refresh(): void {
     this.dashboardService.refreshDashboard();
     this.loadAll();
-    this.loadEligibleSurveys(); // ✅ NOUVEAU : Recharger aussi les sondages éligibles
+    this.loadEligibleSurveys();
+    this.loadLatestAnalysis();
   }
 
-  // Actions
   copyReferralCode(): void {
     const code = this.stats()?.referral.code;
     if (!code) return;
@@ -360,7 +303,7 @@ export class DashboardComponent implements OnInit {
   }
 
   goToPayments(): void {
-    this.router.navigate(['/payments', 'request']);
+    this.router.navigate(['/payments']);
   }
 
   goToProfile(): void {
@@ -376,7 +319,7 @@ export class DashboardComponent implements OnInit {
   }
 
   goToBadges(): void {
-    this.router.navigate(['/badges']);
+    this.router.navigate(['/rewards/badges']);
   }
 
   readAnalysis(analysisId: number): void {
@@ -388,6 +331,29 @@ export class DashboardComponent implements OnInit {
       this.router.navigate(['/surveys', activity.survey.id, 'take']);
     }
   }
+
+  handleReadAnalysis(analysis: AnalysisCardData): void {
+    this.router.navigate(['/analysis', analysis.id]);
+  }
+
+  handleLikeAnalysis(event: { analysis: AnalysisCardData; liked: boolean }): void {
+    console.log('Analysis liked:', event);
+  }
+
+  handleCommentAnalysis(analysis: AnalysisCardData): void {
+    console.log('Comment on analysis:', analysis);
+  }
+
+  handleShareAnalysis(analysis: AnalysisCardData): void {
+    console.log('Share analysis:', analysis);
+  }
+
+  onAvatarUpdated(newAvatarUrl: string) {
+    console.log('🖼️ Avatar updated in dashboard:', newAvatarUrl);
+    this.refresh();
+  }
+
+  // ===== UTILITAIRES =====
 
   getRelativeTime(date: string | Date): string {
     const now = new Date();
@@ -426,6 +392,16 @@ export class DashboardComponent implements OnInit {
     return `rarity-${rarity.toLowerCase()}`;
   }
 
+  private getBadgeRarityColor(rarity: string): string {
+    const colors: Record<string, string> = {
+      'COMMON': '#9ca3af',
+      'RARE': '#3b82f6',
+      'EPIC': '#8b5cf6',
+      'LEGENDARY': '#f59e0b'
+    };
+    return colors[rarity.toUpperCase()] || '#9ca3af';
+  }
+
   formatNumber(num: number): string {
     if (num >= 1000000) return `${(num / 1000000).toFixed(1)}M`;
     if (num >= 1000) return `${(num / 1000).toFixed(1)}K`;
@@ -440,80 +416,4 @@ export class DashboardComponent implements OnInit {
   }
 
   trackById = (_: number, item: any) => item?.id ?? item;
-
-  private getCategoryIcon(category: string | undefined): string {
-    if (!category) return '📊';
-
-    const categoryIcons: Record<string, string> = {
-      'tech': '💻',
-      'technology': '💻',
-      'technologie': '💻',
-      'health': '🏥',
-      'santé': '🏥',
-      'sante': '🏥',
-      'education': '📚',
-      'éducation': '📚',
-      'finance': '💰',
-      'entertainment': '🎬',
-      'divertissement': '🎬',
-      'sports': '⚽',
-      'sport': '⚽',
-      'food': '🍔',
-      'alimentation': '🍔',
-      'travel': '✈️',
-      'voyage': '✈️',
-      'politics': '🏛️',
-      'politique': '🏛️',
-      'environment': '🌍',
-      'environnement': '🌍'
-    };
-
-    return categoryIcons[category.toLowerCase()] || '📊';
-  }
-
-  handleReadAnalysis(analysis: any): void {
-    this.router.navigate(['/analyses', analysis.id]);
-  }
-
-  handleLikeAnalysis(event: { analysis: any; liked: boolean }): void {
-    console.log('Analysis liked:', event);
-  }
-
-  handleCommentAnalysis(analysis: any): void {
-    console.log('Comment on analysis:', analysis);
-  }
-
-  handleShareAnalysis(analysis: any): void {
-    console.log('Share analysis:', analysis);
-  }
-
-  adaptedRecentBadges = computed(() => {
-    const progress = this.badgeProgress();
-    if (!progress || !progress.recentBadges) return [];
-
-    return progress.recentBadges.map(item => ({
-      badge: {
-        id: item.badge.id,
-        name: item.badge.name,
-        description: item.badge.description,
-        icon: item.badge.icon,
-        image_url: null,
-        color: this.getBadgeRarityColor(item.badge.rarity),
-        rarity: item.badge.rarity.toLowerCase() as 'common' | 'rare' | 'epic' | 'legendary',
-        xp_required: 0,
-        earned_at: new Date(item.unlockedAt)
-      },
-      xpAwarded: 0
-    }));
-  });
-
-  private getBadgeRarityColor(rarity: string): string {
-    const colors: Record<string, string> = {
-      'COMMON': '#9ca3af',
-      'RARE': '#3b82f6',
-      'EPIC': '#8b5cf6',
-      'LEGENDARY': '#f59e0b'
-    };
-    return colors[rarity.toUpperCase()] || '#9ca3af';
-  }
 }

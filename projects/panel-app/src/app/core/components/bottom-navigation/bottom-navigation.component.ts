@@ -62,15 +62,11 @@ export class BottomNavigationComponent {
   shouldHide = signal(false);
 
   navItems = [
-    { path: '/dashboard', icon: 'home',       label: 'Accueil' },
+    { path: '/dashboard',      icon: 'dashboard',      label: 'Tableau de bord' },
+    { path: '/home', icon: 'home',       label: 'Accueil' },
     { path: '/surveys',   icon: 'poll',       label: 'Sondages', badge: 5 },
     // ✅ FAB Badges au centre (pas dans la liste)
     { path: '/analysis',  icon: 'article',    label: 'Analyses' },
-    {
-      path: '/payments',
-      icon: 'account_balance_wallet',
-      label: 'Paiements'
-    },
   ];
 
   @HostListener('window:scroll')

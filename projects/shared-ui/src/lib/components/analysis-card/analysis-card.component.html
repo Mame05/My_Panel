@@ -27,10 +27,27 @@
 
   <!-- Image / Illustration -->
   <div class="card-image">
-    <span class="image-placeholder">{{ categoryIcon }}</span>
-    <div class="image-overlay">
-      <mat-icon>article</mat-icon>
-    </div>
+    @if (analysis.survey?.coverImageUrl) {
+      <img [src]="analysis?.survey?.coverImageUrl"
+        [alt]="analysis?.survey?.title"
+        class="cover-image"
+        (error)="onImageError($event)">
+
+        <!-- Badge catégorie (coin bas-GAUCHE) -->
+      <div class="image-category-overlay">
+        <span class="overlay-icon">{{ categoryIcon }}</span>
+      </div>
+
+      <!-- Badge article (coin bas-DROIT) -->
+      <div class="image-overlay">
+        <mat-icon>article</mat-icon>
+      </div>
+    } @else {
+      <span class="image-placeholder">{{ categoryIcon }}</span>
+      <div class="image-overlay">
+        <mat-icon>article</mat-icon>
+      </div>
+    }
   </div>
 
   <!-- Contenu -->

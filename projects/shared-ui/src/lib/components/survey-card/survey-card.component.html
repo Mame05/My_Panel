@@ -1,4 +1,5 @@
 <!-- ===== projects/shared-ui/src/lib/components/survey-card/survey-card.component.html ===== -->
+<!-- ✅ VERSION AVEC AFFICHAGE D'IMAGE DE COUVERTURE -->
 
 <div class="survey-card"
      [class.compact]="compact"
@@ -9,18 +10,30 @@
   <div class="card-header" *ngIf="survey.category">
     <div class="category-badge">
       <span class="category-icon">{{ categoryIcon }}</span>
-      <!-- ✅ Utiliser survey.category.name au lieu de survey.category -->
       <span class="category-name">{{ survey.category.name }}</span>
     </div>
-
     <span class="status-badge" *ngIf="statusBadge" [ngClass]="statusBadge.class">
       {{ statusBadge.text }}
     </span>
   </div>
 
-  <!-- Image / Illustration -->
+  <!-- ✅ NOUVEAU : Image / Illustration avec support image de couverture -->
   <div class="card-image">
-    <span class="image-placeholder">{{ categoryIcon }}</span>
+    @if (survey.cover_image_url) {
+      <!-- Image de couverture -->
+      <img [src]="survey.cover_image_url"
+           [alt]="survey.title"
+           class="cover-image"
+           (error)="onImageError($event)">
+
+      <!-- Badge catégorie en overlay quand il y a une image -->
+      <div class="image-category-overlay">
+        <span class="overlay-icon">{{ categoryIcon }}</span>
+      </div>
+    } @else {
+      <!-- Fallback: Icône de catégorie si pas d'image -->
+      <span class="image-placeholder">{{ categoryIcon }}</span>
+    }
   </div>
 
   <!-- Contenu -->

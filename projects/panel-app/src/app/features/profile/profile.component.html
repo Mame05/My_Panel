@@ -27,10 +27,10 @@
     <mat-card class="header-card">
       <!-- Avatar & Level -->
       <div class="avatar-section">
-        <div class="avatar">
-          <span class="initials">{{ getInitials() }}</span>
-        </div>
-        <div class="level-badge">Niv. {{ user.level }}</div>
+        <panel-avatar-upload
+          [user]="user"
+          (avatarUpdated)="onAvatarUpdated($event)">
+        </panel-avatar-upload>
       </div>
 
       <!-- User Info -->

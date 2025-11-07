@@ -456,6 +456,7 @@
 }
 
 .payment-card {
+  flex-direction: column; /* stabilité hauteur */
   background: white;
   border-radius: var(--radius-lg);
   padding: 1.25rem;
