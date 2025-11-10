@@ -468,6 +468,8 @@ button {
   color: #222;
   backdrop-filter: blur(4px);
   animation: fadeInUp 0.5s ease;
+  margin: 0 auto;
+  align-self: center;
 
   h2 {
     color: #e11d48; /* rouge clair */
@@ -995,6 +997,40 @@ button {
 
   .error-message {
     font-size: 0.72rem;
+  }
+}
+
+/* === Ajustement responsive du message bloqué === */
+@media (max-width: 768px) {
+  .blocked-message {
+    max-width: 90%;
+    padding: 1.5rem;
+    font-size: 0.95rem;
+
+    h2 {
+      font-size: 1.2rem;
+    }
+
+    p {
+      font-size: 0.9rem;
+    }
+  }
+}
+
+@media (max-width: 480px) {
+  .blocked-message {
+    max-width: 95%;
+    padding: 1.2rem;
+
+    h2 {
+      font-size: 1.1rem;
+      margin-bottom: 0.8rem;
+    }
+
+    p {
+      font-size: 0.85rem;
+      line-height: 1.4;
+    }
   }
 }
 

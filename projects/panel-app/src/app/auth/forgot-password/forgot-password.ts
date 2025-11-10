@@ -87,20 +87,34 @@ ngOnInit(): void {
     // On affiche seulement si la valeur est invalide et que le champ est touché ou modifié
     return control.hasError(errorType) && (control.dirty || control.touched);
   }
+  /** ✅ Envoi du formulaire */
   onSubmit() {
     if (this.forgotForm.invalid) return;
+
     this.isLoading.set(true);
     this.errorMessage.set('');
     this.successMessage.set('');
 
-    this.authService.forgotPassword(this.forgotForm.value).subscribe({
-      next: res => {
+    const loginValue = this.forgotForm.value.login.trim();
+
+    this.authService.forgotPassword({ login: loginValue }).subscribe({
+      next: (res) => {
         console.log('Success', res),
+        this.isLoading.set(false);
         this.successMessage.set('Un code de réinitialisation a été envoyé à votre email/téléphone.');
+        
+        // ✅ On sauvegarde le numéro de téléphone dans sessionStorage
+        // Seulement si c’est un téléphone (pas un email)
+        if (!loginValue.includes('@')) {
+          sessionStorage.setItem('resetPhone', loginValue.startsWith('+') ? loginValue : `+${loginValue}`);
+        }
+
         // 🔥 Redirige vers reset-password en passant login dans l’URL
-        this.router.navigate(['/reset-password'], { queryParams: { login: this.forgotForm.value.login } });
+        this.router.navigate(['/reset-password-otp'], { queryParams: { login: loginValue  } });
       },
       error: (err) => {
+        console.error('Erreur Forgot Password:', err);
+        this.isLoading.set(false); // ✅ Remet à false pour réactiver le bouton
         this.errorMessage.set(err?.error?.message || 'Une erreur est survenue.');
       },
       complete: () => this.isLoading.set(false)

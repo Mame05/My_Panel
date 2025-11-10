@@ -15,13 +15,13 @@ import { AuthService } from 'shared-services/lib/auth/auth.service';
   styleUrl: './reset-password.scss'
 })
 export class ResetPassword {
-   errorMessage = signal('');
+  errorMessage = signal('');
   successMessage = signal('');
   isLoading = signal(false);
 
   resetForm = this.fb.group({
-    resetCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
-    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/)]],
+    code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)]],
     confirmPassword: ['', Validators.required]
   }, { validators: this.passwordsMatchValidator });
 
@@ -50,7 +50,6 @@ export class ResetPassword {
       hasLower: /[a-z]/.test(pwd),
       hasUpper: /[A-Z]/.test(pwd),
       hasNumber: /\d/.test(pwd),
-      hasSpecial: /[^A-Za-z0-9]/.test(pwd),
       hasLength: pwd.length >= 8,
     };
   }
@@ -76,16 +75,30 @@ get passwordsMatch() {
     this.errorMessage.set('');
     this.successMessage.set('');
 
+    // ✅ Récupérer le numéro de téléphone depuis sessionStorage
+    const phone = sessionStorage.getItem('resetPhone');
+    if (!phone) {
+      this.errorMessage.set("Numéro de téléphone introuvable. Veuillez refaire la demande de réinitialisation.");
+      this.isLoading.set(false);
+      return;
+    }
+
+    // ✅ Adapter les champs au format attendu par le backend
      const payload = {
-    resetCode: this.resetForm.get('resetCode')?.value || '',
-    newPassword: this.resetForm.get('newPassword')?.value || '',
-    confirmPassword: this.resetForm.get('confirmPassword')?.value || ''
-    };
+      phone: phone,
+      code: this.resetForm.get('code')?.value || '',
+      newPassword: this.resetForm.get('newPassword')?.value || '',
+      confirmPassword: this.resetForm.get('confirmPassword')?.value || ''
+      };
 
     this.authService.resetPassword(payload).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.isLoading.set(false);
-        this.successMessage.set('Mot de passe réinitialisé avec succès ! Vous pouvez maintenant vous connecter.');
+        this.successMessage.set(res.message || 'Mot de passe réinitialisé avec succès ! Vous pouvez maintenant vous connecter.');
+
+        // ✅ Nettoyage du numéro une fois terminé
+        sessionStorage.removeItem('resetPhone');
+
         // Redirection après quelques secondes
         setTimeout(() => this.router.navigate(['/auth/login']), 3000);
       },

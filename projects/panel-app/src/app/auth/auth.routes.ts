@@ -44,7 +44,7 @@ export const AUTH_ROUTES: Routes = [
 
       // Initialisation mot de passe
       {
-        path: 'reset-password',
+        path: 'reset-password-otp',
         loadComponent: () => import('./reset-password/reset-password')
           .then(m => m.ResetPassword ),
         title: 'Initialisation mot de passe oublié - Afrik Survey'

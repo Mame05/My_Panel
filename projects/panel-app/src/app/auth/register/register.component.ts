@@ -33,11 +33,12 @@ import { GeoService } from "shared-services/lib/auth/geo.service";
 
   <!-- Quand la détection est terminée -->
   <div *ngIf="!isGeoLoading">
+    <div *ngIf="countryAllowed; else notAllowed">
     <!-- Slogan -->
     <p class="slogan">Participez, donnez votre avis et influencez l'avenir ✨</p>
     
     <!-- Si le pays est autorisé -->
-    <div *ngIf="countryAllowed; else notAllowed">
+    
     <!-- Carte d'inscription -->
     <div class="register-card animate">
       <h2 class="title">Créer un compte</h2>
