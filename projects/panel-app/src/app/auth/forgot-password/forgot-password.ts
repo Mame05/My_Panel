@@ -5,6 +5,7 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule, MatLabel } from '@angular/material/form-field';
 import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatTooltip } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { ReferenceDataService } from 'shared-services';
 import { AuthService } from 'shared-services/lib/auth/auth.service';
@@ -12,7 +13,7 @@ import { AuthService } from 'shared-services/lib/auth/auth.service';
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatLabel, MatIconModule],
+  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatLabel, MatIconModule, MatTooltip],
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.scss'
 })
