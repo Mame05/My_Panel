@@ -23,6 +23,7 @@ export class ForgotPassword implements OnInit {
   successMessage = signal('');
   errorMessage = signal('');
   countries: any[] = []; // ✅ Pays récupérés depuis le backend
+  showBackButton = true; // 👈 tu peux le passer à false pour cacher la flèche
 
   
    constructor(private fb: FormBuilder, private authService: AuthService, private referenceDataService: ReferenceDataService, private router: Router, private location: Location) {
