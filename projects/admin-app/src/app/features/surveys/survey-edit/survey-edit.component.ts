@@ -4,7 +4,7 @@ import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute, RouterModule } from '@angular/router';
 import { FormBuilder, FormGroup, Validators, ReactiveFormsModule } from '@angular/forms';
-import { Subject, takeUntil, debounceTime, interval, switchMap, finalize, of, forkJoin } from 'rxjs';
+import {Subject, takeUntil, debounceTime, interval, switchMap, finalize, of, forkJoin, tap, catchError} from 'rxjs';
 
 // Material Imports
 import { MatTabsModule } from '@angular/material/tabs';
@@ -42,7 +42,8 @@ import {
   Category,
   Profession,
   EducationLevel,
-  Region
+  Region,
+  City
 } from 'shared-services';
 
 import 'survey-creator-core/i18n/french';
@@ -137,11 +138,127 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
   availableProfessions = signal<Profession[]>([]);
   availableEducationLevels = signal<EducationLevel[]>([]);
   availableRegions = signal<Region[]>([]);
+  availableCities = signal<City[]>([]);  // ✅ AJOUTER
+
+  // ✅ AJOUTER CES 2 SIGNAUX POUR SUIVRE LES VALEURS DU FORMULAIRE
+  selectedCountries = signal<number[]>([]);
+  selectedRegions = signal<number[]>([]);
+
+
+
+  // ✅ NOUVEAU computed - Utilise le signal selectedCountries
+  filteredRegions = computed(() => {
+    const selectedCountries = this.selectedCountries();  // ✅ Lit le signal
+
+    console.log('🔍 COMPUTED filteredRegions - Pays:', selectedCountries);
+
+    if (selectedCountries.length === 0) {
+      console.log('⚠️ Aucun pays → Retourne []');
+      return [];
+    }
+
+    const filtered = this.availableRegions().filter(region =>
+      selectedCountries.includes(region.country_id)
+    );
+
+    console.log('✅ Régions filtrées:', filtered.length);
+    return filtered;
+  });
+
+  // ✅ NOUVEAU computed - Utilise le signal selectedRegions
+  filteredCities = computed(() => {
+    const selectedRegions = this.selectedRegions();  // ✅ Lit le signal
+
+    console.log('🔍 COMPUTED filteredCities - Régions:', selectedRegions);
+
+    if (selectedRegions.length === 0) {
+      console.log('⚠️ Aucune région → Retourne []');
+      return [];
+    }
+
+    const filtered = this.availableCities().filter(city =>
+      selectedRegions.includes(city.region_id)
+    );
+
+    console.log('✅ Villes filtrées:', filtered.length);
+    return filtered;
+  });
+
+  /**
+   * Regroupe les régions filtrées par pays
+   * Utilisé pour afficher les régions groupées dans le dropdown
+   */
+  regionsByCountry = computed(() => {
+    const regions = this.filteredRegions();
+
+    // Grouper par pays
+    const grouped = new Map<number, {
+      countryId: number;
+      countryName: string;
+      regions: Region[];
+    }>();
+
+    regions.forEach(region => {
+      const countryId = region.country_id;
+      const countryName = region.country?.name || 'Inconnu';
+
+      if (!grouped.has(countryId)) {
+        grouped.set(countryId, {
+          countryId,
+          countryName,
+          regions: []
+        });
+      }
+
+      grouped.get(countryId)!.regions.push(region);
+    });
+
+    // Convertir en tableau et trier par nom de pays
+    return Array.from(grouped.values()).sort((a, b) =>
+      a.countryName.localeCompare(b.countryName)
+    );
+  });
+
+  /**
+   * Regroupe les villes filtrées par région
+   * Utilisé pour afficher les villes groupées dans le dropdown
+   */
+  citiesByRegion = computed(() => {
+    const cities = this.filteredCities();
+
+    // Grouper par région
+    const grouped = new Map<number, {
+      regionId: number;
+      regionName: string;
+      cities: City[];
+    }>();
+
+    cities.forEach(city => {
+      const regionId = city.region_id;
+      const regionName = city.region?.name || 'Inconnu';
+
+      if (!grouped.has(regionId)) {
+        grouped.set(regionId, {
+          regionId,
+          regionName,
+          cities: []
+        });
+      }
+
+      grouped.get(regionId)!.cities.push(city);
+    });
+
+    // Convertir en tableau et trier par nom de région
+    return Array.from(grouped.values()).sort((a, b) =>
+      a.regionName.localeCompare(b.regionName)
+    );
+  });
+
 
   // Données fixes
   availableGenders = [
-    { value: 'M', label: 'Homme', icon: 'male' },
-    { value: 'F', label: 'Femme', icon: 'female' }
+    { value: 'male', label: 'Homme', icon: 'male' },      // ✅ Changé M → male
+    { value: 'female', label: 'Femme', icon: 'female' }   // ✅ Changé F → female
   ];
 
   ngOnInit() {
@@ -176,7 +293,8 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
       categories: this.refDataService.getCategories(),
       professions: this.refDataService.getProfessions(),
       educationLevels: this.refDataService.getEducationLevels(),
-      regions: this.refDataService.getAllRegions()
+      regions: this.refDataService.getAllRegions(),
+      cities: this.refDataService.getCities()  // ✅ AJOUTER
     }).pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
@@ -185,6 +303,7 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
           this.availableProfessions.set(data.professions);
           this.availableEducationLevels.set(data.educationLevels);
           this.availableRegions.set(data.regions);
+          this.availableCities.set(data.cities);  // ✅ AJOUTER
           this.isLoading.set(false);
         },
         error: (error) => {
@@ -199,18 +318,13 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
     console.log('Initializing forms...');
 
     this.infoForm = this.fb.group({
-      category_id: [1], // ✅ METTRE UNE VALEUR PAR DÉFAUT TEMPORAIREMENT
+      category_id: [1],
       estimatedDuration: [10, [Validators.min(1)]],
       maxParticipants: [1000, [Validators.min(10)]],
       xpReward: [20, [Validators.min(5)]],
       pointsReward: [100, [Validators.min(10)]]
     });
 
-    console.log('infoForm created:', this.infoForm);
-    console.log('infoForm initial valid:', this.infoForm.valid);
-    console.log('infoForm initial value:', this.infoForm.value);
-
-    // ✅ CORRECTION: Ciblage sans champs supprimés
     this.targetingForm = this.fb.group({
       countries: [[] as number[]],
       regions: [[] as number[]],
@@ -221,10 +335,41 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
       education_levels: [[] as string[]],
       professions: [[] as string[]],
       min_level: [1],
-      max_level: [50],
+      max_level: [100],
       excluded_user_ids: [[] as number[]]
     });
 
+    // ✅ AJOUTER : Synchroniser les FormControls avec les signals
+    // Quand countries change, mettre à jour le signal selectedCountries
+    this.targetingForm.get('countries')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((countries: number[]) => {
+        console.log('🔄 Countries changed:', countries);
+        this.selectedCountries.set(countries || []);
+
+        // Reset régions et villes
+        this.targetingForm.patchValue({
+          regions: [],
+          city_ids: []
+        }, { emitEvent: false });
+
+        this.selectedRegions.set([]);
+      });
+
+    // ✅ AJOUTER : Quand regions change, mettre à jour le signal selectedRegions
+    this.targetingForm.get('regions')?.valueChanges
+      .pipe(takeUntil(this.destroy$))
+      .subscribe((regions: number[]) => {
+        console.log('🔄 Regions changed:', regions);
+        this.selectedRegions.set(regions || []);
+
+        // Reset villes
+        this.targetingForm.patchValue({
+          city_ids: []
+        }, { emitEvent: false });
+      });
+
+    // Value changes listeners (EXISTANTS - GARDER)
     this.infoForm.valueChanges
       .pipe(takeUntil(this.destroy$), debounceTime(500))
       .subscribe(() => this.hasUnsavedChanges.set(true));
@@ -233,6 +378,7 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$), debounceTime(500))
       .subscribe(() => this.hasUnsavedChanges.set(true));
   }
+
 
   private initializeSurveyCreator() {
     surveyLocalization.defaultLocale = 'fr';
@@ -287,12 +433,20 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
   }
 
   private setupTargetingEffects() {
+    console.log('🔧 Setting up targeting effects...');
+
     this.targetingForm.valueChanges.pipe(
       takeUntil(this.destroy$),
       debounceTime(500),
+      tap(() => console.log('🔄 Targeting form changed, estimating...')),
       switchMap(() => this.estimateAudienceFromForm())
     ).subscribe(result => {
-      if (result) this.audienceEstimation.set(result);
+      console.log('📊 Estimation result received:', result);
+      if (result) {
+        this.audienceEstimation.set(result);
+      } else {
+        console.log('⚠️ No result, keeping current estimation');
+      }
     });
   }
 
@@ -325,7 +479,9 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
   }
 
   private populateForms(survey: Survey) {
-    // ✅ CORRECTION: Pas de title/description/priority
+    console.log(survey);
+
+    // Info form
     this.infoForm.patchValue({
       category_id: (survey as any).category_id || null,
       estimatedDuration: survey.estimated_duration,
@@ -334,31 +490,41 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
       pointsReward: survey.points_reward
     });
 
-    // ✅ AJOUTER : Charger l'image de couverture si présente
+    // Image de couverture
     if ((survey as any).cover_image_url) {
       this.coverImageUrl.set((survey as any).cover_image_url);
     }
 
+    // Targeting
     if ((survey as any).target_criteria) {
       const criteria = (survey as any).target_criteria;
       const demo = criteria.demographic_filters || {};
       const behavioral = criteria.behavioral_filters || {};
 
+      const countries = demo.countries || [];
+      const regions = demo.regions || [];
+      const cityIds = demo.city_ids || [];
+
+      // ✅ IMPORTANT : Initialiser les signaux AVANT patchValue
+      this.selectedCountries.set(countries);
+      this.selectedRegions.set(regions);
+
       this.targetingForm.patchValue({
-        countries: demo.countries || [],
-        regions: demo.regions || [],
-        city_ids: demo.city_ids || [],
+        countries: countries,
+        regions: regions,
+        city_ids: cityIds,
         age_min: demo.age_min || 18,
         age_max: demo.age_max || 65,
         genders: demo.genders || [],
         education_levels: demo.education_levels || [],
         professions: demo.professions || [],
         min_level: behavioral.min_level || 1,
-        max_level: behavioral.max_level || 50,
+        max_level: behavioral.max_level || 100,
         excluded_user_ids: criteria.exclusion_filters?.exclude_user_ids || []
       });
     }
 
+    // Survey definition
     if (survey.definition) {
       this.surveyCreator.JSON = survey.definition;
       this.surveyDefinition.set(survey.definition);
@@ -368,7 +534,14 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
 
   private estimateAudienceFromForm() {
     const criteria = this.buildTargetingCriteria();
+
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+    console.log('📊 ESTIMATION D\'AUDIENCE');
+    console.log('📊 Critères:', criteria);
+    console.log('━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━');
+
     if (!criteria) {
+      console.log('⚠️ Pas de critères, skip estimation');
       this.audienceEstimation.set(null);
       return of(null);
     }
@@ -376,6 +549,21 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
     this.isEstimating.set(true);
 
     return this.surveysService.estimateAudience(criteria).pipe(
+      tap(result => {
+        console.log('✅ Résultat estimation:', result);
+        if (result) {
+          console.log(`  → ${result.estimated_participants} utilisateurs éligibles`);
+        }
+      }),
+      catchError(error => {
+        console.error('❌ Erreur estimation:', error);
+        this.snackBar.open(
+          'Erreur lors de l\'estimation de l\'audience',
+          'Fermer',
+          { duration: 5000 }
+        );
+        return of(null);
+      }),
       finalize(() => this.isEstimating.set(false))
     );
   }
@@ -384,41 +572,77 @@ export class SurveyEditComponent implements OnInit, OnDestroy {
   private buildTargetingCriteria(): TargetingCriteriaDto | undefined {
     const formValue = this.targetingForm.value;
 
-    const hasCriteria =
-      formValue.countries?.length ||
-      formValue.regions?.length ||
-      formValue.city_ids?.length ||
-      formValue.genders?.length ||
-      formValue.education_levels?.length ||
-      formValue.professions?.length ||
-      (formValue.age_min !== null && formValue.age_min !== 18) ||
-      (formValue.age_max !== null && formValue.age_max !== 65) ||
-      (formValue.min_level !== null && formValue.min_level !== 1) ||
-      (formValue.max_level !== null && formValue.max_level !== 50);
+    console.log('🔧 buildTargetingCriteria - Form values:', formValue);
 
-    if (!hasCriteria) {
-      return undefined;
+    // Construire les filtres (toujours, même s'ils sont vides)
+    const criteria: TargetingCriteriaDto = {
+      demographic_filters: {},
+      behavioral_filters: {},
+      exclusion_filters: {}
+    };
+
+    // ✅ FILTRES DÉMOGRAPHIQUES
+    if (formValue.countries?.length) {
+      criteria.demographic_filters!.countries = formValue.countries;
     }
 
-    return {
-      demographic_filters: {
-        countries: formValue.countries?.length ? formValue.countries : undefined,
-        regions: formValue.regions?.length ? formValue.regions : undefined,
-        city_ids: formValue.city_ids?.length ? formValue.city_ids : undefined,
-        age_min: (formValue.age_min !== null && formValue.age_min !== 18) ? formValue.age_min : undefined,
-        age_max: (formValue.age_max !== null && formValue.age_max !== 65) ? formValue.age_max : undefined,
-        genders: formValue.genders?.length ? formValue.genders : undefined,
-        education_levels: formValue.education_levels?.length ? formValue.education_levels : undefined,
-        professions: formValue.professions?.length ? formValue.professions : undefined
-      },
-      behavioral_filters: {
-        min_level: (formValue.min_level !== null && formValue.min_level !== 1) ? formValue.min_level : undefined,
-        max_level: (formValue.max_level !== null && formValue.max_level !== 50) ? formValue.max_level : undefined
-      },
-      exclusion_filters: {
-        exclude_user_ids: this.excludedUserIds().length ? this.excludedUserIds() : undefined
-      }
-    };
+    if (formValue.regions?.length) {
+      criteria.demographic_filters!.regions = formValue.regions;
+    }
+
+    if (formValue.city_ids?.length) {
+      criteria.demographic_filters!.city_ids = formValue.city_ids;
+    }
+
+    if (formValue.genders?.length) {
+      criteria.demographic_filters!.genders = formValue.genders;
+    }
+
+    // ✅ ÂGE : Inclure même si valeurs par défaut (18-65)
+    if (formValue.age_min !== null && formValue.age_min !== undefined) {
+      criteria.demographic_filters!.age_min = formValue.age_min;
+    }
+
+    if (formValue.age_max !== null && formValue.age_max !== undefined) {
+      criteria.demographic_filters!.age_max = formValue.age_max;
+    }
+
+    if (formValue.education_levels?.length) {
+      criteria.demographic_filters!.education_levels = formValue.education_levels;
+    }
+
+    if (formValue.professions?.length) {
+      criteria.demographic_filters!.professions = formValue.professions;
+    }
+
+    // ✅ FILTRES COMPORTEMENTAUX
+    if (formValue.min_level !== null && formValue.min_level !== undefined) {
+      criteria.behavioral_filters!.min_level = formValue.min_level;
+    }
+
+    if (formValue.max_level !== null && formValue.max_level !== undefined) {
+      criteria.behavioral_filters!.max_level = formValue.max_level;
+    }
+
+    // ✅ EXCLUSIONS
+    if (this.excludedUserIds().length > 0) {
+      criteria.exclusion_filters!.exclude_user_ids = this.excludedUserIds();
+    }
+
+    // ✅ VÉRIFIER SI ON A AU MOINS UN FILTRE
+    const hasFilters =
+      Object.keys(criteria.demographic_filters || {}).length > 0 ||
+      Object.keys(criteria.behavioral_filters || {}).length > 0 ||
+      Object.keys(criteria.exclusion_filters || {}).length > 0;
+
+    console.log('✅ Critères construits:', criteria);
+    console.log('✅ hasFilters:', hasFilters);
+
+    // ✅ TOUJOURS RETOURNER LES CRITÈRES (même vides = tous les users)
+    return criteria;
+
+    // ❌ NE PAS FAIRE : return hasFilters ? criteria : undefined;
+    // Car undefined = pas d'estimation
   }
 
   calculateTotalCost(): number {

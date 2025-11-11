@@ -1,5 +1,6 @@
 <!-- ================================================================
-     DASHBOARD TEMPLATE COMPLET - AFRIK SURVEY (corrigé)
+     DASHBOARD TEMPLATE CORRIGÉ - AFRIK SURVEY
+     ✅ Suppression des [disabled] sur les onglets pour permettre le test
      ================================================================ -->
 
 <div class="dashboard-container">
@@ -50,7 +51,6 @@
         <mat-button-toggle value="security">Sécurité</mat-button-toggle>
       </mat-button-toggle-group>
 
-
       <!-- Période -->
       <mat-form-field class="period-selector" appearance="outline">
         <mat-label>Période</mat-label>
@@ -85,14 +85,6 @@
           <button mat-menu-item *ngIf="canSimulateBudget()" (click)="simulateBudget()">
             <mat-icon>calculate</mat-icon>
             <span>Simuler budget</span>
-          </button>
-          <button mat-menu-item (click)="simulateBudgetWithUsers(500)">
-            <mat-icon>groups</mat-icon>
-            <span>Impact +500 users</span>
-          </button>
-          <button mat-menu-item (click)="simulateBudgetWithUsers(1000)">
-            <mat-icon>groups_3</mat-icon>
-            <span>Impact +1000 users</span>
           </button>
           <mat-divider></mat-divider>
           <button mat-menu-item>
@@ -178,19 +170,40 @@
             </button>
             <mat-menu #pointsMenu="matMenu">
               <button mat-menu-item (click)="loadCompleteData()">Rafraîchir</button>
-              <button mat-menu-item>Voir projections</button>
+              <button mat-menu-item (click)="showPointsBreakdown()">Voir détails</button>
             </mat-menu>
           </div>
-          <div class="kpi-value">{{ formatCurrency(totalPointsLiability()) }}</div>
-          <div class="kpi-label">Points en circulation</div>
-          <div class="kpi-footer">
-            <mat-icon class="trend-icon">
-              {{ getPaymentForecastTrend() === 'increasing' ? 'trending_up'
-              : getPaymentForecastTrend() === 'decreasing' ? 'trending_down'
-                : 'trending_flat' }}
-            </mat-icon>
+
+          <!-- ✅ Valeur principale : Points disponibles -->
+          <div class="kpi-value">{{ formatCurrency(totalPointsAvailable()) }}</div>
+          <div class="kpi-label">Points Disponibles</div>
+
+          <!-- ✅ NOUVEAU : Breakdown détaillé -->
+          <div class="points-breakdown">
+            <div class="breakdown-item">
+              <span class="label">Total gagné:</span>
+              <span class="value">{{ formatCurrency(totalPointsEarned()) }}</span>
+            </div>
+            <div class="breakdown-item">
+              <span class="label">Retiré (payé):</span>
+              <span class="value text-muted">- {{ formatCurrency(totalPointsWithdrawn()) }}</span>
+            </div>
+            <div class="breakdown-divider"></div>
+            <div class="breakdown-item total">
+              <span class="label">Disponible:</span>
+              <span class="value">{{ formatCurrency(totalPointsAvailable()) }}</span>
+            </div>
+          </div>
+
+          <!-- ✅ Projection avec tooltip -->
+          <div class="kpi-footer" *ngIf="getPointsProjectionNext30Days() > 0">
+            <mat-icon class="trend-icon">trending_up</mat-icon>
             <span class="trend-value">{{ getPointsProjectionNext30Days() | number }} pts</span>
             <span class="trend-period">projection 30j</span>
+            <mat-icon matTooltip="Projection basée sur la tendance des 30 derniers jours"
+                      class="info-icon" style="font-size: 16px; opacity: 0.6; margin-left: 4px;">
+              info
+            </mat-icon>
           </div>
         </mat-card-content>
       </mat-card>
@@ -218,45 +231,103 @@
           <div class="kpi-header">
             <div class="kpi-icon green"><mat-icon>poll</mat-icon></div>
           </div>
+
+          <!-- ✅ Valeur principale : Sondages actifs -->
           <div class="kpi-value">{{ getActiveSurveys() }}/{{ getTotalSurveys() }}</div>
           <div class="kpi-label">Sondages Actifs</div>
-          <div class="kpi-stats">
-            <div class="stat-item">
-              <span class="stat-value">{{ formatPercentage(getCompletionRate()) }}</span>
-              <span class="stat-label">Complétion</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">{{ formatPercentage(getAbandonRate()) }}</span>
-              <span class="stat-label">Abandon</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">{{ getAvgDuration() }}s</span>
-              <span class="stat-label">Durée moy.</span>
-            </div>
+
+          <!-- ✅ Progress bar (% de sondages actifs) -->
+          <mat-progress-bar
+            mode="determinate"
+            [value]="getTotalSurveys() > 0 ? (getActiveSurveys() / getTotalSurveys()) * 100 : 0"
+            color="accent"
+            style="margin-top: .5rem;">
+          </mat-progress-bar>
+
+          <!-- ✅ Breakdown des statuts de SONDAGES -->
+          <div class="kpi-footer" style="display: flex; flex-wrap: wrap; gap: .75rem; margin-top: .75rem;">
+      <span class="metric-label">
+        <mat-icon inline style="font-size: 14px; margin-right: 2px;">edit</mat-icon>
+        {{ getDraftSurveys() }} brouillons
+      </span>
+            <span class="metric-label">
+        <mat-icon inline style="font-size: 14px; margin-right: 2px;">pause</mat-icon>
+              {{ getPausedSurveys() }} en pause
+      </span>
+            <span class="metric-label">
+        <mat-icon inline style="font-size: 14px; margin-right: 2px;">check_circle</mat-icon>
+              {{ getCompletedSurveys() }} terminés
+      </span>
           </div>
         </mat-card-content>
       </mat-card>
 
-      <!-- Santé -->
-      <mat-card class="kpi-card"
-                [class.warning]="systemHealthStatus() === 'warning' || totalAnomalies() > 5"
-                [class.critical]="systemHealthStatus() === 'critical' || totalAnomalies() > 10">
+      <!-- ✅ NOUVELLE CARD : Métriques des Réponses -->
+      <mat-card class="kpi-card">
         <mat-card-content>
           <div class="kpi-header">
-            <div class="kpi-icon" [class]="systemHealthStatus()">
-              <mat-icon>{{ getStatusIcon(systemHealthStatus()) }}</mat-icon>
-            </div>
-            <mat-chip *ngIf="totalAnomalies() > 0" color="warn">{{ totalAnomalies() }} anomalies</mat-chip>
+            <div class="kpi-icon blue"><mat-icon>assignment</mat-icon></div>
+            <button mat-icon-button [matMenuTriggerFor]="responsesMenu">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #responsesMenu="matMenu">
+              <button mat-menu-item (click)="loadCompleteData()">Rafraîchir</button>
+              <button mat-menu-item>Voir rapport détaillé</button>
+            </mat-menu>
           </div>
-          <div class="kpi-value">{{ systemHealthScore() }}%</div>
-          <div class="kpi-label">Santé Système</div>
-          <div class="health-metrics">
-            <div class="metric"><mat-icon>speed</mat-icon><span>{{ getLatency() }}ms</span></div>
-            <div class="metric"><mat-icon>cloud_done</mat-icon><span>{{ formatPercentage(getUptime()) }}</span></div>
-            <div class="metric"><mat-icon>api</mat-icon><span>{{ formatNumber(getApiCalls()) }}/h</span></div>
+
+          <!-- ✅ Valeur principale : Réponses complétées -->
+          <div class="kpi-value">{{ getCompletedResponses() | number }}</div>
+          <div class="kpi-label">Réponses Complétées ({{ selectedPeriod() }})</div>
+
+          <!-- ✅ Métriques des RÉPONSES -->
+          <div class="kpi-stats" style="margin-top: .75rem;">
+            <div class="stat-item">
+              <span class="stat-value">{{ formatPercentage(getCompletionRate()) }}</span>
+              <span class="stat-label">Taux complétion</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ formatPercentage(getAbandonRate()) }}</span>
+              <span class="stat-label">Taux abandon</span>
+            </div>
+            <div class="stat-item">
+              <span class="stat-value">{{ formatDuration(getAvgDuration()) }}</span>
+              <span class="stat-label">Durée moy.</span>
+            </div>
+          </div>
+
+          <!-- ✅ Info contextuelle si 0.0% -->
+          <div class="info-banner" *ngIf="getCompletedResponses() === 0" style="margin-top: .75rem;">
+            <mat-icon style="font-size: 18px; color: var(--text-secondary);">info</mat-icon>
+            <span style="font-size: .85rem; color: var(--text-secondary);">
+        Aucune réponse {{ selectedPeriod() === 'today' ? 'aujourd\'hui' : 'dans cette période' }} -
+        Changez la période pour voir les données
+      </span>
           </div>
         </mat-card-content>
       </mat-card>
+
+
+      <!-- Santé -->
+<!--      <mat-card class="kpi-card"-->
+<!--                [class.warning]="systemHealthStatus() === 'warning' || totalAnomalies() > 5"-->
+<!--                [class.critical]="systemHealthStatus() === 'critical' || totalAnomalies() > 10">-->
+<!--        <mat-card-content>-->
+<!--          <div class="kpi-header">-->
+<!--            <div class="kpi-icon" [class]="systemHealthStatus()">-->
+<!--              <mat-icon>{{ getStatusIcon(systemHealthStatus()) }}</mat-icon>-->
+<!--            </div>-->
+<!--            <mat-chip *ngIf="totalAnomalies() > 0" color="warn">{{ totalAnomalies() }} anomalies</mat-chip>-->
+<!--          </div>-->
+<!--          <div class="kpi-value">{{ systemHealthScore() }}%</div>-->
+<!--          <div class="kpi-label">Santé Système</div>-->
+<!--          <div class="health-metrics">-->
+<!--            <div class="metric"><mat-icon>speed</mat-icon><span>{{ getLatency() }}ms</span></div>-->
+<!--            <div class="metric"><mat-icon>cloud_done</mat-icon><span>{{ formatPercentage(getUptime()) }}</span></div>-->
+<!--            <div class="metric"><mat-icon>api</mat-icon><span>{{ formatNumber(getApiCalls()) }}/h</span></div>-->
+<!--          </div>-->
+<!--        </mat-card-content>-->
+<!--      </mat-card>-->
     </div>
 
     <!-- Bandeau temps réel -->
@@ -268,14 +339,14 @@
       <div class="realtime-item" *ngIf="getCriticalEvents() > 0"><mat-icon color="warn">error</mat-icon><span class="text-warn">{{ getCriticalEvents() }} événements critiques</span></div>
     </div>
 
-    <!-- Onglets -->
+    <!-- ✅ CORRECTION MAJEURE : Onglets SANS [disabled] pour test -->
     <div class="charts-section">
       <mat-tab-group class="dashboard-tabs"
                      animationDuration="0ms"
                      [selectedIndex]="0"
                      (selectedTabChange)="onTabChanged($event)">
 
-        <!-- 1. Vue d'ensemble -->
+        <!-- 1. Vue d'ensemble - TOUJOURS accessible -->
         <mat-tab label="Vue d'ensemble">
           <div class="tab-content">
 
@@ -331,8 +402,8 @@
           </div>
         </mat-tab>
 
-        <!-- 2. Utilisateurs -->
-        <mat-tab label="Utilisateurs" [disabled]="!canViewGrowth() && !isAdmin()">
+        <!-- ✅ 2. Utilisateurs - ACCESSIBLE pour test (pas de [disabled]) -->
+        <mat-tab label="Utilisateurs">
           <div class="tab-content">
 
             <mat-card class="section-card" *ngIf="userOnboardingFunnel()">
@@ -348,7 +419,6 @@
                   <div class="funnel-step"><mat-icon>poll</mat-icon><span class="value">{{ userOnboardingFunnel()!.funnel.first_survey_completed }}</span><span class="label">1er sondage</span><mat-chip color="primary">{{ formatPercentage(getOnboardingConversionRate()) }}</mat-chip></div>
                 </div>
 
-                <!-- ✅ Fix conteneur -->
                 <div class="chart-viewport md">
                   <canvas #onboardingFunnel></canvas>
                 </div>
@@ -396,26 +466,97 @@
           </div>
         </mat-tab>
 
-        <!-- 3. Paiements -->
+        <!-- ✅ 3. Paiements - ACCESSIBLE pour test -->
         <mat-tab label="Paiements"
                  [matBadge]="getPendingPayments()._count"
                  matBadgeColor="warn"
-                 [matBadgeHidden]="getPendingPayments()._count === 0"
-                 [disabled]="!canViewPayments()">
+                 [matBadgeHidden]="getPendingPayments()._count === 0">
           <div class="tab-content">
-            <!-- (contenu identique à ta version, avec chart-viewport ajouté autour des canvas) -->
-            <mat-card class="section-card">
-              <mat-card-header><mat-card-title>Conformité SLA</mat-card-title>
-                <mat-chip [color]="slaComplianceRate() >= 90 ? 'primary' : 'warn'">{{ formatPercentage(slaComplianceRate()) }}</mat-chip>
+            <mat-card class="section-card sla-card"
+                      [class.excellent]="slaComplianceRate() >= 90"
+                      [class.good]="slaComplianceRate() >= 70 && slaComplianceRate() < 90"
+                      [class.warning]="slaComplianceRate() >= 50 && slaComplianceRate() < 70"
+                      [class.critical]="slaComplianceRate() < 50">
+              <mat-card-header>
+                <mat-card-title>
+                  Conformité SLA (Service Level Agreement)
+                  <mat-icon matTooltip="SLA = Paiements traités en moins de 48 heures"
+                            style="font-size: 18px; margin-left: 8px; opacity: 0.6; cursor: help;">
+                    help_outline
+                  </mat-icon>
+                </mat-card-title>
+
+                <!-- ✅ Badge de statut coloré -->
+                <mat-chip [color]="getSLAChipColor()">
+                  {{ formatPercentage(slaComplianceRate()) }}
+                </mat-chip>
               </mat-card-header>
+
               <mat-card-content>
-                <div class="chart-viewport sm"><canvas #slaChart></canvas></div>
+                <!-- ✅ Graphique gauge (existant) -->
+                <div class="chart-viewport sm">
+                  <canvas #slaChart></canvas>
+                </div>
+
+                <!-- ✅ Détails SLA enrichis -->
                 <div class="sla-details">
-                  <p>Cible: {{ getSLATargetHours() }}h</p>
-                  <p>Demandes en retard: {{ paymentSLA()?.breached_requests?.length || 0 }}</p>
+                  <div class="sla-grid">
+                    <!-- Cible -->
+                    <div class="sla-metric">
+                      <mat-icon>schedule</mat-icon>
+                      <div>
+                        <span class="label">Cible SLA</span>
+                        <span class="value">{{ getSLATargetHours() }}h</span>
+                      </div>
+                    </div>
+
+                    <!-- Conformes -->
+                    <div class="sla-metric success">
+                      <mat-icon>check_circle</mat-icon>
+                      <div>
+                        <span class="label">Traités à temps</span>
+                        <span class="value">{{ getSLACompliantCount() }}</span>
+                      </div>
+                    </div>
+
+                    <!-- En retard (actuellement) -->
+                    <div class="sla-metric" [class.warning]="getSLABreachedCount() > 0">
+                      <mat-icon>{{ getSLABreachedCount() > 0 ? 'warning' : 'check' }}</mat-icon>
+                      <div>
+                        <span class="label">En retard (actuel)</span>
+                        <span class="value">{{ getSLABreachedCount() }}</span>
+                      </div>
+                    </div>
+
+                    <!-- Total historique -->
+                    <div class="sla-metric">
+                      <mat-icon>assessment</mat-icon>
+                      <div>
+                        <span class="label">Total historique</span>
+                        <span class="value">{{ getSLATotalProcessed() }}</span>
+                      </div>
+                    </div>
+                  </div>
+
+                  <!-- ✅ Message contextuel -->
+                  <div class="sla-message"
+                       [class.excellent]="slaComplianceRate() >= 90"
+                       [class.warning]="slaComplianceRate() < 70 || getSLABreachedCount() > 0">
+                    <mat-icon>{{ slaComplianceRate() >= 90 ? 'check_circle' : (getSLABreachedCount() > 0 ? 'warning' : 'info') }}</mat-icon>
+                    <span>{{ getSLAMessage() }}</span>
+                  </div>
+
+                  <!-- ✅ Actions rapides -->
+                  <div class="sla-actions" *ngIf="getSLABreachedCount() > 0">
+                    <button mat-raised-button color="warn" (click)="viewBreachedPayments()">
+                      <mat-icon>visibility</mat-icon>
+                      Voir les {{ getSLABreachedCount() }} paiements en retard
+                    </button>
+                  </div>
                 </div>
               </mat-card-content>
             </mat-card>
+
 
             <mat-card class="section-card" *ngIf="paymentForecast()">
               <mat-card-header><mat-card-title>Prévisions de Paiements</mat-card-title>
@@ -428,12 +569,11 @@
           </div>
         </mat-tab>
 
-        <!-- 4. Sécurité -->
+        <!-- ✅ 4. Sécurité - ACCESSIBLE pour test -->
         <mat-tab label="Sécurité"
                  [matBadge]="highPriorityAlerts().length + getCriticalEvents()"
                  matBadgeColor="warn"
-                 [matBadgeHidden]="highPriorityAlerts().length === 0 && getCriticalEvents() === 0"
-                 [disabled]="!canViewSecurity()">
+                 [matBadgeHidden]="highPriorityAlerts().length === 0 && getCriticalEvents() === 0">
           <div class="tab-content">
             <mat-card class="section-card" *ngIf="fraudHeatmapData()">
               <mat-card-header><mat-card-title>Heatmap des Tentatives de Fraude</mat-card-title>
@@ -447,7 +587,7 @@
           </div>
         </mat-tab>
 
-        <!-- 5. Analytics & Projections (Admin) -->
+        <!-- 5. Analytics & Projections (Admin uniquement) -->
         <mat-tab label="Analytics & Projections" *ngIf="isAdmin()">
           <div class="tab-content">
             <mat-card class="section-card" *ngIf="pointsProjection()">
@@ -459,7 +599,7 @@
           </div>
         </mat-tab>
 
-        <!-- 6. Analyse Sondage -->
+        <!-- 6. Analyse Sondage (si un sondage est sélectionné) -->
         <mat-tab label="Analyse Sondage" *ngIf="selectedSurveyId()">
           <div class="tab-content">
             <mat-card class="section-card" *ngIf="surveyCompletionHeatmap()">

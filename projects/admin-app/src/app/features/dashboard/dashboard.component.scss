@@ -277,3 +277,313 @@
   .realtime-bar { grid-template-columns: repeat(2, auto); }
   .quick-actions .actions-grid { grid-template-columns: 1fr; }
 }
+
+/* ================================================================
+   STYLES À AJOUTER AU FICHIER dashboard.component.scss
+   Ajoutez ces styles à la fin de votre fichier SCSS
+   ================================================================ */
+
+/* ===============================================================
+   1. STYLES POUR LA CARD POINTS (BREAKDOWN)
+   =============================================================== */
+
+.points-breakdown {
+  margin-top: .75rem;
+  padding: .75rem;
+  background: var(--bg-gray-50, #f9fafb);
+  border-radius: 10px;
+  display: flex;
+  flex-direction: column;
+  gap: .35rem;
+
+  .breakdown-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    font-size: .9rem;
+
+    .label {
+      color: var(--text-secondary, #6b7280);
+    }
+
+    .value {
+      font-weight: 600;
+      color: var(--text-primary, #111827);
+
+      &.text-muted {
+        color: var(--text-secondary, #6b7280);
+      }
+    }
+
+    &.total {
+      font-weight: 700;
+      padding-top: .25rem;
+
+      .label {
+        color: var(--text-primary, #111827);
+      }
+
+      .value {
+        color: var(--primary-600, #f97316);
+        font-size: 1.1rem;
+      }
+    }
+  }
+
+  .breakdown-divider {
+    height: 1px;
+    background: var(--border-light, #e5e7eb);
+    margin: .25rem 0;
+  }
+}
+
+/* ===============================================================
+   2. STYLES POUR LA CARD RÉPONSES (KPI-STATS)
+   =============================================================== */
+
+.kpi-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: .5rem;
+  margin-top: .75rem;
+
+  .stat-item {
+    background: var(--bg-gray-50, #f9fafb);
+    border-radius: 8px;
+    padding: .5rem;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    gap: .25rem;
+
+    .stat-value {
+      font-size: 1.1rem;
+      font-weight: 700;
+      color: var(--text-primary, #111827);
+    }
+
+    .stat-label {
+      font-size: .75rem;
+      color: var(--text-secondary, #6b7280);
+      text-transform: uppercase;
+      letter-spacing: .5px;
+    }
+  }
+}
+
+.info-banner {
+  display: flex;
+  gap: .5rem;
+  align-items: center;
+  padding: .5rem .75rem;
+  background: var(--bg-gray-50, #f9fafb);
+  border-radius: 8px;
+  border-left: 3px solid var(--primary-500, #f97316);
+}
+
+/* ===============================================================
+   3. STYLES POUR LA CARD SLA
+   =============================================================== */
+
+.sla-card {
+  transition: border-color 0.3s ease;
+
+  &.excellent {
+    border-left: 4px solid #10b981;
+
+    .sla-message.excellent {
+      background: #dcfce7;
+      color: #065f46;
+      border-left: 3px solid #10b981;
+
+      mat-icon {
+        color: #10b981;
+      }
+    }
+  }
+
+  &.good {
+    border-left: 4px solid #3b82f6;
+  }
+
+  &.warning {
+    border-left: 4px solid #f59e0b;
+  }
+
+  &.critical {
+    border-left: 4px solid #ef4444;
+  }
+}
+
+.sla-details {
+  margin-top: 1rem;
+
+  .sla-grid {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: .75rem;
+    margin-bottom: 1rem;
+
+    @media (max-width: 1024px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 640px) {
+      grid-template-columns: 1fr;
+    }
+
+    .sla-metric {
+      background: var(--bg-gray-50, #f9fafb);
+      border-radius: 10px;
+      padding: .75rem;
+      display: flex;
+      gap: .5rem;
+      align-items: center;
+      transition: all 0.2s ease;
+
+      &:hover {
+        background: var(--bg-gray-100, #f3f4f6);
+        transform: translateY(-2px);
+      }
+
+      mat-icon {
+        color: var(--text-secondary, #6b7280);
+        flex-shrink: 0;
+      }
+
+      &.success mat-icon {
+        color: #10b981;
+      }
+
+      &.warning {
+        background: #fef3c7;
+
+        mat-icon {
+          color: #f59e0b;
+        }
+
+        .value {
+          color: #92400e;
+        }
+      }
+
+      div {
+        display: flex;
+        flex-direction: column;
+        gap: .1rem;
+        min-width: 0;
+      }
+
+      .label {
+        display: block;
+        font-size: .75rem;
+        color: var(--text-secondary, #6b7280);
+        margin-bottom: .15rem;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .value {
+        display: block;
+        font-size: 1.1rem;
+        font-weight: 700;
+        color: var(--text-primary, #111827);
+      }
+    }
+  }
+
+  .sla-message {
+    padding: .75rem 1rem;
+    border-radius: 10px;
+    display: flex;
+    gap: .5rem;
+    align-items: flex-start;
+    background: var(--bg-gray-50, #f9fafb);
+    color: var(--text-primary, #111827);
+    margin-bottom: 1rem;
+    border-left: 3px solid var(--border-light, #e5e7eb);
+    transition: all 0.3s ease;
+
+    &.warning {
+      background: #fef3c7;
+      color: #92400e;
+      border-left: 3px solid #f59e0b;
+
+      mat-icon {
+        color: #f59e0b;
+      }
+    }
+
+    mat-icon {
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    span {
+      font-size: .9rem;
+      line-height: 1.5;
+      flex: 1;
+    }
+  }
+
+  .sla-actions {
+    display: flex;
+    justify-content: center;
+    gap: .75rem;
+
+    button {
+      mat-icon {
+        margin-right: .35rem;
+      }
+    }
+  }
+}
+
+/* ===============================================================
+   4. STYLES POUR LES ICONS INLINE
+   =============================================================== */
+
+.metric-label {
+  display: inline-flex;
+  align-items: center;
+  gap: .25rem;
+  font-size: .85rem;
+  color: var(--text-secondary, #6b7280);
+
+  mat-icon[inline] {
+    vertical-align: middle;
+  }
+}
+
+/* ===============================================================
+   5. RESPONSIVE ADJUSTMENTS
+   =============================================================== */
+
+@media (max-width: 1024px) {
+  .kpi-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .kpi-stats {
+    grid-template-columns: repeat(3, 1fr);
+  }
+}
+
+@media (max-width: 640px) {
+  .kpi-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .kpi-stats {
+    grid-template-columns: 1fr;
+  }
+
+  .points-breakdown {
+    padding: .5rem;
+  }
+}
+
+/* ================================================================
+   FIN DES STYLES
+   ================================================================ */

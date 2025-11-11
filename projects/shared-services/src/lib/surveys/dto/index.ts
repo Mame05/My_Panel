@@ -87,14 +87,13 @@ export interface TargetingCriteriaDto {
     city_ids?: number[];         // ✅ IDs
     age_min?: number;
     age_max?: number;
-    genders?: string[];          // M, F, O
+    genders?: string[];
     education_levels?: string[]; // ✅ Keys: bachelor, master, phd
     professions?: string[];      // ✅ Keys: student, teacher, engineer
   };
   behavioral_filters?: {
     min_level?: number;
     max_level?: number;
-    // ❌ SUPPRIMER si non utilisés dans votre formulaire
     // min_surveys_completed?: number;
     // last_active_days?: number;
   };
