@@ -1,8 +1,9 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule, MatLabel } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { AuthService } from 'shared-services/lib/auth/auth.service';
@@ -10,7 +11,7 @@ import { AuthService } from 'shared-services/lib/auth/auth.service';
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatLabel],
+  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatLabel, MatIconModule],
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.scss'
 })
@@ -18,6 +19,8 @@ export class ResetPassword {
   errorMessage = signal('');
   successMessage = signal('');
   isLoading = signal(false);
+  showNewPassword = false;
+  showConfirmPassword = false;
 
   resetForm = this.fb.group({
     code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
@@ -28,7 +31,8 @@ export class ResetPassword {
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private location: Location
   ) {}
 
   passwordsMatchValidator(group: any) {
@@ -116,6 +120,13 @@ get passwordsMatch() {
       }
     });
   }
+  togglePasswordVisibility(type: 'new' | 'confirm') {
+  if (type === 'new') this.showNewPassword = !this.showNewPassword;
+  else this.showConfirmPassword = !this.showConfirmPassword;
+}
 
+ goBack(): void {
+  this.location.back();
+}
 
 }

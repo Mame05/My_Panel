@@ -1,8 +1,9 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Component, OnInit, signal} from '@angular/core';
 import { AbstractControl, FormBuilder, FormGroup, ReactiveFormsModule, ValidationErrors, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule, MatLabel } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
 import { Router } from '@angular/router';
 import { ReferenceDataService } from 'shared-services';
@@ -11,7 +12,7 @@ import { AuthService } from 'shared-services/lib/auth/auth.service';
 @Component({
   selector: 'app-forgot-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatLabel],
+  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatLabel, MatIconModule],
   templateUrl: './forgot-password.html',
   styleUrl: './forgot-password.scss'
 })
@@ -23,7 +24,7 @@ export class ForgotPassword implements OnInit {
   countries: any[] = []; // ✅ Pays récupérés depuis le backend
 
   
-   constructor(private fb: FormBuilder, private authService: AuthService, private referenceDataService: ReferenceDataService, private router: Router) {
+   constructor(private fb: FormBuilder, private authService: AuthService, private referenceDataService: ReferenceDataService, private router: Router, private location: Location) {
    this.forgotForm = this.fb.group({
     login: ['', [Validators.required, this.emailOrPhoneValidator.bind(this)]]
   });
@@ -120,6 +121,10 @@ ngOnInit(): void {
       complete: () => this.isLoading.set(false)
     });
   }
+
+  goBack(): void {
+  this.location.back();
+}
 
 
 }
