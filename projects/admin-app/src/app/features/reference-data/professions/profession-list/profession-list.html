@@ -21,7 +21,7 @@
         <button mat-stroked-button class="action-btn secondary" (click)="resetFilters()">
           <mat-icon>refresh</mat-icon> <span>Réinitialiser</span>
         </button>
-        <button mat-raised-button color="primary" class="action-btn primary" (click)="addProfession()">
+        <button mat-raised-button color="primary" class="action-btn primary" (click)="createNewProfession()">
           <mat-icon>add</mat-icon> <span>Nouvelle</span>
         </button>
       </div>
@@ -336,7 +336,7 @@
     <mat-icon class="empty-icon">work_off</mat-icon>
     <h3>Aucune profession trouvée</h3>
     <p>Modifiez vos critères ou ajoutez une nouvelle profession.</p>
-    <button mat-raised-button color="primary" (click)="addProfession()">
+    <button mat-raised-button color="primary" (click)="createNewProfession()">
       <mat-icon>add</mat-icon>
       Ajouter une profession
     </button>

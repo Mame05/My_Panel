@@ -49,6 +49,17 @@ export const ReferenceData_ROUTES: Routes = [
     }
   },
 
+   // Nouvelle profession
+  {
+    path: 'professions/create',
+    loadComponent: () => import('./professions/profession-create/profession-create')
+       .then(m => m.ProfessionCreate ),
+    data: {
+      title: 'Ajouter une profession',
+      //permissions: ['users.read']
+    }
+  },
+
   /* GESTION NIVEAUX EDUCATION  */
      // Liste des niveaux d\'éducation
   {

@@ -1,0 +1,130 @@
+<div class="profession-form-container">
+  <!-- ===== CARD DU TITRE ===== -->
+  <mat-card class="header-card">
+    <div class="header-content">
+      <button mat-icon-button (click)="onCancel()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div class="header-info">
+        <h1 class="page-title">Nouvelle profession</h1>
+        <p class="page-description">
+          Ajoutez une nouvelle profession au système
+        </p>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- ===== CARD DU FORMULAIRE ===== -->
+  <mat-card class="form-card">
+    @if (isLoading) {
+      <div class="loading-overlay">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>Chargement...</p>
+      </div>
+    }
+
+    <form [formGroup]="professionForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Nom de la profession</mat-label>
+          <mat-icon matPrefix>work</mat-icon>
+          <input
+            matInput
+            formControlName="name"
+            placeholder="Ex: Médecin, Avocat, Ingénieur..." 
+            (blur)="generateKey()"
+          />
+          @if (professionForm.get('name')?.hasError('required') && professionForm.get('name')?.touched) {
+            <mat-error>Le nom est obligatoire</mat-error>
+          }
+          @if (professionForm.get('name')?.hasError('maxlength')) {
+            <mat-error>Maximum 100 caractères</mat-error>
+          }
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Clé unique</mat-label>
+          <mat-icon matPrefix>key</mat-icon>
+          <input
+            matInput
+            formControlName="key"
+            placeholder="Ex: medecin, avocat, ingenieur..."
+          />
+          <button
+            mat-icon-button
+            matSuffix
+            type="button"
+            (click)="generateKey()"
+            matTooltip="Générer automatiquement"
+          >
+            <mat-icon>auto_fix_high</mat-icon>
+          </button>
+          @if (professionForm.get('key')?.hasError('required') && professionForm.get('key')?.touched) {
+            <mat-error>La clé est obligatoire</mat-error>
+          }
+          @if (professionForm.get('key')?.hasError('maxlength')) {
+            <mat-error>Maximum 100 caractères</mat-error>
+          }
+          <mat-hint>Identifiant technique unique (généré automatiquement)</mat-hint>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Icône</mat-label>
+          <mat-icon matPrefix>{{ professionForm.get('icon')?.value || 'work' }}</mat-icon>
+          <mat-select formControlName="icon">
+            @for (icon of availableIcons; track icon) {
+              <mat-option [value]="icon.value">
+                <mat-icon>{{ icon.value }}</mat-icon>
+                <span style="margin-left: 8px;">{{ icon.label }}</span>
+              </mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Catégorie</mat-label>
+          <mat-icon matPrefix>category</mat-icon>
+          <mat-select formControlName="category">
+            <mat-option value="">Aucune catégorie</mat-option>
+            @for (category of categories; track category) {
+              <mat-option [value]="category">{{ category }}</mat-option>
+            }
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Ordre d'affichage</mat-label>
+          <mat-icon matPrefix>sort</mat-icon>
+          <input matInput type="number" formControlName="sort_order" min="0" />
+          <mat-hint>Ordre de tri dans les listes (0 = premier)</mat-hint>
+        </mat-form-field>
+
+        <div class="toggle-field">
+          <mat-slide-toggle formControlName="is_active" color="primary">
+            <span class="toggle-label">
+              <mat-icon>
+                {{ professionForm.get('is_active')?.value ? 'toggle_on' : 'toggle_off' }}
+              </mat-icon>
+              Profession active
+            </span>
+          </mat-slide-toggle>
+          <span class="toggle-hint">
+            {{ professionForm.get('is_active')?.value ? 'Visible et disponible' : 'Masquée du système' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()" [disabled]="isLoading">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="professionForm.invalid || isLoading">
+          <mat-icon>add</mat-icon>
+          Créer
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>

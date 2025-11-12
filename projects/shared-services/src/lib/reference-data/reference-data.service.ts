@@ -188,7 +188,8 @@ deleteCity(cityId: number): Observable<void> {
   // ================================================================
   // PROFESSIONS
   // ================================================================
-
+  
+  // LISTE
   getProfessions(): Observable<Profession[]> {
     if (!this.professions$) {
       this.professions$ = this.http.get<Profession[]>(`${this.apiUrl}/professions`)
@@ -196,6 +197,21 @@ deleteCity(cityId: number): Observable<void> {
     }
     return this.professions$;
   }
+
+  // DETAILS
+  getProfessionById(id: number): Observable<Profession> {
+  return this.http.get<Profession>(`${this.apiUrl}/professions/${id}`);
+ }
+
+ // CREATE
+ createProfession(profession: Partial<Profession>): Observable<Profession> {
+  return this.http.post<Profession>(`${this.apiUrl}/professions`, profession);
+ }
+
+ // UPDATE
+ updateProfession(id: number, profession: Partial<Profession>): Observable<Profession> {
+  return this.http.put<Profession>(`${this.apiUrl}/professions/${id}`, profession);
+ }
 
   // ================================================================
   // NIVEAUX D'ÉDUCATION

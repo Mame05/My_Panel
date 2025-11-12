@@ -21,6 +21,7 @@ import { MatSort, MatSortModule } from '@angular/material/sort';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Profession, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
 import { ProfessionDetailDialog } from '../profession-detail-dialog/profession-detail-dialog';
+import { Router } from '@angular/router';
 
 
 @Component({
@@ -81,7 +82,7 @@ export class ProfessionList implements OnInit {
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(private referenceDataService: ReferenceDataService, private dialog: MatDialog) {}
+  constructor(private referenceDataService: ReferenceDataService, private router: Router, private dialog: MatDialog) {}
 
   ngOnInit(): void {
     this.updateDisplayedColumns();
@@ -209,9 +210,10 @@ export class ProfessionList implements OnInit {
   }
 
   /** 🧩 Gestion des actions */
-  addProfession(): void {
+  createNewProfession(): void {
     console.log('Ajouter une nouvelle profession');
-    // TODO: Ouvrir un dialog ou naviguer vers le formulaire
+    // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/professions/create']);
   }
 
   viewProfession(profession: Profession): void {
