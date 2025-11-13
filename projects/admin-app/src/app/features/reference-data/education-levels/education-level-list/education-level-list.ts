@@ -23,6 +23,7 @@ import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatTableDataSource } from '@angular/material/table';
 import { EducationLevel, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
 import { EducationLevelDetailDialog } from '../education-level-detail-dialog/education-level-detail-dialog';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-education-level-list',
@@ -87,7 +88,7 @@ export class EducationLevelList implements OnInit  {
 
   @ViewChild(MatPaginator) paginator!: MatPaginator;
 
-  constructor(private referenceDataService: ReferenceDataService,  private dialog: MatDialog) {}
+  constructor(private referenceDataService: ReferenceDataService,  private dialog: MatDialog, private router: Router) {}
 
   ngOnInit(): void {
     this.updateDisplayedColumns();
@@ -195,6 +196,8 @@ export class EducationLevelList implements OnInit  {
   // Méthodes d'action
   addEducationLevel() {
     console.log('Ajouter un niveau d\'éducation');
+    // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/education-levels/create']);
   }
 
   viewEducationLevel(level: EducationLevel) {
@@ -208,6 +211,8 @@ export class EducationLevelList implements OnInit  {
 
   editEducationLevel(level: EducationLevel) {
     console.log('Modifier niveau', level);
+        // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/education-levels', level.id, 'edit']);
   }
 
   deleteEducationLevel(level: EducationLevel) {

@@ -61,6 +61,7 @@ export interface EducationLevel {
   level_order: number;
   icon?: string;
   is_active?: boolean;
+  sort_order: number;
   user_count?: number;
   
 }
@@ -69,8 +70,10 @@ export interface EducationLevel {
 export interface EducationLevelDetails extends EducationLevel {
   created_at?: string;
   updated_at?: string;
-   level?: number; // Cas où l'API retourne "level" au lieu de "level_order"
+  level?: number; // Cas où l'API retourne "level" au lieu de "level_order"
+  
 }
+
 
 @Injectable({
   providedIn: 'root'
@@ -224,6 +227,21 @@ deleteCity(cityId: number): Observable<void> {
     }
     return this.educationLevels$;
   }
+  
+  // DETAILS
+  getEducationLevelById(id: number) {
+  return this.http.get<EducationLevel>(`${this.apiUrl}/education-levels/${id}`);
+}
+  // CREATE
+  createEducationLevel(data: Partial<EducationLevel>): Observable<EducationLevel> {
+    return this.http.post<EducationLevel>(`${this.apiUrl}/education-levels`, data);
+  }
+  
+   // UPDATE
+  updateEducationLevel(id: number, data: Partial<EducationLevel>): Observable<EducationLevel> {
+    return this.http.put<EducationLevel>(`${this.apiUrl}/education-levels/${id}`, data);
+ }
+
 
   // ================================================================
   // CACHE INVALIDATION

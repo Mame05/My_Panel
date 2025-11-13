@@ -82,5 +82,27 @@ export const ReferenceData_ROUTES: Routes = [
       //permissions: ['users.read']
     }
   },
+
+   // Ajouter un niveau d\'éducation
+  {
+    path: 'education-levels/create',
+    loadComponent: () => import('./education-levels/education-level-create/education-level-create')
+       .then(m => m.EducationLevelCreate ),
+    data: {
+      title: 'Ajouter un niveau d\'éducation',
+      //permissions: ['users.read']
+    }
+  },
+
+   // Modifier un niveau d\'éducation
+  {
+    path: 'education-levels/:id/edit',
+    loadComponent: () => import('./education-levels/education-level-edit/education-level-edit')
+       .then(m => m.EducationLevelEdit ),
+    data: {
+      title: 'Modifier un niveau d\'éducation',
+      //permissions: ['users.read']
+    }
+  },
      
 ]
