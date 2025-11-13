@@ -60,6 +60,17 @@ export const ReferenceData_ROUTES: Routes = [
     }
   },
 
+  // Modifier profession
+  {
+    path: 'professions/:id/edit',
+    loadComponent: () => import('./professions/profession-edit/profession-edit')
+       .then(m => m.ProfessionEdit ),
+    data: {
+      title: 'Modifier une profession',
+      //permissions: ['users.read']
+    }
+  },
+
   /* GESTION NIVEAUX EDUCATION  */
      // Liste des niveaux d\'éducation
   {

@@ -209,8 +209,8 @@ deleteCity(cityId: number): Observable<void> {
  }
 
  // UPDATE
- updateProfession(id: number, profession: Partial<Profession>): Observable<Profession> {
-  return this.http.put<Profession>(`${this.apiUrl}/professions/${id}`, profession);
+ updateProfession(id: number, data: any): Observable<Profession> {
+  return this.http.put<Profession>(`${this.apiUrl}/professions/${id}`, data);
  }
 
   // ================================================================

@@ -226,7 +226,8 @@ export class ProfessionList implements OnInit {
 
   editProfession(profession: Profession): void {
     console.log('Modifier la profession', profession);
-    // TODO: Ouvrir un dialog d'édition ou naviguer vers le formulaire
+    // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/professions', profession.id, 'edit']);
   }
 
   deleteProfession(profession: Profession): void {

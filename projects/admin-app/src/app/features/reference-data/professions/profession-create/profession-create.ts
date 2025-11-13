@@ -42,51 +42,13 @@ export class ProfessionCreate implements OnInit{
   isLoading = false;
   isSaving = false;
 
-  availableIcons = [
-    { value: 'work', label: 'Travail', category: 'Général' },
-    { value: 'medical_services', label: 'Services médicaux', category: 'Santé' },
-    { value: 'local_hospital', label: 'Hôpital', category: 'Santé' },
-    { value: 'medication', label: 'Médicaments', category: 'Santé' },
-    { value: 'vaccines', label: 'Vaccins', category: 'Santé' },
-    { value: 'gavel', label: 'Marteau de juge', category: 'Juridique' },
-    { value: 'balance', label: 'Balance', category: 'Juridique' },
-    { value: 'policy', label: 'Politique', category: 'Juridique' },
-    { value: 'engineering', label: 'Ingénierie', category: 'Technique' },
-    { value: 'construction', label: 'Construction', category: 'Technique' },
-    { value: 'build', label: 'Construire', category: 'Technique' },
-    { value: 'code', label: 'Code', category: 'Technique' },
-    { value: 'computer', label: 'Ordinateur', category: 'Technique' },
-    { value: 'school', label: 'École', category: 'Éducation' },
-    { value: 'menu_book', label: 'Livre', category: 'Éducation' },
-    { value: 'science', label: 'Science', category: 'Éducation' },
-    { value: 'business', label: 'Business', category: 'Commercial' },
-    { value: 'storefront', label: 'Magasin', category: 'Commercial' },
-    { value: 'shopping_cart', label: 'Panier', category: 'Commercial' },
-    { value: 'agriculture', label: 'Agriculture', category: 'Artisanat' },
-    { value: 'restaurant', label: 'Restaurant', category: 'Services' },
-    { value: 'store', label: 'Boutique', category: 'Services' },
-    { value: 'home_repair_service', label: 'Réparation', category: 'Services' },
-    { value: 'design_services', label: 'Design', category: 'Services' },
-    { value: 'brush', label: 'Pinceau', category: 'Artisanat' },
-    { value: 'palette', label: 'Palette', category: 'Artisanat' }
-  ];
+  categories: string[] = [];
+  icons: string[] = [];
 
-  categories = [
-    'Santé',
-    'Juridique',
-    'Technique',
-    'Commercial',
-    'Éducation',
-    'Artisanat',
-    'Services',
-    'Agriculture',
-    'Transport',
-    'Finance',
-    'Autre'
-  ];
-
-  filteredIcons = [...this.availableIcons];
-
+// 🔹 États pour "Autre..."
+  isOtherIconSelected = false;
+  isOtherCategorySelected = false;
+  
   constructor(
     private fb: FormBuilder,
     private referenceDataService: ReferenceDataService,
@@ -96,30 +58,64 @@ export class ProfessionCreate implements OnInit{
 
   ngOnInit(): void {
     this.initForm();
-    this.setupCategoryFilter();
+    this.loadExistingData();
   }
-
+  
+  /** 🔹 Initialise le formulaire */
   initForm(): void {
     this.professionForm = this.fb.group({
       key: ['', [Validators.required, Validators.maxLength(100), Validators.pattern(/^[a-z0-9_]+$/)]],
       name: ['', [Validators.required, Validators.maxLength(100)]],
       icon: ['work'],
+      customIcon: [''],
       category: [''],
+      customCategory: [''],
       is_active: [true],
       sort_order: [0, [Validators.min(0)]]
     });
   }
 
-  setupCategoryFilter(): void {
-    this.professionForm.get('category')?.valueChanges.subscribe(category => {
-      if (category) {
-        this.filteredIcons = this.availableIcons.filter(icon => icon.category === category);
-      } else {
-        this.filteredIcons = [...this.availableIcons];
+  /** 🔹 Charge les catégories et icônes existantes depuis les professions déjà créées */
+  loadExistingData(): void {
+    this.isLoading = true;
+    this.referenceDataService.getProfessions().subscribe({
+      next: (professions) => {
+        this.categories = Array.from(new Set(professions.map((p: any) => p.category).filter(Boolean)));
+        this.icons = Array.from(new Set(professions.map((p: any) => p.icon).filter(Boolean)));
+        this.isLoading = false;
+      },
+      error: (err) => {
+        console.error('Erreur lors du chargement des données', err);
+        this.isLoading = false;
       }
     });
   }
 
+  /** 🔹 Lorsqu’on sélectionne une icône */
+  onIconSelection(value: string): void {
+    this.isOtherIconSelected = value === 'other';
+    if (this.isOtherIconSelected) {
+      this.professionForm.get('customIcon')?.setValidators([Validators.required, Validators.maxLength(100)]);
+    } else {
+      this.professionForm.get('customIcon')?.clearValidators();
+      this.professionForm.patchValue({ customIcon: '' });
+    }
+    this.professionForm.get('customIcon')?.updateValueAndValidity();
+  }
+
+  /** 🔹 Lorsqu’on sélectionne une catégorie */
+  onCategorySelection(value: string): void {
+    this.isOtherCategorySelected = value === 'other';
+    if (this.isOtherCategorySelected) {
+      this.professionForm.get('customCategory')?.setValidators([Validators.required, Validators.maxLength(100)]);
+    } else {
+      this.professionForm.get('customCategory')?.clearValidators();
+      this.professionForm.patchValue({ customCategory: '' });
+    }
+    this.professionForm.get('customCategory')?.updateValueAndValidity();
+  }
+
+  /** 🔹 Soumission du formulaire */
   onSubmit(): void {
     if (this.professionForm.invalid) {
       this.professionForm.markAllAsTouched();
@@ -130,10 +126,23 @@ export class ProfessionCreate implements OnInit{
       return;
     }
 
-    this.isSaving = true;
-    const professionData = this.professionForm.value;
+    // 🧠 Fusion des champs personnalisés si "Autre..." choisi
+    const formValue = { ...this.professionForm.value };
+    if (this.isOtherIconSelected) {
+      formValue.icon = formValue.customIcon;
+    }
+    if (this.isOtherCategorySelected) {
+      formValue.category = formValue.customCategory;
+    }
 
-    this.referenceDataService.createProfession(professionData).subscribe({
+    // Suppression des champs inutiles avant envoi
+    delete formValue.customIcon;
+    delete formValue.customCategory;
+
+    this.isSaving = true;
+    //const professionData = this.professionForm.value;
+
+    this.referenceDataService.createProfession(formValue).subscribe({
       next: () => {
         this.snackBar.open('Profession créée avec succès ✓', 'Fermer', {
           duration: 3000,
@@ -143,15 +152,11 @@ export class ProfessionCreate implements OnInit{
       },
       error: (err) => {
         console.error('Erreur lors de la création', err);
-        let errorMessage = 'Erreur lors de la création';
+        const message =
+          err.error?.message ||
+          (err.status === 409 ? 'Cette clé existe déjà' : 'Erreur lors de la création');
 
-        if (err.error?.message) {
-          errorMessage = err.error.message;
-        } else if (err.status === 409) {
-          errorMessage = 'Cette clé existe déjà';
-        }
-
-        this.snackBar.open(errorMessage, 'Fermer', {
+        this.snackBar.open(message, 'Fermer', {
           duration: 4000,
           panelClass: ['error-snackbar']
         });
@@ -160,6 +165,7 @@ export class ProfessionCreate implements OnInit{
     });
   }
 
+ /** 🔹 Annule et revient à la liste */
   onCancel(): void {
     if (this.professionForm.dirty) {
       if (confirm('Voulez-vous vraiment quitter ? Les modifications non enregistrées seront perdues.')) {
@@ -170,6 +176,7 @@ export class ProfessionCreate implements OnInit{
     }
   }
 
+  /** 🔹 Génère la clé automatiquement à partir du nom */
   generateKey(): void {
     const name = this.professionForm.get('name')?.value;
     if (name) {
@@ -183,7 +190,8 @@ export class ProfessionCreate implements OnInit{
       this.professionForm.patchValue({ key });
     }
   }
-
+   
+  /** 🔹 Message d’erreur dynamique */
   getErrorMessage(fieldName: string): string {
     const field = this.professionForm.get(fieldName);
     if (field?.hasError('required')) return 'Ce champ est obligatoire';

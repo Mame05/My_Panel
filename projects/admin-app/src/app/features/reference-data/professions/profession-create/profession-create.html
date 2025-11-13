@@ -72,25 +72,45 @@
         <mat-form-field appearance="outline">
           <mat-label>Icône</mat-label>
           <mat-icon matPrefix>{{ professionForm.get('icon')?.value || 'work' }}</mat-icon>
-          <mat-select formControlName="icon">
-            @for (icon of availableIcons; track icon) {
-              <mat-option [value]="icon.value">
-                <mat-icon>{{ icon.value }}</mat-icon>
-                <span style="margin-left: 8px;">{{ icon.label }}</span>
-              </mat-option>
-            }
+          <mat-select formControlName="icon" (selectionChange)="onIconSelection($event.value)">
+            <mat-option *ngFor="let icon of icons" [value]="icon">
+              <mat-icon>{{ icon }}</mat-icon> {{ icon }}
+            </mat-option>
+            <mat-option value="other">Autre...</mat-option>
           </mat-select>
+        </mat-form-field>
+
+        <!-- Champ pour nouvelle icône -->
+        <mat-form-field *ngIf="isOtherIconSelected" appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Nouvelle icône</mat-label>
+          <mat-icon matPrefix>add</mat-icon>
+          <input matInput placeholder="Saisissez une nouvelle icône" formControlName="customIcon"/>
+          <mat-error *ngIf="professionForm.get('customIcon')?.invalid && professionForm.get('customIcon')?.touched">
+            {{ getErrorMessage('customIcon') }}
+          </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
           <mat-label>Catégorie</mat-label>
           <mat-icon matPrefix>category</mat-icon>
-          <mat-select formControlName="category">
-            <mat-option value="">Aucune catégorie</mat-option>
-            @for (category of categories; track category) {
-              <mat-option [value]="category">{{ category }}</mat-option>
-            }
+          <mat-select formControlName="category" (selectionChange)="onCategorySelection($event.value)">
+            <mat-option *ngFor="let cat of categories" [value]="cat">{{ cat }}</mat-option>
+            <mat-option value="other">Autre...</mat-option>
           </mat-select>
+        </mat-form-field>
+
+        <!-- Champ pour nouvelle catégorie -->
+        <mat-form-field *ngIf="isOtherCategorySelected" appearance="outline" class="full-width" floatLabel="always" >
+          <mat-label>Nouvelle catégorie</mat-label>
+          <mat-icon matPrefix>add</mat-icon>
+          <input
+            matInput
+            placeholder="Saisissez une nouvelle catégorie"
+            formControlName="customCategory"
+          />
+          <mat-error *ngIf="professionForm.get('customCategory')?.invalid && professionForm.get('customCategory')?.touched">
+            {{ getErrorMessage('customCategory') }}
+          </mat-error>
         </mat-form-field>
 
         <mat-form-field appearance="outline">
