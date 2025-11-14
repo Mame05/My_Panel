@@ -1,4 +1,8 @@
-<!-- surveys-panel-survey-list.component.html - Version avec filtres avancés -->
+<!-- ================================================================ -->
+<!-- SURVEYS LIST COMPONENT - HTML COMPLET CORRIGÉ -->
+<!-- Version avec catégories dynamiques et données enrichies -->
+<!-- ================================================================ -->
+
 <div class="surveys-container">
 
   <!-- ================================================================ -->
@@ -49,7 +53,7 @@
   </div>
 
   <!-- ================================================================ -->
-  <!-- STATS CARDS ULTRA MODERNES AFRIK -->
+  <!-- STATS CARDS - CORRIGÉ AVEC BUDGET -->
   <!-- ================================================================ -->
   <div class="stats-grid">
     <!-- Card 1: Total Surveys -->
@@ -103,24 +107,24 @@
       </div>
     </div>
 
-    <!-- Card 3: Completion Rate -->
-    <div class="stat-card" matRipple>
+    <!-- ✅ Card 3: Budget Total Distribué (NOUVEAU) -->
+    <div class="stat-card highlight" matRipple>
       <div class="stat-header">
         <div class="stat-icon warning">
-          <mat-icon>trending_up</mat-icon>
+          <mat-icon>monetization_on</mat-icon>
         </div>
-        <span class="stat-period">Moyenne</span>
+        <span class="stat-period">Budget</span>
       </div>
       <div class="stat-body">
-        <div class="stat-value">{{ getCompletionPercentage() }}%</div>
-        <div class="stat-label">Taux de Completion</div>
+        <div class="stat-value">{{ formatNumber(getTotalEligibleBudget()) }} FCFA</div>
+        <div class="stat-label">Budget Estimé</div>
       </div>
-      <div class="stat-footer">
-        <div class="stat-comparison">
-          <span class="comparison-value up">+5%</span>
-          <span class="comparison-label">vs mois dernier</span>
-        </div>
-      </div>
+<!--      <div class="stat-footer">-->
+<!--        <div class="stat-metric">-->
+<!--          <mat-icon>account_balance_wallet</mat-icon>-->
+<!--          <span>{{ formatNumber(getTotalEligibleBudget()) }} FCFA estimé</span>-->
+<!--        </div>-->
+<!--      </div>-->
     </div>
 
     <!-- Card 4: Total Responses -->
@@ -144,7 +148,7 @@
   </div>
 
   <!-- ================================================================ -->
-  <!-- FILTERS SECTION AVANCÉE - MISE À JOUR COMPLÈTE -->
+  <!-- FILTERS SECTION COMPLÈTE -->
   <!-- ================================================================ -->
   <mat-card class="filters-card">
     <div class="filters-header">
@@ -159,7 +163,6 @@
       </div>
 
       <div class="filter-actions">
-        <!-- Filtres rapides prédéfinis -->
         <button mat-stroked-button [matMenuTriggerFor]="quickFilters" class="quick-filter-btn">
           <mat-icon>flash_on</mat-icon>
           Filtres rapides
@@ -181,6 +184,7 @@
         <input matInput
                [(ngModel)]="searchTerm"
                (ngModelChange)="onSearchChange($event)"
+               placeholder="Titre, description..."
                autocomplete="off">
         @if (searchTerm) {
           <button mat-icon-button matSuffix (click)="clearSearch()">
@@ -189,8 +193,9 @@
         }
       </mat-form-field>
 
-      <!-- Filtres basiques toujours visibles -->
+      <!-- Filtres basiques -->
       <div class="filter-grid">
+        <!-- Statut -->
         <mat-form-field appearance="outline">
           <mat-label>Statut</mat-label>
           <mat-icon matPrefix>toggle_on</mat-icon>
@@ -211,18 +216,21 @@
           </mat-select>
         </mat-form-field>
 
+        <!-- ✅ Catégorie - CORRIGÉ AVEC CHARGEMENT DYNAMIQUE -->
         <mat-form-field appearance="outline">
           <mat-label>Catégorie</mat-label>
           <mat-icon matPrefix>category</mat-icon>
           <mat-select [(ngModel)]="filters.category" (ngModelChange)="onFilterChange()">
-            @for (option of categoryOptions; track option.value) {
+            @for (option of categoryOptions(); track option.value) {
               <mat-option [value]="option.value">
                 @if (option.value) {
                   <span class="option-content">
-                    <mat-icon>{{ option.value === 'marketing' ? 'campaign' :
-                      option.value === 'satisfaction' ? 'sentiment_satisfied' :
-                        option.value === 'produit' ? 'inventory_2' :
-                          option.value === 'service' ? 'support_agent' : 'quiz' }}</mat-icon>
+                    <!-- Afficher emoji ou icône -->
+                    @if (option.icon && option.icon !== 'category' && option.icon.length <= 4) {
+                      <span class="category-emoji-small">{{ option.icon }}</span>
+                    } @else {
+                      <mat-icon>{{ getSurveyIcon(option.value) }}</mat-icon>
+                    }
                     <span>{{ option.label }}</span>
                   </span>
                 } @else {
@@ -233,19 +241,20 @@
           </mat-select>
         </mat-form-field>
 
+        <!-- Date de création -->
         <mat-form-field appearance="outline">
           <mat-label>Date de création</mat-label>
           <mat-icon matPrefix>date_range</mat-icon>
           <mat-date-range-input [rangePicker]="picker">
-            <input matStartDate [(ngModel)]="filters.dateFrom" >
-            <input matEndDate [(ngModel)]="filters.dateTo" (dateChange)="onFilterChange()">
+            <input matStartDate [(ngModel)]="filters.dateFrom" placeholder="Du">
+            <input matEndDate [(ngModel)]="filters.dateTo" placeholder="Au" (dateChange)="onFilterChange()">
           </mat-date-range-input>
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-date-range-picker #picker></mat-date-range-picker>
         </mat-form-field>
       </div>
 
-      <!-- Filtres avancés dans un panneau expansible -->
+      <!-- Filtres avancés -->
       <mat-expansion-panel class="advanced-filters-panel">
         <mat-expansion-panel-header>
           <mat-panel-title>
@@ -269,21 +278,21 @@
                 <mat-label>Participants minimum</mat-label>
                 <mat-icon matPrefix>person</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.participantsMin"
-                      (ngModelChange)="applyAdvancedFilters()">
+                       (ngModelChange)="applyAdvancedFilters()">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Participants maximum</mat-label>
                 <mat-icon matPrefix>group</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.participantsMax"
-                     (ngModelChange)="applyAdvancedFilters()">
+                       (ngModelChange)="applyAdvancedFilters()">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Taux completion min (%)</mat-label>
                 <mat-icon matPrefix>trending_up</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.completionRateMin"
-                        min="0" max="100" (ngModelChange)="applyAdvancedFilters()">
+                       min="0" max="100" (ngModelChange)="applyAdvancedFilters()">
               </mat-form-field>
             </div>
           </div>
@@ -299,7 +308,7 @@
                 <mat-label>Coût minimum</mat-label>
                 <mat-icon matPrefix>attach_money</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.costMin"
-                      (ngModelChange)="applyAdvancedFilters()">
+                       (ngModelChange)="applyAdvancedFilters()">
                 <span matSuffix>FCFA</span>
               </mat-form-field>
 
@@ -307,7 +316,7 @@
                 <mat-label>Coût maximum</mat-label>
                 <mat-icon matPrefix>money_off</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.costMax"
-                      (ngModelChange)="applyAdvancedFilters()">
+                       (ngModelChange)="applyAdvancedFilters()">
                 <span matSuffix>FCFA</span>
               </mat-form-field>
 
@@ -315,7 +324,7 @@
                 <mat-label>Budget utilisé min (%)</mat-label>
                 <mat-icon matPrefix>donut_small</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.budgetUsageMin"
-                      min="0" max="100" (ngModelChange)="applyAdvancedFilters()">
+                       min="0" max="100" (ngModelChange)="applyAdvancedFilters()">
                 <span matSuffix>%</span>
               </mat-form-field>
             </div>
@@ -340,7 +349,7 @@
                 <mat-label>Points maximum</mat-label>
                 <mat-icon matPrefix>star_border</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.pointsMax"
-                      (ngModelChange)="applyAdvancedFilters()">
+                       (ngModelChange)="applyAdvancedFilters()">
                 <span matSuffix>pts</span>
               </mat-form-field>
 
@@ -404,14 +413,14 @@
                 <mat-label>Likes minimum</mat-label>
                 <mat-icon matPrefix>favorite</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.likesMin"
-                      (ngModelChange)="applyAdvancedFilters()">
+                       (ngModelChange)="applyAdvancedFilters()">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Commentaires minimum</mat-label>
                 <mat-icon matPrefix>comment</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.commentsMin"
-                     (ngModelChange)="applyAdvancedFilters()">
+                       (ngModelChange)="applyAdvancedFilters()">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
@@ -447,7 +456,7 @@
                 <mat-label>Score qualité minimum</mat-label>
                 <mat-icon matPrefix>grade</mat-icon>
                 <input matInput type="number" [(ngModel)]="filters.avgQualityScoreMin"
-                      min="1" max="5" step="0.5" (ngModelChange)="applyAdvancedFilters()">
+                       min="1" max="5" step="0.5" (ngModelChange)="applyAdvancedFilters()">
                 <span matSuffix>/5</span>
               </mat-form-field>
 
@@ -476,6 +485,7 @@
       @if (getActiveFiltersCount() > 0) {
         <div class="active-filters">
           <span class="filters-label">Filtres actifs:</span>
+
           @if (searchTerm) {
             <mat-chip [removable]="true" (removed)="clearSearch()">
               <mat-icon>search</mat-icon>
@@ -483,24 +493,28 @@
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
           }
+
           @if (filters.status) {
             <mat-chip [removable]="true" (removed)="filters.status = ''; onFilterChange()">
               Statut: {{ getStatusLabel(filters.status) }}
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
           }
+
           @if (filters.category) {
             <mat-chip [removable]="true" (removed)="filters.category = ''; onFilterChange()">
               Catégorie: {{ getCategoryLabel(filters.category) }}
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
           }
+
           @if (filters.participantsMin !== null || filters.participantsMax !== null) {
             <mat-chip [removable]="true" (removed)="filters.participantsMin = null; filters.participantsMax = null; applyAdvancedFilters()">
               Participants: {{ filters.participantsMin || '0' }}-{{ filters.participantsMax || '∞' }}
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
           }
+
           @if (filters.costMin !== null || filters.costMax !== null) {
             <mat-chip [removable]="true" (removed)="filters.costMin = null; filters.costMax = null; applyAdvancedFilters()">
               Coût: {{ formatCost(filters.costMin || 0) }}-{{ filters.costMax ? formatCost(filters.costMax) : '∞' }}
@@ -513,7 +527,7 @@
   </mat-card>
 
   <!-- ================================================================ -->
-  <!-- TABLE/GRID CONTENT - Reste identique -->
+  <!-- TABLE/GRID CONTENT -->
   <!-- ================================================================ -->
   <mat-card class="table-card">
     <div class="table-toolbar">
@@ -529,7 +543,6 @@
       </div>
 
       <div class="toolbar-right">
-        <!-- View Toggle -->
         <mat-button-toggle-group [(value)]="viewMode" class="view-toggle">
           <mat-button-toggle value="table" matTooltip="Vue tableau">
             <mat-icon>view_list</mat-icon>
@@ -582,7 +595,7 @@
               </ng-container>
             }
 
-            <!-- Survey Column -->
+            <!-- ✅ SURVEY COLUMN - CORRIGÉ AVEC IMAGES -->
             @if (isColumnVisible('title')) {
               <ng-container matColumnDef="title">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
@@ -594,23 +607,31 @@
                 <td mat-cell *matCellDef="let survey">
                   <div class="survey-cell">
                     <div class="survey-icon-container">
-                      <!-- ✅ NOUVEAU : Afficher l'image ou l'icône -->
                       @if (survey.cover_image_url) {
-                        <!-- Si image de couverture existe -->
+                        <!-- Image de couverture -->
                         <div class="survey-image-wrapper">
                           <img [src]="survey.cover_image_url"
                                [alt]="survey.title"
                                class="survey-image"
                                (error)="onImageError($event)">
-                          <!-- Badge de catégorie en overlay -->
-                          <div class="image-badge">
-                            <mat-icon>{{ getSurveyIcon(survey.category) }}</mat-icon>
-                          </div>
+                          @if (survey.category) {
+                            <div class="image-badge">
+                              @if (survey.category.icon && survey.category.icon !== 'category' && survey.category.icon.length <= 4) {
+                                <span>{{ survey.category.icon }}</span>
+                              } @else {
+                                <mat-icon>{{ getSurveyIcon(survey.category) }}</mat-icon>
+                              }
+                            </div>
+                          }
                         </div>
                       } @else {
-                        <!-- Fallback : icône avec gradient si pas d'image -->
+                        <!-- Icône avec gradient (fallback) -->
                         <div class="survey-icon" [style.background]="getSurveyGradient(survey)">
-                          <mat-icon>{{ getSurveyIcon(survey.category) }}</mat-icon>
+                          @if (survey.category && survey.category.icon && survey.category.icon !== 'category' && survey.category.icon.length <= 4) {
+                            <span style="font-size: 24px;">{{ survey.category.icon }}</span>
+                          } @else {
+                            <mat-icon>{{ getSurveyIcon(survey.category || 'divers') }}</mat-icon>
+                          }
                         </div>
                       }
                     </div>
@@ -631,7 +652,6 @@
                     </div>
                   </div>
                 </td>
-
               </ng-container>
             }
 
@@ -653,7 +673,7 @@
               </ng-container>
             }
 
-            <!-- Category Column -->
+            <!-- ✅ CATEGORY COLUMN - CORRIGÉ -->
             @if (isColumnVisible('category')) {
               <ng-container matColumnDef="category">
                 <th mat-header-cell *matHeaderCellDef>
@@ -663,13 +683,21 @@
                   </span>
                 </th>
                 <td mat-cell *matCellDef="let survey">
-                  <div class="category-display" *ngIf="survey.category; else noCategory">
-                    <mat-icon>{{ getSurveyIcon(survey) }}</mat-icon>
-                    <span>{{ getCategoryLabel(survey.category) }}</span>
-                  </div>
-                  <ng-template #noCategory>
-                    <span class="no-category">Non définie</span>
-                  </ng-template>
+                  @if (survey.category) {
+                    <div class="category-display">
+                      @if (survey.category.icon && survey.category.icon !== 'category' && survey.category.icon.length <= 4) {
+                        <span class="category-emoji">{{ survey.category.icon }}</span>
+                      } @else {
+                        <mat-icon class="category-icon">{{ getSurveyIcon(survey.category) }}</mat-icon>
+                      }
+                      <span class="category-name" style="color:  #1f2937;">{{ getCategoryLabel(survey.category) }}</span>
+                    </div>
+                  } @else {
+                    <span class="no-category">
+                      <mat-icon class="no-category-icon">category</mat-icon>
+                      <span>Non définie</span>
+                    </span>
+                  }
                 </td>
               </ng-container>
             }
@@ -694,7 +722,7 @@
               </ng-container>
             }
 
-            <!-- Participants Column -->
+            <!-- ✅ PARTICIPANTS COLUMN - ENRICHI -->
             @if (isColumnVisible('participants')) {
               <ng-container matColumnDef="participants">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
@@ -705,12 +733,30 @@
                 </th>
                 <td mat-cell *matCellDef="let survey">
                   <div class="participants-display">
-                    <span class="participants-main">{{ survey.current_participants | number }}</span>
-                    <span class="participants-sub">/ {{ survey.max_participants | number }}</span>
-                    <mat-progress-bar mode="determinate"
-                                      [value]="getParticipationProgress(survey)"
-                                      class="participants-progress">
+                    <div class="participants-main">
+                      <span class="current">{{ survey.completed_participants | number }}</span>
+                      <span class="separator">/</span>
+                      <span class="estimated">{{ survey.estimated_eligible_count | number }}</span>
+                    </div>
+                    <div class="participants-label">complétés / éligibles</div>
+
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="survey.participation_rate"
+                      [color]="getProgressBarColor(survey.participation_rate)"
+                      class="participants-progress">
                     </mat-progress-bar>
+
+                    <div class="participants-rate">
+                      {{ survey.participation_rate | number:'1.1-1' }}%
+                    </div>
+
+                    @if (survey.needs_boost) {
+                      <div class="boost-badge">
+                        <mat-icon>rocket_launch</mat-icon>
+                        <span>Boost requis</span>
+                      </div>
+                    }
                   </div>
                 </td>
               </ng-container>
@@ -797,30 +843,44 @@
               </ng-container>
             }
 
-            <!-- Cost Column (1 point = 1 FCFA) -->
+            <!-- ✅ COST COLUMN - ENRICHI -->
             @if (isColumnVisible('cost')) {
               <ng-container matColumnDef="cost">
                 <th mat-header-cell *matHeaderCellDef mat-sort-header>
                   <span class="th-content">
                     <mat-icon>payments</mat-icon>
-                    Coût (FCFA)
+                    Budget (FCFA)
                   </span>
                 </th>
                 <td mat-cell *matCellDef="let survey">
-                  <div class="cost-display">
-                    <div class="current-cost">
-                      <span class="cost-value">{{ formatCost(getTotalCost(survey)) }}</span>
-                      <span class="cost-label">dépensé</span>
+                  <div class="budget-display">
+                    <div class="budget-main">
+                      <span class="spent">{{ formatCost(survey.budget_spent) }}</span>
+                      <span class="separator">/</span>
+                      <span class="max">{{ formatCost(survey.budget_realistic_max) }}</span>
                     </div>
-                    <div class="max-cost">
-                      <span class="cost-max">/ {{ formatCost(getMaxPotentialCost(survey)) }}</span>
-                      <span class="cost-label">max</span>
-                    </div>
+
                     <mat-progress-bar
                       mode="determinate"
-                      [value]="(getTotalCost(survey) / getMaxPotentialCost(survey)) * 100"
-                      class="cost-progress">
+                      [value]="survey.budget_usage_rate"
+                      [color]="getBudgetStatus(survey) === 'critical' ? 'warn' :
+                               getBudgetStatus(survey) === 'high' ? 'accent' : 'primary'"
+                      class="budget-progress">
                     </mat-progress-bar>
+
+                    <div class="budget-metrics">
+                      <span class="usage-rate">{{ survey.budget_usage_rate | number:'1.1-1' }}% utilisé</span>
+                      <span class="efficiency">
+                        <mat-icon>analytics</mat-icon>
+                        {{ survey.budget_efficiency | number:'1.2-2' }} part/FCFA
+                      </span>
+                    </div>
+
+                    <div class="technical-limit"
+                         [matTooltip]="'Budget max technique: ' + formatCost(survey.budget_technical_max)">
+                      <mat-icon>info</mat-icon>
+                      <span>Tech: {{ formatCost(survey.budget_technical_max) }}</span>
+                    </div>
                   </div>
                 </td>
               </ng-container>
@@ -903,7 +963,6 @@
 
                     <mat-divider></mat-divider>
 
-                    <!-- Actions selon le statut -->
                     @if (survey.status === 'draft') {
                       <button mat-menu-item (click)="publishSurvey(survey)">
                         <mat-icon class="action-icon success">publish</mat-icon>
@@ -925,7 +984,6 @@
                       </button>
                     }
 
-                    <!-- Toggle rapide (pour active et paused) -->
                     @if (survey.status === 'active' || survey.status === 'paused') {
                       <button mat-menu-item (click)="toggleSurveyStatus(survey)">
                         <mat-icon class="action-icon info">swap_horiz</mat-icon>
@@ -935,7 +993,6 @@
 
                     <mat-divider></mat-divider>
 
-                    <!-- Archivage définitif -->
                     @if (survey.status !== 'archived') {
                       <button mat-menu-item (click)="deactivateSurvey(survey)">
                         <mat-icon class="action-icon">archive</mat-icon>
@@ -965,7 +1022,7 @@
         </div>
       }
 
-      <!-- GRID VIEW -->
+      <!-- ✅ GRID VIEW - CORRIGÉ -->
       @if (viewMode === 'grid') {
         <div class="grid-view">
           @for (survey of surveys(); track trackBySurveyId($index, survey)) {
@@ -1046,23 +1103,29 @@
               </div>
 
               <div class="card-body">
-                <!-- ✅ NOUVEAU : Afficher l'image ou l'icône -->
                 @if (survey.cover_image_url) {
-                  <!-- Si image de couverture existe -->
                   <div class="survey-card-image-wrapper">
                     <img [src]="survey.cover_image_url"
                          [alt]="survey.title"
                          class="survey-card-image"
                          (error)="onImageError($event)">
-                    <!-- Badge de catégorie en overlay -->
-                    <div class="image-category-badge">
-                      <mat-icon>{{ getSurveyIcon(survey.category) }}</mat-icon>
-                    </div>
+                    @if (survey.category) {
+                      <div class="image-category-badge">
+                        @if (survey.category.icon && survey.category.icon !== 'category' && survey.category.icon.length <= 4) {
+                          <span class="category-emoji-badge">{{ survey.category.icon }}</span>
+                        } @else {
+                          <mat-icon>{{ getSurveyIcon(survey.category) }}</mat-icon>
+                        }
+                      </div>
+                    }
                   </div>
                 } @else {
-                  <!-- Fallback : icône avec gradient si pas d'image -->
                   <div class="survey-icon-large" [style.background]="getSurveyGradient(survey)">
-                    <mat-icon>{{ getSurveyIcon(survey.category) }}</mat-icon>
+                    @if (survey.category && survey.category.icon && survey.category.icon !== 'category' && survey.category.icon.length <= 4) {
+                      <span class="large-emoji">{{ survey.category.icon }}</span>
+                    } @else {
+                      <mat-icon>{{ getSurveyIcon(survey.category || 'divers') }}</mat-icon>
+                    }
                   </div>
                 }
 
@@ -1070,6 +1133,17 @@
                 <p class="survey-description">
                   {{ survey.description | slice:0:100 }}{{ (survey.description?.length || 0) > 100 ? '...' : '' }}
                 </p>
+
+                @if (survey.category) {
+                  <div class="card-category">
+                    @if (survey.category.icon && survey.category.icon !== 'category' && survey.category.icon.length <= 4) {
+                      <span class="category-emoji-small">{{ survey.category.icon }}</span>
+                    } @else {
+                      <mat-icon class="category-icon-small">{{ getSurveyIcon(survey.category) }}</mat-icon>
+                    }
+                    <span class="category-label">{{ getCategoryLabel(survey.category) }}</span>
+                  </div>
+                }
 
                 <div class="status-badge-large" [class]="'status-' + survey.status">
                   <span class="status-dot"></span>
@@ -1079,18 +1153,39 @@
                 <div class="card-stats">
                   <div class="stat">
                     <mat-icon>people</mat-icon>
-                    <span>{{ survey.current_participants }}/{{ survey.max_participants }}</span>
+                    <span>{{ survey.completed_participants }}/{{ survey.estimated_eligible_count }} complétés</span>
                   </div>
+
                   <div class="stat">
                     <mat-icon>trending_up</mat-icon>
-                    <span>{{ formatCompletionRate(survey.completion_rate) }}</span>
+                    <span>{{ survey.participation_rate | number:'1.1-1' }}%</span>
                   </div>
+
+                  @if (survey.completion_rate !== undefined) {
+                    <div class="stat">
+                      <mat-icon>check_circle</mat-icon>
+                      <span>{{ survey.completion_rate | number:'1.1-1' }}% terminés</span>
+                    </div>
+                  }
+
                   @if (survey.points_reward) {
                     <div class="stat">
                       <mat-icon>account_balance_wallet</mat-icon>
                       <span>{{ survey.points_reward }} pts</span>
                     </div>
                   }
+
+                  @if (survey.needs_boost) {
+                    <div class="stat boost">
+                      <mat-icon>rocket_launch</mat-icon>
+                      <span>Boost requis</span>
+                    </div>
+                  }
+
+                  <div class="stat secondary">
+                    <mat-icon>play_circle</mat-icon>
+                    <span class="small-text">{{ getTotalStarted(survey) }} démarrés</span>
+                  </div>
                 </div>
 
                 <div class="card-footer">
@@ -1108,7 +1203,6 @@
                   </div>
                 </div>
               </div>
-
 
               <div class="card-actions">
                 <button mat-button color="primary" (click)="viewSurvey(survey)">
@@ -1165,19 +1259,19 @@
   <mat-menu #quickFilters="matMenu">
     <button mat-menu-item (click)="applyFilterPreset('high-engagement')">
       <mat-icon>trending_up</mat-icon>
-      Fort engagement (Likes > 10, Comments > 5)
+      Fort engagement
     </button>
     <button mat-menu-item (click)="applyFilterPreset('low-cost')">
       <mat-icon>savings</mat-icon>
-      Économique (< 50,000 FCFA)
+      Économique
     </button>
     <button mat-menu-item (click)="applyFilterPreset('expiring-soon')">
       <mat-icon>event_busy</mat-icon>
-      Expire bientôt (7 jours)
+      Expire bientôt
     </button>
     <button mat-menu-item (click)="applyFilterPreset('quick-surveys')">
       <mat-icon>timer</mat-icon>
-      Sondages rapides (< 10 min)
+      Sondages rapides
     </button>
     <button mat-menu-item (click)="applyFilterPreset('need-attention')">
       <mat-icon>warning</mat-icon>
@@ -1185,12 +1279,12 @@
     </button>
     <button mat-menu-item (click)="applyFilterPreset('budget-efficient')">
       <mat-icon>donut_small</mat-icon>
-      Budget optimisé (70-90% utilisé)
+      Budget optimisé
     </button>
     <mat-divider></mat-divider>
     <button mat-menu-item (click)="applyQuickFilter('active')">
       <mat-icon>check_circle</mat-icon>
-      Sondages actifs seulement
+      Actifs seulement
     </button>
     <button mat-menu-item (click)="applyQuickFilter('draft')">
       <mat-icon>edit</mat-icon>
@@ -1198,7 +1292,7 @@
     </button>
     <button mat-menu-item (click)="applyQuickFilter('recent')">
       <mat-icon>new_releases</mat-icon>
-      Créés récemment (7 jours)
+      Créés récemment
     </button>
   </mat-menu>
 

@@ -1,520 +1,986 @@
+// ================================================================
+// SURVEY BUDGET COMPONENT - AFRIK SURVEY V2 CHARTE GRAPHIQUE
+// Cohérent avec le reste de l'application
+// ================================================================
 
-                         // ================================================================
-                         // SURVEY BUDGET STYLES - AFRIK SURVEY V2
-                         // ================================================================
+// ══════════════════════════════════════════════════════════════
+// VARIABLES - CHARTE AFRIK SURVEY V2
+// ══════════════════════════════════════════════════════════════
 
-                       :host {
-                         display: block;
-                         width: 100%;
-                         min-height: 100vh;
-                         background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
-                       }
+$primary: #f97316;        // ✅ Orange Afrik Survey
+$primary-dark: #ea580c;   // ✅ Orange foncé
+$primary-light: #fb923c;  // ✅ Orange clair
+$accent: #f59e0b;         // ✅ Jaune/Or
+$success: #10b981;
+$warning: #f59e0b;
+$danger: #ef4444;
+$info: #3b82f6;
+
+$neutral-50: #fafafa;
+$neutral-100: #f5f5f5;
+$neutral-200: #e5e5e5;
+$neutral-300: #d4d4d4;
+$neutral-400: #a3a3a3;
+$neutral-500: #737373;
+$neutral-600: #525252;
+$neutral-700: #404040;
+$neutral-800: #262626;
+$neutral-900: #171717;
+
+$spacing-xs: 0.5rem;
+$spacing-sm: 1rem;
+$spacing-md: 1.5rem;
+$spacing-lg: 2rem;
+$spacing-xl: 3rem;
+
+$border-radius: 16px;
+$border-radius-sm: 8px;
+
+$shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.08);
+$shadow-md: 0 4px 12px rgba(0, 0, 0, 0.1);
+$shadow-lg: 0 10px 30px rgba(0, 0, 0, 0.12);
+$shadow-xl: 0 20px 60px rgba(0, 0, 0, 0.15);
+
+// ══════════════════════════════════════════════════════════════
+// CONTAINER
+// ══════════════════════════════════════════════════════════════
 
 .budget-container {
-  padding: 24px;
-  max-width: 1600px;
-  margin: 0 auto;
+  padding: $spacing-xl $spacing-lg;
+  background: #f9fafb; // Gris très clair pour le fond
+  min-height: calc(100vh - 64px);
+
+  @media (max-width: 768px) {
+    padding: $spacing-md $spacing-sm;
+  }
 }
 
-// ================================================================
-// HEADER
-// ================================================================
+// ══════════════════════════════════════════════════════════════
+// HEADER MODERNE - CHARTE AFRIK SURVEY
+// ══════════════════════════════════════════════════════════════
+
 .budget-header {
-  background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
-  border-radius: 16px;
-  padding: 32px;
-  margin-bottom: 24px;
-  box-shadow: 0 8px 32px rgba(255, 107, 53, 0.15);
+  margin-bottom: $spacing-lg;
+  background: white;
+  border-radius: $border-radius;
+  padding: $spacing-lg;
+  box-shadow: $shadow-md;
+  border: 1px solid #e5e7eb;
 
   .header-content {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    flex-wrap: wrap;
-    gap: 16px;
+    gap: $spacing-md;
+
+    @media (max-width: 768px) {
+      flex-direction: column;
+      align-items: stretch;
+    }
   }
 
   .header-left {
-    .page-title {
-      color: white;
-      font-size: 28px;
-      font-weight: 600;
-      margin: 0;
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+
+    .icon-wrapper {
       display: flex;
       align-items: center;
-      gap: 12px;
+      justify-content: center;
+      width: 64px;
+      height: 64px;
+      border-radius: 16px;
+      background: linear-gradient(135deg, $primary, $primary-dark); // ✅ Orange
+      box-shadow: 0 8px 16px rgba($primary, 0.3);
 
       mat-icon {
         font-size: 32px;
         width: 32px;
         height: 32px;
+        color: white;
       }
     }
 
-    .subtitle {
-      color: rgba(255, 255, 255, 0.9);
-      margin: 8px 0 0 44px;
-      font-size: 14px;
-      font-weight: 500;
+    .header-text {
+      .page-title {
+        font-size: 2rem;
+        font-weight: 800;
+        color: $neutral-800;
+        margin: 0 0 4px 0;
+        letter-spacing: -0.5px;
+      }
+
+      .subtitle {
+        color: $neutral-600;
+        font-size: 0.95rem;
+        margin: 0;
+        font-weight: 500;
+      }
     }
   }
 
   .header-right {
     display: flex;
-    gap: 12px;
+    gap: $spacing-sm;
 
     button {
-      background: rgba(255, 255, 255, 0.2);
-      color: white;
-      border: 1px solid rgba(255, 255, 255, 0.3);
-      backdrop-filter: blur(10px);
+      font-weight: 600;
+
+      mat-icon {
+        margin-right: 6px;
+      }
+    }
+
+    .refresh-btn {
+      border: 2px solid $neutral-200;
+      transition: all 0.3s ease;
 
       &:hover:not(:disabled) {
-        background: rgba(255, 255, 255, 0.3);
+        border-color: $primary;
+        background: lighten($primary, 45%);
+        color: $primary;
+      }
+    }
+
+    .export-btn {
+      background: $accent !important; // ✅ Orange/Or
+      color: white !important;
+      box-shadow: 0 4px 12px rgba($accent, 0.3);
+
+      &:hover {
+        background: darken($accent, 5%) !important;
+        box-shadow: 0 6px 20px rgba($accent, 0.4);
         transform: translateY(-2px);
       }
     }
   }
 }
 
-// ================================================================
-// KPI GRID
-// ================================================================
-.kpi-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
-  gap: 16px;
-  margin-bottom: 24px;
+// ══════════════════════════════════════════════════════════════
+// FILTRES PANEL - AFRIK STYLE
+// ══════════════════════════════════════════════════════════════
 
-  .kpi-card {
+.filters-panel {
+  margin-bottom: $spacing-lg;
+  border-radius: $border-radius !important;
+  box-shadow: $shadow-md !important;
+  overflow: hidden;
+  border: 1px solid #e5e7eb !important;
+
+  ::ng-deep .mat-expansion-panel-header {
+    height: 64px;
+    padding: 0 $spacing-lg;
     background: white;
-    border-radius: 12px;
-    overflow: hidden;
-    transition: all 0.3s ease;
-    border: 1px solid #e0e0e0;
 
     &:hover {
-      transform: translateY(-4px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.1);
+      background: $neutral-50 !important;
     }
-
-    mat-card-content {
-      display: flex;
-      align-items: center;
-      gap: 16px;
-      padding: 24px;
-    }
-
-    .kpi-icon {
-      width: 56px;
-      height: 56px;
-      border-radius: 12px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-
-      mat-icon {
-        font-size: 28px;
-        width: 28px;
-        height: 28px;
-        color: white;
-      }
-    }
-
-    &.total .kpi-icon {
-      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-    }
-
-    &.depense .kpi-icon {
-      background: linear-gradient(135deg, #ff6b35 0%, #ff8c42 100%);
-    }
-
-    &.economise .kpi-icon {
-      background: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-    }
-
-    &.cout .kpi-icon {
-      background: linear-gradient(135deg, #f6ad55 0%, #ed8936 100%);
-    }
-
-    &.projection .kpi-icon {
-      background: linear-gradient(135deg, #63b3ed 0%, #4299e1 100%);
-    }
-
-    &.alertes {
-      .kpi-icon {
-        background: linear-gradient(135deg, #9f7aea 0%, #805ad5 100%);
-      }
-
-      &.has-alerts {
-        border-color: #fc8181;
-
-        .kpi-icon {
-          background: linear-gradient(135deg, #fc8181 0%, #f56565 100%);
-        }
-      }
-    }
-
-    .kpi-info {
-      flex: 1;
-
-      .kpi-value {
-        font-size: 20px;
-        font-weight: 700;
-        color: #2d3748;
-        line-height: 1.2;
-      }
-
-      .kpi-label {
-        color: #718096;
-        font-size: 13px;
-        margin-top: 4px;
-      }
-
-      .kpi-percent {
-        display: inline-block;
-        background: #edf2f7;
-        color: #4a5568;
-        padding: 2px 8px;
-        border-radius: 12px;
-        font-size: 11px;
-        margin-top: 8px;
-        font-weight: 600;
-      }
-    }
-  }
-}
-
-// ================================================================
-// FILTERS
-// ================================================================
-.filters-panel {
-  background: white;
-  border-radius: 12px;
-  margin-bottom: 24px;
-  border: 1px solid #e0e0e0;
-
-  mat-expansion-panel-header {
-    height: 64px;
-    padding: 0 24px;
 
     mat-panel-title {
       display: flex;
       align-items: center;
-      gap: 12px;
-      font-size: 16px;
-      font-weight: 500;
-      color: #2d3748;
+      gap: $spacing-sm;
+      font-weight: 600;
+      color: $neutral-800;
 
       mat-icon {
-        color: #ff6b35;
+        color: $primary; // ✅ Orange
       }
 
       .filter-badge {
-        background: #ff6b35;
-        color: white;
+        margin-left: $spacing-sm;
+        background: $primary !important; // ✅ Orange
+        color: white !important;
+        font-size: 0.75rem;
         height: 20px;
-        line-height: 20px;
-        font-size: 11px;
         padding: 0 8px;
+        min-height: 20px;
+        font-weight: 700;
       }
     }
   }
 
   .filters-content {
-    padding: 24px;
-
-    .filter-row {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      align-items: center;
-
-      .checkbox-filter {
-        display: flex;
-        align-items: center;
-        height: 56px;
-        padding: 0 16px;
-      }
-    }
-  }
-}
-
-// ================================================================
-// ALERTS CARD
-// ================================================================
-.alerts-card {
-  background: #fff5f5;
-  border: 1px solid #fc8181;
-  border-radius: 12px;
-  margin-bottom: 24px;
-
-  mat-card-header {
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    padding-bottom: 16px;
-    border-bottom: 1px solid #fed7d7;
-
-    .alert-icon {
-      color: #f56565;
-      font-size: 28px;
-    }
-
-    mat-card-title {
-      color: #742a2a;
-      margin: 0;
-    }
-  }
-
-  .alerts-list {
-    padding: 16px 0;
-
-    .alert-item {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 12px 16px;
-      margin-bottom: 8px;
-      background: white;
-      border-radius: 8px;
-      border-left: 4px solid #fc8181;
-
-      mat-icon {
-        color: #f56565;
-      }
-
-      .alert-info {
-        flex: 1;
-
-        strong {
-          display: block;
-          color: #2d3748;
-          margin-bottom: 4px;
-        }
-
-        .alert-message {
-          color: #742a2a;
-          font-size: 13px;
-        }
-      }
-    }
-  }
-}
-
-// ================================================================
-// CHARTS GRID
-// ================================================================
-.charts-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
-  gap: 24px;
-  margin-bottom: 24px;
-
-  .chart-card {
-    background: white;
-    border-radius: 12px;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-
-    mat-card-header {
-      padding-bottom: 8px;
-      border-bottom: 1px solid #e0e0e0;
-
-      mat-card-title {
-        font-size: 16px;
-        font-weight: 500;
-        color: #2d3748;
-      }
-    }
-
-    .chart-container {
-      height: 300px;
-      padding: 16px;
-    }
-  }
-
-  @media (max-width: 900px) {
-    grid-template-columns: 1fr;
-  }
-}
-
-// ================================================================
-// TABLE
-// ================================================================
-.table-card {
-  background: white;
-  border-radius: 12px;
-  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
-
-  mat-card-header {
-    padding-bottom: 0;
-    border-bottom: 1px solid #e0e0e0;
-  }
-
-  .loading-container {
-    display: flex;
-    justify-content: center;
-    padding: 48px;
-  }
-
-  .table-container {
-    overflow-x: auto;
-
-    table {
-      width: 100%;
-
-      th {
-        background: #f8f9fa;
-        font-weight: 600;
-        color: #4a5568;
-        font-size: 13px;
-        text-transform: uppercase;
-        letter-spacing: 0.5px;
-        position: sticky;
-        top: 0;
-        z-index: 10;
-      }
-
-      td {
-        padding: 16px;
-        border-bottom: 1px solid #e0e0e0;
-      }
-
-      .survey-title {
-        font-weight: 500;
-        color: #2d3748;
-
-        .participants-info {
-          display: block;
-          font-size: 12px;
-          color: #718096;
-          font-weight: 400;
-          margin-top: 2px;
-        }
-      }
-
-      .budget-amount {
-        font-weight: 600;
-        color: #2d3748;
-
-        .points-info {
-          display: block;
-          font-size: 11px;
-          color: #a0aec0;
-          font-weight: 400;
-          margin-top: 2px;
-        }
-      }
-
-      .depense-amount {
-        font-weight: 600;
-        color: #ff6b35;
-      }
-
-      .progress-cell {
-        mat-progress-bar {
-          height: 8px;
-          border-radius: 4px;
-          margin-bottom: 4px;
-        }
-
-        .progress-value {
-          font-size: 12px;
-          color: #4a5568;
-          font-weight: 600;
-        }
-      }
-
-      .cout-reponse {
-        display: flex;
-        align-items: center;
-        gap: 8px;
-        font-weight: 500;
-
-        &.alert {
-          color: #f56565;
-        }
-
-        .warning-icon {
-          font-size: 18px;
-          color: #f6ad55;
-        }
-      }
-
-      mat-chip {
-        font-size: 12px;
-        height: 24px;
-        line-height: 24px;
-
-        &.efficiency-success { background: #c6f6d5; color: #22543d; }
-        &.efficiency-primary { background: #bee3f8; color: #2c5282; }
-        &.efficiency-warn { background: #feebc8; color: #744210; }
-        &.efficiency-danger { background: #fed7d7; color: #742a2a; }
-      }
-    }
-  }
-
-  mat-paginator {
-    background: #f8f9fa;
-    border-top: 1px solid #e0e0e0;
-  }
-}
-
-// ================================================================
-// RESPONSIVE
-// ================================================================
-@media (max-width: 768px) {
-  .budget-container {
-    padding: 16px;
-  }
-
-  .budget-header {
-    padding: 24px;
-
-    .header-content {
-      flex-direction: column;
-      align-items: flex-start;
-    }
-
-    .page-title {
-      font-size: 24px !important;
-    }
-  }
-
-  .kpi-grid {
-    grid-template-columns: 1fr;
+    padding: $spacing-lg;
+    background: $neutral-50;
   }
 
   .filter-row {
-    grid-template-columns: 1fr !important;
+    display: grid;
+    grid-template-columns: 2fr repeat(3, 1fr) auto;
+    gap: $spacing-md;
+    align-items: start;
+
+    @media (max-width: 1200px) {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+
+    mat-form-field {
+      width: 100%;
+
+      ::ng-deep {
+        .mat-mdc-text-field-wrapper {
+          background: white;
+        }
+      }
+    }
+
+    .search-field {
+      ::ng-deep .mat-mdc-form-field-icon-prefix {
+        color: $primary; // ✅ Orange
+      }
+    }
+
+    .reset-btn {
+      margin-top: 4px;
+      box-shadow: $shadow-sm;
+    }
   }
 }
 
-// ================================================================
-// UTILITIES
-// ================================================================
-.text-success { color: #48bb78; }
-.text-danger { color: #f56565; }
-.text-warning { color: #ed8936; }
-.text-primary { color: #667eea; }
+// ══════════════════════════════════════════════════════════════
+// KPI CARDS - CHARTE AFRIK SURVEY
+// ══════════════════════════════════════════════════════════════
 
-// ================================================================
-// MATERIAL OVERRIDES
-// ================================================================
-::ng-deep {
-  .mat-mdc-progress-bar {
-    height: 8px !important;
+.kpi-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: $spacing-lg;
+  margin-bottom: $spacing-lg;
 
-    .mdc-linear-progress__bar-inner {
-      border-radius: 4px;
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+    gap: $spacing-md;
+  }
+}
+
+.kpi-card {
+  position: relative;
+  border-radius: $border-radius;
+  box-shadow: $shadow-md;
+  border: 1px solid #e5e7eb;
+  overflow: hidden;
+  transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+  background: white;
+
+  &::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    height: 4px;
+    background: linear-gradient(90deg, $primary, $accent); // ✅ Orange gradient
+    opacity: 0;
+    transition: opacity 0.3s ease;
+  }
+
+  &:hover {
+    box-shadow: $shadow-xl;
+    transform: translateY(-4px);
+    border-color: $primary;
+
+    &::before {
+      opacity: 1;
+    }
+
+    .card-shine {
+      transform: translateX(100%);
     }
   }
 
-  .mat-mdc-chip {
-    font-size: 12px !important;
+  &.loading {
+    opacity: 0.6;
+    pointer-events: none;
   }
 
-  .mat-expansion-panel-body {
-    padding: 0 !important;
+  mat-card-content {
+    display: flex;
+    align-items: center;
+    gap: $spacing-md;
+    padding: $spacing-lg !important;
+  }
+
+  .kpi-icon {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 72px;
+    height: 72px;
+    border-radius: 16px;
+    flex-shrink: 0;
+    position: relative;
+
+    mat-icon {
+      font-size: 36px;
+      width: 36px;
+      height: 36px;
+      color: white;
+      position: relative;
+      z-index: 1;
+    }
+
+    &::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 16px;
+      opacity: 0.1;
+      background: white;
+    }
+  }
+
+  .kpi-info {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .kpi-label {
+      font-size: 0.85rem;
+      color: $neutral-600;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .kpi-value {
+      font-size: 1.75rem;
+      font-weight: 800;
+      color: $neutral-800;
+      line-height: 1;
+      letter-spacing: -0.5px;
+    }
+
+    .kpi-subtext {
+      font-size: 0.8rem;
+      color: $neutral-500;
+      font-weight: 500;
+    }
+
+    .kpi-progress {
+      display: flex;
+      align-items: center;
+      gap: $spacing-sm;
+      margin-top: 4px;
+
+      mat-progress-bar {
+        flex: 1;
+        height: 6px;
+        border-radius: 3px;
+
+        ::ng-deep .mdc-linear-progress__bar-inner {
+          background-color: $accent !important; // ✅ Orange/Or
+        }
+      }
+
+      .kpi-percent {
+        font-size: 0.875rem;
+        font-weight: 700;
+        color: $accent; // ✅ Orange/Or
+        min-width: 45px;
+        text-align: right;
+      }
+    }
+  }
+
+  .card-shine {
+    position: absolute;
+    top: 0;
+    left: -100%;
+    width: 50%;
+    height: 100%;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        rgba(255, 255, 255, 0.3),
+        transparent
+    );
+    transition: transform 0.6s ease;
+  }
+
+  // ✅ Couleurs par type - CHARTE AFRIK SURVEY
+  &.budget-prevu .kpi-icon {
+    background: linear-gradient(135deg, $primary, $primary-dark); // ✅ Orange
+    box-shadow: 0 8px 16px rgba($primary, 0.25);
+  }
+
+  &.depense .kpi-icon {
+    background: linear-gradient(135deg, $accent, darken($accent, 10%)); // ✅ Or
+    box-shadow: 0 8px 16px rgba($accent, 0.25);
+  }
+
+  &.reste .kpi-icon {
+    background: linear-gradient(135deg, $success, darken($success, 10%));
+    box-shadow: 0 8px 16px rgba($success, 0.25);
+  }
+
+  &.sondages .kpi-icon {
+    background: linear-gradient(135deg, $info, darken($info, 10%));
+    box-shadow: 0 8px 16px rgba($info, 0.25);
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// GRAPHIQUE - CHARTE AFRIK
+// ══════════════════════════════════════════════════════════════
+
+.chart-card {
+  margin-bottom: $spacing-lg;
+  border-radius: $border-radius;
+  box-shadow: $shadow-md;
+  border: 1px solid #e5e7eb;
+  background: white;
+
+  mat-card-header {
+    padding: $spacing-lg $spacing-lg 0;
+
+    .chart-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+
+      .chart-title-wrapper {
+        display: flex;
+        align-items: center;
+        gap: $spacing-sm;
+
+        mat-icon {
+          color: $primary; // ✅ Orange
+          font-size: 28px;
+          width: 28px;
+          height: 28px;
+        }
+
+        mat-card-title {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: $neutral-800;
+          margin: 0;
+        }
+      }
+
+      .chart-badge {
+        background: lighten($primary, 40%); // ✅ Orange clair
+        color: darken($primary, 10%);
+        font-weight: 700;
+        font-size: 0.75rem;
+        height: 28px;
+        padding: 0 12px;
+      }
+    }
+  }
+
+  mat-card-content {
+    padding: $spacing-lg;
+  }
+
+  .chart-container {
+    position: relative;
+    height: 450px;
+    width: 100%;
+
+    @media (max-width: 768px) {
+      height: 320px;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// TABLEAU - STYLE AFRIK SURVEY
+// ══════════════════════════════════════════════════════════════
+
+.table-card {
+  border-radius: $border-radius;
+  box-shadow: $shadow-md;
+  border: 1px solid #e5e7eb;
+  background: white;
+
+  mat-card-header {
+    padding: $spacing-lg $spacing-lg 0;
+
+    .table-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      width: 100%;
+
+      @media (max-width: 768px) {
+        flex-direction: column;
+        align-items: stretch;
+        gap: $spacing-md;
+      }
+
+      .table-title-wrapper {
+        display: flex;
+        align-items: center;
+        gap: $spacing-sm;
+
+        mat-icon {
+          color: $primary; // ✅ Orange
+          font-size: 28px;
+          width: 28px;
+          height: 28px;
+        }
+
+        mat-card-title {
+          font-size: 1.5rem;
+          font-weight: 700;
+          color: $neutral-800;
+          margin: 0;
+        }
+
+        mat-card-subtitle {
+          color: $neutral-600;
+          font-size: 0.875rem;
+          margin: 2px 0 0;
+        }
+      }
+
+      .table-actions {
+        .compact-field {
+          width: 180px;
+
+          @media (max-width: 768px) {
+            width: 100%;
+          }
+
+          ::ng-deep .mat-mdc-form-field-infix {
+            padding: 8px 0;
+            min-height: 40px;
+          }
+        }
+      }
+    }
+  }
+
+  mat-card-content {
+    padding: 0;
+  }
+}
+
+.table-container {
+  overflow-x: auto;
+  width: 100%;
+}
+
+.budget-table {
+  width: 100%;
+  background: white;
+
+  th {
+    background: $neutral-100;
+    font-weight: 700;
+    color: $neutral-700;
+    padding: $spacing-md $spacing-lg;
+    font-size: 0.8rem;
+    text-transform: uppercase;
+    letter-spacing: 1px;
+    border-bottom: 2px solid $neutral-200;
+  }
+
+  td {
+    padding: $spacing-md $spacing-lg;
+    border-bottom: 1px solid $neutral-100;
+  }
+
+  .table-row {
+    transition: all 0.2s ease;
+    cursor: pointer;
+
+    &:hover {
+      background: lighten($primary, 48%); // ✅ Orange très clair
+    }
+
+    &.row-alert {
+      background: lighten($danger, 42%);
+
+      &:hover {
+        background: lighten($danger, 38%);
+      }
+    }
+  }
+
+  // Colonne Sondage
+  .survey-info {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+
+    .survey-title {
+      font-size: 1rem;
+      font-weight: 600;
+      color: $neutral-800;
+      line-height: 1.3;
+    }
+
+    .survey-stats {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 0.8rem;
+      color: $neutral-600;
+      font-weight: 500;
+
+      .stat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+        color: $neutral-400;
+      }
+
+      .separator {
+        margin: 0 4px;
+        color: $neutral-300;
+      }
+    }
+  }
+
+  // Status Chip - CHARTE AFRIK
+  .status-chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    height: 28px;
+    padding: 0 12px;
+    border-radius: 14px;
+
+    .status-icon {
+      font-size: 16px;
+      width: 16px;
+      height: 16px;
+    }
+
+    &.status-active {
+      background: lighten($success, 38%);
+      color: darken($success, 15%);
+      border: 1px solid lighten($success, 30%);
+
+      .status-icon {
+        color: $success;
+      }
+    }
+
+    &.status-completed {
+      background: lighten($info, 40%);
+      color: darken($info, 15%);
+      border: 1px solid lighten($info, 30%);
+
+      .status-icon {
+        color: $info;
+      }
+    }
+
+    &.status-paused {
+      background: lighten($warning, 40%);
+      color: darken($warning, 25%);
+      border: 1px solid lighten($warning, 30%);
+
+      .status-icon {
+        color: $warning;
+      }
+    }
+
+    &.status-draft {
+      background: $neutral-100;
+      color: $neutral-600;
+      border: 1px solid $neutral-200;
+
+      .status-icon {
+        color: $neutral-400;
+      }
+    }
+  }
+
+  // Colonnes Montants
+  .amount-cell {
+    font-family: 'SF Mono', 'Monaco', 'Consolas', monospace;
+  }
+
+  .budget-amount {
+    font-size: 1rem;
+    font-weight: 700;
+    color: $primary; // ✅ Orange
+  }
+
+  .depense-amount {
+    font-size: 1rem;
+    font-weight: 700;
+    color: $accent; // ✅ Or
+
+    &.alert {
+      color: $danger;
+      animation: pulse 2s infinite;
+    }
+  }
+
+  .reste-amount {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+    font-size: 1rem;
+    font-weight: 700;
+
+    .amount-icon {
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+
+    &.positive {
+      color: $success;
+
+      .amount-icon {
+        color: $success;
+      }
+    }
+
+    &.negative {
+      color: $danger;
+
+      .amount-icon {
+        color: $danger;
+      }
+    }
+  }
+
+  // Progression
+  .progress-cell {
+    display: flex;
+    align-items: center;
+    gap: $spacing-sm;
+
+    .progress-wrapper {
+      flex: 1;
+      position: relative;
+
+      mat-progress-bar {
+        height: 10px;
+        border-radius: 5px;
+
+        ::ng-deep .mdc-linear-progress__bar-inner {
+          border-radius: 5px;
+        }
+
+        // ✅ Couleurs selon le statut
+        &.mat-primary ::ng-deep .mdc-linear-progress__bar-inner {
+          background-color: $primary !important; // Orange
+        }
+
+        &.mat-accent ::ng-deep .mdc-linear-progress__bar-inner {
+          background-color: $accent !important; // Or
+        }
+
+        &.mat-warn ::ng-deep .mdc-linear-progress__bar-inner {
+          background-color: $danger !important; // Rouge
+        }
+      }
+    }
+
+    .progress-value {
+      font-size: 0.875rem;
+      font-weight: 700;
+      min-width: 50px;
+      text-align: right;
+
+      &.progress-primary {
+        color: $primary;
+      }
+
+      &.progress-accent {
+        color: $accent;
+      }
+
+      &.progress-warn {
+        color: $danger;
+      }
+    }
+  }
+
+  // Actions
+  .action-button {
+    transition: all 0.2s ease;
+
+    &:hover {
+      background: $neutral-100;
+      transform: scale(1.1);
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// ÉTATS SPÉCIAUX
+// ══════════════════════════════════════════════════════════════
+
+.loading-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-xl * 2;
+  gap: $spacing-md;
+
+  mat-progress-spinner {
+    ::ng-deep circle {
+      stroke: $primary; // ✅ Orange
+    }
+  }
+
+  p {
+    color: $neutral-600;
+    font-size: 1rem;
+    font-weight: 500;
+  }
+}
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: $spacing-xl * 2;
+  text-align: center;
+
+  .empty-icon-wrapper {
+    width: 120px;
+    height: 120px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, lighten($primary, 45%), lighten($accent, 45%)); // ✅ Orange gradient
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin-bottom: $spacing-lg;
+
+    mat-icon {
+      font-size: 64px;
+      width: 64px;
+      height: 64px;
+      color: $primary; // ✅ Orange
+    }
+  }
+
+  h3 {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: $neutral-800;
+    margin: 0 0 $spacing-sm 0;
+  }
+
+  p {
+    color: $neutral-600;
+    font-size: 1rem;
+    margin: 0 0 $spacing-lg 0;
+    max-width: 400px;
+  }
+
+  button {
+    box-shadow: $shadow-sm;
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// ANIMATIONS
+// ══════════════════════════════════════════════════════════════
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes pulse {
+  0%, 100% {
+    opacity: 1;
+  }
+  50% {
+    opacity: 0.6;
+  }
+}
+
+.kpi-card,
+.filters-panel,
+.chart-card,
+.table-card {
+  animation: fadeIn 0.6s ease-out;
+}
+
+.kpi-card:nth-child(1) { animation-delay: 0.1s; }
+.kpi-card:nth-child(2) { animation-delay: 0.2s; }
+.kpi-card:nth-child(3) { animation-delay: 0.3s; }
+.kpi-card:nth-child(4) { animation-delay: 0.4s; }
+
+// ══════════════════════════════════════════════════════════════
+// RESPONSIVE
+// ══════════════════════════════════════════════════════════════
+
+@media (max-width: 768px) {
+  .budget-table {
+    th, td {
+      padding: $spacing-sm;
+      font-size: 0.85rem;
+    }
+  }
+
+  .kpi-card {
+    .kpi-icon {
+      width: 56px;
+      height: 56px;
+
+      mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    .kpi-info .kpi-value {
+      font-size: 1.5rem;
+    }
+  }
+}
+
+// ══════════════════════════════════════════════════════════════
+// SNACKBAR CUSTOM STYLES
+// ══════════════════════════════════════════════════════════════
+
+::ng-deep {
+  .snack-success {
+    background: $success !important;
+    color: white !important;
+
+    .mat-mdc-snack-bar-label {
+      color: white !important;
+    }
+  }
+
+  .snack-error {
+    background: $danger !important;
+    color: white !important;
+
+    .mat-mdc-snack-bar-label {
+      color: white !important;
+    }
+  }
+
+  .snack-info {
+    background: $primary !important; // ✅ Orange
+    color: white !important;
+
+    .mat-mdc-snack-bar-label {
+      color: white !important;
+    }
   }
 }

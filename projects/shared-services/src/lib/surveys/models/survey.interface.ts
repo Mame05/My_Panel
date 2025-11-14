@@ -1,5 +1,5 @@
 // ================================================================
-// SURVEY INTERFACES & TYPES
+// SURVEY INTERFACES & TYPES - VERSION CORRIGÉE
 // ================================================================
 // Fichier: projects/shared-services/src/lib/surveys/models/survey.interface.ts
 
@@ -12,8 +12,7 @@ export interface Survey {
   definition: any;
   version: number;
 
-
-  // ✅ NOUVEAU : Images de couverture
+  // ✅ Images de couverture
   cover_image_url?: string | null;
   cover_image_public_id?: string | null;
   cover_image_metadata?: {
@@ -43,8 +42,8 @@ export interface Survey {
 
   // Metadata
   estimated_duration?: number;
-  category_id?: number;  // ✅ AJOUTÉ: ID de la catégorie
-  category?: {           // ✅ AJOUTÉ: Relation avec Category
+  category_id?: number;
+  category?: {
     id: number;
     key: string;
     name: string;
@@ -112,14 +111,31 @@ export interface SurveysResponse {
   };
 }
 
+/**
+ * ✅ INTERFACE CORRIGÉE : Stats des sondages
+ * Ajout de completed_responses, in_progress_responses, abandoned_responses
+ */
 export interface SurveyStats {
+  // Compteurs de sondages par statut
   total_surveys: number;
   active_surveys: number;
   draft_surveys: number;
   completed_surveys: number;
-  total_responses: number;
+  paused_surveys: number;  // ✅ AJOUTÉ
+
+  // ✅ CORRECTION : Séparer les types de réponses
+  total_responses: number;        // Total de toutes les participations (completed + in_progress + abandoned)
+  completed_responses: number;    // ✅ AJOUTÉ - Réponses complétées uniquement (status = 'completed')
+  in_progress_responses: number;  // ✅ AJOUTÉ - Réponses en cours (status = 'in_progress')
+  abandoned_responses: number;    // ✅ AJOUTÉ - Réponses abandonnées (status = 'abandoned')
+
+  // Taux de complétion moyen
   avg_completion_rate: number;
 
+  // ✅ AJOUT : Points distribués
+  total_points_distributed?: number;  // ← AJOUTÉ
+
+  // Répartition par statut
   by_status: {
     draft: number;
     active: number;
@@ -128,12 +144,14 @@ export interface SurveyStats {
     archived: number;
   };
 
+  // Répartition par catégorie
   by_category: Array<{
     category: string;
     count: number;
     percentage?: number;
   }>;
 
+  // Activité récente
   recent_activity: {
     surveys_created_today: number;
     surveys_created_week: number;
@@ -265,7 +283,7 @@ export interface SurveyAnalytics {
     }>;
   };
 
-  devices_and_browsers: {
+  devices_and_browsers?: {
     device_types: Array<{
       type: string;
       count: number;
@@ -286,6 +304,9 @@ export interface SurveyAnalytics {
 export interface TargetingCriteria {
   demographic_filters?: {
     countries?: string[];
+    regions?: number[];        // ✅ AJOUTÉ - IDs des régions
+    city_ids?: number[];       // ✅ AJOUTÉ - IDs des villes
+    cities?: string[];         // ✅ GARDÉ pour compatibilité
     age_min?: number;
     age_max?: number;
     genders?: string[];
@@ -310,6 +331,13 @@ export interface TargetingCriteria {
     custom_criteria?: any;
     sql_conditions?: string;
   };
+
+  previous_responses?: Array<{
+    survey_id: number;
+    question_key: string;
+    operator: 'equals' | 'contains' | 'in';
+    value: any;
+  }>;
 }
 
 export interface EligibilityCheck {
@@ -418,5 +446,58 @@ export interface SurveyExportData {
     exported_by: string;
     total_responses: number;
     filters_applied?: any;
+  };
+}
+
+/**
+ * ✅ Interface pour les sondages enrichis avec métriques calculées
+ */
+export interface SurveyEnriched extends Survey {
+  // Participants
+  estimated_eligible_count: number;
+  participation_rate: number;
+  completion_rate: number;  // ✅ AJOUTÉ - Taux de complétion (completed / started)
+  is_on_track: boolean;
+  needs_boost: boolean;
+
+  // Budget
+  budget_spent: number;
+  budget_realistic_max: number;
+  budget_technical_max: number;
+  budget_usage_rate: number;
+  budget_efficiency: number;
+
+  // Performance
+  targeting_effectiveness: number;
+  days_to_target: number | null;
+  participants_per_day: number;
+
+  // Métriques additionnelles
+  abandonment_rate?: number;
+  health_score?: number;
+  performance_status: 'excellent' | 'good' | 'needs-attention' | 'critical';
+}
+
+/**
+ * ✅ Réponse pour les sondages enrichis
+ */
+export interface EnrichedSurveysResponse {
+  success: boolean;
+  message: string;
+  data: SurveyEnriched[];
+  pagination: {
+    page: number;
+    limit: number;
+    total: number;
+    totalPages: number;
+  };
+  summary: {
+    total_surveys: number;
+    total_participants: number;
+    total_eligible: number;
+    total_budget_spent: number;
+    total_budget_realistic: number;
+    avg_participation_rate: number;
+    surveys_needing_boost: number;
   };
 }
