@@ -111,6 +111,16 @@ export class ReferenceDataService {
     return this.http.get<Country>(`${this.apiUrl}/countries/${id}`);
   }
 
+  // CREATE
+  addCountry(country: any): Observable<any> {
+    return this.http.post(`${this.apiUrl}/countries`, country);
+  }
+
+  // UPDATE
+  updateCountry(id: number, country: any): Observable<any> {
+    return this.http.put(`${this.apiUrl}/countries/${id}`, country);
+  }
+
   // ================================================================
   // RÉGIONS
   // ================================================================

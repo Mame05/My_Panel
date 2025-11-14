@@ -26,6 +26,17 @@ export const ReferenceData_ROUTES: Routes = [
     }
   },
 
+  // Ajouter pays
+  {
+    path: 'countries/create',
+    loadComponent: () => import('./countries/countrie-create/countrie-create')
+       .then(m => m.CountrieCreate ),
+    data: {
+      title: 'Ajouter un pays',
+      //permissions: ['users.read']
+    }
+  },
+
    // Détails countrie
   {
     path: 'countries/:id',
@@ -33,6 +44,18 @@ export const ReferenceData_ROUTES: Routes = [
        .then(m => m.CountrieDetail ),
     data: {
       title: 'Détail d\'un pays',
+      //permissions: ['users.read']
+    }
+  },
+
+
+  // Modifier un pays
+  {
+    path: 'countries/:id/edit',
+    loadComponent: () => import('./countries/countrie-edit/countrie-edit')
+       .then(m => m.CountrieEdit ),
+    data: {
+      title: 'Modifier un pays',
       //permissions: ['users.read']
     }
   },

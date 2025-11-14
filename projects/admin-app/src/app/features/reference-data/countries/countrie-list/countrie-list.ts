@@ -152,11 +152,6 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
     return count;
   }
 
-  addCountry() {
-    // Logique pour ajouter un pays
-    console.log('Ajouter un pays');
-  }
-
   exportCountries() {
     console.log('Exporter les pays');
   }
@@ -180,7 +175,13 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
     return country.id;
   }
 
-  // ✅ MÉTHODE MODIFIÉE : Ouvre le dialog avec les régions et villes
+  // Gestion des actions
+
+   addCountry() {
+    console.log('Ajouter un pays');
+    // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/countries/create']);
+  }
   viewCountry(country: Country) {
     // Navigation relative pour rester dans le module reference-data
     this.router.navigate([country.id], {relativeTo: this.route});
@@ -188,6 +189,8 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
 
   editCountry(country: any) {
     console.log('Modifier pays', country);
+    // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/countries', country.id, 'edit']);
   }
 
   deleteCountry(country: any) {

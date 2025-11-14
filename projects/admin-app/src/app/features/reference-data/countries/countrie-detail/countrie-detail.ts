@@ -110,8 +110,10 @@ export class CountrieDetail implements OnInit {
 
   onTabChange(index: number) { this.selectedTabIndex = index; }
 
-  editCountry() { 
-    this.router.navigate(['/countries/edit', this.country.id]);
+  editCountry(country: any) { 
+    console.log('Modifier pays', country);
+    // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/countries', country.id, 'edit']);
   }
   viewRegionCities(region: Region): void {
   // Exemple : navigation vers la page des villes d'une région
