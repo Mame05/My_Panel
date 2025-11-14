@@ -21,6 +21,7 @@ import { CategorieDetailDialog } from '../categorie-detail-dialog/categorie-deta
 import { MatDialog, MatDialogModule } from '@angular/material/dialog';
 import { SelectionModel } from '@angular/cdk/collections';
 import { MatCheckboxModule } from '@angular/material/checkbox';
+import { Router } from '@angular/router';
 
 @Component({
   selector: 'app-categorie-list',
@@ -82,7 +83,7 @@ export class CategorieList implements OnInit{
   @ViewChild(MatPaginator) paginator!: MatPaginator;
   @ViewChild(MatSort) sort!: MatSort;
 
-  constructor(private referenceDataService: ReferenceDataService, private dialog: MatDialog) {}
+  constructor(private referenceDataService: ReferenceDataService, private dialog: MatDialog, private router: Router) {}
 
   ngOnInit(): void {
     this.fetchCategories();
@@ -223,7 +224,8 @@ export class CategorieList implements OnInit{
   // Actions CRUD
   addCategory(): void {
     console.log('Ajouter une nouvelle catégorie');
-    // TODO: Ouvrir un dialog pour ajouter une catégorie
+    // Naviguer vers le formulaire
+    this.router.navigate(['surveys/categories/create']); 
   }
 
   viewCategory(category: Category): void {
@@ -247,7 +249,8 @@ export class CategorieList implements OnInit{
 
   editCategory(category: Category): void {
     console.log('Modifier la catégorie:', category);
-    // TODO: Ouvrir un dialog pour modifier la catégorie
+    // Naviguer vers le formulaire
+    this.router.navigate(['surveys/categories', category.id, 'edit']);
   }
 
   deleteCategory(category: Category): void {

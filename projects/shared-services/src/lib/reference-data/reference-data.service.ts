@@ -186,6 +186,7 @@ deleteCity(cityId: number): Observable<void> {
   // CATÉGORIES
   // ================================================================
 
+  // LISTE
   getCategories(): Observable<Category[]> {
     if (!this.categories$) {
       this.categories$ = this.http.get<Category[]>(`${this.apiUrl}/categories`)
@@ -194,9 +195,21 @@ deleteCity(cityId: number): Observable<void> {
     return this.categories$;
   }
 
+  // DETAIL
   getCategoryById(id: number): Observable<Category> {
     return this.http.get<Category>(`${this.apiUrl}/categories/${id}`);
   }
+
+  // AJOUTER
+  createCategory(data: Partial<Category>): Observable<Category> {
+    return this.http.post<Category>(`${this.apiUrl}/categories`, data);
+  }
+
+  // MODIFIER
+  updateCategory(id: number, data: Partial<Category>): Observable<Category> {
+    return this.http.patch<Category>(`${this.apiUrl}/categories/${id}`, data);
+  }
+
 
   // ================================================================
   // PROFESSIONS

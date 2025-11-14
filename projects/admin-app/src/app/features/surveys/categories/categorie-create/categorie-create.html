@@ -1,0 +1,107 @@
+<div class="category-form-container">
+  <!-- ===== CARD DU TITRE ===== -->
+  <mat-card class="header-card">
+    <div class="header-content">
+      <button mat-icon-button (click)="onCancel()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div class="header-info">
+        <h1 class="page-title">Nouvelle catégorie</h1>
+        <p class="page-description">
+          Ajouter une nouvelle catégorie au système
+        </p>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- ===== CARD DU FORMULAIRE ===== -->
+  <mat-card class="form-card">
+    @if (isLoading) {
+      <div class="loading-overlay">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>Chargement...</p>
+      </div>
+    }
+
+    <form [formGroup]="categoryForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+
+        <!-- Nom -->
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Nom de la catégorie</mat-label>
+          <mat-icon matPrefix>category</mat-icon>
+          <input matInput formControlName="name" placeholder="Ex: Automobile" (blur)="generateKey()">
+        </mat-form-field>
+
+        <!-- Key -->
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Clé unique</mat-label>
+          <mat-icon matPrefix>key</mat-icon>
+          <input matInput formControlName="key" placeholder="Ex: automobile">
+          <button mat-icon-button matSuffix type="button" (click)="generateKey()">
+            <mat-icon>auto_fix_high</mat-icon>
+          </button>
+        </mat-form-field>
+
+        <!-- Icône -->
+        <mat-form-field appearance="outline">
+          <mat-label>Icône</mat-label>
+          <mat-icon matPrefix>{{ categoryForm.get('icon')?.value }}</mat-icon>
+          <mat-select formControlName="icon" (selectionChange)="onIconSelection($event.value)">
+            <mat-option *ngFor="let icon of icons" [value]="icon">
+              <mat-icon>{{ icon }}</mat-icon> {{ icon }}
+            </mat-option>
+            <mat-option value="other">Autre...</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Nouvelle icône -->
+        <mat-form-field *ngIf="isOtherIconSelected" appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Nouvelle icône</mat-label>
+          <mat-icon matPrefix>add</mat-icon>
+          <input matInput formControlName="customIcon" placeholder="Saisir une nouvelle icône">
+        </mat-form-field>
+
+        <!-- Couleur -->
+        <mat-form-field appearance="outline">
+          <mat-label>Couleur</mat-label>
+          <mat-icon matPrefix>palette</mat-icon>
+          <input matInput type="color" formControlName="color">
+        </mat-form-field>
+
+        <!-- Description -->
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Description</mat-label>
+          <textarea matInput rows="3" formControlName="description" placeholder="Saisir la description"></textarea>
+        </mat-form-field>
+
+        <!-- Active -->
+        <div class="toggle-field">
+          <mat-slide-toggle formControlName="is_active" color="primary">
+            <span class="toggle-label">
+              <mat-icon>
+                {{ categoryForm.get('is_active')?.value ? 'toggle_on' : 'toggle_off' }}
+              </mat-icon>
+              Catégorie active
+            </span>
+          </mat-slide-toggle>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()" [disabled]="isSaving">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="categoryForm.invalid || isSaving">
+          <mat-icon>add</mat-icon>
+          Créer
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>
+

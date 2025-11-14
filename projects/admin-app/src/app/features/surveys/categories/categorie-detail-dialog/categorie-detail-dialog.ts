@@ -6,6 +6,7 @@ import { MatChipsModule } from '@angular/material/chips';
 import { MAT_DIALOG_DATA, MatDialogModule, MatDialogRef } from '@angular/material/dialog';
 import { MatDividerModule } from '@angular/material/divider';
 import { MatIconModule } from '@angular/material/icon';
+import { Router } from '@angular/router';
 import { Category } from 'shared-services/lib/reference-data/reference-data.service';
 
 
@@ -26,6 +27,7 @@ import { Category } from 'shared-services/lib/reference-data/reference-data.serv
 })
 export class CategorieDetailDialog {
   constructor(
+    private router: Router,
     public dialogRef: MatDialogRef<CategorieDetailDialog>,
     @Inject(MAT_DIALOG_DATA) public data: Category
   ) {}
@@ -44,6 +46,8 @@ export class CategorieDetailDialog {
 
   onEdit(): void {
     this.dialogRef.close({ action: 'edit', category: this.data });
+    // Naviguer vers le formulaire
+    this.router.navigate(['surveys/categories', this.data.id, 'edit']);
   }
 
 }
