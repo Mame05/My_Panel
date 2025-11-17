@@ -11,7 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
-import { ReferenceDataService } from 'shared-services';
+import { EducationLevel, ReferenceDataService } from 'shared-services';
 
 @Component({
   selector: 'app-education-level-create',
@@ -41,6 +41,13 @@ educationForm!: FormGroup;
   icons: string[] = [];
   isOtherIconSelected = false;
 
+  // Pour les icon qui ne sont pas dans material icon
+  invalidMaterialIcon = false;
+
+  // pour les doublons de l'order d'affichage
+    levels: EducationLevel[] = [];
+    ordreExiste = false;
+
   constructor(
     private fb: FormBuilder,
     private referenceDataService: ReferenceDataService,
@@ -51,6 +58,20 @@ educationForm!: FormGroup;
   ngOnInit(): void {
     this.initForm();
     this.loadExistingIcons();
+
+    // 🔍 Vérifie automatiquement lorsqu’on tape un ordre
+  this.educationForm.get('sort_order')?.valueChanges.subscribe(value => {
+     if (value !== null && value !== '') {
+      this.checkOrder(Number(value));
+     } else {
+      this.ordreExiste = false;
+    }
+  });
+
+  // 🔍 Charger toutes les professions pour détecter les doublons
+  this.referenceDataService.getEducationLevels().subscribe(p => {
+    this.levels = p;
+  });
   }
 
   /** 🔹 Initialise le formulaire */
@@ -167,6 +188,26 @@ educationForm!: FormGroup;
     if (field?.hasError('pattern')) return 'Format invalide (lettres minuscules, chiffres et _ uniquement)';
     if (field?.hasError('min')) return 'La valeur doit être positive';
     return '';
+  }
+
+  validateCustomIcon(): void {
+    const value = this.educationForm.get('customIcon')?.value?.trim()?.toLowerCase();
+    
+    
+  // Tant que l’utilisateur n’a pas tapé au moins 3 caractères → aucun avertissement
+    if (!value || value.length < 4) {
+      this.invalidMaterialIcon = false;
+    return;
+    }
+
+  // Vérifier si l’icône existe dans la liste Material connue
+  const materialIcons = new Set(this.icons.map(i => i.toLowerCase())); // icônes déjà utilisées
+  this.invalidMaterialIcon = !materialIcons.has(value);
+  }
+
+  // Message d'erreur pour les doublons d'ordre d'affichage
+  checkOrder(order: number) {
+    this.ordreExiste = this.levels.some(p => p.sort_order === order);
   }
 
 }

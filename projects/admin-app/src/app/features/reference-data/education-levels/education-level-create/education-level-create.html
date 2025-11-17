@@ -70,10 +70,16 @@
         <mat-form-field *ngIf="isOtherIconSelected" appearance="outline" class="full-width" floatLabel="always">
           <mat-label>Nouvelle icône</mat-label>
           <mat-icon matPrefix>add</mat-icon>
-          <input matInput placeholder="Saisissez une nouvelle icône" formControlName="customIcon"/>
+          <input matInput placeholder="Saisissez une nouvelle icône" formControlName="customIcon" (input)="validateCustomIcon()"/>
           <mat-error *ngIf="educationForm.get('customIcon')?.invalid && educationForm.get('customIcon')?.touched">
             {{ getErrorMessage('customIcon') }}
           </mat-error>
+
+          <!-- Avertissement : icône non Material -->
+          <mat-hint class="icon-warning" *ngIf="invalidMaterialIcon">
+            ⚠️ Cette icône n’existe pas dans Material Icons.  
+             Elle pourrait **ne pas s’afficher correctement**.
+          </mat-hint>
         </mat-form-field>
 
         <!-- Niveau -->
@@ -90,6 +96,9 @@
           <mat-icon matPrefix>sort</mat-icon>
           <input matInput type="number" formControlName="sort_order" min="0" />
           <mat-hint>Ordre de tri dans les listes (0 = premier)</mat-hint>
+          <mat-hint class="form-warning" *ngIf="ordreExiste">
+            ⚠️ Cet ordre est déjà utilisé. L’élément sera placé après les autres éléments du même ordre.
+          </mat-hint>
         </mat-form-field>
 
         <!-- Toggle actif -->

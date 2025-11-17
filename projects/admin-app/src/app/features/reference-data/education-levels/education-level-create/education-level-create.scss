@@ -279,3 +279,16 @@
     color: var(--error-color);
   }
 }
+
+/* Message d'avertissement pour icône inconnue */
+.icon-warning {
+  color: #b45309 !important; /* orange foncé (cohérent avec var(--primary-500)) */
+  font-size: 0.75rem;
+  font-weight: 500;
+  margin-top: 4px;
+  display: block;
+}
+/* Force Angular Material à agrandir la zone de hint lorsqu’il y a 2 lignes */
+::ng-deep .mat-mdc-form-field-subscript-wrapper {
+  min-height: 42px !important; /* au lieu de ~22px par défaut */
+}
