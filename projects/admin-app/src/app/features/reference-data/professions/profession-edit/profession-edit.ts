@@ -13,7 +13,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ReferenceDataService } from 'shared-services';
+import { Profession, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
 
 @Component({
   selector: 'app-profession-edit',
@@ -48,6 +48,13 @@ export class ProfessionEdit implements OnInit {
   isOtherIconSelected = false;
   isOtherCategorySelected = false;
 
+  // Pour les icon qui ne sont pas dans material icon
+    invalidMaterialIcon = false;
+  
+    // pour les doublons de l'order d'affichage
+    professions: Profession[] = [];
+    ordreExiste = false;
+
   constructor(
     private fb: FormBuilder,
     private referenceDataService: ReferenceDataService,
@@ -60,6 +67,21 @@ export class ProfessionEdit implements OnInit {
     this.professionId = Number(this.route.snapshot.paramMap.get('id'));
     this.initForm();
     this.loadExistingData();
+
+     // 🔍 Vérifie automatiquement lorsqu’on tape un ordre
+  this.professionForm.get('sort_order')?.valueChanges.subscribe(value => {
+    const control = this.professionForm.get('sort_order');
+     if (control?.dirty && value !== null && value !== '') {
+      this.checkOrder(Number(value));
+     } else {
+      this.ordreExiste = false;
+    }
+  });
+
+  // 🔍 Charger toutes les professions pour détecter les doublons
+  this.referenceDataService.getProfessions().subscribe(p => {
+    this.professions = p;
+  });
   }
 
   initForm(): void {
@@ -104,8 +126,9 @@ export class ProfessionEdit implements OnInit {
   onIconSelection(value: string): void {
     this.isOtherIconSelected = value === 'other';
     if (this.isOtherIconSelected) {
-      this.professionForm.get('customIcon')?.setValidators([Validators.required]);
+      this.professionForm.get('customIcon')?.setValidators([Validators.required, Validators.maxLength(100)]);
     } else {
+      this.invalidMaterialIcon = false;
       this.professionForm.get('customIcon')?.clearValidators();
       this.professionForm.patchValue({ customIcon: '' });
     }
@@ -115,7 +138,7 @@ export class ProfessionEdit implements OnInit {
   onCategorySelection(value: string): void {
     this.isOtherCategorySelected = value === 'other';
     if (this.isOtherCategorySelected) {
-      this.professionForm.get('customCategory')?.setValidators([Validators.required]);
+      this.professionForm.get('customCategory')?.setValidators([Validators.required, Validators.maxLength(100)]);
     } else {
       this.professionForm.get('customCategory')?.clearValidators();
       this.professionForm.patchValue({ customCategory: '' });
@@ -137,6 +160,8 @@ export class ProfessionEdit implements OnInit {
 
     delete formValue.customIcon;
     delete formValue.customCategory;
+    
+    console.log('Données envoyées pour la mise à jour:', formValue);
 
     this.isSaving = true;
 
@@ -183,5 +208,26 @@ export class ProfessionEdit implements OnInit {
     if (field?.hasError('min')) return 'La valeur doit être positive';
     return '';
   }
+
+  // Message d'erreur pour les doublons d'ordre d'affichage
+  checkOrder(order: number) {
+    this.ordreExiste = this.professions.some(p => p.sort_order === order && p.id !== this.professionId);
+  }
+
+  validateCustomIcon(): void {
+    const value = this.professionForm.get('customIcon')?.value?.trim()?.toLowerCase();
+    
+    
+  // Tant que l’utilisateur n’a pas tapé au moins 3 caractères → aucun avertissement
+    if (!value || value.length < 4) {
+      this.invalidMaterialIcon = false;
+    return;
+    }
+
+  // Vérifier si l’icône existe dans la liste Material connue
+  const materialIcons = new Set(this.icons.map(i => i.toLowerCase())); // icônes déjà utilisées
+  this.invalidMaterialIcon = !materialIcons.has(value);
+  }
+
 }
 

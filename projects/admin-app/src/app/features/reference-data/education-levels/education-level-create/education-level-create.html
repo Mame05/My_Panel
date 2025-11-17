@@ -77,8 +77,8 @@
 
           <!-- Avertissement : icône non Material -->
           <mat-hint class="icon-warning" *ngIf="invalidMaterialIcon">
-            ⚠️ Cette icône n’existe pas dans Material Icons.  
-             Elle pourrait **ne pas s’afficher correctement**.
+            <span>⚠️ Attention : si cette icône n’existe pas dans Material Icons, elle risque de ne pas s’afficher.</span>
+            <span>ℹ️ Seul le texte que vous avez saisi sera visible dans la liste des icônes.</span>
           </mat-hint>
         </mat-form-field>
 
