@@ -39,6 +39,9 @@ export class CategorieCreate implements OnInit {
   icons: string[] = [];
   isOtherIconSelected = false;
 
+  // Pour les icon qui ne sont pas dans material icon
+  invalidMaterialIcon = false;
+
   constructor(
     private fb: FormBuilder,
     private referenceService: ReferenceDataService,
@@ -49,6 +52,7 @@ export class CategorieCreate implements OnInit {
   ngOnInit(): void {
     this.initForm();
     this.loadIcons();
+    
   }
 
   initForm() {
@@ -126,6 +130,21 @@ export class CategorieCreate implements OnInit {
     } else {
       this.router.navigate(['/surveys/categories']);
     }
+  }
+
+  validateCustomIcon(): void {
+    const value = this.categoryForm.get('customIcon')?.value?.trim()?.toLowerCase();
+    
+    
+  // Tant que l’utilisateur n’a pas tapé au moins 3 caractères → aucun avertissement
+    if (!value || value.length < 4) {
+      this.invalidMaterialIcon = false;
+    return;
+    }
+
+  // Vérifier si l’icône existe dans la liste Material connue
+  const materialIcons = new Set(this.icons.map(i => i.toLowerCase())); // icônes déjà utilisées
+  this.invalidMaterialIcon = !materialIcons.has(value);
   }
 
 }

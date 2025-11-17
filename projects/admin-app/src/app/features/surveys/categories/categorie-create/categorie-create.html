@@ -60,7 +60,13 @@
         <mat-form-field *ngIf="isOtherIconSelected" appearance="outline" class="full-width" floatLabel="always">
           <mat-label>Nouvelle icône</mat-label>
           <mat-icon matPrefix>add</mat-icon>
-          <input matInput formControlName="customIcon" placeholder="Saisir une nouvelle icône">
+          <input matInput formControlName="customIcon" placeholder="Saisir une nouvelle icône" (input)="validateCustomIcon()">
+
+          <!-- Avertissement : icône non Material -->
+          <mat-hint class="icon-warning" *ngIf="invalidMaterialIcon">
+            <span>⚠️ Attention : si cette icône n’existe pas dans Material Icons, elle risque de ne pas s’afficher.</span>
+            <span>ℹ️ Seul le texte que vous avez saisi sera visible dans la liste des icônes.</span>
+          </mat-hint>
         </mat-form-field>
 
         <!-- Couleur -->
