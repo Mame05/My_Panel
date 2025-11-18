@@ -19,6 +19,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Country, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
 import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
+import Swal from 'sweetalert2';
 
 
 @Component({
@@ -193,9 +194,142 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
     this.router.navigate(['reference-data/countries', country.id, 'edit']);
   }
 
-  deleteCountry(country: any) {
-    console.log('Supprimer pays', country);
-  }
+  // Supprimer un pays ou proposer la désactivation si impossible
+deleteCountry(country: any) {
+  console.log('Supprimer pays', country);
+
+  Swal.fire({
+    title: 'Supprimer ce pays ?',
+    html: `Voulez-vous vraiment supprimer <strong>${country.name}</strong> ?<br>
+           <small class="text-danger">Cette action est irréversible.</small>`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Oui, supprimer',
+    cancelButtonText: 'Annuler',
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#6c757d',
+  }).then((result) => {
+    if (result.isConfirmed) {
+      // Loader pendant l'appel
+      Swal.fire({
+        title: 'Suppression...',
+        text: 'Veuillez patienter',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      this.referenceDataService.deleteCountry(country.id).subscribe({
+        next: () => {
+          // Mise à jour de la liste
+          this.countries = this.countries.filter(c => c.id !== country.id);
+
+          Swal.fire({
+            title: 'Supprimé !',
+            text: `Le pays ${country.name} a été supprimé avec succès.`,
+            icon: 'success',
+            timer: 2000,
+            timerProgressBar: true,
+            showConfirmButton: false
+          });
+        },
+        error: (error) => {
+          Swal.close(); // Fermer le loader
+
+          // 🚫 Empêcher le message backend de s'afficher dans la page
+          console.error('Suppression échouée', error); // on log mais pas d'affichage
+
+          if (error.status === 400) {
+            Swal.fire({
+              title: 'Impossible de supprimer ce pays',
+              html: `
+                <p>Il contient des données(Utilisateur, Région, ...) associées donc il ne peut pas être supprimé.</p>
+                <p>Vous pouvez désactiver ce pays à la place.</p>
+              `,
+              icon: 'warning',
+              confirmButtonText: 'Désactiver ce pays',
+              showCancelButton: true,
+              cancelButtonText: 'Annuler',
+              confirmButtonColor: '#3085d6',
+              cancelButtonColor: '#d33'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                this.toggleCountryStatus(country);
+              }
+            }); 
+
+            
+          } else if (error.status === 404) {
+            Swal.fire({
+              title: 'Introuvable',
+              text: "Le pays n'existe plus.",
+              icon: 'warning'
+            });
+          } else {
+            Swal.fire({
+              title: 'Erreur',
+              text: "Une erreur s'est produite lors de la suppression.",
+              icon: 'error'
+            });
+          }
+        }
+      });
+    }
+  });
+}
+
+  // Changer le statut d'un pays
+  toggleCountryStatus(country: Country) {
+  const action = country.is_active ? 'désactiver' : 'activer';
+
+  Swal.fire({
+    title: `${action.charAt(0).toUpperCase() + action.slice(1)} ce pays ?`,
+    html: `Voulez-vous vraiment <strong>${action}</strong> <strong>${country.name}</strong> ?`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: `Oui, ${action}`,
+    cancelButtonText: 'Annuler',
+    confirmButtonColor: '#3085d6',
+    cancelButtonColor: '#d33'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      Swal.fire({
+        title: `${action.charAt(0).toUpperCase() + action.slice(1)}...`,
+        text: 'Veuillez patienter',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      this.referenceDataService.toggleCountryStatus(country.id).subscribe({
+        next: (updatedCountry) => {
+          // Met à jour le pays dans la liste
+          const index = this.countries.findIndex(c => c.id === country.id);
+          if (index !== -1) {
+            this.countries[index] = updatedCountry;
+            this.applyFilter(); // rafraîchit la table / grille
+          }
+
+          Swal.fire({
+            title: 'Succès !',
+            text: `Le pays a été ${action} avec succès.`,
+            icon: 'success',
+            timer: 2000,
+            timerProgressBar: true,
+            showConfirmButton: false
+          });
+        },
+        error: (err) => {
+          Swal.fire({
+            title: 'Erreur',
+            text: "Une erreur est survenue lors de la mise à jour du statut.",
+            icon: 'error'
+          });
+        }
+      });
+    }
+  });
+}
+
+  
  // Méthode pour rafraichir les données
   refreshData(): void {
   this.loadCountries(); // Recharge tous les pays

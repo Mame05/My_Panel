@@ -128,6 +128,18 @@ export class ReferenceDataService {
     return this.http.patch(`${this.apiUrl}/countries/${id}`, country);
   }
 
+  // SUPRESSION
+  deleteCountry(id: number) {
+    return this.http.delete<void>(`${this.apiUrl}/countries/${id}`);
+  }
+  
+  // DESACTIVATION
+  toggleCountryStatus(id: number) {
+  return this.http.patch<Country>(`${this.apiUrl}/countries/${id}/toggle-active`, {});
+ }
+
+
+
   // ================================================================
   // RÉGIONS
   // ================================================================
