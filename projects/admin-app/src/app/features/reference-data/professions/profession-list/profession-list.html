@@ -28,6 +28,75 @@
     </div>
   </div>
 
+  <!-- CARDS STATISTIQUES -->
+  <div class="stats-grid">
+    <!-- Total Professions -->
+    <mat-card class="stat-card stat-card-primary">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">work</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Total Professions</div>
+        <div class="stat-value">{{ getTotalProfessions() }}</div>
+        <div class="stat-trend positive">
+          <mat-icon>trending_up</mat-icon>
+          <span>+{{ getNewProfessionsThisMonth() }} ce mois</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Professions Actives -->
+    <mat-card class="stat-card stat-card-success">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">check_circle</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Professions Actives</div>
+        <div class="stat-value">{{ getActiveProfessions() }}</div>
+        <div class="stat-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getActivePercentage()"></div>
+          </div>
+          <span class="progress-text">{{ getActivePercentage() }}% du total</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Total Utilisateurs -->
+    <mat-card class="stat-card stat-card-info">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">groups</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Total Utilisateurs</div>
+        <div class="stat-value">{{ getTotalUsers() | number }}</div>
+        <div class="stat-detail">
+          <mat-icon>person</mat-icon>
+          <span>{{ getAverageUsersPerProfession() }} moy./profession</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Catégories -->
+    <mat-card class="stat-card stat-card-warning">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">category</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Catégories</div>
+        <div class="stat-value">{{ getTotalCategories() }}</div>
+        <div class="stat-detail">
+          <mat-icon>label</mat-icon>
+          <span>{{ getProfessionsWithoutCategory() }} sans catégorie</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
   <!-- FILTRES & RECHERCHE -->
 <mat-card class="filters-card">
   <div class="filters-header">
@@ -90,7 +159,7 @@
             <span class="option-content">
               <span class="status-indicator active"></span>
               <span>Actif</span>
-              <span class="option-count"> {{ getStatusCount('active') }} </span>
+              <span class="option-count"> {{ getStatusCounts('active') }} </span>
             </span>
           </mat-option>
 
@@ -98,7 +167,7 @@
             <span class="option-content">
               <span class="status-indicator inactive"></span>
               <span>Inactif</span>
-              <span class="option-count"> {{ getStatusCount('inactive') }} </span>
+              <span class="option-count"> {{ getStatusCounts('inactive') }} </span>
             </span>
           </mat-option>
         </mat-select>

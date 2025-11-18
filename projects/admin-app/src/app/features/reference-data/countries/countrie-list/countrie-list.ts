@@ -138,7 +138,7 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
 }
 
   /** ✅ Renvoie le nombre de pays ayant un statut donné */
-  getStatusCount(status: string): number {
+  getStatusCounts(status: string): number {
     return this.countries.filter((c) =>
       status === 'active' ? c.is_active : !c.is_active
     ).length;
@@ -238,8 +238,104 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
   totalCount(): number {
     return this.filteredCountries.length;
   }
-  
-  
 
+  // Méthodes pour les card de statistiques 
+
+/**
+ * Retourne le nombre total de pays
+ */
+getTotalCountries(): number {
+  return this.countries?.length || 0;
+}
+
+/**
+ * Retourne le nombre de pays actifs
+ */
+getActiveCountries(): number {
+  return this.countries?.filter(c => c.is_active)?.length || 0;
+}
+
+/**
+ * Retourne le nombre de pays inactifs
+ */
+getInactiveCountries(): number {
+  return this.countries?.filter(c => !c.is_active)?.length || 0;
+}
+
+/**
+ * Calcule le pourcentage de pays actifs
+ */
+getActivePercentage(): number {
+  const total = this.getTotalCountries();
+  if (total === 0) return 0;
+  return Math.round((this.getActiveCountries() / total) * 100);
+}
+
+/**
+ * Retourne le nombre total d'utilisateurs dans tous les pays
+ */
+getTotalUsers(): number {
+  return this.countries?.reduce((sum, country) => sum + (country.user_count || 0), 0) || 0;
+}
+
+/**
+ * Calcule la moyenne d'utilisateurs par pays
+ */
+getAverageUsersPerCountry(): string {
+  const total = this.getTotalCountries();
+  if (total === 0) return '0';
+  const average = this.getTotalUsers() / total;
+  return average.toFixed(1);
+}
+
+/**
+ * Retourne le nombre de nouveaux pays ajoutés ce mois
+ * (basé sur created_at)
+ */
+getNewCountriesThisMonth(): number {
+  if (!this.countries) return 0;
+  
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  
+  return this.countries.filter(country => {
+    const createdAt = new Date((country.created_at ?? '') as string);
+    return createdAt >= startOfMonth;
+  }).length;
+}
+
+/**
+ * Retourne le nombre de pays par statut (pour les filtres)
+ */
+getStatusCount(status: string): number {
+  if (!this.countries) return 0;
+  
+  switch(status) {
+    case 'active':
+      return this.getActiveCountries();
+    case 'inactive':
+      return this.getInactiveCountries();
+    default:
+      return 0;
+  }
+}
+
+/**
+ * Optionnel: Retourne les 3 pays avec le plus d'utilisateurs
+ */
+getTopCountriesByUsers(): any[] {
+  if (!this.countries) return [];
+  
+  return [...this.countries]
+    .sort((a, b) => (b.user_count || 0) - (a.user_count || 0))
+    .slice(0, 3);
+}
+
+/**
+ * Optionnel: Retourne les pays sans utilisateurs
+ */
+getCountriesWithoutUsers(): number {
+  return this.countries?.filter(c => !c.user_count || c.user_count === 0)?.length || 0;
+}
 
 }

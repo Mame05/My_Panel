@@ -13,6 +13,9 @@ export interface Country {
   is_active: boolean;
   flag?: string;
   user_count: number;
+
+  created_at?: string;   
+  updated_at?: string;
 }
 
 export interface Region {
@@ -53,6 +56,9 @@ export interface Profession {
   is_active: boolean;
   sort_order: number; 
   user_count?: number;
+
+  created_at?: string;   
+  updated_at?: string;
 }
 
 export interface EducationLevel {

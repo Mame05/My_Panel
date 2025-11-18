@@ -162,7 +162,7 @@ export class ProfessionList implements OnInit {
     this.applyFilter();
   }
   /** ✅ Renvoie le nombre de pays ayant un statut donné */
-  getStatusCount(status: string): number {
+  getStatusCounts(status: string): number {
     return this.professions.filter((c) =>
       status === 'active' ? c.is_active : !c.is_active
     ).length;
@@ -252,5 +252,155 @@ export class ProfessionList implements OnInit {
   totalCount(): number {
     return this.professions.length;
   }
+
+  // Méthodes pour les cards statistiques
+
+/**
+ * Retourne le nombre total de professions
+ */
+getTotalProfessions(): number {
+  return this.professions?.length || 0;
+}
+
+/**
+ * Retourne le nombre de professions actives
+ */
+getActiveProfessions(): number {
+  return this.professions?.filter(p => p.is_active)?.length || 0;
+}
+
+/**
+ * Retourne le nombre de professions inactives
+ */
+getInactiveProfessions(): number {
+  return this.professions?.filter(p => !p.is_active)?.length || 0;
+}
+
+/**
+ * Calcule le pourcentage de professions actives
+ */
+getActivePercentage(): number {
+  const total = this.getTotalProfessions();
+  if (total === 0) return 0;
+  return Math.round((this.getActiveProfessions() / total) * 100);
+}
+
+/**
+ * Retourne le nombre total d'utilisateurs dans toutes les professions
+ */
+getTotalUsers(): number {
+  return this.professions?.reduce((sum, profession) => sum + (profession.user_count || 0), 0) || 0;
+}
+
+/**
+ * Calcule la moyenne d'utilisateurs par profession
+ */
+getAverageUsersPerProfession(): string {
+  const total = this.getTotalProfessions();
+  if (total === 0) return '0';
+  const average = this.getTotalUsers() / total;
+  return average.toFixed(1);
+}
+
+/**
+ * Retourne le nombre de nouvelles professions ajoutées ce mois
+ * (basé sur created_at)
+ */
+getNewProfessionsThisMonth(): number {
+  if (!this.professions) return 0;
+  
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  
+  return this.professions.filter(profession => {
+    const createdAt = new Date((profession.created_at ?? '') as string);
+    return createdAt >= startOfMonth;
+  }).length;
+}
+
+/**
+ * Retourne le nombre de catégories uniques
+ */
+getTotalCategories(): number {
+  if (!this.professions) return 0;
+  
+  const categories = new Set(
+    this.professions
+      .filter(p => p.category)
+      .map(p => p.category)
+  );
+  
+  return categories.size;
+}
+
+/**
+ * Retourne le nombre de professions sans catégorie
+ */
+getProfessionsWithoutCategory(): number {
+  return this.professions?.filter(p => !p.category || p.category.trim() === '')?.length || 0;
+}
+
+/**
+ * Retourne le nombre de professions par statut (pour les filtres)
+ */
+getStatusCount(status: string): number {
+  if (!this.professions) return 0;
+  
+  switch(status) {
+    case 'active':
+      return this.getActiveProfessions();
+    case 'inactive':
+      return this.getInactiveProfessions();
+    default:
+      return 0;
+  }
+}
+
+/**
+ * Optionnel: Retourne les 3 professions avec le plus d'utilisateurs
+ */
+getTopProfessionsByUsers(): any[] {
+  if (!this.professions) return [];
+  
+  return [...this.professions]
+    .sort((a, b) => (b.user_count || 0) - (a.user_count || 0))
+    .slice(0, 3);
+}
+
+/**
+ * Optionnel: Retourne les professions sans utilisateurs
+ */
+getProfessionsWithoutUsers(): number {
+  return this.professions?.filter(p => !p.user_count || p.user_count === 0)?.length || 0;
+}
+
+/**
+ * Optionnel: Retourne toutes les catégories avec leur nombre de professions
+ */
+getCategoriesWithCount(): { name: string; count: number }[] {
+  if (!this.professions) return [];
+  
+  const categoriesMap = new Map<string, number>();
+  
+  this.professions.forEach(profession => {
+    const category = profession.category || 'Sans catégorie';
+    categoriesMap.set(category, (categoriesMap.get(category) || 0) + 1);
+  });
+  
+  return Array.from(categoriesMap.entries())
+    .map(([name, count]) => ({ name, count }))
+    .sort((a, b) => b.count - a.count);
+}
+
+/**
+ * Optionnel: Retourne les professions les plus récentes
+ */
+getRecentProfessions(limit: number = 5): any[] {
+  if (!this.professions) return [];
+  
+  return [...this.professions]
+    .sort((a, b) => new Date(b.created_at ?? '').getTime() - new Date(a.created_at ?? '').getTime())
+    .slice(0, limit);
+}
   
 }
