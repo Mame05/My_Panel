@@ -119,7 +119,7 @@ export class ReferenceDataService {
 
   // UPDATE
   updateCountry(id: number, country: any): Observable<any> {
-    return this.http.put(`${this.apiUrl}/countries/${id}`, country);
+    return this.http.patch(`${this.apiUrl}/countries/${id}`, country);
   }
 
   // ================================================================
