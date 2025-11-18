@@ -235,9 +235,6 @@ deleteCountry(country: any) {
         error: (error) => {
           Swal.close(); // Fermer le loader
 
-          // 🚫 Empêcher le message backend de s'afficher dans la page
-          console.error('Suppression échouée', error); // on log mais pas d'affichage
-
           if (error.status === 400) {
             Swal.fire({
               title: 'Impossible de supprimer ce pays',
@@ -257,7 +254,6 @@ deleteCountry(country: any) {
               }
             }); 
 
-            
           } else if (error.status === 404) {
             Swal.fire({
               title: 'Introuvable',

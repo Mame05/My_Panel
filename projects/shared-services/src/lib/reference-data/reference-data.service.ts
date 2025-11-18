@@ -258,6 +258,16 @@ deleteCity(cityId: number): Observable<void> {
   return this.http.patch<Profession>(`${this.apiUrl}/professions/${id}`, data);
  }
 
+ // SUPRESSION
+  deleteProfession(id: number) {
+    return this.http.delete<void>(`${this.apiUrl}/professions/${id}`);
+  }
+  
+  // DESACTIVATION
+  toggleProfessionStatus(id: number) {
+  return this.http.patch<Profession>(`${this.apiUrl}/professions/${id}/toggle-active`, {});
+ }
+
   // ================================================================
   // NIVEAUX D'ÉDUCATION
   // ================================================================

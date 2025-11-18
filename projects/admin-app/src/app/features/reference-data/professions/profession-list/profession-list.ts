@@ -22,6 +22,7 @@ import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Profession, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
 import { ProfessionDetailDialog } from '../profession-detail-dialog/profession-detail-dialog';
 import { Router } from '@angular/router';
+import Swal from 'sweetalert2';
 
 
 @Component({
@@ -232,13 +233,132 @@ export class ProfessionList implements OnInit {
 
   deleteProfession(profession: Profession): void {
     console.log('Supprimer la profession', profession);
-    // TODO: Afficher une confirmation puis supprimer
-    // if (confirm(`Voulez-vous vraiment supprimer "${profession.name}" ?`)) {
-    //   this.referenceDataService.deleteProfession(profession.id).subscribe({
-    //     next: () => this.loadProfessions(),
-    //     error: (err) => console.error(err)
-    //   });
-    // }
+    Swal.fire({
+        title: 'Supprimer cette profession ?',
+        html: `Voulez-vous vraiment supprimer <strong>${profession.name}</strong> ?<br>
+               <small class="text-danger">Cette action est irréversible.</small>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Oui, supprimer',
+        cancelButtonText: 'Annuler',
+        confirmButtonColor: '#d33',
+        cancelButtonColor: '#6c757d',
+      }).then((result) => {
+        if (result.isConfirmed) {
+          // Loader pendant l'appel
+          Swal.fire({
+            title: 'Suppression...',
+            text: 'Veuillez patienter',
+            allowOutsideClick: false,
+            didOpen: () => Swal.showLoading()
+          });
+    
+          this.referenceDataService.deleteProfession(profession.id).subscribe({
+            next: () => {
+              // Mise à jour de la liste
+              this.professions = this.professions.filter(c => c.id !== profession.id);
+    
+              Swal.fire({
+                title: 'Supprimé !',
+                text: `La profession ${profession.name} a été supprimé avec succès.`,
+                icon: 'success',
+                timer: 2000,
+                timerProgressBar: true,
+                showConfirmButton: false
+              });
+            },
+            error: (error) => {
+              Swal.close(); // Fermer le loader
+    
+              if (error.status === 400) {
+                Swal.fire({
+                  title: 'Impossible de supprimer cette profession',
+                  html: `
+                    <p>Elle contient des données(Utilisateur) associées donc elle ne peut pas être supprimée.</p>
+                    <p>Vous pouvez désactiver cette profession à la place.</p>
+                  `,
+                  icon: 'warning',
+                  confirmButtonText: 'Désactiver cete profession',
+                  showCancelButton: true,
+                  cancelButtonText: 'Annuler',
+                  confirmButtonColor: '#3085d6',
+                  cancelButtonColor: '#d33'
+                }).then((result) => {
+                  if (result.isConfirmed) {
+                    this.toggleProfessionStatus(profession);
+                  }
+                }); 
+    
+                
+              } else if (error.status === 404) {
+                Swal.fire({
+                  title: 'Introuvable',
+                  text: "La profession n'existe plus.",
+                  icon: 'warning'
+                });
+              } else {
+                Swal.fire({
+                  title: 'Erreur',
+                  text: "Une erreur s'est produite lors de la suppression.",
+                  icon: 'error'
+                });
+              }
+            }
+          });
+        }
+      });
+  }
+
+  // Changer le statut d'une profession
+    toggleProfessionStatus(profession: Profession) {
+    const action = profession.is_active ? 'désactiver' : 'activer';
+  
+    Swal.fire({
+      title: `${action.charAt(0).toUpperCase() + action.slice(1)} cette profession ?`,
+      html: `Voulez-vous vraiment <strong>${action}</strong> <strong>${profession.name}</strong> ?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: `Oui, ${action}`,
+      cancelButtonText: 'Annuler',
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire({
+          title: `${action.charAt(0).toUpperCase() + action.slice(1)}...`,
+          text: 'Veuillez patienter',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+  
+        this.referenceDataService.toggleProfessionStatus(profession.id).subscribe({
+          next: (updatedProfession) => {
+            // Met à jour la profession dans la liste
+            const index = this.professions.findIndex(c => c.id === profession.id);
+            if (index !== -1) {
+              this.professions[index] = updatedProfession;
+              this.applyFilter(); // rafraîchit la table / grille
+            }
+  
+            Swal.fire({
+              title: 'Succès !',
+              text: `La profession a été ${action} avec succès.`,
+              icon: 'success',
+              timer: 2000,
+              timerProgressBar: true,
+              showConfirmButton: false
+            });
+          },
+          error: (err) => {
+            Swal.fire({
+              title: 'Erreur',
+              text: "Une erreur est survenue lors de la mise à jour du statut.",
+              icon: 'error'
+            });
+          }
+        });
+      }
+    });
   }
 
   refreshData(): void {

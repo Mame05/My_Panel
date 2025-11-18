@@ -339,6 +339,10 @@
                 <mat-icon>edit</mat-icon>
                 <span>Modifier</span>
               </button>
+              <button mat-menu-item (click)="toggleProfessionStatus(profession)">
+                    <mat-icon>{{ profession.is_active ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                    {{ profession.is_active ? 'Désactiver' : 'Activer' }}
+                  </button>
               <mat-divider></mat-divider>
               <button mat-menu-item class="danger-item" (click)="deleteProfession(profession)">
                 <mat-icon>delete</mat-icon>
@@ -391,8 +395,19 @@
         </div>
 
         <div class="card-actions">
-          <button mat-button color="primary" (click)="viewProfession(profession)">Voir</button>
-          <button mat-button (click)="editProfession(profession)">Modifier</button>
+          <button mat-button color="primary" (click)="viewProfession(profession)">
+            <mat-icon>visibility</mat-icon> Voir
+          </button>
+          <button mat-button (click)="editProfession(profession)">
+            <mat-icon>edit</mat-icon> Modifier
+          </button>
+          <button mat-button (click)="toggleProfessionStatus(profession)">
+            <mat-icon>{{ profession.is_active ? 'toggle_on' : 'toggle_off' }} </mat-icon>
+              {{ profession.is_active ? 'Désactiver' : 'Activer' }}
+          </button>
+          <button mat-button color="warn" (click)="deleteProfession(profession)">
+            <mat-icon>delete</mat-icon> Supprimer
+          </button>
         </div>
       </div>
     }
