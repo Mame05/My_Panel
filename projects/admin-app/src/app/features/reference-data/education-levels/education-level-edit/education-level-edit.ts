@@ -11,7 +11,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
-import { ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
+import { EducationLevel, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
 
 @Component({
   selector: 'app-education-level-edit',
@@ -41,6 +41,13 @@ export class EducationLevelEdit implements OnInit {
   isOtherIconSelected = false;
   levelId!: number;
 
+  // Pour les icon qui ne sont pas dans material icon
+    invalidMaterialIcon = false;
+  
+  // pour les doublons de l'order d'affichage
+    levels: EducationLevel[] = [];
+    ordreExiste = false;
+
   constructor(
     private fb: FormBuilder,
     private referenceDataService: ReferenceDataService,
@@ -54,6 +61,21 @@ export class EducationLevelEdit implements OnInit {
     this.initForm();
     this.loadExistingIcons();
     this.loadEducationLevel();
+
+    // 🔍 Vérifie automatiquement lorsqu’on tape un ordre
+  this.educationForm.get('sort_order')?.valueChanges.subscribe(value => {
+    const control = this.educationForm.get('sort_order');
+     if (control?.dirty && value !== null && value !== '') {
+      this.checkOrder(Number(value));
+     } else {
+      this.ordreExiste = false;
+    }
+  });
+
+  // 🔍 Charger toutes les professions pour détecter les doublons
+  this.referenceDataService.getEducationLevels().subscribe(p => {
+    this.levels = p;
+  });
   }
 
   initForm(): void {
@@ -158,11 +180,12 @@ export class EducationLevelEdit implements OnInit {
 
   onCancel(): void {
     if (this.educationForm.dirty) {
-      if (!confirm('Voulez-vous vraiment quitter ? Les modifications non enregistrées seront perdues.')) {
-        return;
+      if (confirm('Voulez-vous vraiment quitter ? Les modifications non enregistrées seront perdues.')) {
+         this.router.navigate(['/reference-data/education-levels']);
       }
-    }
+    } else {
     this.router.navigate(['/reference-data/education-levels']);
+    }
   }
 
   generateKey(): void {
@@ -188,4 +211,23 @@ export class EducationLevelEdit implements OnInit {
     return '';
   }
 
+  validateCustomIcon(): void {
+    const value = this.educationForm.get('customIcon')?.value?.trim()?.toLowerCase();
+    
+    
+  // Tant que l’utilisateur n’a pas tapé au moins 3 caractères → aucun avertissement
+    if (!value || value.length < 4) {
+      this.invalidMaterialIcon = false;
+    return;
+    }
+
+  // Vérifier si l’icône existe dans la liste Material connue
+  const materialIcons = new Set(this.icons.map(i => i.toLowerCase())); // icônes déjà utilisées
+  this.invalidMaterialIcon = !materialIcons.has(value);
+  }
+
+  // Message d'erreur pour les doublons d'ordre d'affichage
+  checkOrder(order: number) {
+    this.ordreExiste = this.levels.some(p => p.sort_order === order && p.id !== this.levelId);
+  }
 }
