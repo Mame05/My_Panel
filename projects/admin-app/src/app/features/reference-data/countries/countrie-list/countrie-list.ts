@@ -369,7 +369,7 @@ deleteCountry(country: any) {
     return this.filteredCountries.length;
   }
 
-  // Méthodes pour les card de statistiques 
+  // Méthodes pour les cards de statistiques 
 
 /**
  * Retourne le nombre total de pays

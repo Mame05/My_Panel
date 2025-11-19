@@ -44,7 +44,7 @@ export interface Category {
   is_active?: boolean;
   sort_order?: number;
   _count?: { surveys: number };
-  
+
 }
 
 export interface Profession {
@@ -70,6 +70,9 @@ export interface EducationLevel {
   is_active?: boolean;
   sort_order: number;
   user_count?: number;
+
+  created_at?: string;   
+  updated_at?: string;  
   
 }
 
@@ -292,6 +295,16 @@ deleteCity(cityId: number): Observable<void> {
    // UPDATE
   updateEducationLevel(id: number, data: Partial<EducationLevel>): Observable<EducationLevel> {
     return this.http.patch<EducationLevel>(`${this.apiUrl}/education-levels/${id}`, data);
+ }
+
+ // SUPRESSION
+  deleteEducationLevel(id: number) {
+    return this.http.delete<void>(`${this.apiUrl}/education-levels/${id}`);
+  }
+  
+  // DESACTIVATION
+  toggleEducationLevelStatus(id: number) {
+  return this.http.patch<EducationLevel>(`${this.apiUrl}/education-levels/${id}/toggle-active`, {});
  }
 
 
