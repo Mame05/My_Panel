@@ -324,11 +324,11 @@
 }
 
 .stat-card-success {
-  color: var(--success-color);
+  color: #10b981;
 
   .stat-icon-wrapper {
     .stat-icon-bg {
-      background: var(--success-color);
+      background: #10b981;
     }
 
     .stat-icon {
@@ -356,11 +356,11 @@
 }
 
 .stat-card-warning {
-  color: var(--warning-color);
+  color: #fbbf24;
 
   .stat-icon-wrapper {
     .stat-icon-bg {
-      background: var(--warning-color);
+      background: #fbbf24;
     }
 
     .stat-icon {

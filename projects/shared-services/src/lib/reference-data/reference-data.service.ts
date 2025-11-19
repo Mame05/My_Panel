@@ -45,6 +45,9 @@ export interface Category {
   sort_order?: number;
   _count?: { surveys: number };
 
+  created_at?: string;   
+  updated_at?: string;
+
 }
 
 export interface Profession {
@@ -231,6 +234,16 @@ deleteCity(cityId: number): Observable<void> {
   updateCategory(id: number, data: Partial<Category>): Observable<Category> {
     return this.http.patch<Category>(`${this.apiUrl}/categories/${id}`, data);
   }
+
+  // SUPRESSION
+  deleteCategory(id: number) {
+    return this.http.delete<void>(`${this.apiUrl}/categories/${id}`);
+  }
+  
+  // DESACTIVATION
+  toggleCategoryStatus(id: number) {
+  return this.http.patch<Category>(`${this.apiUrl}/categories/${id}/toggle-active`, {});
+ }
 
 
   // ================================================================
