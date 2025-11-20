@@ -1,5 +1,6 @@
 // ================================================================
-// SURVEY BUDGET COMPONENT - VERSION PRO
+// SURVEY BUDGET COMPONENT - VERSION FINALE COMPLÈTE
+// Toutes les méthodes nécessaires incluses
 // ================================================================
 
 import {
@@ -12,6 +13,7 @@ import {
 } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { Subject, takeUntil, debounceTime } from 'rxjs';
 
 // Angular Material
 import { MatCardModule } from '@angular/material/card';
@@ -29,14 +31,16 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 
 // Chart.js
 import { Chart, registerables } from 'chart.js';
 
 // Services
-import { SurveysService, Survey } from 'shared-services';
-import {MatPaginator} from '@angular/material/paginator';
-import {PageEvent} from '@angular/material/paginator';
+import {
+  SurveysService,
+  SurveyEnriched
+} from 'shared-services';
 
 Chart.register(...registerables);
 
@@ -44,17 +48,29 @@ Chart.register(...registerables);
 // INTERFACES
 // ================================================================
 
-interface BudgetSimple {
+interface BudgetEnriched {
   surveyId: number;
   title: string;
   status: string;
-  maxParticipants: number;
+  estimatedEligibleCount: number;
   completedParticipants: number;
   pointsPerResponse: number;
   budgetPrevu: number;
   depenseActuelle: number;
   reste: number;
   pourcentageUtilise: number;
+}
+
+interface SurveyQueryParams {
+  page?: number;
+  limit?: number;
+  search?: string;
+  status?: string;
+  sort?: string;
+  order?: 'asc' | 'desc';
+  cost_min?: number;
+  cost_max?: number;
+  [key: string]: any;
 }
 
 // ================================================================
@@ -82,7 +98,7 @@ interface BudgetSimple {
     MatInputModule,
     MatSelectModule,
     MatDividerModule,
-    MatPaginator
+    MatPaginatorModule
   ],
   templateUrl: './survey-budget.component.html',
   styleUrls: ['./survey-budget.component.scss']
@@ -91,27 +107,28 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
 
   private surveysService = inject(SurveysService);
   private snackBar = inject(MatSnackBar);
-
-  // ✅ PAGINATION
-  currentPage = signal(0);
-  pageSize = signal(10);
+  private destroy$ = new Subject<void>();
+  private filterSubject = new Subject<void>();
 
   // ══════════════════════════════════════════════════════════════
   // SIGNALS
   // ══════════════════════════════════════════════════════════════
 
-  budgetData = signal<BudgetSimple[]>([]);
+  budgetData = signal<BudgetEnriched[]>([]);
   isLoading = signal(false);
+  totalCount = signal(0);
 
-  // KPI
+  // Pagination
+  currentPage = signal(0);
+  pageSize = signal(10);
+
+  // KPI globales
   budgetTotalPrevu = signal(0);
   totalDepense = signal(0);
   totalReste = signal(0);
-
-  // ✅ CORRECTION : Sondages actifs seulement
-  sondagesActifs = computed(() => {
-    return this.budgetData().filter(b => b.status === 'active').length;
-  });
+  totalEligibleParticipants = signal(0);
+  totalCompletedParticipants = signal(0);
+  sondagesActifs = signal(0);
 
   // Filtres
   searchTerm = signal('');
@@ -120,32 +137,7 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
   budgetMax = signal<number | null>(null);
   filtersExpanded = signal(false);
   sortBy = signal('title');
-
-  // Computed
-  filteredData = computed(() => {
-    let data = this.budgetData();
-
-    // Filtre recherche
-    const search = this.searchTerm().toLowerCase();
-    if (search) {
-      data = data.filter(b => b.title.toLowerCase().includes(search));
-    }
-
-    // Filtre statut
-    if (this.statusFilter()) {
-      data = data.filter(b => b.status === this.statusFilter());
-    }
-
-    // Filtre budget
-    if (this.budgetMin() !== null) {
-      data = data.filter(b => b.budgetPrevu >= this.budgetMin()!);
-    }
-    if (this.budgetMax() !== null) {
-      data = data.filter(b => b.budgetPrevu <= this.budgetMax()!);
-    }
-
-    return data;
-  });
+  sortOrder = signal<'asc' | 'desc'>('desc');
 
   hasActiveFilters = computed(() => {
     return !!(this.searchTerm() || this.statusFilter() ||
@@ -173,102 +165,234 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
 
   private budgetChart: Chart | null = null;
 
-  // Computed pour données paginées
-  paginatedData = computed(() => {
-    const data = this.filteredData();
-    const startIndex = this.currentPage() * this.pageSize();
-    const endIndex = startIndex + this.pageSize();
-    return data.slice(startIndex, endIndex);
-  });
-
-
-  // ✅ MÉTHODE PAGINATION
-  onPageChange(event: PageEvent): void {
-    this.currentPage.set(event.pageIndex);
-    this.pageSize.set(event.pageSize);
-  }
-
-  // ✅ HELPER POUR AFFICHER RANGE
-  getDisplayRange(): string {
-    const total = this.filteredData().length;
-    if (total === 0) return '0';
-
-    const start = this.currentPage() * this.pageSize() + 1;
-    const end = Math.min((this.currentPage() + 1) * this.pageSize(), total);
-
-    return `${start}-${end}`;
-  }
-
   // ══════════════════════════════════════════════════════════════
   // LIFECYCLE
   // ══════════════════════════════════════════════════════════════
 
   ngOnInit(): void {
+    this.setupFilterDebounce();
     this.loadBudgets();
   }
 
   ngOnDestroy(): void {
     this.budgetChart?.destroy();
+    this.destroy$.next();
+    this.destroy$.complete();
   }
 
   // ══════════════════════════════════════════════════════════════
-  // CHARGEMENT
+  // SETUP
   // ══════════════════════════════════════════════════════════════
 
-  async loadBudgets(): Promise<void> {
+  private setupFilterDebounce(): void {
+    this.filterSubject
+      .pipe(
+        debounceTime(300),
+        takeUntil(this.destroy$)
+      )
+      .subscribe(() => {
+        this.currentPage.set(0);
+        this.loadBudgets();
+      });
+  }
+
+  // ══════════════════════════════════════════════════════════════
+  // CHARGEMENT PRINCIPAL
+  // ══════════════════════════════════════════════════════════════
+
+  loadBudgets(): void {
     this.isLoading.set(true);
 
-    try {
-      const response = await this.surveysService.getAllSurveys({
-        page: 1,
-        limit: 100
-      }).toPromise();
+    const params: SurveyQueryParams = {
+      page: this.currentPage() + 1,
+      limit: this.pageSize(),
+      sort: this.sortBy(),
+      order: this.sortOrder()
+    };
 
-      if (response?.data) {
-        const budgets = response.data.map(survey => this.calculateBudget(survey));
-        this.budgetData.set(budgets);
-        this.calculateTotals(budgets);
+    if (this.searchTerm()) params.search = this.searchTerm();
+    if (this.statusFilter()) params.status = this.statusFilter();
+    if (this.budgetMin() !== null) params.cost_min = this.budgetMin()!;
+    if (this.budgetMax() !== null) params.cost_max = this.budgetMax()!;
 
-        setTimeout(() => this.createBudgetChart(), 100);
+    this.surveysService.getEnrichedSurveys(params as any)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (response: any) => {
+          console.log('✅ Réponse brute du backend:', response);
+          console.log('🔍 STRUCTURE RÉPONSE BACKEND:');
+          console.log('📊 response.summary existe?', !!response?.summary);
+          console.log('📊 response.summary contenu:', response?.summary);
+          console.log('📊 response.data.length:', response?.data?.length);
+          console.log('📊 response.pagination.total:', response?.pagination?.total);
 
-        this.showNotification('Budgets chargés avec succès', 'success');
-      }
-    } catch (error) {
-      console.error('Erreur:', error);
-      this.showNotification('Erreur lors du chargement', 'error');
-    } finally {
-      this.isLoading.set(false);
-    }
+          try {
+            const budgets = this.convertResponseToBudgets(response);
+            this.budgetData.set(budgets);
+            this.updateTotalCount(response);
+            this.updateKPIFromResponse(response, budgets);
+
+            setTimeout(() => this.createBudgetChart(), 100);
+            this.showNotification(`${this.totalCount()} sondage(s) chargé(s)`, 'success');
+          } catch (error) {
+            console.error('❌ Erreur traitement:', error);
+            this.showNotification('Erreur lors du traitement des données', 'error');
+          }
+        },
+        error: (error) => {
+          console.error('❌ Erreur HTTP:', error);
+          this.showNotification(this.extractErrorMessage(error), 'error');
+          this.budgetData.set([]);
+          this.totalCount.set(0);
+          this.resetKPI();
+        },
+        complete: () => {
+          this.isLoading.set(false);
+        }
+      });
   }
 
-  private calculateBudget(survey: Survey): BudgetSimple {
-    const pointsPerResponse = survey.points_reward || 0;
-    const maxParticipants = survey.max_participants || 1000;
-    const completedParticipants = survey.completed_participants || 0;
+  // ══════════════════════════════════════════════════════════════
+  // CONVERSION DES DONNÉES
+  // ══════════════════════════════════════════════════════════════
 
-    const budgetPrevu = pointsPerResponse * maxParticipants;
-    const depenseActuelle = pointsPerResponse * completedParticipants;
-    const reste = budgetPrevu - depenseActuelle;
-    const pourcentageUtilise = budgetPrevu > 0 ? (depenseActuelle / budgetPrevu) * 100 : 0;
+  private convertResponseToBudgets(response: any): BudgetEnriched[] {
+    const surveys = response?.data || response?.surveys || response || [];
 
+    if (!Array.isArray(surveys)) {
+      console.warn('⚠️ Les données ne sont pas un tableau:', surveys);
+      return [];
+    }
+
+    return surveys.map((survey: any) => this.convertSurveyToBudget(survey));
+  }
+
+  private convertSurveyToBudget(survey: any): BudgetEnriched {
     return {
-      surveyId: survey.id,
-      title: survey.title,
-      status: survey.status,
-      maxParticipants,
-      completedParticipants,
-      pointsPerResponse,
-      budgetPrevu,
-      depenseActuelle,
-      reste,
-      pourcentageUtilise
+      surveyId: survey.id || 0,
+      title: survey.title || 'Sans titre',
+      status: survey.status || 'draft',
+      estimatedEligibleCount: survey.estimated_eligible_count || 0,
+      completedParticipants: survey.completed_participants || 0,
+      pointsPerResponse: survey.points_reward || 0,
+      budgetPrevu: survey.budget_realistic_max || 0,
+      depenseActuelle: survey.budget_spent || 0,
+      reste: (survey.budget_realistic_max || 0) - (survey.budget_spent || 0),
+      pourcentageUtilise: survey.budget_usage_rate || 0
     };
   }
 
-  private calculateTotals(budgets: BudgetSimple[]): void {
-    this.budgetTotalPrevu.set(budgets.reduce((sum, b) => sum + b.budgetPrevu, 0));
-    this.totalDepense.set(budgets.reduce((sum, b) => sum + b.depenseActuelle, 0));
-    this.totalReste.set(budgets.reduce((sum, b) => sum + b.reste, 0));
+  // ══════════════════════════════════════════════════════════════
+  // MISE À JOUR DES TOTAUX ET KPI
+  // ══════════════════════════════════════════════════════════════
+
+  private updateTotalCount(response: any): void {
+    const total = response?.pagination?.total ||
+      response?.total ||
+      response?.data?.length ||
+      0;
+
+    this.totalCount.set(total);
+  }
+
+  /**
+   * ✅ Met à jour les KPI depuis la réponse backend
+   */
+  private updateKPIFromResponse(response: any, budgets: BudgetEnriched[]): void {
+    const summary = response?.summary;
+
+    if (summary && this.isValidSummary(summary)) {
+      console.log('✅ Utilisation du summary backend');
+      this.setKPIFromSummary(summary);
+    } else {
+      console.warn('⚠️ Pas de summary valide, calcul local');
+      this.calculateKPIFromBudgets(budgets);
+    }
+  }
+
+  /**
+   * ✅ Vérifie si le summary est valide
+   */
+  private isValidSummary(summary: any): boolean {
+    return summary &&
+      typeof summary === 'object' &&
+      (summary.total_budget_realistic !== undefined ||
+        summary.total_surveys !== undefined);
+  }
+
+  /**
+   * ✅ MÉTHODE PRINCIPALE - Définit les KPI depuis le summary backend
+   */
+  private setKPIFromSummary(summary: any): void {
+    // Budget
+    this.budgetTotalPrevu.set(summary.total_budget_realistic || 0);
+    this.totalDepense.set(summary.total_budget_spent || 0);
+    this.totalReste.set(
+      (summary.total_budget_realistic || 0) - (summary.total_budget_spent || 0)
+    );
+
+    // ✅ Participants - Support de plusieurs noms possibles
+    this.totalEligibleParticipants.set(
+      summary.total_eligible_participants ||  // Nom préféré
+      summary.total_eligible ||               // Ancien nom
+      0
+    );
+
+    this.totalCompletedParticipants.set(
+      summary.total_completed_participants || // Nom préféré
+      summary.total_participants ||           // Peut-être tous les participants
+      0
+    );
+
+    // Sondages actifs
+    this.sondagesActifs.set(
+      summary.active_surveys_count ||
+      summary.active_surveys ||
+      summary.total_surveys ||
+      0
+    );
+
+    console.log('✅ KPI depuis summary:', {
+      budgetPrevu: this.budgetTotalPrevu(),
+      depense: this.totalDepense(),
+      participants: this.totalEligibleParticipants()
+    });
+  }
+
+  /**
+   * ✅ Calcule les KPI depuis les budgets (fallback)
+   */
+  private calculateKPIFromBudgets(budgets: BudgetEnriched[]): void {
+    const totalBudget = budgets.reduce((sum, b) => sum + b.budgetPrevu, 0);
+    const totalSpent = budgets.reduce((sum, b) => sum + b.depenseActuelle, 0);
+    const totalEligible = budgets.reduce((sum, b) => sum + b.estimatedEligibleCount, 0);
+    const totalCompleted = budgets.reduce((sum, b) => sum + b.completedParticipants, 0);
+    const activeCount = budgets.filter(b => b.status === 'active').length;
+
+    this.budgetTotalPrevu.set(totalBudget);
+    this.totalDepense.set(totalSpent);
+    this.totalReste.set(totalBudget - totalSpent);
+    this.totalEligibleParticipants.set(totalEligible);
+    this.totalCompletedParticipants.set(totalCompleted);
+    this.sondagesActifs.set(activeCount);
+
+    console.log('⚠️ KPI calculées localement (page actuelle):', {
+      budget: totalBudget,
+      depense: totalSpent,
+      eligible: totalEligible
+    });
+  }
+
+  /**
+   * ✅ Réinitialise les KPI à zéro
+   */
+  private resetKPI(): void {
+    this.budgetTotalPrevu.set(0);
+    this.totalDepense.set(0);
+    this.totalReste.set(0);
+    this.totalEligibleParticipants.set(0);
+    this.totalCompletedParticipants.set(0);
+    this.sondagesActifs.set(0);
   }
 
   // ══════════════════════════════════════════════════════════════
@@ -277,11 +401,19 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
 
   private createBudgetChart(): void {
     const canvas = document.getElementById('budgetChart') as HTMLCanvasElement;
-    if (!canvas) return;
+    if (!canvas) {
+      console.warn('⚠️ Canvas budgetChart introuvable');
+      return;
+    }
 
     this.budgetChart?.destroy();
 
-    const data = this.filteredData().slice(0, 10);
+    const data = this.budgetData().slice(0, 10);
+
+    if (data.length === 0) {
+      console.warn('⚠️ Aucune donnée pour le graphique');
+      return;
+    }
 
     this.budgetChart = new Chart(canvas, {
       type: 'bar',
@@ -289,18 +421,18 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
         labels: data.map(d => d.title.length > 25 ? d.title.substring(0, 25) + '...' : d.title),
         datasets: [
           {
-            label: 'Budget Prévu',
+            label: 'Budget Prévu (FCFA)',
             data: data.map(d => d.budgetPrevu),
-            backgroundColor: 'rgba(147, 51, 234, 0.8)',
-            borderColor: '#9333EA',
+            backgroundColor: 'rgba(249, 115, 22, 0.8)',
+            borderColor: '#f97316',
             borderWidth: 2,
             borderRadius: 8
           },
           {
-            label: 'Dépensé',
+            label: 'Dépensé (FCFA)',
             data: data.map(d => d.depenseActuelle),
-            backgroundColor: 'rgba(249, 115, 22, 0.8)',
-            borderColor: '#F97316',
+            backgroundColor: 'rgba(245, 158, 11, 0.8)',
+            borderColor: '#f59e0b',
             borderWidth: 2,
             borderRadius: 8
           }
@@ -315,7 +447,8 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
             labels: {
               font: { size: 13, weight: 'bold' },
               padding: 15,
-              usePointStyle: true
+              usePointStyle: true,
+              color: '#404040'
             }
           },
           tooltip: {
@@ -336,7 +469,8 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
             beginAtZero: true,
             ticks: {
               callback: (value) => `${value.toLocaleString('fr-FR')} F`,
-              font: { size: 11 }
+              font: { size: 11 },
+              color: '#737373'
             },
             grid: {
               color: 'rgba(0, 0, 0, 0.05)'
@@ -346,7 +480,8 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
             ticks: {
               maxRotation: 45,
               minRotation: 45,
-              font: { size: 11 }
+              font: { size: 11 },
+              color: '#737373'
             },
             grid: {
               display: false
@@ -361,10 +496,8 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
   // FILTRES
   // ══════════════════════════════════════════════════════════════
 
-  // ✅ MODIFICATION DES FILTRES - Réinitialiser la page
   applyFilters(): void {
-    this.currentPage.set(0);  // Retour à la première page
-    setTimeout(() => this.createBudgetChart(), 50);
+    this.filterSubject.next();
   }
 
   resetFilters(): void {
@@ -372,78 +505,102 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
     this.statusFilter.set('');
     this.budgetMin.set(null);
     this.budgetMax.set(null);
-    this.currentPage.set(0);  // Retour à la première page
-    setTimeout(() => this.createBudgetChart(), 50);
+    this.currentPage.set(0);
+    this.loadBudgets();
   }
 
   clearSearch(): void {
     this.searchTerm.set('');
+    this.applyFilters();
   }
 
   sortData(): void {
-    const data = [...this.budgetData()];
-    const sortKey = this.sortBy();
+    this.loadBudgets();
+  }
 
-    data.sort((a, b) => {
-      const aVal = a[sortKey as keyof BudgetSimple];
-      const bVal = b[sortKey as keyof BudgetSimple];
+  // ══════════════════════════════════════════════════════════════
+  // PAGINATION
+  // ══════════════════════════════════════════════════════════════
 
-      if (typeof aVal === 'string' && typeof bVal === 'string') {
-        return aVal.localeCompare(bVal);
-      }
-      return (aVal as number) - (bVal as number);
-    });
+  onPageChange(event: PageEvent): void {
+    this.currentPage.set(event.pageIndex);
+    this.pageSize.set(event.pageSize);
+    this.loadBudgets();
+  }
 
-    this.budgetData.set(data);
+  getDisplayRange(): string {
+    const total = this.totalCount();
+    if (total === 0) return '0';
+
+    const start = this.currentPage() * this.pageSize() + 1;
+    const end = Math.min((this.currentPage() + 1) * this.pageSize(), total);
+
+    return `${start}-${end}`;
   }
 
   // ══════════════════════════════════════════════════════════════
   // ACTIONS
   // ══════════════════════════════════════════════════════════════
 
-  viewDetails(budget: BudgetSimple): void {
-    console.log('Détails:', budget);
+  viewDetails(budget: BudgetEnriched): void {
+    console.log('📊 Détails:', budget);
     this.showNotification(`Détails de "${budget.title}"`, 'info');
   }
 
-  editBudget(budget: BudgetSimple): void {
-    console.log('Modifier:', budget);
+  editBudget(budget: BudgetEnriched): void {
+    console.log('✏️ Modifier:', budget);
     this.showNotification(`Modifier "${budget.title}"`, 'info');
   }
 
   exportCSV(): void {
-    const headers = ['Sondage', 'Statut', 'Budget Prévu', 'Dépensé', 'Reste', 'Utilisation (%)'];
-    const rows = this.filteredData().map(b => [
-      `"${b.title}"`,
+    this.showNotification('Export CSV en cours...', 'info');
+
+    const headers = [
+      'Sondage',
+      'Statut',
+      'Cible Éligible',
+      'Complétés',
+      'Budget Prévu (FCFA)',
+      'Dépensé (FCFA)',
+      'Reste (FCFA)',
+      'Utilisation (%)',
+      'Points/Réponse'
+    ];
+
+    const rows = this.budgetData().map(b => [
+      `"${b.title.replace(/"/g, '""')}"`,
       b.status,
+      b.estimatedEligibleCount,
+      b.completedParticipants,
       b.budgetPrevu,
       b.depenseActuelle,
       b.reste,
-      b.pourcentageUtilise.toFixed(1)
+      b.pourcentageUtilise.toFixed(1),
+      b.pointsPerResponse
     ]);
 
     const csv = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
-    const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+    const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset-utf-8;' });
     const url = URL.createObjectURL(blob);
     const link = document.createElement('a');
     link.href = url;
-    link.download = `budgets_${Date.now()}.csv`;
+    link.download = `afrik-survey-budgets-${Date.now()}.csv`;
     link.click();
     URL.revokeObjectURL(url);
 
-    this.showNotification('Export CSV réussi', 'success');
+    this.showNotification(`✅ ${rows.length} sondage(s) exporté(s)`, 'success');
   }
 
   exportPDF(): void {
-    this.showNotification('Export PDF à implémenter', 'info');
+    this.showNotification('📄 Export PDF - À implémenter', 'info');
   }
 
   exportExcel(): void {
-    this.showNotification('Export Excel à implémenter', 'info');
+    this.showNotification('📊 Export Excel - À implémenter', 'info');
   }
 
-  exportSingleCSV(budget: BudgetSimple): void {
-    this.showNotification(`Export de "${budget.title}"`, 'info');
+  exportSingleCSV(budget: BudgetEnriched): void {
+    this.showNotification(`📥 Export de "${budget.title}"`, 'info');
   }
 
   // ══════════════════════════════════════════════════════════════
@@ -455,7 +612,8 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
       'active': 'Actif',
       'completed': 'Terminé',
       'paused': 'Suspendu',
-      'draft': 'Brouillon'
+      'draft': 'Brouillon',
+      'archived': 'Archivé'
     };
     return labels[status] || status;
   }
@@ -465,7 +623,8 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
       'active': 'play_circle',
       'completed': 'check_circle',
       'paused': 'pause_circle',
-      'draft': 'edit'
+      'draft': 'edit',
+      'archived': 'archive'
     };
     return icons[status] || 'help';
   }
@@ -478,6 +637,25 @@ export class SurveyBudgetComponent implements OnInit, OnDestroy {
 
   formatCurrency(value: number): string {
     return `${value.toLocaleString('fr-FR')} FCFA`;
+  }
+
+  formatNumber(value: number): string {
+    return new Intl.NumberFormat('fr-FR').format(value);
+  }
+
+  private extractErrorMessage(error: any): string {
+    if (error.error?.message) {
+      if (Array.isArray(error.error.message)) {
+        return error.error.message.join(', ');
+      }
+      return error.error.message;
+    }
+
+    if (error.message) {
+      return error.message;
+    }
+
+    return 'Erreur lors du chargement des budgets';
   }
 
   private showNotification(message: string, type: 'success' | 'error' | 'info' = 'info'): void {

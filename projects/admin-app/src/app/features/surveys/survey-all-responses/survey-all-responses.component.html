@@ -1,12 +1,10 @@
-<!-- ================================================================ -->
-<!-- SURVEY RESPONSES COMPONENT - GESTION GLOBALE -->
-<!-- ================================================================ -->
+<!-- survey-all-responses.component.html - VERSION SIMPLIFIÉE -->
 
 <div class="responses-container">
 
-  <!-- ================================================================ -->
-  <!-- HEADER SECTION -->
-  <!-- ================================================================ -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- 📊 HEADER -->
+  <!-- ══════════════════════════════════════════════════════════ -->
   <div class="responses-header">
     <div class="header-content">
       <div class="header-left">
@@ -17,37 +15,25 @@
         <p class="subtitle">Vue globale de toutes les réponses aux sondages</p>
       </div>
 
-      <div class="header-right">
+      <div class="header-actions">
         <button mat-button (click)="loadResponses()" [disabled]="isLoading()">
           <mat-icon>refresh</mat-icon>
           Actualiser
         </button>
 
-        <button mat-raised-button color="accent" [matMenuTriggerFor]="exportGlobalMenu">
+        <button mat-raised-button color="primary"
+                (click)="exportAll()"
+                [disabled]="isLoading() || totalResponses() === 0">
           <mat-icon>download</mat-icon>
           Exporter Tout
         </button>
-        <mat-menu #exportGlobalMenu="matMenu">
-          <button mat-menu-item (click)="exportAll('json')">
-            <mat-icon>code</mat-icon>
-            Format JSON
-          </button>
-          <button mat-menu-item (click)="exportAll('csv')">
-            <mat-icon>table_view</mat-icon>
-            Format CSV
-          </button>
-          <button mat-menu-item (click)="exportAll('excel')">
-            <mat-icon>table_chart</mat-icon>
-            Format Excel
-          </button>
-        </mat-menu>
       </div>
     </div>
   </div>
 
-  <!-- ================================================================ -->
-  <!-- STATISTICS CARDS -->
-  <!-- ================================================================ -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- 📈 STATS SIMPLIFIÉES (4 au lieu de 8) -->
+  <!-- ══════════════════════════════════════════════════════════ -->
   <div class="stats-grid">
     <mat-card class="stat-card">
       <mat-card-content>
@@ -76,70 +62,10 @@
       </mat-card-content>
     </mat-card>
 
+
     <mat-card class="stat-card">
       <mat-card-content>
         <div class="stat-icon warning">
-          <mat-icon>pending</mat-icon>
-        </div>
-        <div class="stat-info">
-          <span class="stat-value">{{ stats().inProgress }}</span>
-          <span class="stat-label">En Cours</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="stat-card">
-      <mat-card-content>
-        <div class="stat-icon danger">
-          <mat-icon>cancel</mat-icon>
-        </div>
-        <div class="stat-info">
-          <span class="stat-value">{{ stats().abandoned }}</span>
-          <span class="stat-label">Abandonnées</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="stat-card">
-      <mat-card-content>
-        <div class="stat-icon accent">
-          <mat-icon>star</mat-icon>
-        </div>
-        <div class="stat-info">
-          <span class="stat-value">{{ stats().avgQuality.toFixed(1) }}%</span>
-          <span class="stat-label">Qualité Moyenne</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="stat-card">
-      <mat-card-content>
-        <div class="stat-icon info">
-          <mat-icon>timer</mat-icon>
-        </div>
-        <div class="stat-info">
-          <span class="stat-value">{{ formatDuration(stats().avgDuration) }}</span>
-          <span class="stat-label">Durée Moyenne</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="stat-card">
-      <mat-card-content>
-        <div class="stat-icon primary">
-          <mat-icon>monetization_on</mat-icon>
-        </div>
-        <div class="stat-info">
-          <span class="stat-value">{{ stats().totalPoints.toLocaleString() }}</span>
-          <span class="stat-label">Points Distribués</span>
-          <span class="stat-sub">{{ (stats().totalPoints * 10).toLocaleString() }} FCFA</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="stat-card">
-      <mat-card-content>
-        <div class="stat-icon warn">
           <mat-icon>pending_actions</mat-icon>
         </div>
         <div class="stat-info">
@@ -150,146 +76,87 @@
     </mat-card>
   </div>
 
-  <!-- ================================================================ -->
-  <!-- FILTERS SECTION -->
-  <!-- ================================================================ -->
-  <mat-expansion-panel class="filters-panel">
-    <mat-expansion-panel-header>
-      <mat-panel-title>
-        <mat-icon>filter_list</mat-icon>
-        Filtres Avancés
-        @if (filterForm.dirty) {
-          <mat-chip class="filter-badge">Actifs</mat-chip>
-        }
-      </mat-panel-title>
-    </mat-expansion-panel-header>
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- 🔍 FILTRES SIMPLIFIÉS (4 au lieu de 8) -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <mat-card class="filters-card">
+    <div class="filters-row">
+      <!-- Recherche -->
+      <mat-form-field appearance="outline" class="filter-search">
+        <mat-label>Rechercher un participant</mat-label>
+        <input matInput [formControl]="searchControl" placeholder="Nom, email...">
+        <mat-icon matSuffix>search</mat-icon>
+      </mat-form-field>
 
-    <div class="filters-content" [formGroup]="filterForm">
-      <div class="filter-row">
-        <!-- Sélection des sondages -->
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Sondages</mat-label>
-          <mat-select formControlName="surveyIds" multiple>
-            <mat-select-trigger>
-              @if (filterForm.get('surveyIds')?.value?.length > 0) {
-                {{ filterForm.get('surveyIds')?.value?.length }} sélectionné(s)
-              }
-            </mat-select-trigger>
-            @for (survey of surveys(); track survey.id) {
-              <mat-option [value]="survey.id">
-                {{ survey.title }}
-                <span class="option-meta">({{ survey.current_participants }} réponses)</span>
-              </mat-option>
+      <!-- Sondages -->
+      <mat-form-field appearance="outline" class="filter-surveys">
+        <mat-label>Sondages</mat-label>
+        <mat-select [formControl]="surveyFilter" multiple>
+          <mat-select-trigger>
+            @if (surveyFilter.value?.length) {
+              {{ surveyFilter.value?.length }} sélectionné(s)
+            } @else {
+              Tous
             }
-          </mat-select>
-        </mat-form-field>
-
-        <!-- Statut -->
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Statut</mat-label>
-          <mat-select formControlName="status">
-            <mat-option value="">Tous</mat-option>
-            @for (status of statusOptions; track status) {
-              <mat-option [value]="status">
-                <mat-icon [class]="'status-' + status.toLowerCase()">
-                  {{ getStatusIcon(status) }}
-                </mat-icon>
-                {{ status }}
-              </mat-option>
-            }
-          </mat-select>
-        </mat-form-field>
-
-        <!-- Score qualité minimum -->
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Qualité Min (%)</mat-label>
-          <input matInput type="number" formControlName="qualityScoreMin" min="0" max="100">
-          <mat-icon matSuffix>star</mat-icon>
-        </mat-form-field>
-
-        <!-- Validation -->
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Validation</mat-label>
-          <mat-select formControlName="validationStatus">
-            <mat-option value="">Toutes</mat-option>
-            <mat-option value="valid">
-              <mat-icon class="text-success">check_circle</mat-icon>
-              Validées
+          </mat-select-trigger>
+          @for (survey of surveys(); track survey.id) {
+            <mat-option [value]="survey.id">
+              {{ survey.title }}
             </mat-option>
-            <mat-option value="invalid">
-              <mat-icon class="text-danger">cancel</mat-icon>
-              Invalidées
-            </mat-option>
-            <mat-option value="pending">
-              <mat-icon class="text-warning">pending</mat-icon>
-              En attente
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+          }
+        </mat-select>
+      </mat-form-field>
 
-        <!-- Type d'appareil -->
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Appareil</mat-label>
-          <mat-select formControlName="deviceType">
-            <mat-option value="">Tous</mat-option>
-            <mat-option value="mobile">
-              <mat-icon>smartphone</mat-icon>
-              Mobile
+      <!-- Statut -->
+      <mat-form-field appearance="outline" class="filter-status">
+        <mat-label>Statut</mat-label>
+        <mat-select [formControl]="statusFilter">
+          <mat-option value="">Tous</mat-option>
+          @for (status of statusOptions; track status) {
+            <mat-option [value]="status">
+              <mat-icon>{{ getStatusIcon(status) }}</mat-icon>
+              {{ status }}
             </mat-option>
-            <mat-option value="tablet">
-              <mat-icon>tablet</mat-icon>
-              Tablette
-            </mat-option>
-            <mat-option value="desktop">
-              <mat-icon>computer</mat-icon>
-              Ordinateur
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+          }
+        </mat-select>
+      </mat-form-field>
 
-        <!-- Date début -->
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Date Début</mat-label>
-          <input matInput [matDatepicker]="dateFromPicker" formControlName="dateFrom">
-          <mat-datepicker-toggle matSuffix [for]="dateFromPicker"></mat-datepicker-toggle>
-          <mat-datepicker #dateFromPicker></mat-datepicker>
-        </mat-form-field>
+      <!-- Validation -->
+      <mat-form-field appearance="outline" class="filter-validation">
+        <mat-label>Validation</mat-label>
+        <mat-select [formControl]="validationFilter">
+          <mat-option value="">Toutes</mat-option>
+          <mat-option value="valid">
+            <mat-icon class="text-success">check_circle</mat-icon>
+            Validées
+          </mat-option>
+          <mat-option value="invalid">
+            <mat-icon class="text-danger">cancel</mat-icon>
+            Invalidées
+          </mat-option>
+          <mat-option value="pending">
+            <mat-icon class="text-warning">pending</mat-icon>
+            En attente
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
 
-        <!-- Date fin -->
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Date Fin</mat-label>
-          <input matInput [matDatepicker]="dateToPicker" formControlName="dateTo">
-          <mat-datepicker-toggle matSuffix [for]="dateToPicker"></mat-datepicker-toggle>
-          <mat-datepicker #dateToPicker></mat-datepicker>
-        </mat-form-field>
-
-        <!-- Recherche utilisateur -->
-        <mat-form-field appearance="outline" class="filter-field">
-          <mat-label>Rechercher utilisateur</mat-label>
-          <input matInput formControlName="userSearch" placeholder="Nom, email...">
-          <mat-icon matPrefix>search</mat-icon>
-        </mat-form-field>
-      </div>
-
-      <div class="filter-actions">
-        <button mat-button (click)="resetFilters()">
-          <mat-icon>clear</mat-icon>
-          Réinitialiser
-        </button>
-      </div>
+      <!-- Reset -->
+      <button mat-stroked-button (click)="resetFilters()" class="btn-reset">
+        <mat-icon>filter_alt_off</mat-icon>
+        Réinitialiser
+      </button>
     </div>
-  </mat-expansion-panel>
+  </mat-card>
 
-  <!-- ================================================================ -->
-  <!-- TABLE SECTION - Pas d'onglets, directement la table -->
-  <!-- ================================================================ -->
-
-  <!-- Actions en masse -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- 📦 ACTIONS EN MASSE -->
+  <!-- ══════════════════════════════════════════════════════════ -->
   @if (hasSelection()) {
     <div class="bulk-actions">
-          <span class="selection-info">
-            {{ selectionCount() }} réponse(s) sélectionnée(s)
-          </span>
+      <span class="selection-info">
+        {{ selectionCount() }} réponse(s) sélectionnée(s)
+      </span>
 
       <button mat-button color="primary" (click)="validateSelected()">
         <mat-icon>check_circle</mat-icon>
@@ -301,24 +168,10 @@
         Invalider
       </button>
 
-      <button mat-button [matMenuTriggerFor]="exportMenu">
+      <button mat-button (click)="exportSelected()">
         <mat-icon>download</mat-icon>
         Exporter
       </button>
-      <mat-menu #exportMenu="matMenu">
-        <button mat-menu-item (click)="exportSelected('json')">
-          <mat-icon>code</mat-icon>
-          Format JSON
-        </button>
-        <button mat-menu-item (click)="exportSelected('excel')">
-          <mat-icon>table_chart</mat-icon>
-          Format Excel
-        </button>
-        <button mat-menu-item (click)="exportSelected('powerbi')">
-          <mat-icon>insights</mat-icon>
-          Format Power BI
-        </button>
-      </mat-menu>
 
       <button mat-button (click)="selection.clear()">
         <mat-icon>clear</mat-icon>
@@ -327,7 +180,9 @@
     </div>
   }
 
-  <!-- Table des réponses -->
+  <!-- ══════════════════════════════════════════════════════════ -->
+  <!-- 📋 TABLE (8 colonnes au lieu de 12) -->
+  <!-- ══════════════════════════════════════════════════════════ -->
   <div class="table-container">
     @if (isLoading()) {
       <div class="loading-overlay">
@@ -339,7 +194,7 @@
     <table mat-table [dataSource]="responses()" matSort
            (matSortChange)="onSortChange($event)" class="responses-table">
 
-      <!-- Checkbox Column -->
+      <!-- Checkbox -->
       <ng-container matColumnDef="select">
         <th mat-header-cell *matHeaderCellDef>
           <mat-checkbox
@@ -357,15 +212,9 @@
         </td>
       </ng-container>
 
-      <!-- ID Column -->
-      <ng-container matColumnDef="id">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header>ID</th>
-        <td mat-cell *matCellDef="let response">#{{ response.id }}</td>
-      </ng-container>
-
-      <!-- User Column -->
+      <!-- Utilisateur -->
       <ng-container matColumnDef="user">
-        <th mat-header-cell *matHeaderCellDef>Utilisateur</th>
+        <th mat-header-cell *matHeaderCellDef>Participant</th>
         <td mat-cell *matCellDef="let response">
           <div class="user-info">
             <mat-icon class="user-icon">person</mat-icon>
@@ -374,7 +223,7 @@
         </td>
       </ng-container>
 
-      <!-- Survey Column -->
+      <!-- Sondage -->
       <ng-container matColumnDef="survey">
         <th mat-header-cell *matHeaderCellDef>Sondage</th>
         <td mat-cell *matCellDef="let response">
@@ -384,7 +233,7 @@
         </td>
       </ng-container>
 
-      <!-- Status Column -->
+      <!-- Statut -->
       <ng-container matColumnDef="status">
         <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
         <td mat-cell *matCellDef="let response">
@@ -395,14 +244,14 @@
         </td>
       </ng-container>
 
-      <!-- Quality Column -->
+      <!-- Qualité -->
       <ng-container matColumnDef="quality">
         <th mat-header-cell *matHeaderCellDef mat-sort-header="quality_score">Qualité</th>
         <td mat-cell *matCellDef="let response">
-          @if (response.quality_score !== null) {
-            <div class="quality-score" [class]="'quality-' + getQualityColor(response.quality_score)">
+          @if (response.quality_score !== null && response.quality_score !== undefined) {
+            <div class="quality-score">
               <mat-icon>star</mat-icon>
-              {{ response.quality_score }}%
+              {{ (response.quality_score * 100).toFixed(0) }}%
             </div>
           } @else {
             <span class="no-data">-</span>
@@ -410,45 +259,8 @@
         </td>
       </ng-container>
 
-      <!-- Duration Column -->
-      <ng-container matColumnDef="duration">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header="duration_seconds">Durée</th>
-        <td mat-cell *matCellDef="let response">
-          <div class="duration">
-            <mat-icon class="duration-icon">timer</mat-icon>
-            {{ formatDuration(response.duration_seconds) }}
-          </div>
-        </td>
-      </ng-container>
-
-      <!-- Device Column -->
-      <ng-container matColumnDef="device">
-        <th mat-header-cell *matHeaderCellDef>Appareil</th>
-        <td mat-cell *matCellDef="let response">
-          <div class="device-info">
-            <mat-icon>{{ getDeviceIcon(response) }}</mat-icon>
-            {{ getDeviceType(response) }}
-          </div>
-        </td>
-      </ng-container>
-
-      <!-- Points Column -->
-      <ng-container matColumnDef="points">
-        <th mat-header-cell *matHeaderCellDef mat-sort-header="points_awarded">Points</th>
-        <td mat-cell *matCellDef="let response">
-          @if (response.points_awarded) {
-            <div class="points">
-              <mat-icon class="points-icon">monetization_on</mat-icon>
-              {{ response.points_awarded }}
-            </div>
-          } @else {
-            <span class="no-data">-</span>
-          }
-        </td>
-      </ng-container>
-
-      <!-- Started At Column -->
-      <ng-container matColumnDef="startedAt">
+      <!-- Date -->
+      <ng-container matColumnDef="date">
         <th mat-header-cell *matHeaderCellDef mat-sort-header="started_at">Date</th>
         <td mat-cell *matCellDef="let response">
           <div class="date">
@@ -457,7 +269,7 @@
         </td>
       </ng-container>
 
-      <!-- Validation Column -->
+      <!-- Validation -->
       <ng-container matColumnDef="validation">
         <th mat-header-cell *matHeaderCellDef>Validation</th>
         <td mat-cell *matCellDef="let response">
@@ -480,7 +292,7 @@
         </td>
       </ng-container>
 
-      <!-- Actions Column -->
+      <!-- Actions -->
       <ng-container matColumnDef="actions">
         <th mat-header-cell *matHeaderCellDef>Actions</th>
         <td mat-cell *matCellDef="let response">
@@ -507,13 +319,6 @@
                 Invalider
               </button>
             }
-
-            <mat-divider></mat-divider>
-
-            <button mat-menu-item (click)="exportResponse(response)">
-              <mat-icon>download</mat-icon>
-              Exporter
-            </button>
           </mat-menu>
         </td>
       </ng-container>
@@ -524,7 +329,7 @@
           [class.selected]="selection.isSelected(row)">
       </tr>
 
-      <!-- No Data Row -->
+      <!-- No Data -->
       <tr class="mat-row no-data-row" *matNoDataRow>
         <td class="mat-cell" [attr.colspan]="displayedColumns.length">
           <div class="no-data-message">
@@ -543,10 +348,9 @@
       [length]="totalResponses()"
       [pageSize]="pageSize()"
       [pageSizeOptions]="[10, 20, 50, 100]"
-      [pageIndex]="currentPage() - 1"
+      [pageIndex]="currentPage()"
       (page)="onPageChange($event)"
       showFirstLastButtons>
     </mat-paginator>
   </div>
 </div>
-
