@@ -12,6 +12,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { EducationLevel, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-education-level-edit',
@@ -144,10 +145,12 @@ export class EducationLevelEdit implements OnInit {
   onSubmit(): void {
     if (this.educationForm.invalid) {
       this.educationForm.markAllAsTouched();
-      this.snackBar.open('Veuillez corriger les erreurs du formulaire', 'Fermer', {
-        duration: 3000,
-        panelClass: ['error-snackbar']
-      });
+      Swal.fire({
+        icon: 'warning',
+        title: 'Formulaire invalide',
+        text: 'Veuillez corriger les erreurs',
+        confirmButtonText: 'OK'
+        });
       return;
     }
 
@@ -160,19 +163,26 @@ export class EducationLevelEdit implements OnInit {
     this.isSaving = true;
     this.referenceDataService.updateEducationLevel(this.levelId, formValue).subscribe({
       next: () => {
-        this.snackBar.open('Niveau d’éducation modifié avec succès ✓', 'Fermer', {
-          duration: 3000,
-          panelClass: ['success-snackbar']
-        });
-        this.router.navigate(['/reference-data/education-levels']);
+        Swal.fire({
+          icon: 'success',
+          title: 'Niveau d\'éducation mise à jour',
+          text: 'L niveau d\'éducation a été modifié avec succès',
+          timer: 3000,
+          timerProgressBar: true,
+          showConfirmButton: false
+          });
+          // Naviguer vers la liste 
+          this.router.navigate(['/reference-data/education-levels']);
       },
       error: (err) => {
         console.error('Erreur lors de la modification', err);
-        const message = err.error?.message || (err.status === 409 ? 'Cette clé existe déjà' : 'Erreur lors de la modification');
-        this.snackBar.open(message, 'Fermer', {
-          duration: 4000,
-          panelClass: ['error-snackbar']
-        });
+        const msg = err?.error?.message || 'Erreur lors de la mise à jour';
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: msg,
+          confirmButtonText: 'Fermer'
+          });
         this.isSaving = false;
       }
     });
@@ -180,9 +190,18 @@ export class EducationLevelEdit implements OnInit {
 
   onCancel(): void {
     if (this.educationForm.dirty) {
-      if (confirm('Voulez-vous vraiment quitter ? Les modifications non enregistrées seront perdues.')) {
+      Swal.fire({
+        title: 'Êtes-vous sûr ?',
+        text: 'Quitter sans enregistrer les modifications ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Oui, quitter',
+        cancelButtonText: 'Annuler'
+        }).then((result) => {
+            if (result.isConfirmed) { 
          this.router.navigate(['/reference-data/education-levels']);
-      }
+        }
+      });
     } else {
     this.router.navigate(['/reference-data/education-levels']);
     }

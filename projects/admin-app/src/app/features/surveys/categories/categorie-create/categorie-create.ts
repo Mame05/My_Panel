@@ -12,6 +12,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { ReferenceDataService } from 'shared-services';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-categorie-create',
@@ -99,6 +100,12 @@ export class CategorieCreate implements OnInit {
   onSubmit() {
     if (this.categoryForm.invalid) {
       this.categoryForm.markAllAsTouched();
+      Swal.fire({
+      icon: 'warning',
+      title: 'Formulaire invalide',
+      text: 'Veuillez corriger les erreurs',
+      confirmButtonText: 'OK'
+    });
       return;
     }
 
@@ -114,19 +121,43 @@ export class CategorieCreate implements OnInit {
 
     this.referenceService.createCategory(payload).subscribe({
       next: () => {
-        this.snackBar.open("Catégorie créée avec succès ✓", "OK", { duration: 3000 });
+        Swal.fire({
+          icon: 'success',
+          title: 'Catégorie créée',
+          text: 'La catégorie a été ajoutée avec succès',
+          timer: 3000,
+          timerProgressBar: true,
+          showConfirmButton: false
+        });
+        // Naviguer vers la liste
         this.router.navigate(['/surveys/categories']);
       },
       error: () => {
-        this.snackBar.open("Erreur lors de la création", "Fermer", { duration: 3000 });
+        Swal.fire({
+        icon: 'error',
+        title: 'Erreur',
+        text: 'Erreur lors de la création',
+        confirmButtonText: 'Fermer'
+      });
         this.isSaving = false;
       }
     });
   }
 
   onCancel() {
-    if (this.categoryForm.dirty && confirm('Quitter sans enregistrer ?')) {
+    if (this.categoryForm.dirty)  {
+    Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: 'Vous allez quitter cette page? Les informations saisies pour la nouvelle catégorie ne seront pas sauvegardées.',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Oui, quitter',
+      cancelButtonText: 'Annuler'
+    }).then((result) => {
+      if (result.isConfirmed) { 
       this.router.navigate(['/surveys/categories']);
+      }
+    });
     } else {
       this.router.navigate(['/surveys/categories']);
     }

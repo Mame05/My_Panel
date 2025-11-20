@@ -3,7 +3,7 @@ import { CommonModule } from '@angular/common';
 import { Component, OnInit,  ViewChild } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
-import { MatButtonToggleChange, MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatCardModule } from '@angular/material/card';
 import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatChipsModule } from '@angular/material/chips';
@@ -257,6 +257,7 @@ export class ProfessionList implements OnInit {
             next: () => {
               // Mise à jour de la liste
               this.professions = this.professions.filter(c => c.id !== profession.id);
+              this.applyFilter(); // met à jour dataSource + pagination
     
               Swal.fire({
                 title: 'Supprimé !',

@@ -10,6 +10,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { ReferenceDataService } from 'shared-services';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-countrie-create',
@@ -78,18 +79,37 @@ export class CountrieCreate implements OnInit {
   onSubmit(): void {
     if (this.countryForm.invalid) {
       this.countryForm.markAllAsTouched();
+      Swal.fire({
+        icon: 'warning',
+        title: 'Formulaire invalide',
+        text: 'Veuillez corriger les erreurs',
+        confirmButtonText: 'OK'
+        });
       return;
     }
 
     this.isLoading = true;
     this.referenceDataService.addCountry(this.countryForm.value).subscribe({
       next: () => {
-        this.snackBar.open('Pays créé avec succès', 'Fermer', { duration: 3000, panelClass: ['success-snackbar'] });
+         Swal.fire({
+          icon: 'success',
+          title: 'Pays créé',
+          text: 'Le pays a été ajouté avec succès',
+          timer: 3000,
+          timerProgressBar: true,
+          showConfirmButton: false
+          });
+          // Naviguer vers la liste
         this.router.navigate(['/reference-data/countries']);
       },
       error: (err) => {
         console.error(err);
-        this.snackBar.open('Erreur lors de la création', 'Fermer', { duration: 4000, panelClass: ['error-snackbar'] });
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Erreur lors de la création',
+          confirmButtonText: 'Fermer'
+          });
         this.isLoading = false;
       }
     });
@@ -97,9 +117,18 @@ export class CountrieCreate implements OnInit {
 
   onCancel(): void {
     if (this.countryForm.dirty) {
-      if (confirm('Voulez-vous vraiment quitter ? Les modifications non enregistrées seront perdues.')) {
+      Swal.fire({
+        title: 'Êtes-vous sûr ?',
+        text: 'Vous allez quitter cette page? Les informations saisies pour le nouveau ne seront pas sauvegardés.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Oui, quitter',
+        cancelButtonText: 'Annuler'
+        }).then((result) => {
+            if (result.isConfirmed) { 
         this.router.navigate(['/reference-data/countries']);
       }
+    });
     } else {
       this.router.navigate(['/reference-data/countries']);
     }

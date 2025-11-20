@@ -1,5 +1,5 @@
 import { CommonModule } from '@angular/common';
-import { Component, OnInit, ViewChild } from '@angular/core';
+import { Component, OnDestroy, OnInit, ViewChild } from '@angular/core';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
@@ -55,6 +55,9 @@ export class CategorieList implements OnInit{
   filteredCategories: Category[] = [];
   dataSource = new MatTableDataSource<Category>([]);
   paginatedCategories: Category[] = []; // Nouveau : pour la vue grille
+  
+
+  
 
   
   isLoading = false;
@@ -88,7 +91,12 @@ export class CategorieList implements OnInit{
 
   ngOnInit(): void {
     this.fetchCategories();
+
+    this.dataSource.data = [...this.categories];
+    this.updatePaginatedCategories();
   }
+
+
 
   ngAfterViewInit() {
     this.dataSource.paginator = this.paginator;
@@ -279,9 +287,10 @@ export class CategorieList implements OnInit{
     
           this.referenceDataService.deleteCategory(category.id).subscribe({
             next: () => {
-              // Mise à jour de la liste
+              // Rafraîchir les données localement
               this.categories = this.categories.filter(c => c.id !== category.id);
-    
+              this.applyFilter(); // met à jour dataSource + pagination
+
               Swal.fire({
                 title: 'Supprimé !',
                 text: `La catégorie ${category.name} a été supprimée avec succès.`,
@@ -634,5 +643,5 @@ getCompletePercentage(): number {
   ).length;
   
   return Math.round((complete / this.categories.length) * 100);
-}
+ }
 }

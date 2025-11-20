@@ -220,8 +220,13 @@ deleteCountry(country: any) {
 
       this.referenceDataService.deleteCountry(country.id).subscribe({
         next: () => {
-          // Mise à jour de la liste
+          // Mise à jour du tableau interne
           this.countries = this.countries.filter(c => c.id !== country.id);
+          // 🔥 Mise à jour de la MatTable
+          this.dataSource.data = [...this.countries];
+
+          // 🔥 Si tu veux actualiser les filtres actifs
+          this.applyFilter();
 
           Swal.fire({
             title: 'Supprimé !',

@@ -243,6 +243,7 @@ export class EducationLevelList implements OnInit  {
             next: () => {
               // Mise à jour de la liste
               this.educationLevels = this.educationLevels.filter(c => c.id !== level.id);
+              this.applyFilter(); // met à jour dataSource + pagination
     
               Swal.fire({
                 title: 'Supprimé !',

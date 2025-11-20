@@ -12,6 +12,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReferenceDataService } from 'shared-services';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-categorie-edit',
@@ -44,14 +45,15 @@ export class CategorieEdit implements OnInit {
     private fb: FormBuilder,
     private referenceDataService: ReferenceDataService,
     private route: ActivatedRoute,
+    private snackBar: MatSnackBar,
     private router: Router,
-    private snackBar: MatSnackBar
   ) {}
 
   ngOnInit(): void {
     this.categoryId = Number(this.route.snapshot.paramMap.get('id'));
     this.initForm();
     this.loadIconsAndCategory();
+    
   }
 
   initForm(): void {
@@ -129,7 +131,12 @@ export class CategorieEdit implements OnInit {
   onSubmit(): void {
     if (this.categoryForm.invalid) {
       this.categoryForm.markAllAsTouched();
-      this.snackBar.open('Veuillez corriger les erreurs', 'Fermer', { duration: 3000 });
+      Swal.fire({
+      icon: 'warning',
+      title: 'Formulaire invalide',
+      text: 'Veuillez corriger les erreurs',
+      confirmButtonText: 'OK'
+    });
       return;
     }
 
@@ -140,21 +147,47 @@ export class CategorieEdit implements OnInit {
     this.isSaving = true;
     this.referenceDataService.updateCategory(this.categoryId, payload).subscribe({
       next: () => {
-        this.snackBar.open('Catégorie mise à jour ✓', 'Fermer', { duration: 3000, panelClass: ['success-snackbar'] });
-        this.router.navigate(['/surveys/categories']);
+        this.isSaving = false;
+
+        Swal.fire({
+        icon: 'success',
+        title: 'Catégorie mise à jour',
+        text: 'La catégorie a été modifiée avec succès',
+        timer: 3000,
+        timerProgressBar: true,
+        showConfirmButton: false
+        });
+          // Naviguer vers la liste 
+          this.router.navigate(['/surveys/categories']);
       },
       error: (err) => {
         console.error(err);
         const msg = err?.error?.message || 'Erreur lors de la mise à jour';
-        this.snackBar.open(msg, 'Fermer', { duration: 4000, panelClass: ['error-snackbar'] });
+        Swal.fire({
+        icon: 'error',
+        title: 'Erreur',
+        text: msg,
+        confirmButtonText: 'Fermer'
+        });
         this.isSaving = false;
       }
     });
   }
 
   onCancel(): void {
-    if (this.categoryForm.dirty && confirm('Quitter sans enregistrer ?')) {
+    if (this.categoryForm.dirty)  {
+    Swal.fire({
+      title: 'Êtes-vous sûr ?',
+      text: 'Quitter sans enregistrer les modifications ?',
+      icon: 'warning',
+      showCancelButton: true,
+      confirmButtonText: 'Oui, quitter',
+      cancelButtonText: 'Annuler'
+    }).then((result) => {
+      if (result.isConfirmed) { 
       this.router.navigate(['/surveys/categories']);
+      }
+    });
     } else {
       this.router.navigate(['/surveys/categories']);
     }

@@ -12,6 +12,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { EducationLevel, ReferenceDataService } from 'shared-services';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-education-level-create',
@@ -118,10 +119,12 @@ educationForm!: FormGroup;
   onSubmit(): void {
     if (this.educationForm.invalid) {
       this.educationForm.markAllAsTouched();
-      this.snackBar.open('Veuillez corriger les erreurs du formulaire', 'Fermer', {
-        duration: 3000,
-        panelClass: ['error-snackbar']
-      });
+      Swal.fire({
+        icon: 'warning',
+        title: 'Formulaire invalide',
+        text: 'Veuillez corriger les erreurs',
+        confirmButtonText: 'OK'
+        });
       return;
     }
 
@@ -135,19 +138,24 @@ educationForm!: FormGroup;
 
     this.referenceDataService.createEducationLevel(formValue).subscribe({
       next: () => {
-        this.snackBar.open('Niveau d’éducation créé avec succès ✓', 'Fermer', {
-          duration: 3000,
-          panelClass: ['success-snackbar']
-        });
+        Swal.fire({
+          icon: 'success',
+          title: 'Niveau d\'éducation créé',
+          text: 'Le Niveau d\'éducation a été ajouté avec succès',
+          timer: 3000,
+          timerProgressBar: true,
+          showConfirmButton: false
+          });
+        // Naviguer vers la liste
         this.router.navigate(['/reference-data/education-levels']);
       },
       error: (err) => {
         console.error('Erreur lors de la création', err);
-        const message = err.error?.message || (err.status === 409 ? 'Cette clé existe déjà' : 'Erreur lors de la création');
-
-        this.snackBar.open(message, 'Fermer', {
-          duration: 4000,
-          panelClass: ['error-snackbar']
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: 'Erreur lors de la création',
+          confirmButtonText: 'Fermer'
         });
         this.isSaving = false;
       }
@@ -157,9 +165,18 @@ educationForm!: FormGroup;
   /** 🔹 Annule et revient à la liste */
   onCancel(): void {
     if (this.educationForm.dirty) {
-      if (confirm('Voulez-vous vraiment quitter ? Les modifications non enregistrées seront perdues.')) {
-        this.router.navigate(['/reference-data/education-levels']);
-      }
+      Swal.fire({
+        title: 'Êtes-vous sûr ?',
+        text: 'Vous allez quitter cette page? Les informations saisies pour le nouveau niveau d\'éducation ne seront pas sauvegardées.',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Oui, quitter',
+        cancelButtonText: 'Annuler'
+        }).then((result) => {
+            if (result.isConfirmed) { 
+            this.router.navigate(['/reference-data/education-levels']);
+        }
+      });
     } else {
       this.router.navigate(['/reference-data/education-levels']);
     }

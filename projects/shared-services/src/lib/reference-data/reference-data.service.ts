@@ -2,7 +2,7 @@
 
 import { Injectable } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
-import { Observable, of, shareReplay } from 'rxjs';
+import { Observable, of, shareReplay, tap } from 'rxjs';
 import { environment } from '@env/admin';
 
 export interface Country {
@@ -126,17 +126,21 @@ export class ReferenceDataService {
 
   // CREATE
   addCountry(country: any): Observable<any> {
-    return this.http.post(`${this.apiUrl}/countries`, country);
+    return this.http.post(`${this.apiUrl}/countries`, country).pipe(
+    tap(() => this.countries$ = undefined)  // vide le cache
+    );
   }
 
   // UPDATE
   updateCountry(id: number, country: any): Observable<any> {
-    return this.http.patch(`${this.apiUrl}/countries/${id}`, country);
+    return this.http.patch(`${this.apiUrl}/countries/${id}`, country).pipe(
+    tap(() => this.countries$ = undefined)
+    );
   }
 
   // SUPRESSION
   deleteCountry(id: number) {
-    return this.http.delete<void>(`${this.apiUrl}/countries/${id}`);
+    return this.http.delete<void>(`${this.apiUrl}/countries/${id}`)
   }
   
   // DESACTIVATION
@@ -227,12 +231,16 @@ deleteCity(cityId: number): Observable<void> {
 
   // AJOUTER
   createCategory(data: Partial<Category>): Observable<Category> {
-    return this.http.post<Category>(`${this.apiUrl}/categories`, data);
+    return this.http.post<Category>(`${this.apiUrl}/categories`, data).pipe(
+    tap(() => this.categories$ = undefined)  // vide le cache
+  );
   }
 
   // MODIFIER
   updateCategory(id: number, data: Partial<Category>): Observable<Category> {
-    return this.http.patch<Category>(`${this.apiUrl}/categories/${id}`, data);
+    return this.http.patch<Category>(`${this.apiUrl}/categories/${id}`, data).pipe(
+    tap(() => this.categories$ = undefined)  // vide le cache
+  );
   }
 
   // SUPRESSION
@@ -266,12 +274,16 @@ deleteCity(cityId: number): Observable<void> {
 
  // CREATE
  createProfession(profession: Partial<Profession>): Observable<Profession> {
-  return this.http.post<Profession>(`${this.apiUrl}/professions`, profession);
+  return this.http.post<Profession>(`${this.apiUrl}/professions`, profession).pipe(
+    tap(() => this.professions$ = undefined)
+  );
  }
 
  // UPDATE
  updateProfession(id: number, data: any): Observable<Profession> {
-  return this.http.patch<Profession>(`${this.apiUrl}/professions/${id}`, data);
+  return this.http.patch<Profession>(`${this.apiUrl}/professions/${id}`, data).pipe(
+    tap(() => this.professions$ = undefined)
+  );
  }
 
  // SUPRESSION
@@ -302,12 +314,16 @@ deleteCity(cityId: number): Observable<void> {
 }
   // CREATE
   createEducationLevel(data: Partial<EducationLevel>): Observable<EducationLevel> {
-    return this.http.post<EducationLevel>(`${this.apiUrl}/education-levels`, data);
+    return this.http.post<EducationLevel>(`${this.apiUrl}/education-levels`, data).pipe(
+    tap(() => this.educationLevels$ = undefined)
+  );
   }
   
    // UPDATE
   updateEducationLevel(id: number, data: Partial<EducationLevel>): Observable<EducationLevel> {
-    return this.http.patch<EducationLevel>(`${this.apiUrl}/education-levels/${id}`, data);
+    return this.http.patch<EducationLevel>(`${this.apiUrl}/education-levels/${id}`, data).pipe(
+    tap(() => this.educationLevels$ = undefined)
+  );
  }
 
  // SUPRESSION

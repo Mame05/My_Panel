@@ -14,6 +14,7 @@ import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { ActivatedRoute, Router } from '@angular/router';
 import { ReferenceDataService } from 'shared-services';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-countrie-edit',
@@ -104,28 +105,57 @@ export class CountrieEdit implements OnInit {
   onSubmit(): void {
     if (this.countryForm.invalid) {
       this.countryForm.markAllAsTouched();
+       Swal.fire({
+        icon: 'warning',
+        title: 'Formulaire invalide',
+        text: 'Veuillez corriger les erreurs',
+        confirmButtonText: 'OK'
+          });
       return;
     }
 
     this.isLoading = true;
     this.referenceDataService.updateCountry(this.countryId, this.countryForm.value).subscribe({
       next: () => {
-        this.snackBar.open('Pays mis à jour avec succès', 'Fermer', { duration: 3000, panelClass: ['success-snackbar'] });
+         Swal.fire({
+            icon: 'success',
+            title: 'Pays mise à jour',
+            text: 'Le pays a été modifiée avec succès',
+            timer: 3000,
+            timerProgressBar: true,
+            showConfirmButton: false
+            });
+        // Naviguer vers la liste 
         this.router.navigate(['/reference-data/countries']);
       },
       error: (err) => {
         console.error(err);
-        this.snackBar.open('Erreur lors de la mise à jour', 'Fermer', { duration: 4000, panelClass: ['error-snackbar'] });
+        const msg = err?.error?.message || 'Erreur lors de la mise à jour';
+        Swal.fire({
+          icon: 'error',
+          title: 'Erreur',
+          text: msg,
+          confirmButtonText: 'Fermer'
+          });
         this.isLoading = false;
       }
     });
   }
 
   onCancel(): void {
-    if (this.countryForm.dirty) {
-      if (confirm('Voulez-vous vraiment quitter ? Les modifications non enregistrées seront perdues.')) {
-        this.router.navigate(['/reference-data/countries']);
-      }
+    if (this.countryForm.dirty) { 
+      Swal.fire({
+        title: 'Êtes-vous sûr ?',
+        text: 'Quitter sans enregistrer les modifications ?',
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonText: 'Oui, quitter',
+        cancelButtonText: 'Annuler'
+        }).then((result) => {
+          if (result.isConfirmed) { 
+          this.router.navigate(['/reference-data/countries']);
+          }
+        });
     } else {
       this.router.navigate(['/reference-data/countries']);
     }
