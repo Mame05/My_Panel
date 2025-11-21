@@ -161,13 +161,12 @@
 
                   <!-- Les 3 boutons apparaîtront quand la région est sélectionnée -->
                   <div class="region-actions">
-                    <button class="btn-edit" mat-button (click)="editRegion(region, $event)" matTooltip="Modifier la région">
+                    <button class="btn-edit" mat-button (click)="editRegion(region)" matTooltip="Modifier la région">
                       <mat-icon>edit</mat-icon>
                          
                     </button>
-                    <button class="btn-delete" mat-button (click)="deleteRegion(region, $event)" matTooltip="Supprimer la région">
-                       <mat-icon>delete</mat-icon>
-                          
+                    <button class="btn-delete" mat-button (click)="deleteRegion(region)" matTooltip="Supprimer la région">
+                       <mat-icon>delete</mat-icon>     
                     </button>
                     <button class="btn-add-city" mat-button (click)="addCityToRegion(region, $event)" matTooltip="Ajouter une ville">
                        <mat-icon>add_location_alt</mat-icon>

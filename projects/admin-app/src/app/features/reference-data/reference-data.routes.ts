@@ -60,6 +60,28 @@ export const ReferenceData_ROUTES: Routes = [
     }
   },
 
+   // Nouvelle région
+  {
+    path: 'countries/:id/regions/create',
+    loadComponent: () => import('./countries/regions/region-create/region-create')
+       .then(m => m.RegionCreate ),
+    data: {
+      title: 'Ajouter une région',
+      //permissions: ['users.read']
+    }
+  },
+
+  // Modifier une région
+  {
+    path: 'countries/:id/regions/:regionId/edit',
+    loadComponent: () => import('./countries/regions/region-edit/region-edit')
+       .then(m => m.RegionEdit ),
+    data: {
+      title: 'Modifier une région',
+      //permissions: ['users.read']
+    }
+  },
+
   /* GESTION PROFESSIONS  */
      // Liste des professions
   {

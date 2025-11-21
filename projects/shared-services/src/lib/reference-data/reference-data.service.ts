@@ -154,28 +154,36 @@ export class ReferenceDataService {
   // RÉGIONS
   // ================================================================
 
+  // Récupère la liste des région d'un pays
   getRegionsByCountry(countryId: number): Observable<Region[]> {
     return this.http.get<Region[]>(`${this.apiUrl}/countries/${countryId}/regions`);
   }
 
+  // Récupérer toutes les régions
   getAllRegions(): Observable<Region[]> {
     return this.http.get<Region[]>(`${this.apiUrl}/regions`);
   }
 
-   // Create
+   // Create une région
   createRegion(region: Partial<Region>): Observable<Region> {
   return this.http.post<Region>(`${this.apiUrl}/regions`, region);
 }
 
-  //Update
+  //Update une région
 updateRegion(regionId: number, region: Partial<Region>): Observable<Region> {
-  return this.http.put<Region>(`${this.apiUrl}/regions/${regionId}`, region);
+  return this.http.patch<Region>(`${this.apiUrl}/regions/${regionId}`, region);
 }
 
- //Delete
+ //Delete une région
 deleteRegion(regionId: number): Observable<void> {
   return this.http.delete<void>(`${this.apiUrl}/regions/${regionId}`);
 }
+
+ // Récupérer une région par son id
+getRegionById(regionId: number): Observable<Region> {
+  return this.http.get<Region>(`${this.apiUrl}/regions/${regionId}`);
+}
+
 
   // ================================================================
   // VILLES

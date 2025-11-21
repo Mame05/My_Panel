@@ -10,6 +10,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
 import { City, Country, ReferenceDataService, Region } from 'shared-services/lib/reference-data/reference-data.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-countrie-detail',
@@ -125,36 +126,55 @@ export class CountrieDetail implements OnInit {
 
 // Ajouter une nouvelle région
   addRegion() {
-    const regionName = prompt('Nom de la nouvelle région :');
-    if (!regionName) return;
-
-    const newRegion: Partial<Region> = { name: regionName, country_id: this.country.id, code: `R${Date.now()}` };
-    this.referenceDataService.createRegion(newRegion as Region).subscribe({
-      next: (region) => this.regions.push(region),
-      error: (err) => console.error(err)
-    });
+    console.log('Ajouter une région');
+    // Naviguer vers le formulaire
+    this.router.navigate([`reference-data/countries/${this.country.id}/regions/create`]);
   }
 
   // Modifier une région
-  editRegion(region: any, event?: Event) {
-    if (event) event.stopPropagation();
-    const name = prompt('Modifier le nom de la région :', region.name);
-    if (!name) return;
-    region.name = name;
-    this.referenceDataService.updateRegion(region.id, region).subscribe({
-      next: (updated) => console.log('Région mise à jour', updated),
-      error: (err) => console.error(err)
-    });
+  editRegion(region: any) {
+    console.log('Modifier pays', region);
+    // Naviguer vers le formulaire
+    this.router.navigate([`reference-data/countries/${this.country.id}/regions`, region.id, 'edit']);
   }
 
   // Supprimer une région
-  deleteRegion(region: any, event?: Event) {
-    if (event) event.stopPropagation();
-    if (!confirm(`Supprimer la région "${region.name}" ?`)) return;
-    this.referenceDataService.deleteRegion(region.id).subscribe({
-      next: () => this.regions = this.regions.filter(r => r.id !== region.id),
-      error: (err) => console.error(err)
-    });
+  deleteRegion(region: any) {
+    Swal.fire({
+    title: 'Supprimer la région ?',
+    text: `Voulez-vous vraiment supprimer la région : ${region.name} ?`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Oui, supprimer',
+    cancelButtonText: 'Annuler'
+  }).then((result) => {
+    if (result.isConfirmed) {
+
+      this.referenceDataService.deleteRegion(region.id).subscribe({
+        next: () => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Région supprimée',
+            text: 'La région a été supprimée avec succès',
+            timer: 2000,
+            showConfirmButton: false
+          });
+
+          // Rafraîchir la liste sur la page actuelle
+          this.loadRegions();  
+        },
+        error: (err) => {
+          Swal.fire({
+            icon: 'error',
+            title: 'Erreur',
+            text: err?.error?.message || 'Impossible de supprimer cette région.'
+          });
+        }
+      });
+
+    }
+  });
+    
   }
 
   // Ajouter une ville à une région
