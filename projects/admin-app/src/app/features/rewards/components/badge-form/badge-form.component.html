@@ -1,350 +1,433 @@
-
 <div class="badge-form-container">
-  <!-- Loading -->
-  <div class="loading-overlay" *ngIf="loading()">
-    <mat-spinner diameter="60"></mat-spinner>
-    <p>Chargement...</p>
-  </div>
 
-  <ng-container *ngIf="!loading()">
-    <!-- Header -->
-    <div class="page-header">
+  <!-- ================================================================ -->
+  <!-- HEADER STYLE AFRIK SURVEY -->
+  <!-- ================================================================ -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
       <div class="header-left">
-        <button mat-icon-button (click)="cancel()">
+        <button mat-icon-button class="back-btn" (click)="cancel()">
           <mat-icon>arrow_back</mat-icon>
         </button>
-        <div>
-          <h1>{{ isEditMode() ? 'Éditer le badge' : 'Créer un badge' }}</h1>
-          <p>{{ isEditMode() ? 'Modifier les informations du badge' : 'Configurez votre nouveau badge' }}</p>
+        <div class="header-icon-container">
+          <mat-icon class="header-icon">{{ isEditMode() ? 'edit' : 'add_circle' }}</mat-icon>
+          <div class="icon-glow"></div>
+        </div>
+        <div class="header-info">
+          <h1 class="page-title">{{ isEditMode() ? 'Éditer le Badge' : 'Créer un Badge' }}</h1>
+          <p class="page-description">
+            {{ isEditMode() ? 'Modifiez les informations et l\'apparence du badge' : 'Configurez votre nouveau badge de récompense' }}
+          </p>
         </div>
       </div>
+
       <div class="header-actions">
-        <button mat-stroked-button (click)="cancel()">
+        <button mat-stroked-button class="action-btn secondary" (click)="cancel()">
           <mat-icon>close</mat-icon>
-          Annuler
+          <span>Annuler</span>
         </button>
-        <button
-          mat-raised-button
-          color="primary"
-          (click)="onSubmit()"
-          [disabled]="badgeForm.invalid || saving()">
+        <button mat-raised-button
+                class="action-btn primary"
+                (click)="onSubmit()"
+                [disabled]="badgeForm.invalid || saving()">
           <mat-icon>{{ saving() ? 'hourglass_empty' : 'save' }}</mat-icon>
-          {{ saving() ? 'Enregistrement...' : (isEditMode() ? 'Enregistrer' : 'Créer') }}
+          <span>{{ saving() ? 'Enregistrement...' : (isEditMode() ? 'Enregistrer' : 'Créer') }}</span>
         </button>
       </div>
     </div>
+  </div>
 
-    <!-- Main Content -->
-    <div class="form-content">
-      <!-- Preview Card -->
-      <div class="preview-section">
-        <mat-card class="preview-card">
-          <div class="preview-header">
+  <!-- Loading Overlay -->
+  @if (loading()) {
+    <div class="loading-overlay">
+      <div class="loading-content">
+        <mat-spinner diameter="56"></mat-spinner>
+        <p>Chargement du badge...</p>
+      </div>
+    </div>
+  }
+
+  @if (!loading()) {
+    <!-- ================================================================ -->
+      <!-- MAIN CONTENT -->
+      <!-- ================================================================ -->
+    <div class="form-layout">
+
+      <!-- ============== LEFT: PREVIEW SECTION ============== -->
+      <div class="preview-column">
+        <!-- Badge Preview Card -->
+        <div class="preview-card">
+          <div class="preview-card-header">
             <mat-icon>visibility</mat-icon>
-            <h3>Aperçu du badge</h3>
+            <h3>Aperçu en direct</h3>
           </div>
 
-          <div class="badge-preview">
-            <!-- Badge Icon/Image -->
-            <div class="preview-badge" [style.background]="badgePreview().color">
-              <img
-                *ngIf="uploadedImage()"
-                [src]="uploadedImage()!"
-                alt="Badge icon">
-              <mat-icon *ngIf="!uploadedImage()">{{ badgePreview().icon }}</mat-icon>
+          <div class="badge-preview-container">
+            <!-- Badge Visual -->
+            <div class="badge-visual">
+              <div class="badge-glow" [style.background]="'radial-gradient(circle, ' + selectedColor() + '40 0%, transparent 70%)'"></div>
+              <div class="badge-circle" [style.background]="'linear-gradient(135deg, ' + selectedColor() + ' 0%, ' + adjustColor(selectedColor(), -20) + ' 100%)'">
+                @if (uploadedImage() && isValidImageUrl(uploadedImage()!)) {
+                  <img [src]="uploadedImage()!" alt="Badge" (error)="onImageError()">
+                } @else {
+                  <mat-icon>{{ selectedIcon() || 'military_tech' }}</mat-icon>
+                }
+              </div>
+              <div class="badge-shine"></div>
             </div>
 
             <!-- Badge Info -->
-            <div class="preview-info">
-              <h4>{{ badgePreview().name }}</h4>
-              <p>{{ badgePreview().description || 'Aucune description' }}</p>
+            <div class="badge-info">
+              <h4 class="badge-name">{{ badgePreview().name || 'Nom du badge' }}</h4>
+              <p class="badge-description">{{ badgePreview().description || 'Description du badge...' }}</p>
 
-              <div class="preview-chips">
-                <mat-chip [style.background]="getRarityColor(badgePreview().rarity)">
+              <div class="badge-tags">
+                <span class="rarity-tag" [style.background]="getRarityColor(badgePreview().rarity)">
                   {{ getRarityLabel(badgePreview().rarity) }}
-                </mat-chip>
-                <mat-chip class="xp-chip">
+                </span>
+                <span class="xp-tag">
                   <mat-icon>star</mat-icon>
-                  {{ badgePreview().xp_required }} XP
-                </mat-chip>
+                  {{ badgePreview().xp_required || 0 }} XP
+                </span>
               </div>
 
-              <div class="preview-status">
-                <mat-icon [style.color]="badgePreview().is_active ? 'var(--success)' : 'var(--text-light)'">
-                  {{ badgePreview().is_active ? 'check_circle' : 'cancel' }}
-                </mat-icon>
+              <div class="badge-status" [class.active]="badgePreview().is_active">
+                <mat-icon>{{ badgePreview().is_active ? 'check_circle' : 'cancel' }}</mat-icon>
                 <span>{{ badgePreview().is_active ? 'Badge actif' : 'Badge inactif' }}</span>
               </div>
             </div>
           </div>
-        </mat-card>
+        </div>
 
-        <!-- Quick Tips -->
-        <mat-card class="tips-card">
-          <div class="tip-item">
+        <!-- Tips Card -->
+        <div class="tips-card">
+          <div class="tips-header">
             <mat-icon>lightbulb</mat-icon>
-            <span>Choisissez un nom court et impactant</span>
+            <h4>Conseils</h4>
           </div>
-          <div class="tip-item">
-            <mat-icon>palette</mat-icon>
-            <span>La couleur change automatiquement selon la rareté</span>
+          <div class="tips-list">
+            <div class="tip-item">
+              <mat-icon>edit</mat-icon>
+              <span>Choisissez un nom court et mémorable</span>
+            </div>
+            <div class="tip-item">
+              <mat-icon>palette</mat-icon>
+              <span>La couleur change selon la rareté</span>
+            </div>
+            <div class="tip-item">
+              <mat-icon>image</mat-icon>
+              <span>Upload une image ou utilisez une icône</span>
+            </div>
+            <div class="tip-item">
+              <mat-icon>trending_up</mat-icon>
+              <span>Plus l'XP est élevé, plus le badge est exclusif</span>
+            </div>
           </div>
-          <div class="tip-item">
-            <mat-icon>image</mat-icon>
-            <span>Uploadez une image personnalisée ou utilisez une icône</span>
-          </div>
-        </mat-card>
+        </div>
       </div>
 
-      <!-- Form Section -->
-      <div class="form-section">
+      <!-- ============== RIGHT: FORM SECTION ============== -->
+      <div class="form-column">
         <form [formGroup]="badgeForm">
-          <mat-tab-group>
-            <!-- Basic Info Tab -->
-            <mat-tab label="Informations">
+          <mat-tab-group class="form-tabs" animationDuration="200ms">
+
+            <!-- ========== TAB 1: INFORMATIONS ========== -->
+            <mat-tab>
+              <ng-template matTabLabel>
+                <mat-icon>info</mat-icon>
+                <span>Informations</span>
+              </ng-template>
+
               <div class="tab-content">
-                <mat-card>
-                  <!-- Name -->
+                <!-- Name Field -->
+                <div class="form-group">
+                  <label class="form-label">
+                    <mat-icon>badge</mat-icon>
+                    Nom du badge *
+                  </label>
                   <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Nom du badge</mat-label>
-                    <input matInput formControlName="name" placeholder="Ex: Super Panéliste">
-                    <mat-icon matPrefix>badge</mat-icon>
-                    <mat-error *ngIf="badgeForm.get('name')?.hasError('required')">
-                      Le nom est requis
-                    </mat-error>
-                    <mat-error *ngIf="badgeForm.get('name')?.hasError('maxlength')">
-                      Maximum 100 caractères
-                    </mat-error>
+                    <input matInput
+                           formControlName="name"
+                           placeholder="Ex: Super Panéliste">
+                    <mat-hint>Maximum 100 caractères</mat-hint>
+                    @if (badgeForm.get('name')?.hasError('required')) {
+                      <mat-error>Le nom est requis</mat-error>
+                    }
+                    @if (badgeForm.get('name')?.hasError('maxlength')) {
+                      <mat-error>Maximum 100 caractères</mat-error>
+                    }
                   </mat-form-field>
+                </div>
 
-                  <!-- Description -->
+                <!-- Description Field -->
+                <div class="form-group">
+                  <label class="form-label">
+                    <mat-icon>description</mat-icon>
+                    Description
+                  </label>
                   <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Description</mat-label>
-                    <textarea
-                      matInput
-                      formControlName="description"
-                      rows="3"
-                      placeholder="Décrivez ce badge et comment l'obtenir..."></textarea>
-                    <mat-icon matPrefix>description</mat-icon>
-                    <mat-error *ngIf="badgeForm.get('description')?.hasError('maxlength')">
-                      Maximum 500 caractères
-                    </mat-error>
+                    <textarea matInput
+                              formControlName="description"
+                              rows="3"
+                              placeholder="Décrivez ce badge et comment l'obtenir..."></textarea>
+                    <mat-hint>Maximum 500 caractères</mat-hint>
+                    @if (badgeForm.get('description')?.hasError('maxlength')) {
+                      <mat-error>Maximum 500 caractères</mat-error>
+                    }
                   </mat-form-field>
+                </div>
 
-                  <!-- Rarity -->
-                  <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>Rareté</mat-label>
-                    <mat-select formControlName="rarity">
-                      <mat-option *ngFor="let rarity of rarityOptions" [value]="rarity.value">
-                        <div class="rarity-option">
-                          <div class="rarity-dot" [style.background]="rarity.color"></div>
-                          <span>{{ rarity.label }}</span>
-                        </div>
-                      </mat-option>
-                    </mat-select>
-                    <mat-icon matPrefix>diamond</mat-icon>
-                  </mat-form-field>
+                <!-- Rarity & XP Row -->
+                <div class="form-row">
+                  <div class="form-group flex-1">
+                    <label class="form-label">
+                      <mat-icon>diamond</mat-icon>
+                      Rareté *
+                    </label>
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-select formControlName="rarity">
+                        @for (rarity of rarityOptions; track rarity.value) {
+                          <mat-option [value]="rarity.value">
+                            <div class="rarity-option">
+                              <span class="rarity-dot" [style.background]="rarity.color"></span>
+                              <span>{{ rarity.label }}</span>
+                            </div>
+                          </mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                  </div>
 
-                  <!-- XP Required -->
-                  <mat-form-field appearance="outline" class="full-width">
-                    <mat-label>XP requis</mat-label>
-                    <input matInput type="number" formControlName="xp_required" min="0">
-                    <mat-icon matPrefix>star</mat-icon>
-                    <mat-error *ngIf="badgeForm.get('xp_required')?.hasError('min')">
-                      L'XP doit être positif
-                    </mat-error>
-                  </mat-form-field>
+                  <div class="form-group flex-1">
+                    <label class="form-label">
+                      <mat-icon>star</mat-icon>
+                      XP requis *
+                    </label>
+                    <mat-form-field appearance="outline" class="full-width">
+                      <input matInput type="number" formControlName="xp_required" min="0">
+                      <span matSuffix class="xp-suffix">XP</span>
+                      @if (badgeForm.get('xp_required')?.hasError('min')) {
+                        <mat-error>L'XP doit être positif</mat-error>
+                      }
+                    </mat-form-field>
+                  </div>
+                </div>
 
-                  <!-- Active & Sort Order -->
-                  <div class="form-row">
-                    <mat-slide-toggle formControlName="is_active">
+                <!-- Active & Sort Order Row -->
+                <div class="form-row align-center">
+                  <div class="toggle-group">
+                    <mat-slide-toggle formControlName="is_active" color="primary">
                       Badge actif
                     </mat-slide-toggle>
+                    <span class="toggle-hint">Le badge sera visible par les utilisateurs</span>
+                  </div>
 
-                    <mat-form-field appearance="outline" class="sort-field">
-                      <mat-label>Ordre d'affichage</mat-label>
+                  <div class="form-group sort-field">
+                    <label class="form-label">
+                      <mat-icon>sort</mat-icon>
+                      Ordre
+                    </label>
+                    <mat-form-field appearance="outline">
                       <input matInput type="number" formControlName="sort_order" min="0">
                     </mat-form-field>
                   </div>
-                </mat-card>
+                </div>
               </div>
             </mat-tab>
 
-            <!-- Icon Tab -->
-            <mat-tab label="Icône">
+            <!-- ========== TAB 2: ICÔNE & APPARENCE ========== -->
+            <mat-tab>
+              <ng-template matTabLabel>
+                <mat-icon>palette</mat-icon>
+                <span>Apparence</span>
+              </ng-template>
+
               <div class="tab-content">
-                <mat-card>
-                  <!-- Upload Image -->
-                  <div class="upload-section">
-                    <h3>
-                      <mat-icon>cloud_upload</mat-icon>
-                      Image personnalisée
-                    </h3>
-                    <p class="upload-hint">Uploadez une image PNG ou SVG (max 2MB)</p>
-
-                    <div class="upload-area" *ngIf="!uploadedImage()">
-                      <input
-                        type="file"
-                        #fileInput
-                        accept="image/*"
-                        (change)="onFileSelected($event)"
-                        style="display: none">
-                      <button
-                        mat-stroked-button
-                        type="button"
-                        (click)="fileInput.click()">
-                        <mat-icon>add_photo_alternate</mat-icon>
-                        Choisir une image
-                      </button>
+                <!-- Upload Section -->
+                <div class="appearance-section">
+                  <div class="section-header">
+                    <mat-icon>cloud_upload</mat-icon>
+                    <div>
+                      <h4>Image personnalisée</h4>
+                      <p>Uploadez une image PNG, JPG ou SVG (max 5MB)</p>
                     </div>
+                  </div>
 
-                    <div class="uploaded-preview" *ngIf="uploadedImage()">
-                      <img [src]="uploadedImage()!" alt="Uploaded badge">
-                      <button
-                        mat-icon-button
-                        class="remove-image"
-                        (click)="clearImage()"
-                        matTooltip="Supprimer l'image">
+                  @if (uploadingImage()) {
+                    <!-- Loading pendant upload Cloudinary -->
+                    <div class="upload-loading">
+                      <mat-spinner diameter="40"></mat-spinner>
+                      <span>Upload en cours...</span>
+                    </div>
+                  } @else if (!uploadedImage()) {
+                    <div class="upload-dropzone" (click)="fileInput.click()">
+                      <input type="file"
+                             #fileInput
+                             accept="image/*"
+                             (change)="onFileSelected($event)"
+                             hidden>
+                      <div class="dropzone-content">
+                        <mat-icon>add_photo_alternate</mat-icon>
+                        <span>Cliquez pour uploader une image</span>
+                        <small>ou glissez-déposez ici</small>
+                      </div>
+                    </div>
+                  } @else {
+                    <div class="uploaded-image-preview">
+                      <img [src]="uploadedImage()!" alt="Badge preview" (error)="onImageError()">
+                      <button mat-mini-fab color="warn" class="remove-btn" (click)="clearImage()">
                         <mat-icon>close</mat-icon>
                       </button>
+                      @if (selectedFile()) {
+                        <div class="upload-pending-badge">
+                          <mat-icon>schedule</mat-icon>
+                          <span>Sera uploadé à l'enregistrement</span>
+                        </div>
+                      }
+                    </div>
+                  }
+                </div>
+
+                <div class="section-divider">
+                  <span>OU</span>
+                </div>
+
+                <!-- Icon Library -->
+                <div class="appearance-section">
+                  <div class="section-header">
+                    <mat-icon>apps</mat-icon>
+                    <div>
+                      <h4>Bibliothèque d'icônes</h4>
+                      <p>Sélectionnez une icône Material</p>
                     </div>
                   </div>
 
-                  <div class="divider">
-                    <span>OU</span>
-                  </div>
-
-                  <!-- Icon Library -->
-                  <div class="icon-section">
-                    <h3>
-                      <mat-icon>apps</mat-icon>
-                      Bibliothèque d'icônes
-                    </h3>
-                    <p class="icon-hint">Sélectionnez une icône Material</p>
-
-                    <div class="icons-grid">
-                      <button
-                        *ngFor="let icon of availableIcons"
-                        mat-icon-button
-                        type="button"
-                        class="icon-btn"
-                        [class.selected]="selectedIcon() === icon && !uploadedImage()"
-                        (click)="selectIcon(icon)"
-                        [matTooltip]="icon">
+                  <div class="icons-grid">
+                    @for (icon of availableIcons; track icon) {
+                      <button type="button"
+                              class="icon-btn"
+                              [class.selected]="selectedIcon() === icon && !uploadedImage()"
+                              (click)="selectIcon(icon)"
+                              [matTooltip]="icon">
                         <mat-icon>{{ icon }}</mat-icon>
                       </button>
+                    }
+                  </div>
+                </div>
+
+                <!-- Color Picker -->
+                <div class="appearance-section">
+                  <div class="section-header">
+                    <mat-icon>colorize</mat-icon>
+                    <div>
+                      <h4>Couleur du badge</h4>
+                      <p>Couleur suggérée selon la rareté, modifiable</p>
                     </div>
                   </div>
 
-                  <!-- Color Picker -->
-                  <div class="color-section">
-                    <h3>
-                      <mat-icon>palette</mat-icon>
-                      Couleur du badge
-                    </h3>
-                    <p class="color-hint">La couleur est suggérée selon la rareté</p>
-
-                    <div class="colors-grid">
-                      <button
-                        *ngFor="let color of presetColors"
-                        type="button"
-                        class="color-btn"
-                        [class.selected]="selectedColor() === color"
-                        [style.background]="color"
-                        (click)="selectColor(color)">
-                        <mat-icon *ngIf="selectedColor() === color">check</mat-icon>
+                  <div class="colors-grid">
+                    @for (color of presetColors; track color) {
+                      <button type="button"
+                              class="color-btn"
+                              [class.selected]="selectedColor() === color"
+                              [style.background]="color"
+                              (click)="selectColor(color)">
+                        @if (selectedColor() === color) {
+                          <mat-icon>check</mat-icon>
+                        }
                       </button>
-                    </div>
+                    }
+                  </div>
 
-                    <mat-form-field appearance="outline" class="color-input">
-                      <mat-label>Code couleur</mat-label>
-                      <input
-                        matInput
-                        formControlName="color"
-                        placeholder="#f97316"
-                        (input)="selectedColor.set($any($event.target).value)">
-                      <div
-                        matPrefix
-                        class="color-preview"
-                        [style.background]="selectedColor()"></div>
+                  <div class="custom-color">
+                    <mat-form-field appearance="outline">
+                      <mat-label>Code couleur HEX</mat-label>
+                      <input matInput
+                             formControlName="color"
+                             placeholder="#f97316"
+                             (input)="selectedColor.set($any($event.target).value)">
+                      <div matPrefix class="color-preview-box" [style.background]="selectedColor()"></div>
                     </mat-form-field>
                   </div>
-                </mat-card>
+                </div>
               </div>
             </mat-tab>
 
-            <!-- Criteria Tab -->
-            <mat-tab label="Critères">
+            <!-- ========== TAB 3: CRITÈRES ========== -->
+            <mat-tab>
+              <ng-template matTabLabel>
+                <mat-icon>checklist</mat-icon>
+                <span>Critères</span>
+              </ng-template>
+
               <div class="tab-content">
-                <mat-card>
-                  <div class="criteria-header">
-                    <div>
-                      <h3>
-                        <mat-icon>checklist</mat-icon>
-                        Conditions de déblocage
-                      </h3>
-                      <p>Définissez les critères pour obtenir ce badge (optionnel)</p>
-                    </div>
+                <div class="criteria-intro">
+                  <mat-icon>info</mat-icon>
+                  <p>Définissez les conditions supplémentaires pour débloquer ce badge (optionnel). Si aucun critère n'est défini, seul l'XP requis sera pris en compte.</p>
+                </div>
+
+                <!-- Active Criteria -->
+                @if (activeCriteria().length > 0) {
+                  <div class="active-criteria">
+                    <h4>Critères actifs</h4>
+                    @for (criterion of activeCriteria(); track criterion.key) {
+                      <div class="criterion-card">
+                        <div class="criterion-info">
+                          <mat-icon>{{ getCriterionIcon(criterion.key) }}</mat-icon>
+                          <span>{{ getCriterionLabel(criterion.key) }}</span>
+                        </div>
+                        <div class="criterion-value">
+                          <input type="number"
+                                 [value]="criterion.value"
+                                 (input)="updateCriterionValue(criterion.key, +$any($event.target).value)"
+                                 min="1"
+                                 class="criterion-input">
+                          <button mat-icon-button color="warn" (click)="removeCriterion(criterion.key)">
+                            <mat-icon>delete</mat-icon>
+                          </button>
+                        </div>
+                      </div>
+                    }
                   </div>
+                }
 
-                  <!-- Active Criteria -->
-                  <div class="active-criteria" *ngIf="activeCriteria().length > 0">
-                    <div class="criterion-item" *ngFor="let criterion of activeCriteria()">
-                      <mat-form-field appearance="outline" class="criterion-field">
-                        <mat-label>{{ getCriterionLabel(criterion.key) }}</mat-label>
-                        <input
-                          matInput
-                          type="number"
-                          [value]="criterion.value"
-                          (input)="updateCriterionValue(criterion.key, +$any($event.target).value)"
-                          min="1">
-                        <button
-                          mat-icon-button
-                          matSuffix
-                          (click)="removeCriterion(criterion.key)"
-                          matTooltip="Retirer ce critère">
-                          <mat-icon>close</mat-icon>
-                        </button>
-                      </mat-form-field>
-                    </div>
-                  </div>
-
-                  <!-- Available Criteria -->
-                  <mat-expansion-panel>
-                    <mat-expansion-panel-header>
-                      <mat-panel-title>
-                        <mat-icon>add_circle</mat-icon>
-                        Ajouter un critère
-                      </mat-panel-title>
-                    </mat-expansion-panel-header>
-
-                    <div class="criteria-templates">
-                      <button
-                        *ngFor="let template of criteriaTemplates"
-                        mat-stroked-button
-                        type="button"
-                        class="template-btn"
-                        [disabled]="isCriterionActive(template.key)"
-                        (click)="addCriterion(template)">
-                        <mat-icon>{{ template.type === 'number' ? 'tag' : 'text_fields' }}</mat-icon>
+                <!-- Add Criteria -->
+                <div class="add-criteria">
+                  <h4>Ajouter un critère</h4>
+                  <div class="criteria-templates">
+                    @for (template of criteriaTemplates; track template.key) {
+                      <button type="button"
+                              class="template-card"
+                              [class.disabled]="isCriterionActive(template.key)"
+                              [disabled]="isCriterionActive(template.key)"
+                              (click)="addCriterion(template)">
+                        <mat-icon>{{ getCriterionIcon(template.key) }}</mat-icon>
                         <div class="template-info">
                           <span class="template-name">{{ template.name }}</span>
                           <span class="template-desc">{{ template.description }}</span>
                         </div>
+                        <mat-icon class="add-icon">add_circle</mat-icon>
                       </button>
-                    </div>
-                  </mat-expansion-panel>
-
-                  <div class="criteria-info" *ngIf="activeCriteria().length === 0">
-                    <mat-icon>info</mat-icon>
-                    <p>Aucun critère défini. Le badge sera débloqué uniquement par l'XP requis.</p>
+                    }
                   </div>
-                </mat-card>
+                </div>
+
+                @if (activeCriteria().length === 0) {
+                  <div class="no-criteria">
+                    <mat-icon>emoji_events</mat-icon>
+                    <p>Aucun critère défini</p>
+                    <span>Le badge sera débloqué uniquement par l'XP requis</span>
+                  </div>
+                }
               </div>
             </mat-tab>
+
           </mat-tab-group>
         </form>
       </div>
+
     </div>
-  </ng-container>
+  }
+
 </div>

@@ -1,5 +1,5 @@
 <!-- ================================================================ -->
-<!-- SURVEY DETAIL - TEMPLATE AFRIK SURVEY V2 MODERNE -->
+<!-- SURVEY DETAIL - TEMPLATE AFRIK SURVEY V2 AVEC DONNÉES ENRICHIES -->
 <!-- ================================================================ -->
 
 <div class="survey-detail-container" *ngIf="!isLoading(); else loadingTemplate">
@@ -23,7 +23,7 @@
           <div class="breadcrumb">
             <span>Sondages</span>
             <mat-icon>chevron_right</mat-icon>
-            <span>{{ survey()?.category || 'Général' }}</span>
+            <span>{{ survey()?.category?.name || 'Général' }}</span>
           </div>
           <h1 class="page-title">{{ survey()?.title }}</h1>
           <p class="page-description">{{ survey()?.description }}</p>
@@ -77,11 +77,11 @@
     </div>
   </div>
 
-  <!-- Stats Cards Grid Premium -->
+  <!-- Stats Cards Grid Premium avec données enrichies -->
   <div class="stats-container">
     <div class="stats-grid">
 
-      <!-- Card Participants -->
+      <!-- ✅ Card Participants - DONNÉES ENRICHIES -->
       <div class="stat-card participants">
         <div class="card-gradient"></div>
         <div class="card-content">
@@ -93,55 +93,70 @@
           </div>
           <div class="card-body">
             <div class="main-value">
-              {{ survey()?.current_participants || 0 | number }}
+              {{ completedParticipants() | number }}
             </div>
             <div class="sub-value">
-              sur {{ survey()?.max_participants || 0 | number }}
+              sur {{ eligibleParticipants() | number }} éligibles
             </div>
             <mat-progress-bar
               mode="determinate"
-              [value]="participationProgress()"
+              [value]="participationRate()"
+              [color]="participationRate() < 20 ? 'warn' : participationRate() < 50 ? 'accent' : 'primary'"
               class="custom-progress">
             </mat-progress-bar>
             <div class="progress-label">
-              {{ participationProgress() }}% de capacité
+              {{ participationRate() | number:'1.1-1' }}% de participation
             </div>
-          </div>
-        </div>
-      </div>
 
-      <!-- Card Completion -->
-      <div class="stat-card completion">
-        <div class="card-gradient"></div>
-        <div class="card-content">
-          <div class="card-header">
-            <div class="icon-wrapper">
-              <mat-icon>check_circle</mat-icon>
-            </div>
-            <span class="label">Taux de completion</span>
-          </div>
-          <div class="card-body">
-            <div class="main-value">
-              {{ completionRate() }}%
-            </div>
-            <div class="sub-value">
-              {{ completedParticipants() }} complétés
-            </div>
+            <!-- Mini stats -->
             <div class="mini-stats">
-              <div class="mini-stat">
-                <span class="dot active"></span>
-                <span>{{ survey()?.in_progress_participants || 0 }} en cours</span>
-              </div>
-              <div class="mini-stat">
-                <span class="dot abandoned"></span>
-                <span>{{ survey()?.abandoned_participants || 0 }} abandonnés</span>
-              </div>
+              @if (inProgressParticipants() > 0) {
+                <div class="mini-stat">
+                  <span class="dot active"></span>
+                  <span>{{ inProgressParticipants() }} en cours</span>
+                </div>
+              }
+              @if (abandonedParticipants() > 0) {
+                <div class="mini-stat">
+                  <span class="dot abandoned"></span>
+                  <span>{{ abandonedParticipants() }} abandonnés</span>
+                </div>
+              }
             </div>
           </div>
         </div>
       </div>
 
-      <!-- Card Budget -->
+      <!-- ✅ Card Completion -->
+<!--      <div class="stat-card completion">-->
+<!--        <div class="card-gradient"></div>-->
+<!--        <div class="card-content">-->
+<!--          <div class="card-header">-->
+<!--            <div class="icon-wrapper">-->
+<!--              <mat-icon>check_circle</mat-icon>-->
+<!--            </div>-->
+<!--            <span class="label">Taux de complétion</span>-->
+<!--          </div>-->
+<!--          <div class="card-body">-->
+<!--            <div class="main-value">-->
+<!--              {{ completionRate() | number:'1.1-1' }}%-->
+<!--            </div>-->
+<!--            <div class="sub-value">-->
+<!--              des participants terminent le sondage-->
+<!--            </div>-->
+<!--            <mat-progress-bar-->
+<!--              mode="determinate"-->
+<!--              [value]="completionRate()"-->
+<!--              class="custom-progress">-->
+<!--            </mat-progress-bar>-->
+<!--            <div class="progress-label">-->
+<!--              {{ survey()?.current_participants || 0 | number }} démarrés au total-->
+<!--            </div>-->
+<!--          </div>-->
+<!--        </div>-->
+<!--      </div>-->
+
+      <!-- ✅ Card Budget - DONNÉES ENRICHIES -->
       <div class="stat-card budget">
         <div class="card-gradient"></div>
         <div class="card-content">
@@ -153,54 +168,65 @@
           </div>
           <div class="card-body">
             <div class="main-value">
-              {{ formatCurrency(totalCost()) }}
+              {{ formatCurrency(totalBudgetSpent()) }}
             </div>
             <div class="sub-value">
-              sur {{ formatCurrency(maxPotentialCost()) }}
+              sur {{ formatCurrency(budgetRealisticMax()) }} estimé
             </div>
             <mat-progress-bar
               mode="determinate"
-              [value]="budgetUsage()"
-              [class.warn]="budgetUsage() > 80">
+              [value]="budgetUsageRate()"
+              [color]="budgetUsageRate() > 80 ? 'warn' : budgetUsageRate() > 60 ? 'accent' : 'primary'"
+              class="custom-progress">
             </mat-progress-bar>
             <div class="progress-label">
-              {{ budgetUsage() }}% du budget utilisé
+              {{ budgetUsageRate() | number:'1.1-1' }}% utilisé
             </div>
+
+            <!-- Efficacité budgétaire -->
+            @if (budgetEfficiency() > 0) {
+              <div class="mini-stats">
+                <div class="mini-stat">
+                  <mat-icon style="font-size: 14px; width: 14px; height: 14px;">analytics</mat-icon>
+                  <span>{{ budgetEfficiency() | number:'1.2-2' }} part/FCFA</span>
+                </div>
+              </div>
+            }
           </div>
         </div>
       </div>
 
-      <!-- Card Performance -->
+      <!-- ✅ Card Engagement Social (remplace Performance) -->
       <div class="stat-card performance">
         <div class="card-gradient"></div>
         <div class="card-content">
           <div class="card-header">
             <div class="icon-wrapper">
-              <mat-icon>speed</mat-icon>
+              <mat-icon>thumb_up</mat-icon>
             </div>
-            <span class="label">Performance</span>
+            <span class="label">Engagement Social</span>
           </div>
           <div class="card-body">
             <div class="performance-metrics">
               <div class="metric">
-                <mat-icon>timer</mat-icon>
+                <mat-icon>favorite</mat-icon>
                 <div class="metric-data">
-                  <span class="value">{{ averageDuration() }}min</span>
-                  <span class="label">Durée moy.</span>
+                  <span class="value">{{ totalLikes() | number }}</span>
+                  <span class="label">J'aime</span>
                 </div>
               </div>
               <div class="metric">
-                <mat-icon>grade</mat-icon>
+                <mat-icon>comment</mat-icon>
                 <div class="metric-data">
-                  <span class="value">{{ qualityScore() }}</span>
-                  <span class="label">Qualité</span>
+                  <span class="value">{{ totalComments() | number }}</span>
+                  <span class="label">Commentaires</span>
                 </div>
               </div>
               <div class="metric">
-                <mat-icon>visibility</mat-icon>
+                <mat-icon>share</mat-icon>
                 <div class="metric-data">
-                  <span class="value">{{ survey()?.view_count || 0 | number }}</span>
-                  <span class="label">Vues</span>
+                  <span class="value">{{ totalShares() | number }}</span>
+                  <span class="label">Partages</span>
                 </div>
               </div>
             </div>
@@ -264,35 +290,35 @@
                     </div>
                   </div>
 
-                  <div class="analytics-card">
-                    <div class="analytics-icon bounce">
-                      <mat-icon>exit_to_app</mat-icon>
-                    </div>
-                    <div class="analytics-data">
-                      <span class="value">{{ analytics()?.overview?.bounce_rate || 0 }}%</span>
-                      <span class="label">Taux de rebond</span>
-                    </div>
-                  </div>
+<!--                  <div class="analytics-card">-->
+<!--                    <div class="analytics-icon bounce">-->
+<!--                      <mat-icon>exit_to_app</mat-icon>-->
+<!--                    </div>-->
+<!--                    <div class="analytics-data">-->
+<!--                      <span class="value">{{ analytics()?.overview?.bounce_rate || 0 }}%</span>-->
+<!--                      <span class="label">Taux de rebond</span>-->
+<!--                    </div>-->
+<!--                  </div>-->
                 </div>
 
                 <!-- Demographics -->
-                @if (analytics()?.demographics) {
-                  <div class="demographics-section">
-                    <h4>Démographie</h4>
-                    <div class="demo-grid">
-                      @for (item of analytics()?.demographics?.gender; track item.category) {
-                        <div class="demo-card">
-                          <div class="demo-header">
-                            <mat-icon>{{ item.category === 'F' ? 'female' : 'male' }}</mat-icon>
-                            <span>{{ item.category === 'F' ? 'Femmes' : 'Hommes' }}</span>
-                          </div>
-                          <div class="demo-value">{{ item.percentage }}%</div>
-                          <div class="demo-count">{{ item.count }} personnes</div>
-                        </div>
-                      }
-                    </div>
-                  </div>
-                }
+<!--                @if (analytics()?.demographics) {-->
+<!--                  <div class="demographics-section">-->
+<!--                    <h4>Démographie</h4>-->
+<!--                    <div class="demo-grid">-->
+<!--                      @for (item of analytics()?.demographics?.gender; track item.category) {-->
+<!--                        <div class="demo-card">-->
+<!--                          <div class="demo-header">-->
+<!--                            <mat-icon>{{ item.category === 'F' ? 'female' : 'male' }}</mat-icon>-->
+<!--                            <span>{{ item.category === 'F' ? 'Femmes' : 'Hommes' }}</span>-->
+<!--                          </div>-->
+<!--                          <div class="demo-value">{{ item.percentage }}%</div>-->
+<!--                          <div class="demo-count">{{ item.count }} personnes</div>-->
+<!--                        </div>-->
+<!--                      }-->
+<!--                    </div>-->
+<!--                  </div>-->
+<!--                }-->
               } @else {
                 <div class="no-data">
                   <mat-icon>bar_chart</mat-icon>
@@ -306,6 +332,53 @@
 
             <!-- Info Panel -->
             <div class="info-panel">
+
+              <!-- ✅ Performance Section (avec données enrichies) -->
+<!--              @if (healthScore() > 0 || needsBoost()) {-->
+<!--                <div class="info-section performance">-->
+<!--                  <h4>-->
+<!--                    <mat-icon>speed</mat-icon>-->
+<!--                    Performance-->
+<!--                  </h4>-->
+
+<!--                  &lt;!&ndash; Score de santé &ndash;&gt;-->
+<!--                  <div class="details-list">-->
+<!--                    <div class="detail-item">-->
+<!--                      <span class="label">Score de santé</span>-->
+<!--                      <span class="value">{{ healthScore() }}/100</span>-->
+<!--                    </div>-->
+
+<!--                    <div class="detail-item">-->
+<!--                      <span class="label">Statut</span>-->
+<!--                      <span class="value" [class]="getPerformanceClass()">-->
+<!--                        {{ getPerformanceLabel() }}-->
+<!--                      </span>-->
+<!--                    </div>-->
+
+<!--                    @if (needsBoost()) {-->
+<!--                      <div class="detail-item">-->
+<!--                        <span class="label">⚠️ Besoin de boost</span>-->
+<!--                        <span class="value">Oui</span>-->
+<!--                      </div>-->
+<!--                    }-->
+
+<!--                    @if (daysToTarget() !== null) {-->
+<!--                      <div class="detail-item">-->
+<!--                        <span class="label">Temps estimé</span>-->
+<!--                        <span class="value">{{ formatDaysToTarget() }}</span>-->
+<!--                      </div>-->
+<!--                    }-->
+
+<!--                    @if (participantsPerDay() > 0) {-->
+<!--                      <div class="detail-item">-->
+<!--                        <span class="label">Rythme</span>-->
+<!--                        <span class="value">{{ participantsPerDay() | number:'1.1-1' }}/jour</span>-->
+<!--                      </div>-->
+<!--                    }-->
+<!--                  </div>-->
+<!--                </div>-->
+<!--              }-->
+
               <!-- Rewards Section -->
               <div class="info-section rewards">
                 <h4>
@@ -334,7 +407,7 @@
               <div class="info-section social">
                 <h4>
                   <mat-icon>thumb_up</mat-icon>
-                  Engagement social
+                  Engagement détaillé
                 </h4>
                 <div class="social-stats">
                   <div class="social-stat">
@@ -349,34 +422,8 @@
                   </div>
                   <div class="social-stat">
                     <mat-icon>share</mat-icon>
-                    <span class="value">{{ survey()?._count?.shares || 0 }}</span>
+                    <span class="value">{{ totalShares() }}</span>
                     <span class="label">Partages</span>
-                  </div>
-                </div>
-              </div>
-
-              <!-- Survey Details -->
-              <div class="info-section details">
-                <h4>
-                  <mat-icon>info</mat-icon>
-                  Détails
-                </h4>
-                <div class="details-list">
-                  <div class="detail-item">
-                    <span class="label">ID</span>
-                    <span class="value">#{{ survey()?.id }}</span>
-                  </div>
-                  <div class="detail-item">
-                    <span class="label">Version</span>
-                    <span class="value">v{{ survey()?.version || 1 }}</span>
-                  </div>
-                  <div class="detail-item">
-                    <span class="label">Priorité</span>
-                    <span class="value">{{ survey()?.priority || 0 }}</span>
-                  </div>
-                  <div class="detail-item">
-                    <span class="label">Durée estimée</span>
-                    <span class="value">{{ survey()?.estimated_duration || 0 }}min</span>
                   </div>
                 </div>
               </div>
@@ -405,19 +452,32 @@
         <ng-template mat-tab-label>
           <mat-icon>assignment</mat-icon>
           Réponses
+          @if (survey()?.current_participants) {
+            <span class="tab-badge">{{ survey()?.current_participants }}</span>
+          }
         </ng-template>
 
         <div class="tab-content responses-tab">
+          <!-- ✅ Header simplifié - l'export est dans le composant enfant -->
           <div class="responses-header">
-            <h3>{{ survey()?.current_participants || 0 }} réponses collectées</h3>
-            <button mat-raised-button color="primary" (click)="exportData('xlsx')">
-              <mat-icon>file_download</mat-icon>
-              Exporter Excel
-            </button>
+            <h3>
+              <mat-icon>people</mat-icon>
+              {{ survey()?.current_participants || 0 }} participations au total
+            </h3>
+            <div class="header-meta">
+              @if (survey()?.completed_participants !== undefined) {
+                <span class="meta-item completed">
+            <mat-icon>check_circle</mat-icon>
+                  {{ survey()?.completed_participants || 0 }} complétées
+          </span>
+              }
+            </div>
           </div>
 
+          <!-- ✅ Composant avec surveyTitle -->
           <app-survey-responses
             [surveyId]="surveyId()"
+            [surveyTitle]="survey()?.title!"
             [surveyDefinition]="survey()?.definition">
           </app-survey-responses>
         </div>
@@ -442,7 +502,7 @@
                   </div>
                   <div class="comment-content">
                     <div class="comment-header">
-                      <span class="author">{{ comment.user?.firstname! }} {{ comment.user?.lastname! }}</span>
+                      <span class="author">{{ comment.user?.firstname }} {{ comment.user?.lastname }}</span>
                       <span class="date">{{ formatDate(comment.created_at) }}</span>
                     </div>
                     <div class="comment-text">{{ comment.content }}</div>

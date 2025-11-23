@@ -16,6 +16,7 @@ import { UpdateUserStatusDto } from '../dto/update-user-status.dto';
 import { ChangePasswordDto } from '../dto/change-password.dto';
 import {UserSession} from '../../auth/auth.service';
 import {environment} from '@env/admin';
+import {CreateUserDto} from '@services/users/dto/create-user.dto';
 
 
 export interface AvatarUrls {
@@ -235,14 +236,19 @@ export class UsersService {
 
   /**
    * Exporter les utilisateurs (ADMIN)
+   * @param params - Filtres de requête
+   * @param format - Format d'export: 'xlsx' ou 'csv'
    */
-  exportUsers(params?: UserQueryParams): Observable<Blob> {
+  exportUsers(params?: UserQueryParams, format: 'xlsx' | 'csv' = 'xlsx'): Observable<Blob> {
     let httpParams = new HttpParams();
+
+    // ✅ Ajouter le format
+    httpParams = httpParams.set('format', format);
 
     if (params) {
       Object.keys(params).forEach(key => {
         const value = params[key as keyof UserQueryParams];
-        if (value !== undefined && value !== null) {
+        if (value !== undefined && value !== null && value !== '') {
           httpParams = httpParams.set(key, value.toString());
         }
       });
@@ -509,6 +515,25 @@ export class UsersService {
     );
   }
 
+
+  /**
+   * 🔐 Réinitialiser le mot de passe d'un utilisateur (Admin)
+   * Ne nécessite pas l'ancien mot de passe
+   */
+  adminResetPassword(userId: number, newPassword: string): Observable<any> {
+    return this.http.post(`${this.apiUrl}/${userId}/reset-password`, {
+      new_password: newPassword
+    });
+  }
+
+
+
+  /**
+   * Créer un nouvel utilisateur (ADMIN)
+   */
+  createUser(data: CreateUserDto): Observable<User> {
+    return this.http.post<User>(this.apiUrl, data);
+  }
 
 
 

@@ -154,6 +154,7 @@ export interface SocialStats {
   totalComments: number;
   totalLikes: number;
   userComments: number;
+  uniqueContributors: number;
   userLikes: number;
   avgCommentsPerDay: number;
   topContributors: Array<{
@@ -183,6 +184,26 @@ export interface PopularContent {
   createdAt: string;
   author?: Author;
 }
+
+
+export interface RealtimeStats {
+  activeSessions: number;
+  commentsToday: number;
+  likesToday: number;
+  pendingModeration: number;
+  flaggedComments: number;
+  recentActivity: Array<{
+    id: number;
+    type: 'comment' | 'like';
+    userId: number;
+    userName: string;
+    targetType: string;
+    targetId: number;
+    createdAt: string;
+  }>;
+}
+
+
 
 // ================================================================
 // SERVICE SOCIAL PRINCIPAL - 100% BACKEND
@@ -671,4 +692,69 @@ export class SocialService {
     };
     return labels[targetType] || 'Contenu';
   }
+
+
+
+
+
+  /**
+   * Récupérer les statistiques temps réel
+   */
+  getRealtimeStats(): Observable<RealtimeStats> {
+    return this.http.get<RealtimeStats>(`${this.baseUrl}/stats/realtime`).pipe(
+      tap(stats => {
+        console.log('Stats temps réel reçues:', stats);
+      }),
+      catchError(error => {
+        console.error('Erreur stats temps réel:', error);
+        // Retourner des valeurs par défaut en cas d'erreur
+        return of({
+          activeSessions: 0,
+          commentsToday: 0,
+          likesToday: 0,
+          pendingModeration: 0,
+          flaggedComments: 0,
+          recentActivity: []
+        });
+      })
+    );
+  }
+
+
+// ===== AJOUTER dans projects/shared-services/src/lib/social/social.service.ts =====
+
+  /**
+   * Supprimer un commentaire (Admin)
+   */
+  deleteCommentAdmin(commentId: number): Observable<void> {
+    return this.http.delete<void>(`${this.baseUrl}/comments/admin/${commentId}`).pipe(
+      tap(() => {
+        console.log('Commentaire supprimé (admin):', commentId);
+      }),
+      catchError(error => {
+        console.error('Erreur suppression commentaire:', error);
+        throw error;
+      })
+    );
+  }
+
+  /**
+   * Supprimer plusieurs commentaires en masse (Admin)
+   */
+  deleteCommentsBulk(ids: number[]): Observable<{ deleted: number; failed: number }> {
+    return this.http.delete<{ deleted: number; failed: number }>(
+      `${this.baseUrl}/comments/admin/bulk`,
+      { body: { ids } }
+    ).pipe(
+      tap(result => {
+        console.log('Suppression en masse:', result);
+      }),
+      catchError(error => {
+        console.error('Erreur suppression en masse:', error);
+        throw error;
+      })
+    );
+  }
+
+
 }

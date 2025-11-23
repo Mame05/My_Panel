@@ -28,6 +28,8 @@ import { MatRippleModule } from '@angular/material/core';
 import { Subject, takeUntil } from 'rxjs';
 
 import { SocialService, Comment } from 'projects/shared-services/src/lib/social/social.service';
+import { RealtimeStats } from 'projects/shared-services/src/lib/social/social.service';
+
 
 @Component({
   selector: 'admin-social-dashboard',
@@ -56,6 +58,21 @@ export class SocialDashboardComponent implements OnInit, OnDestroy {
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroy$ = new Subject<void>();
 
+  // Ajouter un nouveau signal pour les stats globales
+  globalStats = signal<any>({
+    totalComments: 0,
+    totalLikes: 0
+  });
+
+  realtimeData = signal<RealtimeStats>({
+    activeSessions: 0,
+    commentsToday: 0,
+    likesToday: 0,
+    pendingModeration: 0,
+    flaggedComments: 0,
+    recentActivity: []
+  });
+
   // State Signals
   isLoading = signal(true);
   allComments = signal<Comment[]>([]);
@@ -71,18 +88,16 @@ export class SocialDashboardComponent implements OnInit, OnDestroy {
   // Computed Properties
   realTimeStats = computed(() => {
     const comments = this.allComments();
-    const totalComments = comments.length;
-    const totalLikes = comments.reduce((sum, c) => sum + (c.like_count || 0), 0);
-    const uniqueContributors = new Set(comments.map(c => c.user_id)).size;
-
-    // Merge avec les stats temps réel
+    const global = this.globalStats();
     const rtStats = this.realtimeStats();
 
     return {
-      totalComments,
-      totalLikes,
-      uniqueContributors,
-      avgLikesPerComment: totalComments > 0 ? totalLikes / totalComments : 0,
+      totalComments: global.totalComments || comments.length,
+      totalLikes: global.totalLikes || 0,
+      uniqueContributors: global.uniqueContributors || new Set(comments.map(c => c.user_id)).size,  // ✅ Priorité backend
+      avgLikesPerComment: (global.totalComments || comments.length) > 0
+        ? (global.totalLikes || 0) / (global.totalComments || comments.length)
+        : 0,
       onlineUsers: rtStats.onlineUsers || 0,
       pendingModeration: rtStats.pendingModeration || 0,
       commentsToday: rtStats.commentsToday || 0,
@@ -116,6 +131,25 @@ export class SocialDashboardComponent implements OnInit, OnDestroy {
   });
 
   topContributors = computed(() => {
+    const global = this.globalStats();
+
+    // ✅ Priorité aux données backend
+    if (global.topContributors && global.topContributors.length > 0) {
+      return global.topContributors.map((contributor: any) => ({
+        user_id: contributor.user.id,
+        author: {
+          id: contributor.user.id,
+          name: contributor.user.name,
+          level: contributor.user.level
+        },
+        commentCount: contributor.commentCount,
+        totalLikes: contributor.likeCount,
+        engagementScore: contributor.totalEngagement,
+        engagementPercentage: Math.min(100, Math.round((contributor.likeCount / Math.max(contributor.commentCount, 1)) * 20))
+      }));
+    }
+
+    // Fallback frontend si backend échoue
     const comments = this.allComments();
     const contributorMap = new Map();
 
@@ -126,21 +160,18 @@ export class SocialDashboardComponent implements OnInit, OnDestroy {
           user_id: userId,
           author: comment.author,
           commentCount: 0,
-          totalLikes: 0,
-          comments: []
+          totalLikes: 0
         });
       }
 
       const contributor = contributorMap.get(userId);
       contributor.commentCount++;
       contributor.totalLikes += comment.like_count || 0;
-      contributor.comments.push(comment);
     });
 
     return Array.from(contributorMap.values())
       .map(contributor => ({
         ...contributor,
-        averageLikes: contributor.commentCount > 0 ? contributor.totalLikes / contributor.commentCount : 0,
         engagementScore: Math.round(contributor.totalLikes + (contributor.commentCount * 2)),
         engagementPercentage: Math.min(100, Math.round((contributor.totalLikes / Math.max(contributor.commentCount, 1)) * 20))
       }))
@@ -175,14 +206,25 @@ export class SocialDashboardComponent implements OnInit, OnDestroy {
   private loadDashboardData(): void {
     this.isLoading.set(true);
 
-    // Charger les commentaires ET les stats temps réel en parallèle
     Promise.all([
       this.socialService.getAllCommentsGlobal(1000, 0).toPromise(),
+      this.socialService.getGlobalStats().toPromise(),  // ✅ AJOUTER
       this.loadRealtimeStats()
-    ]).then(([commentsResponse]) => {
+    ]).then(([commentsResponse, statsResponse]) => {
       if (commentsResponse) {
         this.allComments.set(commentsResponse.comments);
       }
+
+      // ✅ AJOUTER : Stocker les stats globales
+      if (statsResponse) {
+        this.globalStats.set({
+          totalComments: statsResponse.totalComments,
+          totalLikes: statsResponse.totalLikes,
+          uniqueContributors: statsResponse.uniqueContributors,  // ✅ AJOUTER
+          topContributors: statsResponse.topContributors
+        });
+      }
+
       this.lastUpdate = new Date();
       this.isLoading.set(false);
     }).catch(error => {
@@ -196,29 +238,36 @@ export class SocialDashboardComponent implements OnInit, OnDestroy {
 
   private async loadRealtimeStats(): Promise<void> {
     try {
-      // Simuler les stats temps réel (vous pouvez créer un endpoint dédié)
-      const comments = this.allComments();
-      const now = new Date();
-      const today = new Date(now.getFullYear(), now.getMonth(), now.getDate());
+      const stats = await this.socialService.getRealtimeStats().toPromise();
 
-      const todayComments = comments.filter(c => new Date(c.created_at) >= today);
-      const pendingComments = comments.filter(c => !c.is_approved && !c.is_flagged);
+      if (stats) {
+        this.realtimeData.set(stats);
 
-      // Simuler utilisateurs en ligne (random entre 50-200 pour démo)
-      const onlineUsersCount = Math.floor(Math.random() * 150) + 50;
+        // Mettre à jour aussi realtimeStats pour compatibilité
+        this.realtimeStats.set({
+          commentsToday: stats.commentsToday,
+          likesToday: stats.likesToday,
+          pendingModeration: stats.pendingModeration,
+          onlineUsers: stats.activeSessions
+        });
 
-      this.realtimeStats.set({
-        commentsToday: todayComments.length,
-        likesToday: todayComments.reduce((sum, c) => sum + (c.like_count || 0), 0),
-        pendingModeration: pendingComments.length,
-        onlineUsers: onlineUsersCount
-      });
+        this.onlineUsers.set(stats.activeSessions);
+      }
 
-      this.onlineUsers.set(onlineUsersCount);
+      console.log('✅ Stats temps réel chargées:', stats);
 
     } catch (error) {
-      console.error('Erreur stats temps réel:', error);
+      console.error('❌ Erreur stats temps réel:', error);
     }
+  }
+
+  // Ajouter cette méthode utilitaire
+  getActivityIcon(type: string): string {
+    return type === 'comment' ? 'chat_bubble' : 'favorite';
+  }
+
+  getActivityLabel(type: string): string {
+    return type === 'comment' ? 'a commenté sur' : 'a aimé';
   }
 
   refreshData(): void {

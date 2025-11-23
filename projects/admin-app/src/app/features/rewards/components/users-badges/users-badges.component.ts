@@ -1,9 +1,9 @@
 // ================================================================
-// USERS BADGES COMPONENT - TYPESCRIPT
+// USERS BADGES COMPONENT - TYPESCRIPT COMPLET
 // projects/admin-app/src/app/features/rewards/components/users-badges/users-badges.component.ts
 // ================================================================
 
-import { Component, OnInit, signal, computed } from '@angular/core';
+import { Component, OnInit, signal, computed, Inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { MatCardModule } from '@angular/material/card';
@@ -17,23 +17,28 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatDialog, MatDialogModule } from '@angular/material/dialog';
+import { MatDialog, MatDialogModule, MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';
 import { MatBadgeModule } from '@angular/material/badge';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { MatRippleModule } from '@angular/material/core';
+
 import { RewardsAdminService } from '../../services/rewards-admin.service';
 
+// ===== INTERFACES =====
 interface UserBadgeInfo {
   userId: number;
   userName: string;
+  userEmail: string;
   userLevel: number;
   totalXp: number;
   badgesCount: number;
-  badges: {
+  badges: Array<{
     id: number;
     name: string;
     icon: string | null;
     rarity: string;
     earnedAt: Date;
-  }[];
+  }>;
 }
 
 interface Badge {
@@ -64,27 +69,37 @@ interface Badge {
     MatTableModule,
     MatPaginatorModule,
     MatDialogModule,
-    MatBadgeModule
+    MatBadgeModule,
+    MatSnackBarModule,
+    MatRippleModule
   ],
   templateUrl: './users-badges.component.html',
   styleUrls: ['./users-badges.component.scss']
 })
 export class UsersBadgesComponent implements OnInit {
+  // ===== SERVICES =====
+  constructor(
+    private rewardsService: RewardsAdminService,
+    private dialog: MatDialog,
+    private snackBar: MatSnackBar
+  ) {}
+
+  // ===== STATE =====
   loading = signal(false);
   users = signal<UserBadgeInfo[]>([]);
   allBadges = signal<Badge[]>([]);
 
-  // Pagination
+  // ===== PAGINATION =====
   currentPage = signal(1);
   pageSize = signal(20);
   totalUsers = signal(0);
 
-  // Filters
+  // ===== FILTERS =====
   searchQuery = signal('');
   minBadges = signal<number | null>(null);
   selectedRarity = signal<string>('all');
 
-  // Stats
+  // ===== STATS =====
   stats = computed(() => {
     const usersData = this.users();
     if (usersData.length === 0) {
@@ -100,8 +115,9 @@ export class UsersBadgesComponent implements OnInit {
     const avgBadgesPerUser = Math.round(totalBadgesEarned / usersData.length * 10) / 10;
 
     const topUser = usersData.reduce((top, user) =>
-        user.badgesCount > (top?.badgesCount || 0) ? user : top
-      , usersData[0]);
+        user.badgesCount > (top?.badgesCount || 0) ? user : top,
+      usersData[0]
+    );
 
     return {
       totalUsers: this.totalUsers(),
@@ -111,7 +127,7 @@ export class UsersBadgesComponent implements OnInit {
     };
   });
 
-  // Rarity options
+  // ===== OPTIONS =====
   rarityOptions = [
     { value: 'all', label: 'Toutes les raretés', color: '#6b7280' },
     { value: 'common', label: 'Commun', color: '#9ca3af' },
@@ -122,15 +138,15 @@ export class UsersBadgesComponent implements OnInit {
 
   displayedColumns = ['user', 'level', 'xp', 'badges', 'actions'];
 
-  constructor(
-    private rewardsService: RewardsAdminService,
-    private dialog: MatDialog
-  ) {}
-
+  // ===== LIFECYCLE =====
   ngOnInit(): void {
     this.loadUsers();
     this.loadAllBadges();
   }
+
+  // ================================================================
+  // DATA LOADING
+  // ================================================================
 
   /**
    * 📋 Charger les utilisateurs avec leurs badges
@@ -138,7 +154,6 @@ export class UsersBadgesComponent implements OnInit {
   loadUsers(): void {
     this.loading.set(true);
 
-    // ✅ API réelle activée
     this.rewardsService.getUsersWithBadges(
       this.currentPage(),
       this.pageSize(),
@@ -151,8 +166,11 @@ export class UsersBadgesComponent implements OnInit {
         this.totalUsers.set(response.meta.total);
         this.loading.set(false);
       },
-      error: (error: any) => {
+      error: (error) => {
         console.error('Erreur chargement utilisateurs:', error);
+        this.snackBar.open('Erreur lors du chargement des utilisateurs', 'Fermer', {
+          duration: 3000
+        });
         this.users.set([]);
         this.loading.set(false);
       }
@@ -172,6 +190,10 @@ export class UsersBadgesComponent implements OnInit {
       }
     });
   }
+
+  // ================================================================
+  // FILTER & SEARCH
+  // ================================================================
 
   /**
    * 🔍 Rechercher
@@ -201,6 +223,32 @@ export class UsersBadgesComponent implements OnInit {
   }
 
   /**
+   * 📊 Vérifie si des filtres sont actifs
+   */
+  hasActiveFilters(): boolean {
+    return !!(
+      this.searchQuery() ||
+      this.minBadges() !== null ||
+      this.selectedRarity() !== 'all'
+    );
+  }
+
+  /**
+   * 🔢 Compte les filtres actifs
+   */
+  getActiveFiltersCount(): number {
+    let count = 0;
+    if (this.searchQuery()) count++;
+    if (this.minBadges() !== null && this.minBadges()! > 0) count++;
+    if (this.selectedRarity() !== 'all') count++;
+    return count;
+  }
+
+  // ================================================================
+  // PAGINATION
+  // ================================================================
+
+  /**
    * 📄 Changer de page
    */
   onPageChange(event: PageEvent): void {
@@ -209,18 +257,22 @@ export class UsersBadgesComponent implements OnInit {
     this.loadUsers();
   }
 
+  // ================================================================
+  // ACTIONS
+  // ================================================================
+
   /**
    * 🔄 Rafraîchir
    */
   refresh(): void {
     this.loadUsers();
+    this.snackBar.open('Liste actualisée', 'OK', { duration: 2000 });
   }
 
   /**
    * 🎁 Débloquer badge pour utilisateur
    */
   unlockBadge(userId: number, userName: string): void {
-    // Ouvrir dialog pour choisir le badge
     const dialogRef = this.dialog.open(UnlockBadgeDialogComponent, {
       width: '600px',
       data: {
@@ -243,17 +295,17 @@ export class UsersBadgesComponent implements OnInit {
   private performUnlock(userId: number, badgeId: number): void {
     this.loading.set(true);
 
-    // ✅ CORRIGÉ : unlockBadgeForUser au lieu de unlockBadge
     this.rewardsService.unlockBadgeForUser(badgeId, userId).subscribe({
-      next: (response: any) => {
+      next: (response) => {
         console.log('Badge débloqué:', response);
-        this.loadUsers(); // Recharger la liste
-        // TODO: Afficher un message de succès via MatSnackBar
+        this.snackBar.open('Badge débloqué avec succès', 'OK', { duration: 2000 });
+        this.loadUsers();
       },
-      error: (error: any) => {
+      error: (error) => {
         console.error('Erreur déblocage badge:', error);
+        const message = error.error?.message || 'Erreur lors du déblocage du badge';
+        this.snackBar.open(message, 'Fermer', { duration: 3000 });
         this.loading.set(false);
-        // TODO: Afficher un message d'erreur via MatSnackBar
       }
     });
   }
@@ -262,34 +314,77 @@ export class UsersBadgesComponent implements OnInit {
    * 👁️ Voir les badges d'un utilisateur
    */
   viewUserBadges(userId: number, userName: string): void {
-    // TODO: Naviguer vers une page détaillée ou ouvrir un dialog
+    // TODO: Implémenter la vue détaillée ou ouvrir un dialog
     console.log('Voir badges de', userName, userId);
+    this.snackBar.open(`Voir les badges de ${userName} (à venir)`, 'OK', { duration: 2000 });
   }
+
+  // ================================================================
+  // HELPERS & UTILITIES
+  // ================================================================
 
   /**
    * 🎨 Obtenir la couleur selon la rareté
    */
   getRarityColor(rarity: string): string {
-    const option = this.rarityOptions.find(r => r.value === rarity);
-    return option?.color || '#6b7280';
+    const colors: Record<string, string> = {
+      common: '#9ca3af',
+      rare: '#3b82f6',
+      epic: '#8b5cf6',
+      legendary: '#f59e0b'
+    };
+    return colors[rarity] || '#6b7280';
   }
 
   /**
-   * 🎨 Obtenir le label selon la rareté
+   * 🏷️ Obtenir le label selon la rareté
    */
   getRarityLabel(rarity: string): string {
-    const option = this.rarityOptions.find(r => r.value === rarity);
-    return option?.label || rarity;
+    const labels: Record<string, string> = {
+      common: 'Commun',
+      rare: 'Rare',
+      epic: 'Épique',
+      legendary: 'Légendaire'
+    };
+    return labels[rarity] || rarity;
   }
 
   /**
-   * 🎨 Obtenir la couleur du niveau
+   * 🎨 Générer un gradient pour l'avatar
    */
-  getLevelColor(level: number): string {
-    if (level >= 20) return '#f59e0b'; // Gold
-    if (level >= 10) return '#8b5cf6'; // Purple
-    if (level >= 5) return '#3b82f6'; // Blue
-    return '#10b981'; // Green
+  getAvatarGradient(userId: number): string {
+    const colors = [
+      ['#f97316', '#fb923c'],
+      ['#3b82f6', '#60a5fa'],
+      ['#10b981', '#34d399'],
+      ['#8b5cf6', '#a78bfa'],
+      ['#ec4899', '#f472b6'],
+      ['#f59e0b', '#fbbf24']
+    ];
+    const pair = colors[userId % colors.length];
+    return `linear-gradient(135deg, ${pair[0]} 0%, ${pair[1]} 100%)`;
+  }
+
+  /**
+   * 🎨 Générer un gradient pour le niveau
+   */
+  getLevelGradient(level: number): string {
+    if (level >= 20) return 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)';
+    if (level >= 10) return 'linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)';
+    if (level >= 5) return 'linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%)';
+    return 'linear-gradient(135deg, #10b981 0%, #34d399 100%)';
+  }
+
+  /**
+   * 🔤 Récupère les initiales du nom
+   */
+  getInitials(name: string): string {
+    if (!name) return '?';
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
   }
 
   /**
@@ -302,27 +397,7 @@ export class UsersBadgesComponent implements OnInit {
   }
 
   /**
-   * 🧪 Générer des données de test
-   */
-  private generateMockUsers(): UserBadgeInfo[] {
-    return Array.from({ length: 20 }, (_, i) => ({
-      userId: i + 1,
-      userName: `Utilisateur ${i + 1}`,
-      userLevel: Math.floor(Math.random() * 25) + 1,
-      totalXp: Math.floor(Math.random() * 10000) + 100,
-      badgesCount: Math.floor(Math.random() * 15),
-      badges: Array.from({ length: Math.floor(Math.random() * 5) }, (_, j) => ({
-        id: j + 1,
-        name: `Badge ${j + 1}`,
-        icon: 'star',
-        rarity: ['common', 'rare', 'epic', 'legendary'][Math.floor(Math.random() * 4)],
-        earnedAt: new Date(Date.now() - Math.random() * 30 * 24 * 60 * 60 * 1000)
-      }))
-    }));
-  }
-
-  /**
-   * 🔄 TrackBy
+   * 🔄 TrackBy pour optimisation
    */
   trackByUserId(index: number, user: UserBadgeInfo): number {
     return user.userId;
@@ -345,68 +420,235 @@ export class UsersBadgesComponent implements OnInit {
     FormsModule
   ],
   template: `
-    <h2 mat-dialog-title>
-      <mat-icon>card_giftcard</mat-icon>
-      Débloquer un badge
-    </h2>
+    <div class="unlock-badge-dialog">
+      <h2 mat-dialog-title>
+        <mat-icon>card_giftcard</mat-icon>
+        Débloquer un badge
+      </h2>
 
-    <mat-dialog-content>
-      <p class="dialog-subtitle">
-        Sélectionnez un badge à débloquer pour <strong>{{ data.userName }}</strong>
-      </p>
+      <mat-dialog-content>
+        <p class="dialog-subtitle">
+          Sélectionnez un badge à débloquer pour <strong>{{ data.userName }}</strong>
+        </p>
 
-      <mat-form-field appearance="outline">
-        <mat-label>Badge</mat-label>
-        <mat-select [(ngModel)]="selectedBadgeId">
-          <mat-option *ngFor="let badge of data.availableBadges" [value]="badge.id">
-            <div class="badge-option">
-              <mat-icon>{{ badge.icon || 'star' }}</mat-icon>
-              <span>{{ badge.name }}</span>
-              <span class="badge-rarity" [style.color]="getRarityColor(badge.rarity)">
-                {{ getRarityLabel(badge.rarity) }}
-              </span>
+        <mat-form-field appearance="outline" class="full-width">
+          <mat-label>Choisir un badge</mat-label>
+          <mat-select [(ngModel)]="selectedBadgeId">
+            @for (badge of data.availableBadges; track badge.id) {
+              <mat-option [value]="badge.id">
+                <div class="badge-option">
+                  <div class="badge-icon-mini" [style.background]="getRarityColor(badge.rarity)">
+                    @if (badge.icon) {
+                      <mat-icon>{{ badge.icon }}</mat-icon>
+                    } @else {
+                      <span>{{ badge.name[0] }}</span>
+                    }
+                  </div>
+                  <div class="badge-details">
+                    <span class="badge-name">{{ badge.name }}</span>
+                    <span class="badge-xp">{{ badge.xp_required }} XP</span>
+                  </div>
+                  <span class="badge-rarity" [style.color]="getRarityColor(badge.rarity)">
+                    {{ getRarityLabel(badge.rarity) }}
+                  </span>
+                </div>
+              </mat-option>
+            }
+          </mat-select>
+          <mat-hint>Sélectionnez le badge à attribuer à cet utilisateur</mat-hint>
+        </mat-form-field>
+
+        @if (selectedBadge()) {
+          <div class="selected-badge-preview">
+            <div class="preview-icon" [style.background]="getRarityColor(selectedBadge()!.rarity)">
+              @if (selectedBadge()!.icon) {
+                <mat-icon>{{ selectedBadge()!.icon }}</mat-icon>
+              } @else {
+                <span>{{ selectedBadge()!.name[0] }}</span>
+              }
             </div>
-          </mat-option>
-        </mat-select>
-      </mat-form-field>
-    </mat-dialog-content>
+            <div class="preview-info">
+              <h4>{{ selectedBadge()!.name }}</h4>
+              <p>{{ selectedBadge()!.description || 'Aucune description' }}</p>
+            </div>
+          </div>
+        }
+      </mat-dialog-content>
 
-    <mat-dialog-actions align="end">
-      <button mat-button (click)="onCancel()">Annuler</button>
-      <button mat-raised-button color="primary"
-              [disabled]="!selectedBadgeId"
-              (click)="onConfirm()">
-        <mat-icon>check</mat-icon>
-        Débloquer
-      </button>
-    </mat-dialog-actions>
+      <mat-dialog-actions align="end">
+        <button mat-button (click)="onCancel()">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+        <button mat-raised-button
+                color="primary"
+                [disabled]="!selectedBadgeId"
+                (click)="onConfirm()">
+          <mat-icon>check</mat-icon>
+          Débloquer le badge
+        </button>
+      </mat-dialog-actions>
+    </div>
   `,
   styles: [`
+    .unlock-badge-dialog {
+      h2 {
+        display: flex;
+        align-items: center;
+        gap: 0.75rem;
+        font-size: 1.5rem;
+        font-weight: 600;
+        color: #1f2937;
+        margin: 0;
+
+        mat-icon {
+          color: #f97316;
+          font-size: 28px;
+          width: 28px;
+          height: 28px;
+        }
+      }
+    }
+
+    mat-dialog-content {
+      min-height: 200px;
+      padding: 1.5rem 0;
+    }
+
     .dialog-subtitle {
       margin-bottom: 1.5rem;
-      color: var(--text-secondary);
+      color: #6b7280;
+      font-size: 0.95rem;
+
+      strong {
+        color: #1f2937;
+      }
+    }
+
+    .full-width {
+      width: 100%;
     }
 
     .badge-option {
       display: flex;
       align-items: center;
       gap: 0.75rem;
+      padding: 0.375rem 0;
 
-      mat-icon {
-        font-size: 20px;
-        width: 20px;
-        height: 20px;
+      .badge-icon-mini {
+        width: 32px;
+        height: 32px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+
+        mat-icon {
+          font-size: 18px !important;
+          width: 18px !important;
+          height: 18px !important;
+          color: white !important;
+        }
+
+        span {
+          font-size: 14px;
+          font-weight: 700;
+          color: white;
+        }
+      }
+
+      .badge-details {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 0.125rem;
+
+        .badge-name {
+          font-weight: 500;
+          color: #1f2937;
+          font-size: 0.9rem;
+        }
+
+        .badge-xp {
+          font-size: 0.75rem;
+          color: #6b7280;
+        }
       }
 
       .badge-rarity {
-        margin-left: auto;
         font-size: 0.75rem;
         font-weight: 600;
+        text-transform: uppercase;
+      }
+    }
+
+    .selected-badge-preview {
+      display: flex;
+      align-items: center;
+      gap: 1rem;
+      padding: 1rem;
+      background: #f9fafb;
+      border-radius: 12px;
+      margin-top: 1rem;
+
+      .preview-icon {
+        width: 56px;
+        height: 56px;
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        flex-shrink: 0;
+        box-shadow: 0 4px 12px rgba(0, 0, 0, 0.15);
+
+        mat-icon {
+          font-size: 32px !important;
+          width: 32px !important;
+          height: 32px !important;
+          color: white !important;
+        }
+
+        span {
+          font-size: 24px;
+          font-weight: 700;
+          color: white;
+        }
+      }
+
+      .preview-info {
+        flex: 1;
+
+        h4 {
+          font-size: 1rem;
+          font-weight: 600;
+          color: #1f2937;
+          margin: 0 0 0.25rem 0;
+        }
+
+        p {
+          font-size: 0.8rem;
+          color: #6b7280;
+          margin: 0;
+        }
       }
     }
 
     mat-dialog-actions {
-      padding: 1rem 1.5rem !important;
+      padding: 1rem 0 0 0;
+      margin-top: 1.5rem;
+      border-top: 1px solid #f3f4f6;
+
+      button {
+        border-radius: 8px;
+
+        mat-icon {
+          font-size: 18px;
+          width: 18px;
+          height: 18px;
+          margin-right: 0.375rem;
+        }
+      }
     }
   `]
 })
@@ -417,6 +659,11 @@ export class UnlockBadgeDialogComponent {
     @Inject(MAT_DIALOG_DATA) public data: any,
     private dialogRef: MatDialogRef<UnlockBadgeDialogComponent>
   ) {}
+
+  selectedBadge = computed(() => {
+    if (!this.selectedBadgeId) return null;
+    return this.data.availableBadges.find((b: Badge) => b.id === this.selectedBadgeId);
+  });
 
   onCancel(): void {
     this.dialogRef.close();
@@ -446,7 +693,3 @@ export class UnlockBadgeDialogComponent {
     return labels[rarity] || rarity;
   }
 }
-
-// Import nécessaire pour @Inject
-import { Inject } from '@angular/core';
-import { MAT_DIALOG_DATA, MatDialogRef } from '@angular/material/dialog';

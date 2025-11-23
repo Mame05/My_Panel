@@ -303,4 +303,22 @@ export class XpTransactionsComponent implements OnInit {
   trackByTransactionId(index: number, transaction: XpTransaction): number {
     return transaction.id;
   }
+
+  /**
+   * 📊 Vérifie si des filtres sont actifs
+   */
+  hasActiveFilters(): boolean {
+    return this.selectedActionType() !== 'all' || !!this.searchUserId();
+  }
+
+  /**
+   * 🔢 Compte les filtres actifs
+   */
+  getActiveFiltersCount(): number {
+    let count = 0;
+    if (this.selectedActionType() !== 'all') count++;
+    if (this.searchUserId()) count++;
+    return count;
+  }
+
 }

@@ -37,40 +37,40 @@ import { HttpErrorResponse } from '@angular/common/http';
     MatRippleModule
   ],
   template: `
-<div class="login-background"> 
-  <div class="bg-shape bg-shape-top-left"></div> 
+<div class="login-background">
+  <div class="bg-shape bg-shape-top-left"></div>
   <div class="bg-shape bg-shape-bottom-right"></div>
-  
-  <div class="login-wrapper"> 
-    <div class="login-card" [class.shake]="shouldShake()"> 
-      <div class="logo-container"> 
-        <img src="/images/logo_panel_orange.png" alt="Panel Logo" class="app-logo"> 
-      </div> 
-      
-      <h1 class="login-title">Connexion</h1> 
-      
-      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form"> 
-        
+
+  <div class="login-wrapper">
+    <div class="login-card" [class.shake]="shouldShake()">
+      <div class="logo-container">
+        <img src="/images/logo_panel_orange.png" alt="Panel Logo" class="app-logo">
+      </div>
+
+      <h1 class="login-title">Connexion</h1>
+
+      <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
+
         <!-- ============================================ -->
         <!-- CHAMP EMAIL/TÉLÉPHONE avec messages d'erreur -->
         <!-- ============================================ -->
-        <div class="input-group"> 
-          <div class="input-icon"> 
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
+        <div class="input-group">
+          <div class="input-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"></path>
-              <polyline points="22,6 12,13 2,6"></polyline> 
-            </svg> 
-          </div> 
-          
-          <input 
-            type="text" 
+              <polyline points="22,6 12,13 2,6"></polyline>
+            </svg>
+          </div>
+
+          <input
+            type="text"
             formControlName="login"
-            placeholder="Email ou Numéro de téléphone" 
+            placeholder="Email ou Numéro de téléphone"
             autocomplete="username"
             (blur)="onLoginFieldBlur()"
-            [class.error]="showLoginError()" 
-          > 
-          
+            [class.error]="showLoginError()"
+          >
+
           <!-- Message d'erreur pour le champ login -->
           <div class="field-error" *ngIf="showLoginError()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -80,40 +80,40 @@ import { HttpErrorResponse } from '@angular/common/http';
             </svg>
             <span>{{ getLoginErrorMessage() }}</span>
           </div>
-        </div> 
-        
+        </div>
+
         <!-- ============================================ -->
         <!-- CHAMP MOT DE PASSE avec messages d'erreur -->
         <!-- ============================================ -->
-        <div class="input-group"> 
-          <div class="input-icon"> 
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
-              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect> 
-              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path> 
-            </svg> 
-          </div> 
-          
-          <input 
-            [type]="hidePassword() ? 'password' : 'text'" 
-            formControlName="password" 
-            placeholder="Mot de passe" 
+        <div class="input-group">
+          <div class="input-icon">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <rect x="3" y="11" width="18" height="11" rx="2" ry="2"></rect>
+              <path d="M7 11V7a5 5 0 0 1 10 0v4"></path>
+            </svg>
+          </div>
+
+          <input
+            [type]="hidePassword() ? 'password' : 'text'"
+            formControlName="password"
+            placeholder="Mot de passe"
             autocomplete="current-password"
             (blur)="onPasswordFieldBlur()"
-            [class.error]="showPasswordError()" 
-          > 
-          
-          <button type="button" class="toggle-password" (click)="togglePasswordVisibility()" 
+            [class.error]="showPasswordError()"
+          >
+
+          <button type="button" class="toggle-password" (click)="togglePasswordVisibility()"
             aria-label="Toggle password visibility">
-            <svg *ngIf="hidePassword()" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
+            <svg *ngIf="hidePassword()" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-              <circle cx="12" cy="12" r="3"></circle> 
-            </svg> 
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
             <svg *ngIf="!hidePassword()" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path> 
-              <line x1="1" y1="1" x2="23" y2="23"></line> 
-            </svg> 
+              <path d="M17.94 17.94A10.07 10.07 0 0 1 12 20c-7 0-11-8-11-8a18.45 18.45 0 0 1 5.06-5.94M9.9 4.24A9.12 9.12 0 0 1 12 4c7 0 11 8 11 8a18.5 18.5 0 0 1-2.16 3.19m-6.72-1.07a3 3 0 1 1-4.24-4.24"></path>
+              <line x1="1" y1="1" x2="23" y2="23"></line>
+            </svg>
           </button>
-          
+
           <!-- Message d'erreur pour le mot de passe -->
           <div class="field-error" *ngIf="showPasswordError()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -123,18 +123,18 @@ import { HttpErrorResponse } from '@angular/common/http';
             </svg>
             <span>{{ getPasswordErrorMessage() }}</span>
           </div>
-        </div> 
-        
+        </div>
+
         <!-- Options (Remember me + Forgot password) -->
-        <div class="form-options"> 
-          <label class="checkbox-container"> 
-            <input type="checkbox" formControlName="rememberMe"> 
-            <span class="checkmark"></span> 
-            <span class="label-text">Se souvenir de moi</span> 
-          </label> 
-          <a routerLink="/forgot-password" class="forgot-link">Mot de passe oublié?</a> 
-        </div> 
-        
+        <div class="form-options">
+          <label class="checkbox-container">
+            <input type="checkbox" formControlName="rememberMe">
+            <span class="checkmark"></span>
+            <span class="label-text">Se souvenir de moi</span>
+          </label>
+          <a routerLink="/forgot-password" class="forgot-link">Mot de passe oublié?</a>
+        </div>
+
         <!-- Message de blocage temporaire -->
         <div class="warning-message" *ngIf="isBlocked()">
           <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -148,7 +148,7 @@ import { HttpErrorResponse } from '@angular/common/http';
           </div>
         </div>
         <!-- Message d'erreur global (erreurs serveur) avec bouton de fermeture -->
-        <div class="error-message" *ngIf="!!errorMessage()"> 
+        <div class="error-message" *ngIf="!!errorMessage()">
           <div class="error-content">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"></circle>
@@ -163,53 +163,53 @@ import { HttpErrorResponse } from '@angular/common/http';
               <line x1="6" y1="6" x2="18" y2="18"></line>
             </svg>
           </button>
-        </div> 
-        
-        <!-- Bouton de connexion --> 
-        <button type="submit" class="btn-login" [disabled]="isLoading()" > 
-          <span> 
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"> 
-              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path> 
-              <polyline points="10 17 15 12 10 7"></polyline> 
-              <line x1="15" y1="12" x2="3" y2="12"></line> 
-            </svg> 
+        </div>
+
+        <!-- Bouton de connexion -->
+        <button type="submit" class="btn-login" [disabled]="isLoading()" >
+          <span>
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
+              <polyline points="10 17 15 12 10 7"></polyline>
+              <line x1="15" y1="12" x2="3" y2="12"></line>
+            </svg>
             {{ isLoading() ? 'Connection...' : ' SE CONNECTER' }}
-          </span> 
-        </button> 
-        
-        <!-- Divider --> 
-        <div class="divider"> 
-          <span>Ou se connecter avec</span> 
-        </div> 
-        
-        <!-- Boutons de connexion sociale --> 
-        <div class="social-login"> 
-          <button type="button" class="btn-social btn-google" (click)="loginWithGoogle()"> 
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="none"> 
-              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/> 
-              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/> 
-              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/> 
-              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/> 
-            </svg> 
-            <span>Google</span> 
-          </button> 
-          
-          <button type="button" class="btn-social btn-facebook" (click)="loginWithFacebook()"> 
-            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"> 
-              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/> 
-            </svg> 
-            <span>Facebook</span> 
+          </span>
+        </button>
+
+        <!-- Divider -->
+        <div class="divider">
+          <span>Ou se connecter avec</span>
+        </div>
+
+        <!-- Boutons de connexion sociale -->
+        <div class="social-login">
+          <button type="button" class="btn-social btn-google" (click)="loginWithGoogle()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none">
+              <path d="M22.56 12.25c0-.78-.07-1.53-.2-2.25H12v4.26h5.92c-.26 1.37-1.04 2.53-2.21 3.31v2.77h3.57c2.08-1.92 3.28-4.74 3.28-8.09z" fill="#4285F4"/>
+              <path d="M12 23c2.97 0 5.46-.98 7.28-2.66l-3.57-2.77c-.98.66-2.23 1.06-3.71 1.06-2.86 0-5.29-1.93-6.16-4.53H2.18v2.84C3.99 20.53 7.7 23 12 23z" fill="#34A853"/>
+              <path d="M5.84 14.09c-.22-.66-.35-1.36-.35-2.09s.13-1.43.35-2.09V7.07H2.18C1.43 8.55 1 10.22 1 12s.43 3.45 1.18 4.93l2.85-2.22.81-.62z" fill="#FBBC05"/>
+              <path d="M12 5.38c1.62 0 3.06.56 4.21 1.64l3.15-3.15C17.45 2.09 14.97 1 12 1 7.7 1 3.99 3.47 2.18 7.07l3.66 2.84c.87-2.6 3.3-4.53 6.16-4.53z" fill="#EA4335"/>
+            </svg>
+            <span>Google</span>
           </button>
-        </div> 
-        
-        <!-- Lien vers inscription --> 
-        <p class="register-text"> 
-          Pas encore de compte ? 
-          <a routerLink="/register">Inscrivez-vous</a> 
-        </p> 
-      </form> 
-    </div> 
-  </div> 
+
+          <button type="button" class="btn-social btn-facebook" (click)="loginWithFacebook()">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+              <path d="M24 12.073c0-6.627-5.373-12-12-12s-12 5.373-12 12c0 5.99 4.388 10.954 10.125 11.854v-8.385H7.078v-3.47h3.047V9.43c0-3.007 1.792-4.669 4.533-4.669 1.312 0 2.686.235 2.686.235v2.953H15.83c-1.491 0-1.956.925-1.956 1.874v2.25h3.328l-.532 3.47h-2.796v8.385C19.612 23.027 24 18.062 24 12.073z"/>
+            </svg>
+            <span>Facebook</span>
+          </button>
+        </div>
+
+        <!-- Lien vers inscription -->
+        <p class="register-text">
+          Pas encore de compte ?
+          <a routerLink="/register">Inscrivez-vous</a>
+        </p>
+      </form>
+    </div>
+  </div>
 </div>
   `,
   styleUrls: ['./login.component.scss'],
@@ -241,7 +241,7 @@ export class LoginComponent implements OnInit {
   constructor() {
     this.loginForm = this.fb.group({
       login: ['', [Validators.required, this.validateLoginField.bind(this)]],
-      password: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)]],
+      password: ['', [Validators.required]],
       rememberMe: [false]
     });
   }
@@ -262,11 +262,11 @@ export class LoginComponent implements OnInit {
   // ================================================================
   private checkBlockStatus(): void {
     const blockData = localStorage.getItem('panel_login_block');
-    
+
     if (blockData) {
       const { endTime, attempts } = JSON.parse(blockData);
       const now = Date.now();
-      
+
       if (now < endTime) {
         this.attemptCount = attempts;
         this.blockEndTime = endTime;
@@ -282,7 +282,7 @@ export class LoginComponent implements OnInit {
     this.timerSubscription = interval(1000).subscribe(() => {
       if (this.blockEndTime) {
         const remaining = this.blockEndTime - Date.now();
-        
+
         if (remaining <= 0) {
           this.resetAttempts();
           this.timerSubscription?.unsubscribe();
@@ -301,18 +301,18 @@ export class LoginComponent implements OnInit {
 
   private incrementAttempts(): void {
     this.attemptCount++;
-    
+
     if (this.attemptCount >= this.maxAttempts) {
       this.blockEndTime = Date.now() + this.blockDuration;
       this.isBlocked.set(true);
-      
+
       localStorage.setItem('panel_login_block', JSON.stringify({
         endTime: this.blockEndTime,
         attempts: this.attemptCount
       }));
-      
+
       this.startBlockTimer();
-      
+
       this.errorMessage.set('');
     }
   }
@@ -367,7 +367,7 @@ private readonly SUPPORTED_COUNTRIES = {
   // ================================================================
   private validateLoginField(control: AbstractControl): ValidationErrors | null {
     const value = control.value?.trim();
-    
+
     if (!value) {
       return null; // Le validateur 'required' gère ce cas
     }
@@ -477,7 +477,7 @@ private normalizePhoneNumber(phoneNumber: string): string {
     if (cleanPhone.startsWith(detectedCountry.code)) {
       return '+' + cleanPhone;
     }
-    
+
     // Si c'est un format local, ajouter l'indicatif
     if (detectedCountry.pattern.test(cleanPhone)) {
       return '+' + detectedCountry.code + cleanPhone;
@@ -526,7 +526,7 @@ private normalizePhoneNumber(phoneNumber: string): string {
   // ================================================================
   getLoginErrorMessage(): string {
     const control = this.loginForm.get('login');
-    
+
     if (!control || !control.errors) {
       return '';
     }
@@ -552,7 +552,7 @@ private normalizePhoneNumber(phoneNumber: string): string {
 
   getPasswordErrorMessage(): string {
     const control = this.loginForm.get('password');
-    
+
     if (!control || !control.errors) {
       return '';
     }
@@ -604,7 +604,7 @@ private normalizePhoneNumber(phoneNumber: string): string {
 
     // ✅ NORMALISATION : Nettoyer et formater le login avant envoi
   let normalizedLogin = credentials.login.trim();
-  
+
    // Si ce n'est pas un email, normaliser le téléphone
   if (!normalizedLogin.includes('@')) {
     normalizedLogin = this.normalizePhoneNumber(normalizedLogin);
@@ -650,14 +650,14 @@ private normalizePhoneNumber(phoneNumber: string): string {
         } else if (err.status === 403) {
           // Compte inactif/banni
           const message = err.error?.message || '';
-          
+
             if (message.includes('inactive') || err.error?.status === 'inactive') {
                this.errorMessage.set('Votre compte n\'est pas actif. Veuillez vérifier votre email pour l\'activer.');
-            } else if (message.includes('banned') || err.error?.status === 'banned') { 
+            } else if (message.includes('banned') || err.error?.status === 'banned') {
               this.errorMessage.set('Votre compte a été suspendu. Contactez le support pour plus d\'informations.');
             } else {
             this.errorMessage.set('Accès refusé. Contactez le support si le problème persiste.');
-            } 
+            }
         } else if (err.status === 0) {
           this.errorMessage.set('Impossible de se connecter au serveur. Vérifiez votre connexion internet.');
         } else {

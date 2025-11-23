@@ -6,6 +6,8 @@ export interface UpdateUserDto {
   email?: string;
   phone?: string;
   gender?: string;
-  birth_date?: string;
-  country_id?: number;
+  birthDate?: string;    // ✅ camelCase
+  countryId?: number;    // ✅ camelCase
+  regionId?: number;     // ✅ AJOUT
+  cityId?: number;       // ✅ AJOUT
 }

@@ -801,6 +801,24 @@ export class SurveysService {
 
 
 
+  /**
+   * 📊 Exporter les réponses d'un sondage en Excel (format professionnel)
+   * - Uniquement les réponses COMPLÈTES
+   * - Labels des questions (pas les IDs techniques)
+   * - 3 feuilles: Réponses, Résumé, Analyse par question
+   */
+  exportSurveyResponses(
+    surveyId: number,
+    options: { format?: 'xlsx' | 'csv' | 'json' } = { format: 'xlsx' }
+  ): Observable<Blob> {
+    const params = new HttpParams().set('format', options.format || 'xlsx');
+
+    return this.http.get(`${this.apiUrl}/${surveyId}/export-responses`, {
+      params,
+      responseType: 'blob'
+    });
+  }
+
 
 
 }

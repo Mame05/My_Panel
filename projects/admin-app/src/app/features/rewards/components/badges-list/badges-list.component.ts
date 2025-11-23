@@ -27,6 +27,7 @@ import {
   RewardsAdminService,
   Badge
 } from '../../services/rewards-admin.service';
+import {MatButtonToggle, MatButtonToggleGroup} from '@angular/material/button-toggle';
 
 @Component({
   selector: 'app-badges-list',
@@ -47,7 +48,9 @@ import {
     MatMenuModule,
     MatSlideToggleModule,
     MatSnackBarModule,
-    MatDialogModule
+    MatDialogModule,
+    MatButtonToggleGroup,
+    MatButtonToggle
   ],
   templateUrl: './badges-list.component.html',
   styleUrls: ['./badges-list.component.scss']
@@ -333,4 +336,77 @@ export class BadgesListComponent implements OnInit {
   formatNumber(num: number): string {
     return new Intl.NumberFormat('fr-FR').format(num);
   }
+
+
+
+  // ===== AJOUTER ces méthodes dans la classe =====
+
+  getActiveBadgesCount(): number {
+    return this.allBadges().filter(b => b.is_active).length;
+  }
+
+  getTotalEarned(): number {
+    return this.allBadges().reduce((sum, b) => sum + (b.earnedCount || 0), 0);
+  }
+
+  getAveragePerUser(): number {
+    const total = this.getTotalEarned();
+    // Approximation - à ajuster selon tes données
+    const uniqueUsers = new Set(this.allBadges().flatMap(b => b.earnedCount || 0)).size || 1;
+    return total / Math.max(uniqueUsers, 1);
+  }
+
+  getMostPopularBadge(): Badge | null {
+    const badges = this.allBadges();
+    if (badges.length === 0) return null;
+    return badges.reduce((max, b) =>
+        (b.earnedCount || 0) > (max.earnedCount || 0) ? b : max
+      , badges[0]);
+  }
+
+  getCommonCount(): number {
+    return this.allBadges().filter(b => b.rarity === 'common').length;
+  }
+
+  getRareCount(): number {
+    return this.allBadges().filter(b => b.rarity === 'rare').length;
+  }
+
+  getEpicCount(): number {
+    return this.allBadges().filter(b => b.rarity === 'epic').length;
+  }
+
+  getLegendaryCount(): number {
+    return this.allBadges().filter(b => b.rarity === 'legendary').length;
+  }
+
+  getActiveFiltersCount(): number {
+    let count = 0;
+    if (this.searchControl.value) count++;
+    if (this.rarityFilter.value && this.rarityFilter.value !== 'all') count++;
+    if (this.statusFilter.value && this.statusFilter.value !== 'all') count++;
+    return count;
+  }
+
+  resetFilters(): void {
+    this.searchControl.setValue('');
+    this.rarityFilter.setValue('all');
+    this.statusFilter.setValue('all');
+  }
+
+  /**
+   * Gestion erreur chargement image badge
+   */
+  onBadgeImageError(event: Event, badge: Badge): void {
+    const img = event.target as HTMLImageElement;
+    img.style.display = 'none';
+
+    // Optionnel: fallback vers l'icône
+    const parent = img.parentElement;
+    if (parent && badge.icon) {
+      parent.style.background = this.getRarityColor(badge.rarity);
+      parent.innerHTML = `<mat-icon>${badge.icon}</mat-icon>`;
+    }
+  }
+
 }

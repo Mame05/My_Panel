@@ -637,7 +637,7 @@
                     </div>
 
                     <div class="survey-details">
-                      <a [routerLink]="['/admin/surveys', survey.id]" class="survey-title">
+                      <a [routerLink]="['/surveys', survey.id]" class="survey-title">
                         {{ survey.title }}
                       </a>
                       <span class="survey-description">
@@ -956,10 +956,10 @@
                       <mat-icon>preview</mat-icon>
                       <span>Aperçu</span>
                     </button>
-                    <button mat-menu-item (click)="duplicateSurvey(survey)">
-                      <mat-icon>content_copy</mat-icon>
-                      <span>Dupliquer</span>
-                    </button>
+<!--                    <button mat-menu-item (click)="duplicateSurvey(survey)">-->
+<!--                      <mat-icon>content_copy</mat-icon>-->
+<!--                      <span>Dupliquer</span>-->
+<!--                    </button>-->
 
                     <mat-divider></mat-divider>
 
@@ -984,12 +984,12 @@
                       </button>
                     }
 
-                    @if (survey.status === 'active' || survey.status === 'paused') {
-                      <button mat-menu-item (click)="toggleSurveyStatus(survey)">
-                        <mat-icon class="action-icon info">swap_horiz</mat-icon>
-                        <span>{{ survey.status === 'active' ? 'Suspendre' : 'Réactiver' }}</span>
-                      </button>
-                    }
+<!--                    @if (survey.status === 'active' || survey.status === 'paused') {-->
+<!--                      <button mat-menu-item (click)="toggleSurveyStatus(survey)">-->
+<!--                        <mat-icon class="action-icon info">swap_horiz</mat-icon>-->
+<!--                        <span>{{ survey.status === 'active' ? 'Suspendre' : 'Réactiver' }}</span>-->
+<!--                      </button>-->
+<!--                    }-->
 
                     <mat-divider></mat-divider>
 
@@ -1049,10 +1049,10 @@
                     <mat-icon>preview</mat-icon>
                     Aperçu
                   </button>
-                  <button mat-menu-item (click)="duplicateSurvey(survey)">
-                    <mat-icon>content_copy</mat-icon>
-                    Dupliquer
-                  </button>
+<!--                  <button mat-menu-item (click)="duplicateSurvey(survey)">-->
+<!--                    <mat-icon>content_copy</mat-icon>-->
+<!--                    Dupliquer-->
+<!--                  </button>-->
 
                   <mat-divider></mat-divider>
 
@@ -1077,12 +1077,12 @@
                     </button>
                   }
 
-                  @if (survey.status === 'active' || survey.status === 'paused') {
-                    <button mat-menu-item (click)="toggleSurveyStatus(survey)">
-                      <mat-icon>swap_horiz</mat-icon>
-                      {{ survey.status === 'active' ? 'Suspendre' : 'Réactiver' }}
-                    </button>
-                  }
+<!--                  @if (survey.status === 'active' || survey.status === 'paused') {-->
+<!--                    <button mat-menu-item (click)="toggleSurveyStatus(survey)">-->
+<!--                      <mat-icon>swap_horiz</mat-icon>-->
+<!--                      {{ survey.status === 'active' ? 'Suspendre' : 'Réactiver' }}-->
+<!--                    </button>-->
+<!--                  }-->
 
                   <mat-divider></mat-divider>
 

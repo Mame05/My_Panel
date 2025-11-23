@@ -998,19 +998,19 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   // ================================================================
 
   viewSurvey(survey: Survey): void {
-    this.router.navigate(['/admin/surveys', survey.id]);
+    this.router.navigate(['/surveys', survey.id]);
   }
 
   editSurvey(survey: Survey): void {
-    this.router.navigate(['/admin/surveys', survey.id, 'edit']);
+    this.router.navigate(['/surveys', survey.id, 'edit']);
   }
 
   duplicateSurvey(survey: Survey): void {
-    this.router.navigate(['/admin/surveys', survey.id, 'duplicate']);
+    this.router.navigate(['/surveys', survey.id, 'duplicate']);
   }
 
   previewSurvey(survey: Survey): void {
-    this.router.navigate(['/admin/surveys', survey.id, 'preview']);
+    this.router.navigate(['/surveys', survey.id, 'preview']);
   }
 
   async publishSurvey(survey: Survey): Promise<void> {
@@ -1135,7 +1135,7 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   }
 
   createNewSurvey(): void {
-    this.router.navigate(['/admin/surveys/new']);
+    this.router.navigate(['/surveys/new']);
   }
 
   exportSurveys(): void {

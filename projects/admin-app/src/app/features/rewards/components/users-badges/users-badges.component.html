@@ -1,277 +1,351 @@
-<!-- ================================================================ -->
-<!-- USERS BADGES COMPONENT - HTML -->
-<!-- projects/admin-app/src/app/features/rewards/components/users-badges/users-badges.component.html -->
-<!-- ================================================================ -->
-
 <div class="users-badges-container">
-  <!-- Loading Overlay -->
-  <div class="loading-overlay" *ngIf="loading()">
-    <mat-spinner diameter="60"></mat-spinner>
-    <p>Chargement...</p>
-  </div>
 
-  <ng-container *ngIf="!loading()">
-    <!-- Header -->
-    <div class="page-header">
+  <!-- ================================================================ -->
+  <!-- HEADER STYLE AFRIK SURVEY -->
+  <!-- ================================================================ -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
       <div class="header-left">
-        <h1>
-          <mat-icon>people</mat-icon>
-          Utilisateurs & Badges
-        </h1>
-        <p class="subtitle">Gérez les badges attribués aux utilisateurs</p>
-      </div>
-      <div class="header-actions">
-        <button mat-button (click)="refresh()" class="refresh-btn">
-          <mat-icon>refresh</mat-icon>
-          Actualiser
-        </button>
-      </div>
-    </div>
-
-    <!-- Stats Cards -->
-    <div class="stats-grid">
-      <mat-card class="stat-card">
-        <div class="stat-icon" style="background: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%)">
-          <mat-icon>people</mat-icon>
+        <div class="header-icon-container">
+          <mat-icon class="header-icon">people</mat-icon>
+          <div class="icon-glow"></div>
         </div>
-        <div class="stat-content">
-          <div class="stat-value">{{ formatNumber(stats().totalUsers) }}</div>
-          <div class="stat-label">Utilisateurs</div>
-        </div>
-      </mat-card>
-
-      <mat-card class="stat-card">
-        <div class="stat-icon" style="background: linear-gradient(135deg, #f59e0b 0%, #d97706 100%)">
-          <mat-icon>military_tech</mat-icon>
-        </div>
-        <div class="stat-content">
-          <div class="stat-value">{{ formatNumber(stats().totalBadgesEarned) }}</div>
-          <div class="stat-label">Badges Gagnés</div>
-        </div>
-      </mat-card>
-
-      <mat-card class="stat-card">
-        <div class="stat-icon" style="background: linear-gradient(135deg, #10b981 0%, #059669 100%)">
-          <mat-icon>insights</mat-icon>
-        </div>
-        <div class="stat-content">
-          <div class="stat-value">{{ stats().avgBadgesPerUser }}</div>
-          <div class="stat-label">Badges/Utilisateur</div>
-        </div>
-      </mat-card>
-
-      <mat-card class="stat-card">
-        <div class="stat-icon" style="background: linear-gradient(135deg, #8b5cf6 0%, #7c3aed 100%)">
-          <mat-icon>emoji_events</mat-icon>
-        </div>
-        <div class="stat-content">
-          <div class="stat-value">{{ stats().topUser?.userName || 'N/A' }}</div>
-          <div class="stat-label">Top Collectionneur</div>
-          <div class="stat-meta" *ngIf="stats().topUser">
-            {{ stats().topUser?.badgesCount }} badges
+        <div class="header-info">
+          <h1 class="page-title">Utilisateurs & Badges</h1>
+          <p class="page-description">
+            Gérez les badges attribués aux panélistes
+          </p>
+          <div class="header-meta">
+            <div class="meta-item">
+              <span class="live-dot"></span>
+              <span>{{ totalUsers() | number }} utilisateurs</span>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <mat-icon>military_tech</mat-icon>
+              <span>{{ stats().totalBadgesEarned | number }} badges gagnés</span>
+            </div>
           </div>
         </div>
-      </mat-card>
-    </div>
-
-    <!-- Filters Section -->
-    <mat-card class="filters-card">
-      <div class="filters-header">
-        <h3>
-          <mat-icon>filter_list</mat-icon>
-          Filtres
-        </h3>
-        <button
-          mat-button
-          color="warn"
-          (click)="clearFilters()"
-          *ngIf="searchQuery() || minBadges() !== null || selectedRarity() !== 'all'">
-          <mat-icon>close</mat-icon>
-          Effacer
-        </button>
       </div>
 
-      <div class="filters-content">
+      <div class="header-actions">
+        <button mat-stroked-button class="action-btn secondary" (click)="refresh()">
+          <mat-icon>refresh</mat-icon>
+          <span>Actualiser</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading Overlay -->
+  @if (loading()) {
+    <div class="loading-overlay">
+      <div class="loading-content">
+        <mat-spinner diameter="56"></mat-spinner>
+        <p>Chargement des utilisateurs...</p>
+      </div>
+    </div>
+  }
+
+  @if (!loading()) {
+    <!-- ================================================================ -->
+      <!-- STATS CARDS -->
+      <!-- ================================================================ -->
+    <div class="stats-grid">
+      <!-- Card 1: Total Utilisateurs -->
+      <div class="stat-card" matRipple>
+        <div class="stat-header">
+          <div class="stat-icon primary">
+            <mat-icon>people</mat-icon>
+          </div>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ totalUsers() | number }}</div>
+          <div class="stat-label">Utilisateurs</div>
+        </div>
+        <div class="stat-footer">
+          <div class="stat-trend up">
+            <mat-icon>verified_user</mat-icon>
+            <span>Actifs</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: Badges Gagnés -->
+      <div class="stat-card" matRipple>
+        <div class="stat-header">
+          <div class="stat-icon warning">
+            <mat-icon>military_tech</mat-icon>
+          </div>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ stats().totalBadgesEarned | number }}</div>
+          <div class="stat-label">Badges Gagnés</div>
+        </div>
+        <div class="stat-footer">
+          <div class="stat-comparison">
+            <span class="comparison-value">{{ stats().avgBadgesPerUser }}</span>
+            <span class="comparison-label">moy. par utilisateur</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Badges Disponibles -->
+      <div class="stat-card" matRipple>
+        <div class="stat-header">
+          <div class="stat-icon success">
+            <mat-icon>workspace_premium</mat-icon>
+          </div>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ allBadges().length }}</div>
+          <div class="stat-label">Badges Disponibles</div>
+        </div>
+        <div class="stat-footer">
+          <div class="stat-trend up">
+            <mat-icon>check_circle</mat-icon>
+            <span>À débloquer</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4: Top Collectionneur -->
+      <div class="stat-card highlight" matRipple>
+        <div class="stat-header">
+          <div class="stat-icon info">
+            <mat-icon>emoji_events</mat-icon>
+          </div>
+          <div class="stat-badge gold">👑 Top</div>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value-text">{{ stats().topUser?.userName || '-' }}</div>
+          <div class="stat-label">Top Collectionneur</div>
+        </div>
+        <div class="stat-footer">
+          @if (stats().topUser) {
+            <div class="stat-live">
+              <span class="live-indicator"></span>
+              <span>{{ stats().topUser?.badgesCount }} badges</span>
+            </div>
+          }
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+      <!-- FILTERS SECTION -->
+      <!-- ================================================================ -->
+    <mat-card class="filters-card">
+      <div class="filters-header">
+        <div class="filters-title">
+          <mat-icon>tune</mat-icon>
+          <h3>Filtres</h3>
+          @if (hasActiveFilters()) {
+            <span class="filter-count">{{ getActiveFiltersCount() }}</span>
+          }
+        </div>
+        @if (hasActiveFilters()) {
+          <button mat-button class="clear-btn" (click)="clearFilters()">
+            <mat-icon>close</mat-icon>
+            Effacer tout
+          </button>
+        }
+      </div>
+
+      <div class="filters-body">
         <!-- Search -->
         <mat-form-field appearance="outline" class="search-field">
-          <mat-label>Rechercher</mat-label>
-          <input
-            matInput
-            placeholder="Nom ou ID utilisateur"
-            [(ngModel)]="searchQuery"
-            (keyup.enter)="onSearch()">
+          <mat-label>Rechercher un utilisateur</mat-label>
           <mat-icon matPrefix>search</mat-icon>
-          <button
-            matSuffix
-            mat-icon-button
-            *ngIf="searchQuery()"
-            (click)="searchQuery.set(''); onSearch()">
-            <mat-icon>close</mat-icon>
-          </button>
+          <input matInput
+                 placeholder="Nom, prénom ou email..."
+                 [(ngModel)]="searchQuery"
+                 (keyup.enter)="onSearch()">
+          @if (searchQuery()) {
+            <button matSuffix mat-icon-button (click)="searchQuery.set(''); onSearch()">
+              <mat-icon>close</mat-icon>
+            </button>
+          }
         </mat-form-field>
 
-        <!-- Min Badges -->
-        <mat-form-field appearance="outline">
-          <mat-label>Badges minimum</mat-label>
-          <input
-            matInput
-            type="number"
-            min="0"
-            placeholder="Ex: 5"
-            [(ngModel)]="minBadges"
-            (change)="onFilterChange()">
-          <mat-icon matPrefix>filter_alt</mat-icon>
-        </mat-form-field>
+        <div class="filter-grid">
+          <!-- Min Badges -->
+          <mat-form-field appearance="outline">
+            <mat-label>Badges minimum</mat-label>
+            <mat-icon matPrefix>filter_alt</mat-icon>
+            <input matInput
+                   type="number"
+                   min="0"
+                   placeholder="Ex: 5"
+                   [(ngModel)]="minBadges"
+                   (change)="onFilterChange()">
+          </mat-form-field>
 
-        <!-- Rarity Filter -->
-        <mat-form-field appearance="outline">
-          <mat-label>Rareté</mat-label>
-          <mat-select [(ngModel)]="selectedRarity" (selectionChange)="onFilterChange()">
-            <mat-option *ngFor="let option of rarityOptions" [value]="option.value">
-              <div class="rarity-option">
-                <span class="rarity-dot" [style.background]="option.color"></span>
-                {{ option.label }}
-              </div>
-            </mat-option>
-          </mat-select>
-        </mat-form-field>
+          <!-- Rarity Filter -->
+          <mat-form-field appearance="outline">
+            <mat-label>Rareté de badge</mat-label>
+            <mat-icon matPrefix>auto_awesome</mat-icon>
+            <mat-select [(ngModel)]="selectedRarity" (selectionChange)="onFilterChange()">
+              @for (option of rarityOptions; track option.value) {
+                <mat-option [value]="option.value">
+                  <div class="rarity-option">
+                    <span class="rarity-dot" [style.background]="option.color"></span>
+                    {{ option.label }}
+                  </div>
+                </mat-option>
+              }
+            </mat-select>
+          </mat-form-field>
+        </div>
 
-        <button mat-raised-button color="primary" (click)="onSearch()">
+        <button mat-raised-button color="primary" class="search-btn" (click)="onSearch()">
           <mat-icon>search</mat-icon>
           Rechercher
         </button>
       </div>
     </mat-card>
 
-    <!-- Users Table -->
+    <!-- ================================================================ -->
+      <!-- USERS TABLE -->
+      <!-- ================================================================ -->
     <mat-card class="table-card">
       <div class="table-header">
-        <h3>
+        <div class="table-title">
           <mat-icon>list</mat-icon>
-          Liste des utilisateurs
-        </h3>
-        <div class="table-meta">
-          {{ users().length }} utilisateurs affichés
+          <h3>Liste des utilisateurs</h3>
+          <span class="result-count">{{ users().length }} affichés</span>
         </div>
+        <button mat-icon-button (click)="refresh()" matTooltip="Actualiser">
+          <mat-icon>refresh</mat-icon>
+        </button>
       </div>
 
-      <div class="table-container">
-        <table mat-table [dataSource]="users()" class="users-table">
-          <!-- User Column -->
-          <ng-container matColumnDef="user">
-            <th mat-header-cell *matHeaderCellDef>Utilisateur</th>
-            <td mat-cell *matCellDef="let user">
-              <div class="user-cell">
-                <div class="user-avatar"
-                     [style.background]="'linear-gradient(135deg, #' + (user.userId % 16).toString(16) + '66, #' + ((user.userId * 2) % 16).toString(16) + '99)'">
-                  <mat-icon>person</mat-icon>
-                </div>
-                <div class="user-info">
-                  <div class="user-name">{{ user.userName }}</div>
-                  <div class="user-id">ID: {{ user.userId }}</div>
-                </div>
-              </div>
-            </td>
-          </ng-container>
+      @if (users().length > 0) {
+        <div class="table-container">
+          <table mat-table [dataSource]="users()" class="users-table">
 
-          <!-- Level Column -->
-          <ng-container matColumnDef="level">
-            <th mat-header-cell *matHeaderCellDef>Niveau</th>
-            <td mat-cell *matCellDef="let user">
-              <div class="level-badge" [style.background]="getLevelColor(user.userLevel)">
-                <mat-icon>trending_up</mat-icon>
-                <span>{{ user.userLevel }}</span>
-              </div>
-            </td>
-          </ng-container>
-
-          <!-- XP Column -->
-          <ng-container matColumnDef="xp">
-            <th mat-header-cell *matHeaderCellDef>Expérience</th>
-            <td mat-cell *matCellDef="let user">
-              <div class="xp-cell">
-                <mat-icon class="xp-icon">stars</mat-icon>
-                <span class="xp-value">{{ formatNumber(user.totalXp) }} XP</span>
-              </div>
-            </td>
-          </ng-container>
-
-          <!-- Badges Column -->
-          <ng-container matColumnDef="badges">
-            <th mat-header-cell *matHeaderCellDef>Badges</th>
-            <td mat-cell *matCellDef="let user">
-              <div class="badges-cell">
-                <div class="badges-count"
-                     [class.has-badges]="user.badgesCount > 0"
-                     [matBadge]="user.badgesCount"
-                     [matBadgeHidden]="user.badgesCount === 0"
-                     matBadgeColor="warn">
-                  <mat-icon>military_tech</mat-icon>
-                </div>
-
-                <div class="badges-preview" *ngIf="user.badges.length > 0">
-                  <div class="badge-mini"
-                       *ngFor="let badge of user.badges.slice(0, 3)"
-                       [matTooltip]="badge.name"
-                       [style.border-color]="getRarityColor(badge.rarity)">
-                    <mat-icon>{{ badge.icon || 'star' }}</mat-icon>
+            <!-- User Column -->
+            <ng-container matColumnDef="user">
+              <th mat-header-cell *matHeaderCellDef>Utilisateur</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="user-cell">
+                  <div class="user-avatar" [style.background]="getAvatarGradient(user.userId)">
+                    <span>{{ getInitials(user.userName) }}</span>
                   </div>
-                  <div class="badge-more" *ngIf="user.badges.length > 3">
-                    +{{ user.badges.length - 3 }}
+                  <div class="user-info">
+                    <span class="user-name">{{ user.userName }}</span>
+                    <span class="user-email">{{ user.userEmail }}</span>
                   </div>
                 </div>
-              </div>
-            </td>
-          </ng-container>
+              </td>
+            </ng-container>
 
-          <!-- Actions Column -->
-          <ng-container matColumnDef="actions">
-            <th mat-header-cell *matHeaderCellDef>Actions</th>
-            <td mat-cell *matCellDef="let user">
-              <div class="actions-cell">
-                <button
-                  mat-icon-button
-                  color="primary"
-                  (click)="viewUserBadges(user.userId, user.userName)"
-                  matTooltip="Voir les badges">
-                  <mat-icon>visibility</mat-icon>
-                </button>
-                <button
-                  mat-icon-button
-                  color="accent"
-                  (click)="unlockBadge(user.userId, user.userName)"
-                  matTooltip="Débloquer un badge">
-                  <mat-icon>card_giftcard</mat-icon>
-                </button>
-              </div>
-            </td>
-          </ng-container>
+            <!-- Level Column -->
+            <ng-container matColumnDef="level">
+              <th mat-header-cell *matHeaderCellDef>Niveau</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="level-badge" [style.background]="getLevelGradient(user.userLevel)">
+                  <mat-icon>trending_up</mat-icon>
+                  <span>{{ user.userLevel }}</span>
+                </div>
+              </td>
+            </ng-container>
 
-          <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-          <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="user-row"></tr>
-        </table>
+            <!-- XP Column -->
+            <ng-container matColumnDef="xp">
+              <th mat-header-cell *matHeaderCellDef>Expérience</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="xp-cell">
+                  <mat-icon>stars</mat-icon>
+                  <span>{{ formatNumber(user.totalXp) }} XP</span>
+                </div>
+              </td>
+            </ng-container>
 
+            <!-- Badges Column -->
+            <ng-container matColumnDef="badges">
+              <th mat-header-cell *matHeaderCellDef>Badges</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="badges-cell">
+                  <div class="badges-count" [class.has-badges]="user.badgesCount > 0">
+                    <mat-icon>military_tech</mat-icon>
+                    <span class="count">{{ user.badgesCount }}</span>
+                  </div>
+
+                  @if (user.badges && user.badges.length > 0) {
+                    <div class="badges-preview">
+                      @for (badge of user.badges.slice(0, 3); track badge.id) {
+                        <div class="badge-mini"
+                             [style.background]="getRarityColor(badge.rarity)"
+                             [matTooltip]="badge.name">
+                          @if (badge.icon) {
+                            <mat-icon>{{ badge.icon }}</mat-icon>
+                          } @else {
+                            <span>{{ badge.name[0] }}</span>
+                          }
+                        </div>
+                      }
+                      @if (user.badges.length > 3) {
+                        <div class="badge-more">+{{ user.badges.length - 3 }}</div>
+                      }
+                    </div>
+                  }
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- Actions Column -->
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let user">
+                <div class="actions-cell">
+                  <button mat-icon-button
+                          class="action-view"
+                          (click)="viewUserBadges(user.userId, user.userName)"
+                          matTooltip="Voir les badges">
+                    <mat-icon>visibility</mat-icon>
+                  </button>
+                  <button mat-icon-button
+                          class="action-unlock"
+                          (click)="unlockBadge(user.userId, user.userName)"
+                          matTooltip="Débloquer un badge">
+                    <mat-icon>card_giftcard</mat-icon>
+                  </button>
+                </div>
+              </td>
+            </ng-container>
+
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="user-row"></tr>
+          </table>
+        </div>
+
+        <!-- Pagination -->
+        <mat-paginator
+          [length]="totalUsers()"
+          [pageSize]="pageSize()"
+          [pageIndex]="currentPage() - 1"
+          [pageSizeOptions]="[10, 20, 50, 100]"
+          (page)="onPageChange($event)"
+          showFirstLastButtons>
+        </mat-paginator>
+      } @else {
         <!-- Empty State -->
-        <div class="empty-state" *ngIf="users().length === 0">
-          <mat-icon>inbox</mat-icon>
-          <h3>Aucun utilisateur</h3>
+        <div class="empty-state">
+          <div class="empty-icon">
+            <mat-icon>search_off</mat-icon>
+          </div>
+          <h3>Aucun utilisateur trouvé</h3>
           <p>Aucun utilisateur ne correspond à vos critères de recherche.</p>
           <button mat-raised-button color="primary" (click)="clearFilters()">
-            Effacer les filtres
+            <mat-icon>refresh</mat-icon>
+            Réinitialiser les filtres
           </button>
         </div>
-      </div>
-
-      <!-- Pagination -->
-      <mat-paginator
-        *ngIf="users().length > 0"
-        [length]="totalUsers()"
-        [pageSize]="pageSize()"
-        [pageIndex]="currentPage() - 1"
-        [pageSizeOptions]="[10, 20, 50, 100]"
-        (page)="onPageChange($event)"
-        showFirstLastButtons>
-      </mat-paginator>
+      }
     </mat-card>
-  </ng-container>
+  }
+
 </div>

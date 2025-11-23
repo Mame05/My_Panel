@@ -1300,3 +1300,60 @@
 .cursor-pointer {
   cursor: pointer;
 }
+
+
+// ===== AJOUTER dans social-comments.component.scss =====
+
+.bulk-actions-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 1rem 1.5rem;
+  background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+  border: 1px solid #f59e0b;
+  border-radius: 12px;
+  margin-bottom: 1rem;
+  animation: slideDown 0.3s ease;
+
+  .bulk-info {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: #92400e;
+
+    mat-icon {
+      color: #f59e0b;
+    }
+  }
+
+  .bulk-buttons {
+    display: flex;
+    gap: 0.75rem;
+
+    button {
+      border-radius: 8px;
+
+      &[color="warn"] {
+        background: #fee2e2;
+        color: #dc2626;
+        border-color: #fca5a5;
+
+        &:hover {
+          background: #fecaca;
+        }
+      }
+    }
+  }
+}
+
+@keyframes slideDown {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}

@@ -1,8 +1,8 @@
-<!-- survey-responses.component.html - VERSION SIMPLIFIÉE -->
+<!-- survey-responses.component.html - VERSION MISE À JOUR -->
 
 <div class="responses-container">
 
-  <!-- Header avec stats -->
+  <!-- Header avec stats améliorées -->
   <div class="responses-header">
     <div class="header-left">
       <h2 class="section-title">
@@ -14,39 +14,87 @@
           <mat-icon>check_circle</mat-icon>
           {{ totalCompleted() }} complétées
         </mat-chip>
+        <mat-chip class="stat-chip in-progress">
+          <mat-icon>pending</mat-icon>
+          {{ totalInProgress() }} en cours
+        </mat-chip>
         <mat-chip class="stat-chip quality">
           <mat-icon>grade</mat-icon>
-          {{ (averageQuality() * 100).toFixed(1) }}% qualité moy.
+          {{ (averageQuality() * 100).toFixed(1) }}% qualité
         </mat-chip>
         <mat-chip class="stat-chip time">
           <mat-icon>timer</mat-icon>
           {{ averageTime() }}min moy.
         </mat-chip>
+        <mat-chip class="stat-chip points">
+          <mat-icon>monetization_on</mat-icon>
+          {{ formatPoints(totalPointsDistributed()) }} pts distribués
+        </mat-chip>
       </div>
     </div>
 
     <div class="header-actions">
+      <!-- Menu Vue -->
       <button mat-stroked-button [matMenuTriggerFor]="viewMenu">
         <mat-icon>{{ viewMode() === 'table' ? 'view_list' : 'view_module' }}</mat-icon>
         Vue
       </button>
 
-      <button mat-raised-button color="primary" (click)="exportAllResponses()">
-        <mat-icon>file_download</mat-icon>
-        Exporter tout (Excel)
+      <!-- ✅ BOUTON EXPORT PRINCIPAL -->
+      <button mat-raised-button
+              color="primary"
+              [matMenuTriggerFor]="exportMenu"
+              [disabled]="isExporting() || totalCompleted() === 0">
+        @if (isExporting()) {
+          <mat-spinner diameter="20" class="export-spinner"></mat-spinner>
+          Export en cours...
+        } @else {
+          <mat-icon>file_download</mat-icon>
+          Exporter ({{ totalCompleted() }})
+        }
       </button>
     </div>
   </div>
 
-  <!-- Filtres SIMPLIFIÉS -->
+  <!-- ✅ MENU EXPORT -->
+  <mat-menu #exportMenu="matMenu">
+    <div class="export-menu-header">
+      <mat-icon>info</mat-icon>
+      <span>Exporte uniquement les réponses <strong>complètes</strong></span>
+    </div>
+    <mat-divider></mat-divider>
+    <button mat-menu-item (click)="exportAllResponses('xlsx')">
+      <mat-icon class="excel-icon">table_chart</mat-icon>
+      <div class="menu-item-content">
+        <span class="menu-item-title">Excel (.xlsx)</span>
+        <span class="menu-item-desc">Format professionnel avec 3 feuilles</span>
+      </div>
+    </button>
+    <button mat-menu-item (click)="exportAllResponses('csv')">
+      <mat-icon>grid_on</mat-icon>
+      <div class="menu-item-content">
+        <span class="menu-item-title">CSV (.csv)</span>
+        <span class="menu-item-desc">Compatible avec tous les tableurs</span>
+      </div>
+    </button>
+    <button mat-menu-item (click)="exportAllResponses('json')">
+      <mat-icon>code</mat-icon>
+      <div class="menu-item-content">
+        <span class="menu-item-title">JSON (.json)</span>
+        <span class="menu-item-desc">Format brut pour développeurs</span>
+      </div>
+    </button>
+  </mat-menu>
+
+  <!-- Filtres -->
   <mat-card class="filters-card">
     <div class="filters-row">
-      <mat-form-field appearance="outline" class="filter-field">
+      <mat-form-field appearance="outline" class="filter-field search-field">
         <mat-label>Rechercher un participant</mat-label>
         <input matInput
                [value]="searchQuery()"
                (input)="onSearchChange($any($event.target).value)"
-             >
+               placeholder="Nom, email...">
         <mat-icon matSuffix>search</mat-icon>
       </mat-form-field>
 
@@ -54,23 +102,25 @@
         <mat-label>Statut</mat-label>
         <mat-select [value]="statusFilter()"
                     (selectionChange)="onStatusChange($event.value)">
-          <mat-option value="all">Tous</mat-option>
+          <mat-option value="all">
+            <mat-icon class="status-icon">list</mat-icon>
+            Tous ({{ totalResponses() }})
+          </mat-option>
           <mat-option value="completed">
             <mat-icon class="status-icon success">check_circle</mat-icon>
-            Complétées
+            Complétées ({{ totalCompleted() }})
           </mat-option>
           <mat-option value="in_progress">
             <mat-icon class="status-icon warning">pending</mat-icon>
-            En cours
+            En cours ({{ totalInProgress() }})
           </mat-option>
           <mat-option value="abandoned">
             <mat-icon class="status-icon error">cancel</mat-icon>
-            Abandonnées
+            Abandonnées ({{ totalAbandoned() }})
           </mat-option>
         </mat-select>
       </mat-form-field>
 
-      <!-- Bouton reset -->
       <button mat-stroked-button (click)="resetFilters()" class="reset-button">
         <mat-icon>filter_alt_off</mat-icon>
         Réinitialiser
@@ -98,7 +148,7 @@
           <th mat-header-cell *matHeaderCellDef>Participant</th>
           <td mat-cell *matCellDef="let response">
             <div class="user-cell">
-              <div class="user-avatar">
+              <div class="user-avatar" [class]="response.status">
                 {{ response.user?.firstname?.[0] }}{{ response.user?.lastname?.[0] }}
               </div>
               <div class="user-info">
@@ -106,6 +156,12 @@
                   {{ response.user?.firstname }} {{ response.user?.lastname }}
                 </div>
                 <div class="user-email">{{ response.user?.email }}</div>
+                @if (response.user?.city) {
+                  <div class="user-location">
+                    <mat-icon class="tiny-icon">location_on</mat-icon>
+                    {{ response.user?.city }}
+                  </div>
+                }
               </div>
             </div>
           </td>
@@ -144,11 +200,13 @@
           <td mat-cell *matCellDef="let response">
             @if (response.quality_score !== null && response.quality_score !== undefined) {
               <div class="quality-cell">
-                <mat-icon [class]="'quality-icon ' + getQualityColor(response.quality_score)">
-                  {{ response.quality_score >= 0.9 ? 'star' :
-                  response.quality_score >= 0.7 ? 'star_half' : 'star_outline' }}
-                </mat-icon>
-                <span>{{ (response.quality_score * 100).toFixed(0) }}%</span>
+                <div class="quality-badge" [class]="getQualityColor(response.quality_score)">
+                  <mat-icon>
+                    {{ response.quality_score >= 0.9 ? 'star' :
+                    response.quality_score >= 0.7 ? 'star_half' : 'star_outline' }}
+                  </mat-icon>
+                  <span>{{ (response.quality_score * 100).toFixed(0) }}%</span>
+                </div>
               </div>
             } @else {
               <span class="na-text">N/A</span>
@@ -224,7 +282,7 @@
               </button>
 
               <button mat-icon-button
-                      matTooltip="Exporter cette réponse"
+                      matTooltip="Exporter cette réponse (JSON)"
                       (click)="exportResponse(response)">
                 <mat-icon>file_download</mat-icon>
               </button>
@@ -242,7 +300,11 @@
         <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
         <tr mat-row *matRowDef="let row; columns: displayedColumns;"
             class="response-row"
-            [class.selected]="selectedResponse()?.id === row.id"></tr>
+            [class.selected]="selectedResponse()?.id === row.id"
+            [class.completed]="row.status === 'completed'"
+            [class.in-progress]="row.status === 'in_progress'"
+            [class.abandoned]="row.status === 'abandoned'">
+        </tr>
       </table>
 
       <!-- Pagination -->
@@ -256,16 +318,18 @@
     </mat-card>
   }
 
-  <!-- Vue Cards (simplifiée aussi) -->
+  <!-- Vue Cards -->
   @if (viewMode() === 'cards' && !isLoading()) {
     <div class="responses-grid">
       @for (response of filteredResponses(); track response.id) {
-        <mat-card class="response-card" [class.selected]="selectedResponse()?.id === response.id">
+        <mat-card class="response-card"
+                  [class.selected]="selectedResponse()?.id === response.id"
+                  [class]="response.status">
 
           <!-- Header Card -->
           <div class="card-header">
             <div class="user-section">
-              <div class="user-avatar large">
+              <div class="user-avatar large" [class]="response.status">
                 {{ response.user?.firstname?.[0] }}{{ response.user?.lastname?.[0] }}
               </div>
               <div class="user-details">
@@ -338,8 +402,8 @@
                 Commencé {{ formatDate(response.started_at) }}
               </div>
               @if (response.completed_at) {
-                <div class="date-item">
-                  <mat-icon class="tiny-icon success">check_circle</mat-icon>
+                <div class="date-item success">
+                  <mat-icon class="tiny-icon">check_circle</mat-icon>
                   Terminé {{ formatDate(response.completed_at) }}
                 </div>
               }

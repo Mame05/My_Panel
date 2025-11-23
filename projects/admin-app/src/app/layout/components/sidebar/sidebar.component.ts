@@ -349,9 +349,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Dashboard', icon: 'dashboard', route: '/surveys/dashboard' },
         { label: 'Tous les sondages', icon: 'list', route: '/surveys' },
         { label: 'Créer sondage', icon: 'add_circle', route: '/surveys/new' },
-        { label: 'Analytics', icon: 'analytics', route: '/surveys/analytics' },
+        // { label: 'Analytics', icon: 'analytics', route: '/surveys/analytics' },
         { label: 'Budget & Coûts', icon: 'payments', route: '/surveys/budget' },
-        { label: 'Réponses', icon: 'question_answer', route: '/surveys/all-responses', badge: 127 },
+        // { label: 'Réponses', icon: 'question_answer', route: '/surveys/all-responses', badge: 127 },
         { label: 'Catégorie des sondages', icon: 'category', route: '/surveys/categories' },
       ],
       requiredPermissions: [{ resource: 'survey', actions: ['read'] }]
@@ -460,7 +460,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       subItems: [
         { label: 'Dashboard', icon: 'dashboard', route: '/rewards/dashboard' },
         { label: 'Badges', icon: 'military_tech', route: '/rewards/badges' },
-        { label: 'Créer badge', icon: 'add_circle', route: '/rewards/badges/new' },
+         { label: 'Créer badge', icon: 'add_circle', route: '/rewards/badges/new' },
         { label: 'Configuration XP', icon: 'settings', route: '/rewards/xp-config' },
         { label: 'Utilisateurs & Badges', icon: 'people', route: '/rewards/users-badges' },
         { label: 'Leaderboard', icon: 'leaderboard', route: '/rewards/leaderboard' },
@@ -481,14 +481,14 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Détection Fraude', icon: 'radar', route: '/security/fraud-detection' },
         { label: 'Sessions Actives', icon: 'devices', route: '/security/sessions' },
         { label: 'Événements', icon: 'event_note', route: '/security/events' },
-        { label: 'Règles Anti-fraude', icon: 'rule', route: '/security/rules' },
+        // { label: 'Règles Anti-fraude', icon: 'rule', route: '/security/rules' },
         { label: 'Comptes Suspects', icon: 'warning', route: '/security/suspicious' },
         { label: 'Logs d\'Audit', icon: 'history', route: '/security/audit-logs' }
       ],
       requiredPermissions: [{ resource: 'security', actions: ['read'] }]
     },
 
-    // Reference data 
+    // Reference data
     {
       label: 'Configuration',
       icon: 'extension',
@@ -497,7 +497,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Dashboard', icon: 'dashboard', route: '/reference-data' },
         { label: 'Liste des pays', icon: 'public', route: '/reference-data/countries' },
         { label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
-        { label: 'Niveaux d\'éducation ', icon: 'school', route: '/reference-data/education-levels' },    
+        { label: 'Niveaux d\'éducation ', icon: 'school', route: '/reference-data/education-levels' },
       ]
     },
 
