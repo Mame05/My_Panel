@@ -177,7 +177,7 @@ export class ProfessionEdit implements OnInit {
           icon: 'success',
           title: 'Profession mise à jour',
           text: 'La profession a été modifiée avec succès',
-          timer: 3000,
+          timer: 2500,
           timerProgressBar: true,
           showConfirmButton: false
           });

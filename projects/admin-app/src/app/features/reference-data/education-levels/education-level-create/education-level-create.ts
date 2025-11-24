@@ -142,7 +142,7 @@ educationForm!: FormGroup;
           icon: 'success',
           title: 'Niveau d\'éducation créé',
           text: 'Le Niveau d\'éducation a été ajouté avec succès',
-          timer: 3000,
+          timer: 2500,
           timerProgressBar: true,
           showConfirmButton: false
           });

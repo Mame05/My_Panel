@@ -167,7 +167,7 @@ export class EducationLevelEdit implements OnInit {
           icon: 'success',
           title: 'Niveau d\'éducation mise à jour',
           text: 'L niveau d\'éducation a été modifié avec succès',
-          timer: 3000,
+          timer: 2500,
           timerProgressBar: true,
           showConfirmButton: false
           });

@@ -156,7 +156,8 @@ export class CountrieDetail implements OnInit {
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Oui, supprimer',
-    cancelButtonText: 'Annuler'
+    cancelButtonText: 'Annuler',
+    cancelButtonColor: '#d33'
   }).then((result) => {
     if (result.isConfirmed) {
 
@@ -186,7 +187,8 @@ export class CountrieDetail implements OnInit {
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: 'Oui, désactiver',
-            cancelButtonText: 'Annuler'
+            cancelButtonText: 'Annuler',
+            cancelButtonColor: '#d33'
           }).then((res) => {
             if (res.isConfirmed) {
               // Appeler la méthode pour désactiver la région
@@ -288,7 +290,8 @@ toggleRegionStatus(region: Region) {
     icon: 'warning',
     showCancelButton: true,
     confirmButtonText: 'Oui, supprimer',
-    cancelButtonText: 'Annuler'
+    cancelButtonText: 'Annuler',
+    cancelButtonColor: '#d33'
   }).then((result) => {
     if (result.isConfirmed) {
     this.referenceDataService.deleteCity(city.id).subscribe({
@@ -316,7 +319,8 @@ toggleRegionStatus(region: Region) {
             icon: 'warning',
             showCancelButton: true,
             confirmButtonText: 'Oui, désactiver',
-            cancelButtonText: 'Annuler'
+            cancelButtonText: 'Annuler',
+            cancelButtonColor: '#d33'
           }).then((res) => {
             if (res.isConfirmed) {
               // Appeler la méthode pour désactiver la ville

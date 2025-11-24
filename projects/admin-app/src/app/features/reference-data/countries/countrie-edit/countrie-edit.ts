@@ -121,7 +121,7 @@ export class CountrieEdit implements OnInit {
             icon: 'success',
             title: 'Pays mise à jour',
             text: 'Le pays a été modifiée avec succès',
-            timer: 3000,
+            timer: 2500,
             timerProgressBar: true,
             showConfirmButton: false
             });

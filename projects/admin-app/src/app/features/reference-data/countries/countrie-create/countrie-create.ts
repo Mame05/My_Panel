@@ -95,7 +95,7 @@ export class CountrieCreate implements OnInit {
           icon: 'success',
           title: 'Pays créé',
           text: 'Le pays a été ajouté avec succès',
-          timer: 3000,
+          timer: 2500,
           timerProgressBar: true,
           showConfirmButton: false
           });

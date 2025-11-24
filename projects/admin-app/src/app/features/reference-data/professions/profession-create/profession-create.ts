@@ -173,7 +173,7 @@ export class ProfessionCreate implements OnInit{
         icon: 'success',
         title: 'Profession créée',
         text: 'La profession a été ajoutée avec succès',
-        timer: 3000,
+        timer: 2500,
         timerProgressBar: true,
         showConfirmButton: false
         });
