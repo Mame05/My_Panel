@@ -1,10 +1,10 @@
 // ================================================================
-// LOGIN COMPONENT - AVEC VALIDATION ET MESSAGES D'ERREUR AMÉLIORÉS
+// LOGIN COMPONENT - VERSION SIMPLIFIÉE
 // ================================================================
 
-import { Component, OnInit, signal, inject } from '@angular/core';
+import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormBuilder, FormGroup, ReactiveFormsModule, Validators, AbstractControl, ValidationErrors } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router, RouterLink } from '@angular/router';
 
 // Material Imports
@@ -51,9 +51,7 @@ import { HttpErrorResponse } from '@angular/common/http';
 
       <form [formGroup]="loginForm" (ngSubmit)="onSubmit()" class="login-form">
 
-        <!-- ============================================ -->
-        <!-- CHAMP EMAIL/TÉLÉPHONE avec messages d'erreur -->
-        <!-- ============================================ -->
+        <!-- CHAMP EMAIL/TÉLÉPHONE -->
         <div class="input-group">
           <div class="input-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -67,24 +65,20 @@ import { HttpErrorResponse } from '@angular/common/http';
             formControlName="login"
             placeholder="Email ou Numéro de téléphone"
             autocomplete="username"
-            (blur)="onLoginFieldBlur()"
             [class.error]="showLoginError()"
           >
 
-          <!-- Message d'erreur pour le champ login -->
           <div class="field-error" *ngIf="showLoginError()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="12" y1="8" x2="12" y2="12"></line>
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
-            <span>{{ getLoginErrorMessage() }}</span>
+            <span>Veuillez saisir votre email ou numéro de téléphone</span>
           </div>
         </div>
 
-        <!-- ============================================ -->
-        <!-- CHAMP MOT DE PASSE avec messages d'erreur -->
-        <!-- ============================================ -->
+        <!-- CHAMP MOT DE PASSE -->
         <div class="input-group">
           <div class="input-icon">
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -98,7 +92,6 @@ import { HttpErrorResponse } from '@angular/common/http';
             formControlName="password"
             placeholder="Mot de passe"
             autocomplete="current-password"
-            (blur)="onPasswordFieldBlur()"
             [class.error]="showPasswordError()"
           >
 
@@ -114,18 +107,17 @@ import { HttpErrorResponse } from '@angular/common/http';
             </svg>
           </button>
 
-          <!-- Message d'erreur pour le mot de passe -->
           <div class="field-error" *ngIf="showPasswordError()">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <circle cx="12" cy="12" r="10"></circle>
               <line x1="12" y1="8" x2="12" y2="12"></line>
               <line x1="12" y1="16" x2="12.01" y2="16"></line>
             </svg>
-            <span>{{ getPasswordErrorMessage() }}</span>
+            <span>Veuillez saisir votre mot de passe</span>
           </div>
         </div>
 
-        <!-- Options (Remember me + Forgot password) -->
+        <!-- Options -->
         <div class="form-options">
           <label class="checkbox-container">
             <input type="checkbox" formControlName="rememberMe">
@@ -147,7 +139,8 @@ import { HttpErrorResponse } from '@angular/common/http';
             <p>Veuillez réessayer dans {{ remainingTime() }}</p>
           </div>
         </div>
-        <!-- Message d'erreur global (erreurs serveur) avec bouton de fermeture -->
+
+        <!-- Message d'erreur global -->
         <div class="error-message" *ngIf="!!errorMessage()">
           <div class="error-content">
             <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
@@ -157,7 +150,7 @@ import { HttpErrorResponse } from '@angular/common/http';
             </svg>
             <span>{{ errorMessage() }}</span>
           </div>
-          <button type="button" class="close-error" (click)="closeErrorMessage()" aria-label="Fermer le message d'erreur">
+          <button type="button" class="close-error" (click)="closeErrorMessage()" aria-label="Fermer">
             <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <line x1="18" y1="6" x2="6" y2="18"></line>
               <line x1="6" y1="6" x2="18" y2="18"></line>
@@ -166,14 +159,14 @@ import { HttpErrorResponse } from '@angular/common/http';
         </div>
 
         <!-- Bouton de connexion -->
-        <button type="submit" class="btn-login" [disabled]="isLoading()" >
+        <button type="submit" class="btn-login" [disabled]="isLoading() || isBlocked()">
           <span>
             <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
               <path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"></path>
               <polyline points="10 17 15 12 10 7"></polyline>
               <line x1="15" y1="12" x2="3" y2="12"></line>
             </svg>
-            {{ isLoading() ? 'Connection...' : ' SE CONNECTER' }}
+            {{ isLoading() ? 'Connexion...' : 'SE CONNECTER' }}
           </span>
         </button>
 
@@ -214,7 +207,7 @@ import { HttpErrorResponse } from '@angular/common/http';
   `,
   styleUrls: ['./login.component.scss'],
 })
-export class LoginComponent implements OnInit {
+export class LoginComponent implements OnInit, OnDestroy {
   private fb = inject(FormBuilder);
   private router = inject(Router);
   private authService = inject(AuthService);
@@ -228,23 +221,19 @@ export class LoginComponent implements OnInit {
   isBlocked = signal(false);
   remainingTime = signal('');
 
-// Gestion des tentatives
-  private maxAttempts = 5; // Nombre max de tentatives
-  private blockDuration = 5 * 60 * 1000; // 5 minutes en millisecondes
+  // Gestion des tentatives
+  private maxAttempts = 5;
+  private blockDuration = 5 * 60 * 1000; // 5 minutes
   private attemptCount = 0;
   private blockEndTime: number | null = null;
   private timerSubscription?: Subscription;
 
-  // Form
-  loginForm: FormGroup;
-
-  constructor() {
-    this.loginForm = this.fb.group({
-      login: ['', [Validators.required, this.validateLoginField.bind(this)]],
-      password: ['', [Validators.required]],
-      rememberMe: [false]
-    });
-  }
+  // Form - Validation simple : juste required
+  loginForm: FormGroup = this.fb.group({
+    login: ['', [Validators.required]],
+    password: ['', [Validators.required]],
+    rememberMe: [false]
+  });
 
   ngOnInit(): void {
     if (this.authService.isAuthenticated) {
@@ -253,12 +242,13 @@ export class LoginComponent implements OnInit {
     this.loadSavedCredentials();
     this.checkBlockStatus();
   }
+
   ngOnDestroy(): void {
     this.timerSubscription?.unsubscribe();
   }
 
-// ================================================================
-  // GESTION DU BLOCAGE APRÈS TENTATIVES MULTIPLES
+  // ================================================================
+  // GESTION DU BLOCAGE
   // ================================================================
   private checkBlockStatus(): void {
     const blockData = localStorage.getItem('panel_login_block');
@@ -312,7 +302,6 @@ export class LoginComponent implements OnInit {
       }));
 
       this.startBlockTimer();
-
       this.errorMessage.set('');
     }
   }
@@ -326,262 +315,24 @@ export class LoginComponent implements OnInit {
   }
 
   // ================================================================
-// CONFIGURATION DES PAYS SUPPORTÉS
-// ================================================================
-private readonly SUPPORTED_COUNTRIES = {
-  senegal: {
-    code: '221',
-    pattern: /^[67]\d{8}$/,  // 77... ou 70... (9 chiffres)
-    example: '771234567'
-  },
-  mali: {
-    code: '223',
-    pattern: /^[567]\d{7}$/,  // 5X, 6X, 7X (8 chiffres)
-    example: '70123456'
-  },
-  togo: {
-    code: '228',
-    pattern: /^[79]\d{7}$/,  // 7X ou 9X (8 chiffres)
-    example: '90123456'
-  },
-  burkinaFaso: {
-    code: '226',
-    pattern: /^[567]\d{7}$/,  // 5X, 6X, 7X (8 chiffres)
-    example: '70123456'
-  },
-  coteDivoire: {
-    code: '225',
-    pattern: /^[0157]\d{9}$/,  // 0X, 1X, 5X, 7X (10 chiffres)
-    example: '0701234567'
-  },
-  benin: {
-    code: '229',
-    pattern: /^[569]\d{7}$/,  // 5X, 6X, 9X (8 chiffres)
-    example: '90123456'
-  }
-};
-
-
-  // ================================================================
-  // VALIDATION PERSONNALISÉE DU CHAMP LOGIN
-  // ================================================================
-  private validateLoginField(control: AbstractControl): ValidationErrors | null {
-    const value = control.value?.trim();
-
-    if (!value) {
-      return null; // Le validateur 'required' gère ce cas
-    }
-
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    // Patterns téléphone - Support plusieurs formats
-  /*const phonePatterns = {
-    // Format local Sénégal : 771234567 ou 701234567
-    local: /^[67]\d{8}$/,
-    // Format avec indicatif : +221771234567
-    withPlus: /^\+221[67]\d{8}$/,
-    // Format avec indicatif sans + : 221771234567
-    withoutPlus: /^221[67]\d{8}$/,
-    // Format avec espaces : +221 77 123 45 67 ou 77 123 45 67
-    withSpaces: /^(\+221\s?)?[67]\d(\s?\d{3}){2}\s?\d{2}$/
-  };*/
-
-    // Déterminer le type de saisie
-  const containsAt = value.includes('@');
-  const cleanValue = value.replace(/\s/g, ''); // Enlever les espaces pour la validation
-
-    if (containsAt) {
-      // L'utilisateur semble vouloir saisir un email
-      if (!emailPattern.test(value)) {
-        return { invalidEmail: true };
-      }
-    }  else {
-    // Validation téléphone multi-pays
-    const isValidPhone = this.validatePhoneNumber(cleanValue);
-
-    if (!isValidPhone) {
-      const isNumeric = /^[\d\s\+]+$/.test(value);
-      if (isNumeric) {
-        return { invalidPhone: true };
-      } else {
-        return { invalidFormat: true };
-      }
-    }
-  }
-
-    return null;
-  }
-
-  // ================================================================
-// VALIDATION D'UN NUMÉRO DE TÉLÉPHONE (tous pays supportés)
-// ================================================================
-private validatePhoneNumber(phoneNumber: string): boolean {
-  // Enlever les espaces et le + pour la validation
-  const cleanPhone = phoneNumber.replace(/[\s\+]/g, '');
-
-  // Pour chaque pays supporté
-  for (const country of Object.values(this.SUPPORTED_COUNTRIES)) {
-    // Format avec indicatif complet : +221771234567 ou 221771234567
-    const withCodePattern = new RegExp(`^${country.code}${country.pattern.source.slice(1)}`);
-    if (withCodePattern.test(cleanPhone)) {
-      return true;
-    }
-
-    // Format local (sans indicatif) : 771234567
-    if (country.pattern.test(cleanPhone)) {
-      return true;
-    }
-  }
-
-  return false;
-}
-
-// ================================================================
-// DÉTECTION DU PAYS À PARTIR DU NUMÉRO
-// ================================================================
-private detectCountryFromPhone(phoneNumber: string): { code: string; pattern: RegExp } | null {
-  const cleanPhone = phoneNumber.replace(/[\s\+]/g, '');
-
-  // Vérifier d'abord si le numéro commence par un indicatif connu
-  for (const country of Object.values(this.SUPPORTED_COUNTRIES)) {
-    if (cleanPhone.startsWith(country.code)) {
-      return country;
-    }
-  }
-
-  // Sinon, essayer de détecter par le pattern local
-  for (const country of Object.values(this.SUPPORTED_COUNTRIES)) {
-    if (country.pattern.test(cleanPhone)) {
-      return country;
-    }
-  }
-
-  return null;
-}
-
-// ================================================================
-// NORMALISATION DU TÉLÉPHONE AVANT ENVOI (Multi-pays)
-// ================================================================
-private normalizePhoneNumber(phoneNumber: string): string {
-  let cleanPhone = phoneNumber.replace(/\s/g, ''); // Enlever espaces
-
-  // Si déjà au format international complet (+XXX...)
-  if (cleanPhone.startsWith('+')) {
-    return cleanPhone;
-  }
-
-  // Détecter le pays
-  const detectedCountry = this.detectCountryFromPhone(cleanPhone);
-
-  if (detectedCountry) {
-    // Si le numéro commence déjà par l'indicatif (sans +)
-    if (cleanPhone.startsWith(detectedCountry.code)) {
-      return '+' + cleanPhone;
-    }
-
-    // Si c'est un format local, ajouter l'indicatif
-    if (detectedCountry.pattern.test(cleanPhone)) {
-      return '+' + detectedCountry.code + cleanPhone;
-    }
-  }
-
-  // Si on ne peut pas détecter le pays, on tente avec le Sénégal par défaut
-  // (car c'est probablement le pays principal de votre application)
-  const senegalPattern = this.SUPPORTED_COUNTRIES.senegal.pattern;
-  if (senegalPattern.test(cleanPhone)) {
-    return '+' + this.SUPPORTED_COUNTRIES.senegal.code + cleanPhone;
-  }
-
-  // Si rien ne marche, retourner tel quel
-  return cleanPhone.startsWith('+') ? cleanPhone : '+' + cleanPhone;
-}
-  // ================================================================
-  // GESTION DE LA VISIBILITÉ DU MOT DE PASSE
+  // UI HELPERS
   // ================================================================
   togglePasswordVisibility(): void {
     this.hidePassword.set(!this.hidePassword());
   }
 
-   // ================================================================
-  // FERMETURE DU MESSAGE D'ERREUR GLOBAL
-  // ================================================================
   closeErrorMessage(): void {
     this.errorMessage.set('');
   }
 
-  // ================================================================
-  // DÉTECTION DES ERREURS À AFFICHER
-  // ================================================================
   showLoginError(): boolean {
     const control = this.loginForm.get('login');
-    return !!(control && control.invalid && (control.dirty || control.touched));
+    return !!(control && control.invalid && control.touched);
   }
 
   showPasswordError(): boolean {
     const control = this.loginForm.get('password');
-    return !!(control && control.invalid && (control.dirty || control.touched));
-  }
-
-  // ================================================================
-  // MESSAGES D'ERREUR CONTEXTUELS
-  // ================================================================
-  getLoginErrorMessage(): string {
-    const control = this.loginForm.get('login');
-
-    if (!control || !control.errors) {
-      return '';
-    }
-
-    if (control.errors['required']) {
-      return 'Veuillez saisir votre email ou numéro de téléphone';
-    }
-
-    if (control.errors['invalidEmail']) {
-      return 'Format d\'email invalide. Exemple : user@example.com';
-    }
-
-    if (control.errors['invalidPhone']) {
-      return 'Format de téléphone invalide. Exemple : 771234567, +221771234567 ou 77 123 45 67';
-    }
-
-    if (control.errors['invalidFormat']) {
-      return 'Veuillez entrer un email valide ou un numéro de téléphone';
-    }
-
-    return 'Saisie invalide';
-  }
-
-  getPasswordErrorMessage(): string {
-    const control = this.loginForm.get('password');
-
-    if (!control || !control.errors) {
-      return '';
-    }
-
-    if (control.errors['required']) {
-      return 'Veuillez saisir votre mot de passe';
-    }
-
-    if (control.errors['minlength']) {
-      const minLength = control.errors['minlength'].requiredLength;
-      const actualLength = control.errors['minlength'].actualLength;
-      return `Le mot de passe doit contenir au moins ${minLength} caractères (actuellement ${actualLength})`;
-    }
-     if (control.errors['pattern']) {
-    return 'Le mot de passe doit contenir au moins une lettre majuscule, une lettre minuscule et un chiffre';
-  }
-
-    return 'Mot de passe invalide';
-  }
-
-  // ================================================================
-  // GESTION DES ÉVÉNEMENTS BLUR (perte de focus)
-  // ================================================================
-  onLoginFieldBlur(): void {
-    this.loginForm.get('login')?.markAsTouched();
-  }
-
-  onPasswordFieldBlur(): void {
-    this.loginForm.get('password')?.markAsTouched();
+    return !!(control && control.invalid && control.touched);
   }
 
   // ================================================================
@@ -591,36 +342,33 @@ private normalizePhoneNumber(phoneNumber: string): string {
     if (this.isBlocked()) {
       return;
     }
-    // Marquer tous les champs comme touchés pour afficher les erreurs
+
+    // Marquer les champs comme touchés
     if (this.loginForm.invalid) {
-      this.markFormGroupTouched(this.loginForm);
+      Object.keys(this.loginForm.controls).forEach(key => {
+        this.loginForm.get(key)?.markAsTouched();
+      });
       return;
     }
 
     this.isLoading.set(true);
     this.errorMessage.set('');
 
-    const credentials = this.loginForm.value;
+    const { login, password, rememberMe } = this.loginForm.value;
 
-    // ✅ NORMALISATION : Nettoyer et formater le login avant envoi
-  let normalizedLogin = credentials.login.trim();
-
-   // Si ce n'est pas un email, normaliser le téléphone
-  if (!normalizedLogin.includes('@')) {
-    normalizedLogin = this.normalizePhoneNumber(normalizedLogin);
-    console.log('📞 Numéro normalisé envoyé au backend :', normalizedLogin);
-  }
-
+    // ✅ Envoi direct au backend - le backend gère la normalisation
     this.authService.login({
-      login: credentials.login.trim(),
-      password: credentials.password
+      login: login.trim(),
+      password: password
     }).subscribe({
       next: (response) => {
+        this.isLoading.set(false);
         this.resetAttempts();
-        if (credentials.rememberMe) {
-          this.saveCredentials(credentials.login);
+
+        if (rememberMe) {
+          localStorage.setItem('panel_saved_login', login);
         } else {
-          this.clearSavedCredentials();
+          localStorage.removeItem('panel_saved_login');
         }
 
         this.snackBar.open(
@@ -639,35 +387,34 @@ private normalizePhoneNumber(phoneNumber: string): string {
         }, 500);
       },
       error: (err: HttpErrorResponse) => {
-        console.error("❌ ERREUR COMPLÈTE :", err);
-        console.error("📌 STATUS:", err.status);
-        console.error("📌 MESSAGE:", err.error);
-
-        // Messages d'erreur contextuels basés sur le code HTTP
-        if (err.status === 401) {
-           // On gère ici à la fois indentifiants incorrectes et Utilisateur inexistant
-          this.errorMessage.set('Identifiants incorrects. Vérifiez votre email/téléphone et mot de passe.');
-        } else if (err.status === 403) {
-          // Compte inactif/banni
-          const message = err.error?.message || '';
-
-            if (message.includes('inactive') || err.error?.status === 'inactive') {
-               this.errorMessage.set('Votre compte n\'est pas actif. Veuillez vérifier votre email pour l\'activer.');
-            } else if (message.includes('banned') || err.error?.status === 'banned') {
-              this.errorMessage.set('Votre compte a été suspendu. Contactez le support pour plus d\'informations.');
-            } else {
-            this.errorMessage.set('Accès refusé. Contactez le support si le problème persiste.');
-            }
-        } else if (err.status === 0) {
-          this.errorMessage.set('Impossible de se connecter au serveur. Vérifiez votre connexion internet.');
-        } else {
-          this.errorMessage.set('Une erreur est survenue. Veuillez réessayer.');
-        }
-
         this.isLoading.set(false);
         this.incrementAttempts();
 
-        // Animation de secousse
+        // Messages d'erreur selon le code HTTP
+        switch (err.status) {
+          case 401:
+            this.errorMessage.set('Identifiants incorrects. Vérifiez votre email/téléphone et mot de passe.');
+            break;
+          case 403:
+            const message = err.error?.message || '';
+            if (message.includes('inactive')) {
+              this.errorMessage.set('Votre compte n\'est pas actif. Veuillez vérifier votre téléphone.');
+            } else if (message.includes('banned') || message.includes('suspended')) {
+              this.errorMessage.set('Votre compte a été suspendu. Contactez le support.');
+            } else if (message.includes('verrouillé') || message.includes('locked')) {
+              this.errorMessage.set(message);
+            } else {
+              this.errorMessage.set('Accès refusé. Contactez le support.');
+            }
+            break;
+          case 0:
+            this.errorMessage.set('Impossible de se connecter au serveur. Vérifiez votre connexion internet.');
+            break;
+          default:
+            this.errorMessage.set(err.error?.message || 'Une erreur est survenue. Veuillez réessayer.');
+        }
+
+        // Animation shake
         this.shouldShake.set(true);
         setTimeout(() => this.shouldShake.set(false), 500);
       }
@@ -675,21 +422,7 @@ private normalizePhoneNumber(phoneNumber: string): string {
   }
 
   // ================================================================
-  // MÉTHODES AUXILIAIRES
-  // ================================================================
-  private markFormGroupTouched(formGroup: FormGroup): void {
-    Object.keys(formGroup.controls).forEach(key => {
-      const control = formGroup.get(key);
-      control?.markAsTouched();
-
-      if (control instanceof FormGroup) {
-        this.markFormGroupTouched(control);
-      }
-    });
-  }
-
-  // ================================================================
-  // GESTION DU "SE SOUVENIR DE MOI"
+  // CREDENTIALS SAUVEGARDÉS
   // ================================================================
   private loadSavedCredentials(): void {
     const savedLogin = localStorage.getItem('panel_saved_login');
@@ -701,41 +434,24 @@ private normalizePhoneNumber(phoneNumber: string): string {
     }
   }
 
-  private saveCredentials(login: string): void {
-    localStorage.setItem('panel_saved_login', login);
-  }
-
-  private clearSavedCredentials(): void {
-    localStorage.removeItem('panel_saved_login');
-  }
-
   // ================================================================
   // CONNEXION SOCIALE (Placeholders)
   // ================================================================
   loginWithGoogle(): void {
     if (this.isBlocked()) return;
-
-    this.snackBar.open(
-      'Connexion Google en cours de développement...',
-      'Fermer',
-      {
-        duration: 2000,
-        horizontalPosition: 'center',
-        verticalPosition: 'top'
-      }
-    );
+    this.snackBar.open('Connexion Google bientôt disponible...', 'Fermer', {
+      duration: 2000,
+      horizontalPosition: 'center',
+      verticalPosition: 'top'
+    });
   }
 
   loginWithFacebook(): void {
     if (this.isBlocked()) return;
-    this.snackBar.open(
-      'Connexion Facebook en cours de développement...',
-      'Fermer',
-      {
-        duration: 2000,
-        horizontalPosition: 'center',
-        verticalPosition: 'top'
-      }
-    );
+    this.snackBar.open('Connexion Facebook bientôt disponible...', 'Fermer', {
+      duration: 2000,
+      horizontalPosition: 'center',
+      verticalPosition: 'top'
+    });
   }
 }

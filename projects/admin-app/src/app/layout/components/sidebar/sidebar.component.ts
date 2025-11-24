@@ -1,11 +1,12 @@
 // ================================================================
-// SIDEBAR COMPONENT - CORRECTION DES ÉLÉMENTS BLANCS
+// SIDEBAR COMPONENT - VERSION CORRIGÉE COMPLÈTE
+// projects/admin-app/src/app/layout/sidebar/sidebar.component.ts
 // ================================================================
 
 import { Component, Input, Output, EventEmitter, inject, OnInit, OnDestroy, signal } from '@angular/core';
 import { trigger, state, style, transition, animate } from '@angular/animations';
 import { CommonModule } from '@angular/common';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatListModule } from '@angular/material/list';
@@ -14,16 +15,16 @@ import { MatRippleModule } from '@angular/material/core';
 import { MatExpansionModule } from '@angular/material/expansion';
 import { Subject, takeUntil } from 'rxjs';
 import { AuthService, User } from '../../../../../../shared-services/src/lib/auth/auth.service';
-import {PaymentsService} from 'shared-services';
+import { PaymentsService } from 'shared-services';
 
-// Vos interfaces restent identiques...
+// Interfaces
 interface SubMenuItem {
   label: string;
   icon: string;
   route: string;
   badge?: number;
   badgeColor?: 'primary' | 'warn' | 'success' | 'info';
-  requiredPermissions?: Array<{resource: string, actions: string[]}>;
+  requiredPermissions?: Array<{ resource: string; actions: string[] }>;
 }
 
 interface NavItemWithSubMenu {
@@ -34,7 +35,7 @@ interface NavItemWithSubMenu {
   divider?: boolean;
   expanded?: boolean;
   subItems?: SubMenuItem[];
-  requiredPermissions?: Array<{resource: string, actions: string[]}>;
+  requiredPermissions?: Array<{ resource: string; actions: string[] }>;
 }
 
 @Component({
@@ -53,7 +54,7 @@ interface NavItemWithSubMenu {
   template: `
     <div class="sidebar-wrapper" [class.collapsed]="collapsed">
 
-      <!-- Header reste identique... -->
+      <!-- ===== HEADER ===== -->
       <div class="sidebar-header">
         <div class="header-background"></div>
         <div class="header-content">
@@ -85,7 +86,7 @@ interface NavItemWithSubMenu {
         </div>
       </div>
 
-      <!-- User Profile reste identique... -->
+      <!-- ===== USER PROFILE ===== -->
       <div class="user-profile" *ngIf="currentUserSignal()">
         <div class="user-card glass-card" [class.user-collapsed]="collapsed">
           <div class="user-avatar-wrapper">
@@ -110,7 +111,7 @@ interface NavItemWithSubMenu {
         </div>
       </div>
 
-      <!-- ✅ NAVIGATION CORRIGÉE - Élimination des éléments blancs -->
+      <!-- ===== NAVIGATION ===== -->
       <nav class="sidebar-nav custom-scrollbar">
         <div class="nav-container">
 
@@ -121,11 +122,12 @@ interface NavItemWithSubMenu {
               <div class="divider-line"></div>
             </div>
 
-            <!-- ✅ Menu Item SANS sous-menus (Dashboard, etc.) -->
+            <!-- ✅ Menu Item SANS sous-menus (Dashboard principal, etc.) -->
             <div *ngIf="!item.divider && !item.subItems" class="nav-item-container">
               <a
                 [routerLink]="item.route"
                 routerLinkActive="active"
+                [routerLinkActiveOptions]="{ exact: true }"
                 class="nav-item glass-nav"
                 [class.nav-collapsed]="collapsed"
                 [matTooltip]="collapsed ? item.label : ''"
@@ -143,13 +145,14 @@ interface NavItemWithSubMenu {
               </a>
             </div>
 
-            <!-- ✅ Menu Item AVEC sous-menus - CORRIGÉ -->
+            <!-- ✅ Menu Item AVEC sous-menus -->
             <div *ngIf="!item.divider && item.subItems && item.subItems.length > 0" class="nav-item-container">
 
-              <!-- ✅ Mode Collapsed: Menu simple avec hover -->
+              <!-- ===== MODE COLLAPSED: Menu avec hover popup ===== -->
               <div *ngIf="collapsed" class="collapsed-menu-item">
                 <div
                   class="nav-item nav-collapsed glass-nav"
+                  [class.has-active-child]="hasActiveChild(item)"
                   [matTooltip]="item.label"
                   matTooltipPosition="right"
                   (mouseenter)="showSubMenu(item)"
@@ -159,7 +162,6 @@ interface NavItemWithSubMenu {
                     <mat-icon class="nav-icon">{{ item.icon }}</mat-icon>
                   </div>
 
-                  <!-- Badge pour mode collapsed -->
                   <div class="nav-badge-collapsed" *ngIf="item.badge">
                     <span class="badge badge-primary">{{ item.badge > 99 ? '99+' : item.badge }}</span>
                   </div>
@@ -185,6 +187,7 @@ interface NavItemWithSubMenu {
                       *ngFor="let subItem of item.subItems"
                       [routerLink]="subItem.route"
                       routerLinkActive="active"
+                      [routerLinkActiveOptions]="{ exact: isExactRoute(subItem.route) }"
                       class="submenu-item"
                       matRipple>
                       <mat-icon class="submenu-icon">{{ subItem.icon }}</mat-icon>
@@ -199,14 +202,15 @@ interface NavItemWithSubMenu {
                 </div>
               </div>
 
-              <!-- ✅ Mode Expanded: Menu déroulant SANS expansion panel -->
+              <!-- ===== MODE EXPANDED: Menu déroulant ===== -->
               <div *ngIf="!collapsed" class="expanded-menu-item">
 
-                <!-- En-tête du menu principal -->
+                <!-- En-tête du menu parent -->
                 <div
                   class="nav-item glass-nav expandable-nav"
-                  (click)="toggleMenuItem(item)"
+                  [class.has-active-child]="hasActiveChild(item)"
                   [class.expanded]="item.expanded"
+                  (click)="toggleMenuItem(item)"
                   matRipple>
 
                   <div class="nav-icon-wrapper">
@@ -219,13 +223,12 @@ interface NavItemWithSubMenu {
                     <span class="badge badge-primary">{{ item.badge | number }}</span>
                   </div>
 
-                  <!-- Flèche d'expansion -->
                   <mat-icon class="expansion-arrow" [class.expanded]="item.expanded">
                     expand_more
                   </mat-icon>
                 </div>
 
-                <!-- ✅ Sous-menus SANS fond blanc -->
+                <!-- Sous-menus avec animation -->
                 <div
                   class="submenu-container"
                   [class.expanded]="item.expanded"
@@ -235,6 +238,7 @@ interface NavItemWithSubMenu {
                     *ngFor="let subItem of item.subItems"
                     [routerLink]="subItem.route"
                     routerLinkActive="active"
+                    [routerLinkActiveOptions]="{ exact: isExactRoute(subItem.route) }"
                     class="sub-nav-item"
                     matRipple>
 
@@ -257,7 +261,7 @@ interface NavItemWithSubMenu {
         </div>
       </nav>
 
-      <!-- Footer reste identique... -->
+      <!-- ===== FOOTER ===== -->
       <div class="sidebar-footer glass-footer">
         <div class="footer-content" [class.footer-collapsed]="collapsed">
           <div class="quick-actions" *ngIf="!collapsed">
@@ -287,7 +291,6 @@ interface NavItemWithSubMenu {
   `,
   styleUrls: ['./sidebar.component.scss'],
   animations: [
-    // ✅ Animation pour l'expansion des sous-menus
     trigger('slideInOut', [
       state('in', style({
         height: '*',
@@ -308,9 +311,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
   @Input() collapsed = false;
   @Output() toggleCollapsed = new EventEmitter<void>();
 
+  // Services
+  private router = inject(Router);
   private authService = inject(AuthService);
-  private destroy$ = new Subject<void>();
   private paymentsService = inject(PaymentsService);
+
+  // Lifecycle
+  private destroy$ = new Subject<void>();
 
   // Signals
   currentUserSignal = signal<User | null>(null);
@@ -319,7 +326,9 @@ export class SidebarComponent implements OnInit, OnDestroy {
   // State
   activeHoverMenu: NavItemWithSubMenu | null = null;
 
-  // ✅ Navigation avec expanded: false par défaut
+  // ================================================================
+  // NAVIGATION ITEMS
+  // ================================================================
   navigationItems: NavItemWithSubMenu[] = [
     {
       label: 'Dashboard',
@@ -339,119 +348,59 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Import/Export', icon: 'sync_alt', route: '/users/import-export' }
       ]
     },
-
     {
       label: 'Sondages',
       icon: 'poll',
       badge: 42,
-      expanded: false, // ✅ Fermé par défaut
+      expanded: false,
       subItems: [
         { label: 'Dashboard', icon: 'dashboard', route: '/surveys/dashboard' },
         { label: 'Tous les sondages', icon: 'list', route: '/surveys' },
         { label: 'Créer sondage', icon: 'add_circle', route: '/surveys/new' },
-        // { label: 'Analytics', icon: 'analytics', route: '/surveys/analytics' },
         { label: 'Budget & Coûts', icon: 'payments', route: '/surveys/budget' },
-        // { label: 'Réponses', icon: 'question_answer', route: '/surveys/all-responses', badge: 127 },
-        { label: 'Catégorie des sondages', icon: 'category', route: '/surveys/categories' },
+        { label: 'Catégorie des sondages', icon: 'category', route: '/surveys/categories' }
       ],
       requiredPermissions: [{ resource: 'survey', actions: ['read'] }]
     },
-// Dans sidebar.component.ts, mettez à jour le menu Paiements :
     {
       label: 'Paiements',
       icon: 'payments',
-      badge: 29, // À mettre à jour dynamiquement
+      badge: 29,
       expanded: false,
       subItems: [
-        {
-          label: 'Dashboard',
-          icon: 'dashboard',
-          route: '/payments/dashboard'
-        },
-        {
-          label: 'En attente',
-          icon: 'schedule',
-          route: '/payments/pending',
-          badge: 0, // Nombre de paiements en attente
-          badgeColor: 'warn' as const
-        },
-        {
-          label: 'Tous les paiements',
-          icon: 'list_alt',
-          route: '/payments/all'
-        },
-        {
-          label: 'Validation groupée',
-          icon: 'done_all',
-          route: '/payments/bulk'
-        },
-        {
-          label: 'Vérifier statuts',
-          icon: 'sync',
-          route: '/payments/check'
-        },
-        {
-          label: 'Rapports',
-          icon: 'assessment',
-          route: '/payments/reports'
-        }
+        { label: 'Dashboard', icon: 'dashboard', route: '/payments/dashboard' },
+        { label: 'En attente', icon: 'schedule', route: '/payments/pending', badge: 0, badgeColor: 'warn' },
+        { label: 'Tous les paiements', icon: 'list_alt', route: '/payments/all' },
+        { label: 'Validation groupée', icon: 'done_all', route: '/payments/bulk' },
+        { label: 'Vérifier statuts', icon: 'sync', route: '/payments/check' },
+        { label: 'Rapports', icon: 'assessment', route: '/payments/reports' }
       ],
       requiredPermissions: [{ resource: 'payments', actions: ['read'] }]
     },
     {
       label: 'Social',
       icon: 'forum',
-      badge: 0, // À calculer dynamiquement
+      badge: 0,
       expanded: false,
       subItems: [
-        {
-          label: 'Dashboard',
-          icon: 'dashboard',
-          route: '/social/dashboard'
-        },
-        {
-          label: 'Commentaires',
-          icon: 'comment',
-          route: '/social/comments',
-          badge: 0, // Commentaires en attente modération
-          badgeColor: 'warn'
-        }
+        { label: 'Dashboard', icon: 'dashboard', route: '/social/dashboard' },
+        { label: 'Commentaires', icon: 'comment', route: '/social/comments', badge: 0, badgeColor: 'warn' }
       ],
       requiredPermissions: [{ resource: 'survey', actions: ['read'] }]
     },
-
     {
       label: 'Analyses IA',
       icon: 'analytics',
-      badge: 10, // À calculer dynamiquement
+      badge: 10,
       expanded: false,
       subItems: [
-        {
-          label: 'Dashboard',
-          icon: 'dashboard',
-          route: '/survey-analysis/dashboard'
-        },
-        {
-          label: 'Toutes les analyses',
-          icon: 'list_alt',
-          route: '/survey-analysis'
-        },
-        {
-          label: 'Générer analyse',
-          icon: 'auto_awesome',
-          route: '/survey-analysis/generate'
-        },
-        {
-          label: 'Brouillons',
-          icon: 'edit_note',
-          route: '/survey-analysis/drafts',
-          badge: 0, // Nombre de brouillons
-          badgeColor: 'warn'
-        },
+        { label: 'Dashboard', icon: 'dashboard', route: '/survey-analysis/dashboard' },
+        { label: 'Toutes les analyses', icon: 'list_alt', route: '/survey-analysis' },
+        { label: 'Générer analyse', icon: 'auto_awesome', route: '/survey-analysis/generate' },
+        { label: 'Brouillons', icon: 'edit_note', route: '/survey-analysis/drafts', badge: 0, badgeColor: 'warn' }
       ],
       requiredPermissions: [{ resource: 'survey_analysis', actions: ['read'] }]
     },
-
     {
       label: 'Récompenses',
       icon: 'emoji_events',
@@ -460,7 +409,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       subItems: [
         { label: 'Dashboard', icon: 'dashboard', route: '/rewards/dashboard' },
         { label: 'Badges', icon: 'military_tech', route: '/rewards/badges' },
-         { label: 'Créer badge', icon: 'add_circle', route: '/rewards/badges/new' },
+        { label: 'Créer badge', icon: 'add_circle', route: '/rewards/badges/new' },
         { label: 'Configuration XP', icon: 'settings', route: '/rewards/xp-config' },
         { label: 'Utilisateurs & Badges', icon: 'people', route: '/rewards/users-badges' },
         { label: 'Leaderboard', icon: 'leaderboard', route: '/rewards/leaderboard' },
@@ -468,9 +417,7 @@ export class SidebarComponent implements OnInit, OnDestroy {
       ],
       requiredPermissions: [{ resource: 'rewards', actions: ['read'] }]
     },
-
     { divider: true, label: '', icon: '', route: '' },
-
     {
       label: 'Sécurité',
       icon: 'security',
@@ -481,14 +428,11 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Détection Fraude', icon: 'radar', route: '/security/fraud-detection' },
         { label: 'Sessions Actives', icon: 'devices', route: '/security/sessions' },
         { label: 'Événements', icon: 'event_note', route: '/security/events' },
-        // { label: 'Règles Anti-fraude', icon: 'rule', route: '/security/rules' },
         { label: 'Comptes Suspects', icon: 'warning', route: '/security/suspicious' },
         { label: 'Logs d\'Audit', icon: 'history', route: '/security/audit-logs' }
       ],
       requiredPermissions: [{ resource: 'security', actions: ['read'] }]
     },
-
-    // Reference data
     {
       label: 'Configuration',
       icon: 'extension',
@@ -497,11 +441,14 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Dashboard', icon: 'dashboard', route: '/reference-data' },
         { label: 'Liste des pays', icon: 'public', route: '/reference-data/countries' },
         { label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
-        { label: 'Niveaux d\'éducation ', icon: 'school', route: '/reference-data/education-levels' },
+        { label: 'Niveaux d\'éducation', icon: 'school', route: '/reference-data/education-levels' }
       ]
-    },
-
+    }
   ];
+
+  // ================================================================
+  // LIFECYCLE
+  // ================================================================
 
   ngOnInit(): void {
     console.log('🚀 SIDEBAR INITIALIZING...');
@@ -516,33 +463,62 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.currentUserSignal.set(this.authService.currentUser);
     this.updateVisibleNavItems();
 
-   // this.loadPaymentsPendingCount();
-  }
-
-  // Nouvelle méthode
-  private loadPaymentsPendingCount(): void {
-    // Injectez PaymentsService
-    this.paymentsService.getPendingPayments(1, 1)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe(response => {
-        const paymentsMenu = this.navigationItems.find(item => item.label === 'Paiements');
-        if (paymentsMenu) {
-          paymentsMenu.badge = response.meta?.total || 0;
-
-          const pendingSubItem = paymentsMenu.subItems?.find(sub => sub.label === 'En attente');
-          if (pendingSubItem) {
-            pendingSubItem.badge = response.meta?.total || 0;
-          }
-
-          this.updateVisibleNavItems();
-        }
-      });
+    // Optionnel: charger le nombre de paiements en attente
+    // this.loadPaymentsPendingCount();
   }
 
   ngOnDestroy(): void {
     this.destroy$.next();
     this.destroy$.complete();
   }
+
+  // ================================================================
+  // ROUTE MATCHING - CORRECTION DU DOUBLE ACTIVE
+  // ================================================================
+
+  /**
+   * ✅ Détermine si une route doit utiliser le matching exact
+   * Les routes "liste" ne doivent pas matcher leurs enfants
+   */
+  isExactRoute(route: string): boolean {
+    const exactRoutes = [
+      '/surveys',
+      '/users',
+      '/payments/all',
+      '/survey-analysis',
+      '/rewards/badges',
+      '/social/comments',
+      '/security/sessions',
+      '/security/events',
+      '/security/suspicious',
+      '/security/audit-logs',
+      '/reference-data',
+      '/reference-data/countries',
+      '/reference-data/professions',
+      '/reference-data/education-levels'
+    ];
+
+    return exactRoutes.includes(route);
+  }
+
+  /**
+   * ✅ Vérifie si un menu parent a un enfant actif
+   */
+  hasActiveChild(item: NavItemWithSubMenu): boolean {
+    if (!item.subItems) return false;
+
+    const currentUrl = this.router.url;
+    return item.subItems.some(subItem => {
+      if (this.isExactRoute(subItem.route)) {
+        return currentUrl === subItem.route;
+      }
+      return currentUrl.startsWith(subItem.route);
+    });
+  }
+
+  // ================================================================
+  // NAVIGATION METHODS
+  // ================================================================
 
   private updateVisibleNavItems(): void {
     const filteredItems = this.navigationItems.filter(item => {
@@ -553,11 +529,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
     this.visibleNavItems.set(filteredItems);
   }
 
-  // ✅ Nouvelle méthode pour toggle les menus
   toggleMenuItem(item: NavItemWithSubMenu): void {
     item.expanded = !item.expanded;
 
-    // Optionnel: fermer les autres menus
+    // Fermer les autres menus (accordion behavior)
     this.visibleNavItems().forEach(navItem => {
       if (navItem !== item && navItem.subItems) {
         navItem.expanded = false;
@@ -583,6 +558,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
     // Garde le submenu ouvert quand on survole dessus
   }
 
+  // ================================================================
+  // PERMISSIONS
+  // ================================================================
+
   hasPermissionForNavItem(item: NavItemWithSubMenu): boolean {
     if (item.divider) return false;
     if (!item.requiredPermissions || item.requiredPermissions.length === 0) return true;
@@ -594,6 +573,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
       );
     });
   }
+
+  // ================================================================
+  // USER HELPERS
+  // ================================================================
 
   getFullName(user: User | null): string {
     return this.authService.getFullName(user || undefined);
@@ -608,5 +591,27 @@ export class SidebarComponent implements OnInit, OnDestroy {
 
   trackNavItem(index: number, item: NavItemWithSubMenu): string {
     return item.route + item.label + (item.subItems?.length || 0);
+  }
+
+  // ================================================================
+  // OPTIONAL: DYNAMIC BADGE LOADING
+  // ================================================================
+
+  private loadPaymentsPendingCount(): void {
+    this.paymentsService.getPendingPayments(1, 1)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe(response => {
+        const paymentsMenu = this.navigationItems.find(item => item.label === 'Paiements');
+        if (paymentsMenu) {
+          paymentsMenu.badge = response.meta?.total || 0;
+
+          const pendingSubItem = paymentsMenu.subItems?.find(sub => sub.label === 'En attente');
+          if (pendingSubItem) {
+            pendingSubItem.badge = response.meta?.total || 0;
+          }
+
+          this.updateVisibleNavItems();
+        }
+      });
   }
 }
