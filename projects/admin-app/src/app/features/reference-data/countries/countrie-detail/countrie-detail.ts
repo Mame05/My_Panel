@@ -366,10 +366,25 @@ toggleCityStatus(city: City) {
   
         this.referenceDataService.toggleCityStatus(city.id).subscribe({
           next: (updatedCity) => {
-            // Met à jour de la ville dans la liste
-            const index = this.cities.findIndex(c => c.id === city.id);
-            if (index !== -1) {
-              this.cities[index] = updatedCity;
+            // Met à jour de la ville dans la liste principale
+            const mainIndex = this.cities.findIndex(c => c.id === updatedCity.id);
+            if (mainIndex !== -1) {
+              this.cities[mainIndex] = updatedCity;
+            }
+
+            /** 🔥 2️⃣ Mise à jour de la ville dans `filteredCities` si filtrage actif */
+            const filteredIndex = this.filteredCities.findIndex(c => c.id === updatedCity.id);
+            if (filteredIndex !== -1) {
+              this.filteredCities[filteredIndex] = updatedCity;
+            }
+
+            /** 🔥 3️⃣ Recalcul du filtre si une région est sélectionnée */
+            if (this.selectedRegionFilter) {
+              this.filteredCities = this.cities.filter(
+                c => c.region?.id === this.selectedRegionFilter
+              );
+            } else {
+              this.filteredCities = [...this.cities];
             }
   
             Swal.fire({

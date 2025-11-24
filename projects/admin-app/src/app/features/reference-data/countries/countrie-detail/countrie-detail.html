@@ -45,8 +45,8 @@
           <mat-icon class="stat-icon">groups</mat-icon>
         </div>
         <div class="stat-details">
-          <span class="stat-number">{{ country.user_count || 0 }}</span>
-          <span class="stat-label">Utilisateurs</span>
+          <span class="stat-number">{{ country.user_count || 0 }} </span>
+          <span class="stat-label"> Utilisateurs</span>
           <div class="stat-bar">
             <div class="stat-fill" [style.width.%]="getPercentage(country.user_count, 1000)"></div>
           </div>
@@ -59,8 +59,8 @@
           <mat-icon class="stat-icon">map</mat-icon>
         </div>
         <div class="stat-details">
-          <span class="stat-number">{{ regions.length }}</span>
-          <span class="stat-label">Régions</span>
+          <span class="stat-number">{{ regions.length }} </span>
+          <span class="stat-label"> Régions</span>
           <div class="stat-bar">
             <div class="stat-fill" [style.width.%]="getPercentage(regions.length, 50)"></div>
           </div>
@@ -73,8 +73,8 @@
           <mat-icon class="stat-icon">location_city</mat-icon>
         </div>
         <div class="stat-details">
-          <span class="stat-number">{{ cities.length }}</span>
-          <span class="stat-label">Villes</span>
+          <span class="stat-number">{{ cities.length }} </span>
+          <span class="stat-label"> Villes</span>
           <div class="stat-bar">
             <div class="stat-fill" [style.width.%]="getPercentage(cities.length, 200)"></div>
           </div>
@@ -132,6 +132,7 @@
                 <div *ngFor="let region of regions" 
                     class="region-card" 
                    [class.selected]="region.id === selectedRegionId"
+                   [class.inactive-region]="!region.is_active"
                    (click)="toggleSelectRegion(region)">
   
                   <div class="region-header">
@@ -234,7 +235,8 @@
               </div>
 
               <div class="cities-list" *ngIf="filteredCities.length > 0">
-                <div class="city-item" *ngFor="let city of filteredCities">
+                <div class="city-item" *ngFor="let city of filteredCities"
+                   [class.inactive-city]="!city.is_active">
                   <div class="city-main">
                     <div class="city-icon-wrapper">
                       <mat-icon>location_city</mat-icon>
