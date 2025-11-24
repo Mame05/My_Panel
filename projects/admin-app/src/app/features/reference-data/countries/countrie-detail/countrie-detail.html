@@ -156,21 +156,23 @@
                     <span class="stat-text">
                       <span class="stat-number">{{ getCityCountByRegion(region.id) }}</span>
                             villes
-                    </span>
+                      </span>
                   </div>
 
                   <!-- Les 3 boutons apparaîtront quand la région est sélectionnée -->
                   <div class="region-actions">
                     <button class="btn-edit" mat-button (click)="editRegion(region)" matTooltip="Modifier la région">
-                      <mat-icon>edit</mat-icon>
-                         
+                      <mat-icon>edit</mat-icon>     
+                    </button>
+                    <button mat-button (click)="toggleRegionStatus(region)">
+                      <mat-icon>{{ region.is_active ? 'toggle_on' : 'toggle_off' }} </mat-icon>
+                      {{ region.is_active ? 'Désactiver' : 'Activer' }}
                     </button>
                     <button class="btn-delete" mat-button (click)="deleteRegion(region)" matTooltip="Supprimer la région">
                        <mat-icon>delete</mat-icon>     
                     </button>
-                    <button class="btn-add-city" mat-button (click)="addCityToRegion(region, $event)" matTooltip="Ajouter une ville">
-                       <mat-icon>add_location_alt</mat-icon>
-                       
+                    <button class="btn-add-city" mat-button (click)="addCityToRegion(region)" matTooltip="Ajouter une ville">
+                       <mat-icon>add_location_alt</mat-icon>     
                     </button>
                   </div>
                 </div>
@@ -244,11 +246,15 @@
                   </div>
                   <div class="city-region-tag">
                     <mat-icon>map</mat-icon>
-                    {{ getRegionName(city.region_id) }}
+                    {{ getRegionName(city.region?.id) }}
                   </div>
                   <div class="city-actions">
                     <button class="btn-edit" mat-button  (click)="editCity(city)" matTooltip="Modifier la ville">
                       <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-button (click)="toggleCityStatus(city)">
+                      <mat-icon>{{ city.is_active ? 'toggle_on' : 'toggle_off' }} </mat-icon>
+                      {{ city.is_active ? 'Désactiver' : 'Activer' }}
                     </button>
                     <button class="btn-delete" mat-button  (click)="deleteCity(city)" matTooltip="Supprimer la ville">
                       <mat-icon>delete</mat-icon>

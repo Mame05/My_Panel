@@ -82,6 +82,28 @@ export const ReferenceData_ROUTES: Routes = [
     }
   },
 
+   // Nouvelle ville
+  {
+    path: 'countries/:id/regions/:regionId/cities/create',
+    loadComponent: () => import('./countries/cities/city-create/city-create')
+       .then(m => m.CityCreate ),
+    data: {
+      title: 'Ajouter une ville',
+      //permissions: ['users.read']
+    }
+  },
+
+   // Modifier une ville
+  {
+    path: 'countries/:id/regions/:regionId/cities/:cityId/edit',
+    loadComponent: () => import('./countries/cities/city-edit/city-edit')
+       .then(m => m.CityEdit ),
+    data: {
+      title: 'Modifier une ville',
+      //permissions: ['users.read']
+    }
+  },
+
   /* GESTION PROFESSIONS  */
      // Liste des professions
   {

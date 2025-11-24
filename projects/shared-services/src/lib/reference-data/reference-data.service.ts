@@ -24,6 +24,7 @@ export interface Region {
   code: string;
   country_id: number;
   country?: Country;
+  is_active: boolean;
 }
 
 export interface City {
@@ -32,6 +33,7 @@ export interface City {
   code: string;
   region_id: number;
   region?: Region;
+  is_active: boolean;
 }
 
 export interface Category {
@@ -179,6 +181,11 @@ deleteRegion(regionId: number): Observable<void> {
   return this.http.delete<void>(`${this.apiUrl}/regions/${regionId}`);
 }
 
+// Activation / Désactivation d'une région
+  toggleRegionStatus(id: number) {
+  return this.http.patch<Region>(`${this.apiUrl}/regions/${id}/toggle-active`, {});
+ }
+
  // Récupérer une région par son id
 getRegionById(regionId: number): Observable<Region> {
   return this.http.get<Region>(`${this.apiUrl}/regions/${regionId}`);
@@ -189,10 +196,12 @@ getRegionById(regionId: number): Observable<Region> {
   // VILLES
   // ================================================================
 
+  // Toutes les villes d'une région donnée
   getCitiesByRegion(regionId: number): Observable<City[]> {
     return this.http.get<City[]>(`${this.apiUrl}/regions/${regionId}/cities`);
   }
 
+  // Toutes les villes d'un pays donné
   getCitiesByCountry(countryId: number): Observable<City[]> {
     return this.http.get<City[]>(`${this.apiUrl}/countries/${countryId}/cities`);
   }
@@ -202,15 +211,25 @@ getRegionById(regionId: number): Observable<Region> {
   return this.http.get<City[]>(`${this.apiUrl}/cities`);
 }
 
+// Récupérer une ville par son id
+getCityById(cityId: number) {
+  return this.http.get<City>(`${this.apiUrl}/cities/${cityId}`);
+}
 
-  // Create
+// Activation / Désactivation d'une ville
+  toggleCityStatus(id: number) {
+  return this.http.patch<City>(`${this.apiUrl}/cities/${id}/toggle-active`, {});
+ }
+
+
+ // Create
   createCity(city: Partial<City>): Observable<City> {
   return this.http.post<City>(`${this.apiUrl}/cities`, city);
 }
 
 //Update
 updateCity(cityId: number, city: Partial<City>): Observable<City> {
-  return this.http.put<City>(`${this.apiUrl}/cities/${cityId}`, city);
+  return this.http.patch<City>(`${this.apiUrl}/cities/${cityId}`, city);
 }
 
  //Delete
@@ -219,9 +238,9 @@ deleteCity(cityId: number): Observable<void> {
 }
   
 
-  // ================================================================
-  // CATÉGORIES
-  // ================================================================
+// ================================================================
+// CATÉGORIES
+// ================================================================
 
   // LISTE
   getCategories(): Observable<Category[]> {
