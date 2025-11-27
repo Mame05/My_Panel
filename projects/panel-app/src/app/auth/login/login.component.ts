@@ -561,14 +561,14 @@ private normalizePhoneNumber(phoneNumber: string): string {
       return 'Veuillez saisir votre mot de passe';
     }
 
-    if (control.errors['minlength']) {
+   /* if (control.errors['minlength']) {
       const minLength = control.errors['minlength'].requiredLength;
       const actualLength = control.errors['minlength'].actualLength;
       return `Le mot de passe doit contenir au moins ${minLength} caractères (actuellement ${actualLength})`;
     }
      if (control.errors['pattern']) {
     return 'Le mot de passe doit contenir au moins une lettre majuscule, une lettre minuscule et un chiffre';
-  }
+  }*/
 
     return 'Mot de passe invalide';
   }
