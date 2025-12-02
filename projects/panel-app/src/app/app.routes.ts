@@ -130,7 +130,16 @@ export const routes: Routes = [
         loadComponent: () => import('./features/payments/my-payments.component')
           .then(m => m.MyPaymentsComponent),
         title: 'Mes Paiements - Afrik Survey'
+      },
+
+      // Referral
+      {
+        path: 'referral',
+        loadComponent: () => import('./features/referral/referral/referral')
+          .then(m => m.Referral),
+        title: 'Partage du lien - Afrik Survey'
       }
+
     ]
   },
 

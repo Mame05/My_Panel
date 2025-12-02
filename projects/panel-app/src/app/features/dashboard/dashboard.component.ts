@@ -314,8 +314,21 @@ export class DashboardComponent implements OnInit {
     this.router.navigate(['/surveys']);
   }
 
-  goToReferral(): void {
-    this.router.navigate(['/referral']);
+  shareUrl = 'https://app-paneliste.netlify.app/';
+  goToReferral() {
+    const shareData = {
+      title: 'Découvre cette plateforme incroyable !',
+      text: 'Clique ici pour t’inscrire :',
+      url: this.shareUrl
+    };
+
+    if (navigator.share) {
+      navigator.share(shareData)
+        .catch((error) => console.log("Partage annulé", error));
+    } else {
+      // Ordinateur → on va vers la page de partage
+      this.router.navigate(['/referral']);
+    }
   }
 
   goToBadges(): void {
