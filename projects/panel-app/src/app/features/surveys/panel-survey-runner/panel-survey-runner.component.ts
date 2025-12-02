@@ -1,4 +1,13 @@
-// panel-survey-runner.component.ts - VERSION CORRIGÉE
+// ================================================================
+// PANEL SURVEY RUNNER - VERSION CORRIGÉE
+// projects/panel-app/src/app/features/surveys/panel-survey-runner/panel-survey-runner.component.ts
+// ================================================================
+// ✅ Corrections appliquées :
+// - Calcul de progression basé sur questions VISIBLES uniquement
+// - Validation native SurveyJS pour la complétion
+// - Gestion correcte des questions conditionnelles
+// ================================================================
+
 import { Component, OnInit, OnDestroy, signal, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, ActivatedRoute } from '@angular/router';
@@ -47,8 +56,8 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
   isSaving = signal(false);
   surveyId = signal<number>(0);
   progress = signal<number>(0);
-  currentPage = signal<number>(1);  // ✅ Initialisé à 1 au lieu de 0
-  totalPages = signal<number>(1);   // ✅ Initialisé à 1 au lieu de 0
+  currentPage = signal<number>(1);
+  totalPages = signal<number>(1);
   timeElapsed = signal<number>(0);
 
   // Auto-save
@@ -87,7 +96,7 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
         error: (error: any) => {
           console.error('Erreur lors du chargement:', error);
           this.showNotification('Impossible de charger le sondage', 'error');
-          this.router.navigate(['/panel/surveys']);
+          this.router.navigate(['/surveys']);
         }
       });
   }
@@ -98,32 +107,28 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
     // Créer le modèle SurveyJS
     const model = new Model(surveyJson);
 
-    // ✅ CONFIGURATION CORRIGÉE
+    // Configuration
     model.showProgressBar = 'top';
     model.progressBarType = 'pages';
     model.showQuestionNumbers = 'on';
-
-    // ✅ SUPPRIMÉ : questionsOnPageMode = 'singlePage'
-    // Ceci permet la navigation page par page normale
-
     model.showNavigationButtons = true;
     model.showPrevButton = true;
     model.completeText = 'Terminer';
     model.pageNextText = 'Suivant';
     model.pagePrevText = 'Précédent';
 
-    // ✅ AMÉLIORATION : Empêcher la soumission si pas 100% complété
+    // ✅ Validation en temps réel
     model.checkErrorsMode = 'onValueChanged';
 
-    // ✅ AMÉLIORATION : Validation avant d'afficher le bouton Terminer
+    // ✅ CORRECTION : Utiliser la validation NATIVE de SurveyJS
     model.onCompleting.add((sender: Model, options: any) => {
-      const progressValue = this.progress();
+      // SurveyJS vérifie automatiquement les questions requises visibles
+      const hasErrors = sender.hasErrors(true, true);
 
-      // Si moins de 95% complété, empêcher la soumission
-      if (progressValue < 95) {
+      if (hasErrors) {
         options.allowComplete = false;
         this.showNotification(
-          `Veuillez répondre à toutes les questions (${progressValue}% complété)`,
+          'Veuillez répondre à toutes les questions obligatoires',
           'info'
         );
       }
@@ -134,14 +139,14 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
     model.onValueChanged.add(this.onValueChanged.bind(this));
     model.onComplete.add(this.onComplete.bind(this));
 
-    // ✅ INITIALISATION CORRECTE DE LA PAGINATION
+    // Initialisation de la pagination
     this.totalPages.set(model.visiblePageCount);
-    this.currentPage.set(model.currentPageNo + 1); // +1 car SurveyJS commence à 0
+    this.currentPage.set(model.currentPageNo + 1);
 
     this.surveyModel.set(model);
     this.isLoading.set(false);
 
-    // ✅ Calculer le progrès initial
+    // Calculer le progrès initial
     this.calculateProgress();
   }
 
@@ -158,13 +163,12 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
               if (model) {
                 model.data = response.response_data;
 
-                // ✅ Restaurer la page où l'utilisateur était
+                // Restaurer la page où l'utilisateur était
                 if (response.session_data?.currentPage !== undefined) {
                   model.currentPageNo = response.session_data.currentPage;
                   this.currentPage.set(response.session_data.currentPage + 1);
                 }
 
-                this.progress.set(Math.round((response.completion_percent || 0) * 100));
                 this.lastSavedData = response.response_data;
 
                 // Recalculer le progrès basé sur les réponses chargées
@@ -184,8 +188,7 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
   // ==========================================
 
   private onPageChanged(sender: Model): void {
-    // ✅ Mise à jour correcte du numéro de page
-    this.currentPage.set(sender.currentPageNo + 1); // +1 car commence à 0
+    this.currentPage.set(sender.currentPageNo + 1);
     this.totalPages.set(sender.visiblePageCount);
     this.calculateProgress();
     this.autoSave();
@@ -199,37 +202,41 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
     this.completeSurvey(sender.data);
   }
 
+  // ==========================================
+  // ✅ CALCUL DE PROGRESSION CORRIGÉ
+  // ==========================================
+
   private calculateProgress(): void {
     const model = this.surveyModel();
     if (!model) return;
 
-    // ✅ CALCUL AMÉLIORÉ DU PROGRÈS
-    const totalQuestions = model.getAllQuestions().length;
-    if (totalQuestions === 0) {
-      this.progress.set(0);
+    // ✅ CORRECTION : Utiliser seulement les questions VISIBLES
+    const allQuestions = model.getAllQuestions();
+
+    // Filtrer pour ne garder que les questions visibles
+    const visibleQuestions = allQuestions.filter(q => q.isVisible);
+
+    if (visibleQuestions.length === 0) {
+      this.progress.set(100); // Pas de questions visibles = 100%
       return;
     }
 
-    const answeredQuestions = model.getAllQuestions().filter(q => {
+    const answeredQuestions = visibleQuestions.filter(q => {
+      // ✅ Utiliser la méthode native de SurveyJS
+      if (q.isEmpty()) return false;
+
       const value = q.value;
 
-      // Vérifier si la question a une vraie réponse (pas vide)
+      // Vérifications supplémentaires pour les cas edge
       if (value === undefined || value === null) return false;
-
-      // Pour les tableaux, vérifier qu'ils ne sont pas vides
       if (Array.isArray(value)) return value.length > 0;
-
-      // Pour les strings, vérifier qu'ils ne sont pas vides après trim
       if (typeof value === 'string') return value.trim() !== '';
-
-      // Pour les objets, vérifier qu'ils ont des clés
       if (typeof value === 'object') return Object.keys(value).length > 0;
 
-      // Pour les nombres/booléens, considérer comme répondu
       return true;
     }).length;
 
-    const progressPercent = (answeredQuestions / totalQuestions) * 100;
+    const progressPercent = (answeredQuestions / visibleQuestions.length) * 100;
     this.progress.set(Math.round(progressPercent));
   }
 
@@ -269,7 +276,7 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
       response_data: currentData,
       completion_rate: this.progress() / 100,
       session_data: {
-        currentPage: model.currentPageNo,  // ✅ Sauvegarder la page actuelle
+        currentPage: model.currentPageNo,
         totalPages: model.visiblePageCount,
         lastSaved: new Date().toISOString()
       }
@@ -281,12 +288,10 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
         next: () => {
           this.lastSavedData = currentData;
           this.isSaving.set(false);
-          // Sauvegarde silencieuse - pas de notification
         },
         error: (error: any) => {
           console.error('Erreur auto-save:', error);
           this.isSaving.set(false);
-          // Erreur silencieuse - ne pas bloquer l'utilisateur
         }
       });
   }
@@ -296,15 +301,8 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
   // ==========================================
 
   private completeSurvey(data: any): void {
-    // ✅ Vérification finale avant soumission
-    const progressValue = this.progress();
-    if (progressValue < 95) {
-      this.showNotification(
-        `Sondage incomplet (${progressValue}%). Veuillez répondre à toutes les questions.`,
-        'error'
-      );
-      return;
-    }
+    // ✅ SUPPRIMÉ : La vérification manuelle du progrès
+    // SurveyJS gère la validation via onCompleting
 
     // Désactiver l'auto-save pendant la complétion
     this.autoSaveEnabled = false;
@@ -328,14 +326,15 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
             points: response.points_awarded || 0
           };
 
-          this.router.navigate(['/panel/surveys', this.surveyId(), 'complete'], {
+          // ✅ CORRECTION : Route sans /panel
+          this.router.navigate(['/surveys', this.surveyId(), 'complete'], {
             state: { rewards }
           });
         },
         error: (error: any) => {
           console.error('Erreur complétion:', error);
           this.isSaving.set(false);
-          this.autoSaveEnabled = true; // Réactiver l'auto-save en cas d'erreur
+          this.autoSaveEnabled = true;
           this.showNotification(
             error.error?.message || 'Erreur lors de la soumission',
             'error'
@@ -379,12 +378,11 @@ export class PanelSurveyRunnerComponent implements OnInit, OnDestroy {
     // Sauvegarder avant de quitter si des réponses existent
     if (hasAnswers) {
       this.autoSave();
-      // Attendre un peu pour que la sauvegarde se termine
       setTimeout(() => {
-        this.router.navigate(['/panel/surveys']);
+        this.router.navigate(['/surveys']);
       }, 500);
     } else {
-      this.router.navigate(['/panel/surveys']);
+      this.router.navigate(['/surveys']);
     }
   }
 

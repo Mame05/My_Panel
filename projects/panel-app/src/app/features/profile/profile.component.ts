@@ -19,6 +19,11 @@ import { ChangePasswordDialogComponent } from './components/change-password-dial
 import { VerifyPhoneDialogComponent } from './components/verify-phone-dialog.component';
 import {AvatarUploadComponent} from '@panel/features/profile/components/avatar-upload.component'; // 🆕 AJOUTÉ
 
+const LEVEL_CONFIG = {
+  XP_PER_LEVEL: 100,
+  MAX_LEVEL: 999,
+};
+
 @Component({
   selector: 'panel-profile',
   standalone: true,
@@ -70,9 +75,28 @@ export class ProfileComponent implements OnInit {
   }
 
   // Calculer la progression vers le niveau suivant
+// ✅ CORRIGÉ : Calculer la progression vers le niveau suivant
   getLevelProgress(): number {
-    if (!this.user || !this.user.next_level_xp) return 0;
-    return Math.min(100, (this.user.xp / this.user.next_level_xp) * 100);
+    if (!this.user) return 0;
+
+    const xp = this.user.xp || 0;
+    const currentLevel = Math.floor(xp / LEVEL_CONFIG.XP_PER_LEVEL) + 1;
+    const xpAtLevelStart = (currentLevel - 1) * LEVEL_CONFIG.XP_PER_LEVEL;
+    const xpInCurrentLevel = xp - xpAtLevelStart;
+
+    return Math.round((xpInCurrentLevel / LEVEL_CONFIG.XP_PER_LEVEL) * 100);
+  }
+
+// ✅ NOUVEAU : Niveau calculé
+  getCalculatedLevel(): number {
+    if (!this.user) return 1;
+    const xp = this.user.xp || 0;
+    return Math.floor(xp / LEVEL_CONFIG.XP_PER_LEVEL) + 1;
+  }
+
+// ✅ NOUVEAU : Seuil XP du prochain niveau
+  getNextLevelThreshold(): number {
+    return this.getCalculatedLevel() * LEVEL_CONFIG.XP_PER_LEVEL;
   }
 
   // Formater les points avec séparateur

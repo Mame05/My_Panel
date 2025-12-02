@@ -22,6 +22,12 @@ import {BadgeDetailComponent} from '@panel/features/rewards/pages/badge-detail/b
 
 type TabView = 'all' | 'unlocked' | 'progress';
 
+// Après les imports, ajouter :
+const LEVEL_CONFIG = {
+  XP_PER_LEVEL: 100,
+  MAX_LEVEL: 999,
+};
+
 @Component({
   selector: 'app-my-badges',
   standalone: true,
@@ -395,16 +401,35 @@ export class MyBadgesComponent implements OnInit {
   /**
    * Calculer la progression du niveau
    */
+  /**
+   * ✅ CORRIGÉ : Calculer la progression du niveau
+   */
   calculateLevelProgress(): number {
     const profile = this.userProfile();
-    if (!profile?.user?.xp || !profile?.user?.next_level_xp) return 0;
+    if (!profile?.user?.xp) return 0;
 
     const xp = profile.user.xp;
-    const nextLevelXp = profile.user.next_level_xp;
+    const currentLevel = Math.floor(xp / LEVEL_CONFIG.XP_PER_LEVEL) + 1;
+    const xpAtLevelStart = (currentLevel - 1) * LEVEL_CONFIG.XP_PER_LEVEL;
+    const xpInCurrentLevel = xp - xpAtLevelStart;
 
-    if (nextLevelXp === 0) return 0;
+    const progress = (xpInCurrentLevel / LEVEL_CONFIG.XP_PER_LEVEL) * 100;
+    return Math.round(Math.min(progress, 100));
+  }
 
-    const progress = Math.min((xp / nextLevelXp) * 100, 100);
-    return Math.round(progress);
+  /**
+   * ✅ NOUVEAU : Calculer le niveau actuel
+   */
+  getCalculatedLevel(): number {
+    const profile = this.userProfile();
+    if (!profile?.user?.xp) return 1;
+    return Math.floor(profile.user.xp / LEVEL_CONFIG.XP_PER_LEVEL) + 1;
+  }
+
+  /**
+   * ✅ NOUVEAU : Calculer le seuil XP du prochain niveau
+   */
+  getNextLevelThreshold(): number {
+    return this.getCalculatedLevel() * LEVEL_CONFIG.XP_PER_LEVEL;
   }
 }

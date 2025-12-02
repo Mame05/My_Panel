@@ -1,4 +1,7 @@
-// ===== projects/panel-app/src/app/features/surveys/panel-surveys.service.ts =====
+// ================================================================
+// projects/panel-app/src/app/features/surveys/panel-surveys.service.ts
+// ✅ VERSION CORRIGÉE AVEC INTERFACE COUNTS
+// ================================================================
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
@@ -8,7 +11,7 @@ import { environment } from '@env/admin';
 export type PanelListStatus = 'all' | 'available' | 'in_progress' | 'completed';
 export type PanelListSort = 'published_at' | 'popular' | 'reward' | 'duration';
 
-// ✅ AJOUT: Interface pour la catégorie (basée sur votre schéma Prisma)
+// Interface pour la catégorie
 export interface SurveyCategory {
   id: number;
   key: string;
@@ -20,7 +23,7 @@ export interface SurveyCategory {
   sort_order: number;
 }
 
-// ✅ MODIFICATION: category passe de string? à SurveyCategory?
+// Interface pour un sondage dans la liste
 export interface PanelSurveyListItem {
   id: number;
   title: string;
@@ -28,12 +31,9 @@ export interface PanelSurveyListItem {
   points_reward: number;
   xp_reward: number;
   estimated_duration?: number;
-
-  // ✅ AVANT: category?: string;
-  // ✅ APRÈS: category?: SurveyCategory;
   category?: SurveyCategory;
 
-  // ✅ NOUVEAU : Images de couverture
+  // Images de couverture
   cover_image_url?: string | null;
   cover_image_public_id?: string | null;
   cover_image_metadata?: {
@@ -49,7 +49,14 @@ export interface PanelSurveyListItem {
   status: string;
   published_at?: string;
   expires_at?: string;
-  my_status: 'none' | 'in_progress' | 'completed';
+
+  // ✅ CORRIGÉ : Peut être null/undefined
+  my_status?: 'none' | 'in_progress' | 'completed' | null;
+  my_progress?: number;
+  my_quality_score?: number | null;
+  is_new?: boolean;
+  slots_remaining?: number | null;
+
   _count?: {
     user_surveys: number;
     likes?: number;
@@ -58,14 +65,40 @@ export interface PanelSurveyListItem {
   };
 }
 
+// ✅ NOUVEAU : Interface pour les compteurs par statut
+export interface SurveyStatusCounts {
+  all: number;
+  available: number;
+  in_progress: number;
+  completed: number;
+}
+
+// Interface pour la réponse de la liste
 export interface PanelSurveyListResponse {
   data: PanelSurveyListItem[];
   pagination: {
     page: number;
     limit: number;
     total: number;
-    totalActive: number;
     totalPages: number;
+    hasMore?: boolean;
+    totalActive?: number;
+  };
+  // ✅ NOUVEAU : Compteurs globaux du backend
+  counts?: SurveyStatusCounts;
+  meta?: {
+    userStats: {
+      available: number;
+      in_progress: number;
+      completed: number;
+      total_points_available: number;
+    };
+    filters_applied: {
+      search: boolean;
+      status: string;
+      sort: string;
+      order: string;
+    };
   };
 }
 

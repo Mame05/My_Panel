@@ -1,12 +1,13 @@
 // ================================================================
 // SERVICE - PANEL ANALYSIS
 // projects/panel-app/src/app/features/analysis/services/panel-analysis.service.ts
+// ✅ VERSION CORRIGÉE AVEC FAVORIS OPTIMISÉS
 // ================================================================
 
 import { Injectable, inject } from '@angular/core';
 import { HttpClient, HttpParams } from '@angular/common/http';
 import { Observable } from 'rxjs';
-import {environment} from '@env/admin';
+import { environment } from '@env/admin';
 
 // ============================================
 // Interfaces
@@ -30,8 +31,6 @@ export interface AnalysisCardData {
   survey?: {
     id: number;
     title: string;
-
-    // ✅ CORRIGER EN camelCase (comme l'API)
     coverImageUrl?: string | null;
     coverImagePublicId?: string | null;
     coverImageMetadata?: {
@@ -41,7 +40,6 @@ export interface AnalysisCardData {
       size: number;
       uploadedAt: string;
     } | null;
-
     category?: {
       id: number;
       name: string;
@@ -80,6 +78,15 @@ export interface AnalysisStats {
   totalComments: number;
 }
 
+export interface UserInteractionsResponse {
+  liked: AnalysisCardData[];
+  commented: AnalysisCardData[];
+  total: {
+    liked: number;
+    commented: number;
+  };
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -111,7 +118,7 @@ export class PanelAnalysisService {
    * Analyses tendances (dernières 24h)
    */
   getTrending(limit: number = 10): Observable<AnalysisListResponse> {
-    let params = new HttpParams().set('limit', limit.toString());
+    const params = new HttpParams().set('limit', limit.toString());
     return this.http.get<AnalysisListResponse>(`${this.baseUrl}/trending`, { params });
   }
 
@@ -119,7 +126,7 @@ export class PanelAnalysisService {
    * Analyses populaires (all time)
    */
   getPopular(limit: number = 10): Observable<AnalysisListResponse> {
-    let params = new HttpParams().set('limit', limit.toString());
+    const params = new HttpParams().set('limit', limit.toString());
     return this.http.get<AnalysisListResponse>(`${this.baseUrl}/popular`, { params });
   }
 
@@ -127,7 +134,7 @@ export class PanelAnalysisService {
    * Analyses récentes
    */
   getRecent(limit: number = 10): Observable<AnalysisListResponse> {
-    let params = new HttpParams().set('limit', limit.toString());
+    const params = new HttpParams().set('limit', limit.toString());
     return this.http.get<AnalysisListResponse>(`${this.baseUrl}/recent`, { params });
   }
 
@@ -135,7 +142,7 @@ export class PanelAnalysisService {
    * Analyses les plus vues
    */
   getMostViewed(limit: number = 10): Observable<AnalysisListResponse> {
-    let params = new HttpParams().set('limit', limit.toString());
+    const params = new HttpParams().set('limit', limit.toString());
     return this.http.get<AnalysisListResponse>(`${this.baseUrl}/most-viewed`, { params });
   }
 
@@ -179,33 +186,39 @@ export class PanelAnalysisService {
   }
 
   // ============================================
-  // Interactions utilisateur (authentifié requis)
+  // ✅ INTERACTIONS UTILISATEUR - CORRIGÉES
   // ============================================
 
   /**
    * Mes interactions (analyses likées ou commentées)
    */
-  getMyInteractions(): Observable<{
-    liked: AnalysisCardData[];
-    commented: AnalysisCardData[];
-    total: { liked: number; commented: number };
-  }> {
-    return this.http.get<any>(`${this.baseUrl}/user/my-interactions`);
+  getMyInteractions(): Observable<UserInteractionsResponse> {
+    return this.http.get<UserInteractionsResponse>(`${this.baseUrl}/user/my-interactions`);
   }
 
   /**
-   * Mes favoris (analyses likées uniquement)
+   * ✅ CORRIGÉ : Mes favoris avec pagination
    */
-  getMyFavorites(limit: number = 20): Observable<AnalysisListResponse> {
-    let params = new HttpParams().set('limit', limit.toString());
+  getMyFavorites(page: number = 1, limit: number = 20): Observable<AnalysisListResponse> {
+    const params = new HttpParams()
+      .set('page', page.toString())
+      .set('limit', limit.toString());
+
     return this.http.get<AnalysisListResponse>(`${this.baseUrl}/user/my-favorites`, { params });
+  }
+
+  /**
+   * ✅ NOUVEAU : Nombre de favoris
+   */
+  getFavoritesCount(): Observable<{ count: number }> {
+    return this.http.get<{ count: number }>(`${this.baseUrl}/user/favorites-count`);
   }
 
   /**
    * Suggestions personnalisées
    */
   getSuggestions(limit: number = 10): Observable<AnalysisListResponse> {
-    let params = new HttpParams().set('limit', limit.toString());
+    const params = new HttpParams().set('limit', limit.toString());
     return this.http.get<AnalysisListResponse>(`${this.baseUrl}/user/suggestions`, { params });
   }
 

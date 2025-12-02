@@ -1,4 +1,8 @@
+// ================================================================
+// DASHBOARD COMPONENT - VERSION CORRIGÉE
 // projects/panel-app/src/app/features/dashboard/dashboard.component.ts
+// ================================================================
+
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
@@ -29,12 +33,19 @@ import { SurveyCardComponent } from '@shared/components/survey-card/survey-card.
 import { catchError } from 'rxjs/operators';
 import { AnalysisCardComponent } from '@shared/components/analysis-card/analysis-card.component';
 
-// ✅ IMPORTS DES SERVICES DIRECTS
 import { PanelSurveyListItem, PanelSurveysService } from '@panel/features/surveys/panel-surveys.service';
 import { PanelAnalysisService, AnalysisCardData } from '@panel/features/analysis/services/panel-analysis.service';
 import { AvatarUploadComponent } from '@panel/features/profile/components/avatar-upload.component';
 
-// ✅ INTERFACE SIMPLIFIÉE pour les badges
+// ================================================================
+// ✅ CONSTANTES DE CONFIGURATION XP/NIVEAU
+// ================================================================
+const LEVEL_CONFIG = {
+  XP_PER_LEVEL: 100,  // XP requis par niveau
+  MAX_LEVEL: 999,     // Niveau maximum
+};
+
+// Interface pour les badges
 export interface UserBadgeProgress {
   unlockedCount: number;
   totalBadges: number;
@@ -49,6 +60,18 @@ export interface UserBadgeProgress {
     };
     unlockedAt: Date;
   }>;
+}
+
+// ✅ NOUVELLE INTERFACE pour les données de progression XP calculées
+export interface XpProgressData {
+  currentXp: number;
+  currentLevel: number;
+  xpInCurrentLevel: number;
+  xpRequiredForLevel: number;
+  xpToNextLevel: number;
+  progressPercentage: number;
+  nextLevel: number;
+  nextLevelThreshold: number;  // ✅ AJOUTER
 }
 
 @Component({
@@ -75,13 +98,10 @@ export interface UserBadgeProgress {
 })
 export class DashboardComponent implements OnInit {
 
-
   private router = inject(Router);
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
   private snackBar = inject(MatSnackBar);
-
-  // ✅ SERVICES DIRECTS (comme dans vos autres pages)
   private surveysService = inject(PanelSurveysService);
   private analysisService = inject(PanelAnalysisService);
 
@@ -97,37 +117,118 @@ export class DashboardComponent implements OnInit {
   recentActivity = signal<any[] | null>(null);
   pointsHistory = signal<Array<{ month: string; points: number }> | null>(null);
   badgeProgress = signal<UserBadgeProgress | null>(null);
-
-  // ✅ SIGNALS DIRECTS (comme dans vos autres pages)
   eligibleSurveys = signal<PanelSurveyListItem[]>([]);
   latestAnalysis = signal<AnalysisCardData | null>(null);
 
   // ===== COMPUTED =====
   currentUser = computed(() => this.authService.currentUser);
+  // ✅ NOUVEAU getter
+  nextLevelThreshold = computed(() => this.xpProgressData().nextLevelThreshold);
 
-  xpProgress = computed(() => {
+  // ================================================================
+  // ✅ NOUVELLE LOGIQUE DE CALCUL XP/NIVEAU (CORRIGÉE)
+  // ================================================================
+
+  /**
+   * Calcule toutes les données de progression XP de manière cohérente
+   * Formule: niveau = floor(xp / 100) + 1
+   */
+  xpProgressData = computed((): XpProgressData => {
     const s = this.stats();
-    if (!s) return 0;
-    const denom = s.gamification.nextLevelXp || 1;
-    return Math.min(100, (s.gamification.xp / denom) * 100);
+    if (!s) {
+      return {
+        currentXp: 0,
+        currentLevel: 1,
+        xpInCurrentLevel: 0,
+        xpRequiredForLevel: LEVEL_CONFIG.XP_PER_LEVEL,
+        xpToNextLevel: LEVEL_CONFIG.XP_PER_LEVEL,
+        progressPercentage: 0,
+        nextLevel: 2,
+        nextLevelThreshold: LEVEL_CONFIG.XP_PER_LEVEL,  // ✅ AJOUTER (100)
+      };
+    }
+
+    const currentXp = s.gamification.xp || 0;
+    const calculatedLevel = Math.min(
+      Math.floor(currentXp / LEVEL_CONFIG.XP_PER_LEVEL) + 1,
+      LEVEL_CONFIG.MAX_LEVEL
+    );
+
+    const xpAtLevelStart = (calculatedLevel - 1) * LEVEL_CONFIG.XP_PER_LEVEL;
+    const xpInCurrentLevel = currentXp - xpAtLevelStart;
+    const xpRequiredForLevel = LEVEL_CONFIG.XP_PER_LEVEL;
+    const xpToNextLevel = xpRequiredForLevel - xpInCurrentLevel;
+    const progressPercentage = Math.round((xpInCurrentLevel / xpRequiredForLevel) * 100);
+    const nextLevel = calculatedLevel < LEVEL_CONFIG.MAX_LEVEL ? calculatedLevel + 1 : calculatedLevel;
+
+    // ✅ AJOUTER : Seuil XP pour le prochain niveau
+    const nextLevelThreshold = calculatedLevel * LEVEL_CONFIG.XP_PER_LEVEL;  // 400 pour niveau 4
+
+    return {
+      currentXp,
+      currentLevel: calculatedLevel,
+      xpInCurrentLevel,
+      xpRequiredForLevel,
+      xpToNextLevel,
+      progressPercentage: Math.min(progressPercentage, 100),
+      nextLevel,
+      nextLevelThreshold,  // ✅ AJOUTER
+    };
   });
+
+
+
+  /**
+   * ✅ CORRIGÉ : Pourcentage de progression pour la barre
+   */
+  xpProgress = computed(() => {
+    return this.xpProgressData().progressPercentage;
+  });
+
+  /**
+   * ✅ NOUVEAU : Niveau calculé (peut différer du backend si incohérent)
+   */
+  calculatedLevel = computed(() => {
+    return this.xpProgressData().currentLevel;
+  });
+
+  /**
+   * ✅ NOUVEAU : XP dans le niveau actuel (pour l'affichage)
+   */
+  xpInLevel = computed(() => {
+    return this.xpProgressData().xpInCurrentLevel;
+  });
+
+  /**
+   * ✅ NOUVEAU : XP manquant pour le prochain niveau
+   */
+  xpToNextLevel = computed(() => {
+    return this.xpProgressData().xpToNextLevel;
+  });
+
+  /**
+   * ✅ NOUVEAU : Prochain niveau
+   */
+  nextLevel = computed(() => {
+    return this.xpProgressData().nextLevel;
+  });
+
+  // ================================================================
+  // AUTRES COMPUTED (inchangés)
+  // ================================================================
 
   profileProgress = computed(() => this.stats()?.profile.completionRate || 0);
 
   canWithdraw = computed(() => (this.stats()?.earnings.availablePoints || 0) >= 5000);
 
-  // ✅ SIMPLIFIÉ : Prendre le premier sondage éligible
   adaptedLatestSurvey = computed(() => {
     const surveys = this.eligibleSurveys();
     if (!surveys || surveys.length === 0) {
-      console.log('📰 No eligible surveys');
       return null;
     }
-    console.log('📰 Using first eligible survey:', surveys[0].id);
     return surveys[0];
   });
 
-  // ✅ SIMPLIFIÉ : Adapter les badges pour le composant
   adaptedRecentBadges = computed(() => {
     const progress = this.badgeProgress();
     if (!progress || !progress.recentBadges) return [];
@@ -151,10 +252,8 @@ export class DashboardComponent implements OnInit {
   // ===== LIFECYCLE =====
   ngOnInit(): void {
     this.loadAll();
-    this.loadEligibleSurveys();     // ✅ Charger les sondages
-    this.loadLatestAnalysis();      // ✅ Charger la dernière analyse
-
-    // Timeout anti-overlay
+    this.loadEligibleSurveys();
+    this.loadLatestAnalysis();
     setTimeout(() => this.loading.set(false), 8000);
   }
 
@@ -200,7 +299,16 @@ export class DashboardComponent implements OnInit {
           this.pointsHistory.set(res.pointsHistory);
           this.badgeProgress.set(res.badgeProgress as any);
 
-          console.log('🏆 Badge Progress:', res.badgeProgress);
+          // ✅ LOG pour debug
+          const xpData = this.xpProgressData();
+          console.log('📊 XP Progress Data (CORRIGÉ):', {
+            backend: {
+              xp: res.stats?.gamification.xp,
+              level: res.stats?.gamification.level,
+              nextLevelXp: res.stats?.gamification.nextLevelXp,
+            },
+            calculated: xpData,
+          });
         },
         error: (err) => {
           console.error('Erreur chargement dashboard:', err);
@@ -209,10 +317,7 @@ export class DashboardComponent implements OnInit {
       });
   }
 
-  // ✅ NOUVELLE MÉTHODE : Charger les sondages éligibles
   private loadEligibleSurveys(): void {
-    console.log('🔍 Loading eligible surveys from PanelSurveysService...');
-
     this.surveysService.list({
       page: 1,
       limit: 6,
@@ -221,10 +326,6 @@ export class DashboardComponent implements OnInit {
       order: 'desc'
     }).subscribe({
       next: (response) => {
-        console.log('✅ Eligible surveys loaded:', response.data.length);
-        if (response.data.length > 0) {
-          console.log('📊 First survey:', response.data[0]);
-        }
         this.eligibleSurveys.set(response.data || []);
       },
       error: (error) => {
@@ -234,10 +335,7 @@ export class DashboardComponent implements OnInit {
     });
   }
 
-  // ✅ NOUVELLE MÉTHODE : Charger la dernière analyse
   private loadLatestAnalysis(): void {
-    console.log('🔍 Loading latest analysis from PanelAnalysisService...');
-
     this.analysisService.getAll({
       sortBy: 'recent',
       page: 1,
@@ -245,10 +343,8 @@ export class DashboardComponent implements OnInit {
     }).subscribe({
       next: (response) => {
         if (response.data && response.data.length > 0) {
-          console.log('✅ Latest analysis loaded:', response.data[0]);
           this.latestAnalysis.set(response.data[0]);
         } else {
-          console.log('📰 No analysis found');
           this.latestAnalysis.set(null);
         }
       },
@@ -318,7 +414,7 @@ export class DashboardComponent implements OnInit {
   goToReferral() {
     const shareData = {
       title: 'Découvre cette plateforme incroyable !',
-      text: 'Clique ici pour t’inscrire :',
+      text: "Clique ici pour t'inscrire :",
       url: this.shareUrl
     };
 
@@ -326,7 +422,6 @@ export class DashboardComponent implements OnInit {
       navigator.share(shareData)
         .catch((error) => console.log("Partage annulé", error));
     } else {
-      // Ordinateur → on va vers la page de partage
       this.router.navigate(['/referral']);
     }
   }
