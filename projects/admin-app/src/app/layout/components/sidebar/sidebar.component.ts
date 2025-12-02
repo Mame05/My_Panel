@@ -441,7 +441,8 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Dashboard', icon: 'dashboard', route: '/reference-data' },
         { label: 'Liste des pays', icon: 'public', route: '/reference-data/countries' },
         { label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
-        { label: 'Niveaux d\'éducation', icon: 'school', route: '/reference-data/education-levels' }
+        { label: 'Niveaux d\'éducation', icon: 'school', route: '/reference-data/education-levels' },
+        { label: 'Configuration SMS', icon: 'sms', route: '/reference-data/sms' }  // ← NOUVEAU
       ]
     }
   ];
