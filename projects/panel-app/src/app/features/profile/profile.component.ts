@@ -1,5 +1,5 @@
 // ================================================================
-// PROFILE COMPONENT - AVEC DIALOGS INTÉGRÉS
+// PROFILE COMPONENT - AVEC PROFILE COMPLETION CARD
 // projects/panel-app/src/app/features/profile/profile.component.ts
 // ================================================================
 
@@ -15,9 +15,10 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService, User } from '@services/auth/auth.service';
 import { EditProfileDialogComponent } from './components/edit-profile-dialog.component';
-import { ChangePasswordDialogComponent } from './components/change-password-dialog.component'; // 🆕 AJOUTÉ
+import { ChangePasswordDialogComponent } from './components/change-password-dialog.component';
 import { VerifyPhoneDialogComponent } from './components/verify-phone-dialog.component';
-import {AvatarUploadComponent} from '@panel/features/profile/components/avatar-upload.component'; // 🆕 AJOUTÉ
+import { AvatarUploadComponent } from './components/avatar-upload.component';
+import { ProfileCompletionCardComponent } from './components/profile-completion-card.component';
 
 const LEVEL_CONFIG = {
   XP_PER_LEVEL: 100,
@@ -36,7 +37,8 @@ const LEVEL_CONFIG = {
     MatProgressBarModule,
     MatSnackBarModule,
     MatTooltipModule,
-    AvatarUploadComponent  // ✅ AJOUTER ICI
+    AvatarUploadComponent,
+    ProfileCompletionCardComponent  // ✅ AJOUTÉ
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
@@ -74,8 +76,7 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  // Calculer la progression vers le niveau suivant
-// ✅ CORRIGÉ : Calculer la progression vers le niveau suivant
+  // ✅ CORRIGÉ : Calculer la progression vers le niveau suivant
   getLevelProgress(): number {
     if (!this.user) return 0;
 
@@ -87,14 +88,14 @@ export class ProfileComponent implements OnInit {
     return Math.round((xpInCurrentLevel / LEVEL_CONFIG.XP_PER_LEVEL) * 100);
   }
 
-// ✅ NOUVEAU : Niveau calculé
+  // ✅ Niveau calculé
   getCalculatedLevel(): number {
     if (!this.user) return 1;
     const xp = this.user.xp || 0;
     return Math.floor(xp / LEVEL_CONFIG.XP_PER_LEVEL) + 1;
   }
 
-// ✅ NOUVEAU : Seuil XP du prochain niveau
+  // ✅ Seuil XP du prochain niveau
   getNextLevelThreshold(): number {
     return this.getCalculatedLevel() * LEVEL_CONFIG.XP_PER_LEVEL;
   }
@@ -173,7 +174,7 @@ export class ProfileComponent implements OnInit {
   }
 
   /**
-   * 🆕 Ouvrir le dialog de changement de mot de passe
+   * Ouvrir le dialog de changement de mot de passe
    */
   changePassword() {
     console.log('🔒 Opening Change Password Dialog');
@@ -188,29 +189,21 @@ export class ProfileComponent implements OnInit {
       if (result?.success) {
         console.log('✅ Mot de passe changé avec succès');
         this.showSuccess('Mot de passe modifié avec succès !');
-
-        // Optionnel : Déconnecter l'utilisateur après changement de mot de passe
-        // setTimeout(() => {
-        //   this.authService.logout();
-        //   this.router.navigate(['/login']);
-        // }, 2000);
       }
     });
   }
 
   /**
-   * 🆕 Ouvrir le dialog de vérification du téléphone
+   * Ouvrir le dialog de vérification du téléphone
    */
   verifyPhone() {
     console.log('📱 Opening Verify Phone Dialog');
 
-    // Vérifier que l'utilisateur a un téléphone
     if (!this.user?.phone) {
       this.showError('Aucun numéro de téléphone associé à votre compte');
       return;
     }
 
-    // Vérifier si déjà vérifié
     if (this.user.phone_verified) {
       this.showSuccess('Votre téléphone est déjà vérifié !');
       return;
@@ -228,11 +221,8 @@ export class ProfileComponent implements OnInit {
     dialogRef.afterClosed().subscribe(result => {
       if (result?.success && result?.verified) {
         console.log('✅ Téléphone vérifié !', result);
-
-        // Recharger le profil pour avoir phone_verified à jour
         this.loadProfile();
 
-        // Message de succès avec bonus
         let message = 'Téléphone vérifié avec succès !';
         if (result.bonusXp) {
           message += ` 🎁 Bonus: +${result.bonusXp} XP et +${result.bonusPoints} points`;
@@ -247,6 +237,49 @@ export class ProfileComponent implements OnInit {
   }
 
   /**
+   * ✅ NOUVEAU : Gérer les actions du ProfileCompletionCard
+   */
+  handleCompletionAction(action: string): void {
+    console.log('🎯 Profile completion action:', action);
+
+    switch (action) {
+      case 'verify-email':
+        this.showInfo('Un email de vérification va vous être envoyé');
+        // TODO: Implémenter la vérification email
+        break;
+
+      case 'verify-phone':
+        this.verifyPhone();
+        break;
+
+      case 'upload-avatar':
+        // Scroll vers la section avatar ou ouvrir un dialog dédié
+        this.scrollToAvatar();
+        break;
+
+      case 'edit-profile':
+        this.editProfile();
+        break;
+
+      default:
+        this.editProfile();
+    }
+  }
+
+  /**
+   * Scroll vers la section avatar
+   */
+  private scrollToAvatar(): void {
+    const avatarSection = document.querySelector('.avatar-section');
+    if (avatarSection) {
+      avatarSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
+      // Ajouter un effet visuel pour attirer l'attention
+      avatarSection.classList.add('highlight');
+      setTimeout(() => avatarSection.classList.remove('highlight'), 2000);
+    }
+  }
+
+  /**
    * Copier le code de parrainage dans le presse-papier
    */
   copyReferralCode() {
@@ -255,13 +288,10 @@ export class ProfileComponent implements OnInit {
       return;
     }
 
-    // Utiliser l'API Clipboard moderne
     navigator.clipboard.writeText(this.user.referral_code).then(() => {
       this.showSuccess('Code de parrainage copié dans le presse-papier !');
     }).catch(err => {
       console.error('❌ Erreur lors de la copie:', err);
-
-      // Fallback pour les navigateurs plus anciens
       this.fallbackCopyToClipboard(this.user?.referral_code!);
     });
   }
@@ -299,9 +329,6 @@ export class ProfileComponent implements OnInit {
   // UTILITAIRES
   // ==========================================
 
-  /**
-   * Afficher un message de succès
-   */
   showSuccess(message: string) {
     this.snackBar.open(message, 'Fermer', {
       duration: 3000,
@@ -311,15 +338,21 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  /**
-   * Afficher un message d'erreur
-   */
   showError(message: string) {
     this.snackBar.open(message, 'Fermer', {
       duration: 5000,
       horizontalPosition: 'center',
       verticalPosition: 'bottom',
       panelClass: ['error-snackbar']
+    });
+  }
+
+  showInfo(message: string) {
+    this.snackBar.open(message, 'OK', {
+      duration: 4000,
+      horizontalPosition: 'center',
+      verticalPosition: 'bottom',
+      panelClass: ['info-snackbar']
     });
   }
 
@@ -330,13 +363,8 @@ export class ProfileComponent implements OnInit {
     console.log('🖼️ Avatar updated:', newAvatarUrl);
 
     if (this.user) {
-      // Mettre à jour l'URL localement
       this.user.avatar_url = newAvatarUrl;
-
-      // Optionnel : Recharger le profil complet
-      this.loadProfile();
+      this.loadProfile(); // Recharger pour mettre à jour le profil completion
     }
   }
-
-
 }

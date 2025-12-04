@@ -432,3 +432,54 @@
     }
   }
 }
+
+// ============================================
+// AJOUT AU FICHIER profile.component.scss
+// Ajoutez ces styles à votre fichier existant
+// ============================================
+
+// ✅ NOUVEAU : Effet highlight pour attirer l'attention sur l'avatar
+.avatar-section {
+  transition: all 0.3s ease;
+
+  &.highlight {
+    animation: pulse-highlight 1s ease-in-out 2;
+    box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.3);
+    border-radius: 50%;
+  }
+}
+
+@keyframes pulse-highlight {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(249, 115, 22, 0.3);
+    transform: scale(1);
+  }
+  50% {
+    box-shadow: 0 0 0 8px rgba(249, 115, 22, 0.2);
+    transform: scale(1.02);
+  }
+}
+
+// ✅ NOUVEAU : Style pour info-snackbar
+::ng-deep .info-snackbar {
+  --mdc-snackbar-container-color: #3b82f6;
+  --mat-mdc-snack-bar-button-color: white;
+
+  .mdc-snackbar__surface {
+    background-color: #3b82f6 !important;
+  }
+
+  .mdc-snackbar__label {
+    color: white !important;
+  }
+}
+
+// ============================================
+// Style complet du ProfileCompletionCard
+// (déjà inclus dans le composant, mais au cas où)
+// ============================================
+
+panel-profile-completion-card {
+  display: block;
+  margin-bottom: 16px;
+}

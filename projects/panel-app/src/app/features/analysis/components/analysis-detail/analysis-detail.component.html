@@ -1,37 +1,34 @@
 <!-- ================================================================
-     ANALYSIS DETAIL - HTML MODERNE & IMMERSIF
+     ANALYSIS DETAIL - VERSION SIMPLIFIÉE (RECOMMANDÉE)
      projects/panel-app/src/app/features/analysis/components/analysis-detail/analysis-detail.component.html
      ================================================================ -->
 
 <div class="analysis-detail-container" *ngIf="!isLoading() && analysis()">
-  <!-- Hero Section Immersive -->
+  <!-- Hero Section Compact -->
   <section class="hero-section">
-    <div class="hero-background">
-      <div class="gradient-orb orb-1"></div>
-      <div class="gradient-orb orb-2"></div>
-    </div>
+    <div class="hero-background"></div>
 
     <div class="hero-content">
-      <!-- Back Button -->
-      <button mat-icon-button class="back-btn glass-card" (click)="goBack()">
-        <mat-icon>arrow_back</mat-icon>
-      </button>
+      <!-- Back Button + Category -->
+      <div class="hero-top">
+        <button mat-icon-button class="back-btn" (click)="goBack()">
+          <mat-icon>arrow_back</mat-icon>
+        </button>
 
-      <!-- Category & Badges -->
-      <div class="hero-header">
-        <div class="category-chip glass-card" *ngIf="analysis()?.survey?.category">
+        <div class="category-chip" *ngIf="analysis()?.survey?.category">
           <span class="category-icon">{{ categoryIcon }}</span>
           <span class="category-name">{{ analysis()!.survey!.category!.name }}</span>
         </div>
 
-        <div class="badges-group">
-          <span class="badge badge-ai glass-card" *ngIf="analysis()?.aiGenerated">
-            <mat-icon>auto_awesome</mat-icon>
-            IA
+        <!-- Badges dynamiques basés sur la performance -->
+        <div class="performance-badges">
+          <span class="perf-badge trending" *ngIf="isTrending">
+            <mat-icon>local_fire_department</mat-icon>
+            Tendance
           </span>
-          <span class="badge badge-published glass-card">
-            <mat-icon>check_circle</mat-icon>
-            Publié
+          <span class="perf-badge popular" *ngIf="isPopular && !isTrending">
+            <mat-icon>star</mat-icon>
+            Populaire
           </span>
         </div>
       </div>
@@ -39,229 +36,89 @@
       <!-- Title -->
       <h1 class="hero-title">{{ analysis()!.title }}</h1>
 
-      <!-- Quick Stats -->
-      <div class="hero-stats">
-        <div class="stat-item glass-card">
-          <mat-icon>visibility</mat-icon>
-          <span>{{ formatNumber(analysis()!.viewCount) }}</span>
+      <!-- Stats simples + Date -->
+      <div class="hero-meta">
+        <div class="meta-stats">
+          <span class="stat-item">
+            <mat-icon>visibility</mat-icon>
+            {{ formatNumber(analysis()!.viewCount) }} vues
+          </span>
+          <span class="stat-item">
+            <mat-icon>favorite</mat-icon>
+            {{ formatNumber(likeCount()) }}
+          </span>
+          <span class="stat-item">
+            <mat-icon>comment</mat-icon>
+            {{ formatNumber(commentCount()) }}
+          </span>
         </div>
-        <div class="stat-item glass-card">
-          <mat-icon>favorite</mat-icon>
-          <span>{{ formatNumber(likeCount()) }}</span>
-        </div>
-        <div class="stat-item glass-card">
-          <mat-icon>comment</mat-icon>
-          <span>{{ formatNumber(commentCount()) }}</span>
-        </div>
-        <div class="stat-item glass-card" *ngIf="engagementRate > 0">
-          <mat-icon>trending_up</mat-icon>
-          <span>{{ engagementRate }}%</span>
-        </div>
-      </div>
-
-      <!-- Date -->
-      <div class="hero-date">
-        <mat-icon>schedule</mat-icon>
-        <span>{{ formatDate(analysis()!.publishedAt || analysis()!.createdAt) }}</span>
+        <span class="meta-date">{{ formatRelativeDate(analysis()!.publishedAt || analysis()!.createdAt) }}</span>
       </div>
     </div>
   </section>
 
   <!-- Main Content -->
   <div class="main-content">
-    <!-- Survey Link Card -->
-    <div class="survey-card glass-card" *ngIf="analysis()?.survey" (click)="goToSurvey(analysis()!.survey!.id)">
-      <div class="survey-icon">
-        <mat-icon>folder</mat-icon>
-      </div>
-      <div class="survey-info">
-        <span class="survey-label">Sondage source</span>
-        <span class="survey-title">{{ analysis()!.survey!.title }}</span>
-      </div>
-      <mat-icon class="survey-arrow">chevron_right</mat-icon>
+    <!-- Survey Link -->
+    <div class="survey-link" *ngIf="analysis()?.survey" (click)="goToSurvey(analysis()!.survey!.id)">
+      <mat-icon class="survey-icon">folder</mat-icon>
+      <span class="survey-title">{{ analysis()!.survey!.title }}</span>
+      <mat-icon class="chevron">chevron_right</mat-icon>
     </div>
 
     <!-- Content Markdown -->
-    <article class="content-article glass-card">
-      <div class="article-header">
-        <mat-icon>description</mat-icon>
-        <h2>Analyse Détaillée</h2>
-      </div>
-      <div class="article-content">
-        <markdown [data]="analysis()!.content"></markdown>
-      </div>
+    <article class="content-article">
+      <markdown [data]="analysis()!.content"></markdown>
     </article>
 
-    <!-- Actions Card -->
-    <div class="actions-card glass-card">
-      <h3 class="actions-title">
-        <mat-icon>touch_app</mat-icon>
-        Interagir avec cette analyse
-      </h3>
+    <!-- Actions Bar - Simplifié -->
+    <div class="actions-bar">
+      <button
+        class="action-btn like-btn"
+        [class.liked]="isLiked()"
+        [disabled]="isLiking()"
+        (click)="toggleLike()">
+        <mat-icon>{{ isLiked() ? 'favorite' : 'favorite_border' }}</mat-icon>
+        <span>{{ isLiked() ? 'Aimé' : 'J\'aime' }}</span>
+        <span class="count">{{ formatNumber(likeCount()) }}</span>
+      </button>
 
-      <div class="actions-grid">
-        <button
-          mat-raised-button
-          class="action-btn like-btn"
-          [class.liked]="isLiked()"
-          [disabled]="isLiking()"
-          (click)="toggleLike()">
-          <mat-icon>{{ isLiked() ? 'favorite' : 'favorite_border' }}</mat-icon>
-          <div class="btn-content">
-            <span class="btn-label">{{ isLiked() ? 'Aimé' : 'J\'aime' }}</span>
-            <span class="btn-count">{{ formatNumber(likeCount()) }}</span>
-          </div>
-        </button>
+      <button class="action-btn comment-btn" (click)="openComments()">
+        <mat-icon>chat_bubble_outline</mat-icon>
+        <span>Commenter</span>
+        <span class="count">{{ formatNumber(commentCount()) }}</span>
+      </button>
 
-        <button
-          mat-raised-button
-          class="action-btn comment-btn"
-          (click)="openComments()">
-          <mat-icon>comment</mat-icon>
-          <div class="btn-content">
-            <span class="btn-label">Commenter</span>
-            <span class="btn-count">{{ formatNumber(commentCount()) }}</span>
-          </div>
-        </button>
-
-        <button
-          mat-raised-button
-          class="action-btn share-btn"
-          (click)="share()">
-          <mat-icon>share</mat-icon>
-          <div class="btn-content">
-            <span class="btn-label">Partager</span>
-            <span class="btn-count">{{ formatNumber(analysis()!.shareCount) }}</span>
-          </div>
-        </button>
-      </div>
+      <button class="action-btn share-btn" (click)="share()">
+        <mat-icon>share</mat-icon>
+        <span>Partager</span>
+      </button>
     </div>
 
-    <!-- Statistics Cards -->
-    <div class="stats-section">
-      <h3 class="section-title">
-        <mat-icon>analytics</mat-icon>
-        Statistiques de Performance
-      </h3>
-
-      <div class="stats-grid">
-        <div class="stat-card glass-card">
-          <div class="stat-icon views">
-            <mat-icon>visibility</mat-icon>
-          </div>
-          <div class="stat-info">
-            <span class="stat-value">{{ formatNumber(analysis()!.viewCount) }}</span>
-            <span class="stat-label">Vues</span>
-          </div>
-          <div class="stat-trend">
-            <mat-icon>trending_up</mat-icon>
-          </div>
-        </div>
-
-        <div class="stat-card glass-card">
-          <div class="stat-icon likes">
-            <mat-icon>favorite</mat-icon>
-          </div>
-          <div class="stat-info">
-            <span class="stat-value">{{ formatNumber(likeCount()) }}</span>
-            <span class="stat-label">J'aime</span>
-          </div>
-          <div class="stat-trend">
-            <mat-icon>favorite</mat-icon>
-          </div>
-        </div>
-
-        <div class="stat-card glass-card">
-          <div class="stat-icon comments">
-            <mat-icon>comment</mat-icon>
-          </div>
-          <div class="stat-info">
-            <span class="stat-value">{{ formatNumber(commentCount()) }}</span>
-            <span class="stat-label">Commentaires</span>
-          </div>
-          <div class="stat-trend">
-            <mat-icon>chat</mat-icon>
-          </div>
-        </div>
-
-        <div class="stat-card glass-card">
-          <div class="stat-icon shares">
-            <mat-icon>share</mat-icon>
-          </div>
-          <div class="stat-info">
-            <span class="stat-value">{{ formatNumber(analysis()!.shareCount) }}</span>
-            <span class="stat-label">Partages</span>
-          </div>
-          <div class="stat-trend">
-            <mat-icon>ios_share</mat-icon>
-          </div>
-        </div>
+    <!-- Section "Pourquoi cette analyse ?" - Plus engageant qu'un score -->
+    <div class="insight-card" *ngIf="hasInsight">
+      <div class="insight-icon">
+        <mat-icon>lightbulb</mat-icon>
       </div>
-    </div>
-
-    <!-- Scores Section -->
-    <div class="scores-section glass-card">
-      <h3 class="section-title">
-        <mat-icon>assessment</mat-icon>
-        Scores d'Engagement
-      </h3>
-
-      <div class="score-item">
-        <div class="score-header">
-          <div class="score-info">
-            <mat-icon class="score-icon">star</mat-icon>
-            <span class="score-label">Score de Popularité</span>
-          </div>
-          <span class="score-value">{{ analysis()!.popularityScore }}<span class="score-max">/100</span></span>
-        </div>
-        <div class="progress-bar">
-          <div
-            class="progress-fill popularity"
-            [style.width.%]="analysis()!.popularityScore">
-          </div>
-        </div>
-      </div>
-
-      <div class="score-item">
-        <div class="score-header">
-          <div class="score-info">
-            <mat-icon class="score-icon trending">local_fire_department</mat-icon>
-            <span class="score-label">Score de Tendance (24h)</span>
-          </div>
-          <span class="score-value">{{ analysis()!.trendingScore }}<span class="score-max">/100</span></span>
-        </div>
-        <div class="progress-bar">
-          <div
-            class="progress-fill trending"
-            [style.width.%]="analysis()!.trendingScore">
-          </div>
-        </div>
-      </div>
-
-      <div class="engagement-card">
-        <mat-icon>insights</mat-icon>
-        <div class="engagement-info">
-          <span class="engagement-label">Taux d'Engagement</span>
-          <span class="engagement-value">{{ engagementRate }}%</span>
-        </div>
+      <div class="insight-content">
+        <span class="insight-title">{{ insightTitle }}</span>
+        <span class="insight-text">{{ insightText }}</span>
       </div>
     </div>
   </div>
 
   <!-- FAB Scroll Top -->
   <button
-    mat-fab
+    mat-mini-fab
     class="fab-scroll-top"
     [class.visible]="showScrollTop()"
     (click)="scrollToTop()">
-    <mat-icon>arrow_upward</mat-icon>
+    <mat-icon>keyboard_arrow_up</mat-icon>
   </button>
 </div>
 
 <!-- Loading State -->
 <div class="loading-container" *ngIf="isLoading()">
-  <div class="loading-content">
-    <mat-spinner diameter="60"></mat-spinner>
-    <p>Chargement de l'analyse...</p>
-  </div>
+  <mat-spinner diameter="48"></mat-spinner>
+  <p>Chargement...</p>
 </div>

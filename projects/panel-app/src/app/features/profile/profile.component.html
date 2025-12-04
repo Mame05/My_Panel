@@ -1,5 +1,5 @@
 <!-- ================================================================ -->
-<!-- PROFILE PAGE - Template Mobile-First COMPLET -->
+<!-- PROFILE PAGE - Template Mobile-First avec ProfileCompletionCard -->
 <!-- projects/panel-app/src/app/features/profile/profile.component.html -->
 <!-- ================================================================ -->
 
@@ -50,10 +50,8 @@
         </div>
 
         <!-- XP Progress -->
-        <!-- XP Progress -->
         <div class="xp-progress">
           <div class="xp-text">
-            <!-- ✅ CORRIGÉ : XP / seuil prochain niveau -->
             <span>{{ user.xp }} / {{ getNextLevelThreshold() }} XP</span>
             <span>{{ getLevelProgress() }}%</span>
           </div>
@@ -76,6 +74,12 @@
       </button>
     </mat-card>
 
+    <!-- ✅ NOUVEAU : PROFILE COMPLETION CARD -->
+    <panel-profile-completion-card
+      [user]="user"
+      (onItemClick)="handleCompletionAction($event)">
+    </panel-profile-completion-card>
+
     <!-- STATS GRID -->
     <div class="stats-grid">
       <mat-card class="stat-card">
@@ -97,7 +101,6 @@
       <mat-card class="stat-card">
         <mat-icon class="stat-icon level">military_tech</mat-icon>
         <div class="stat-info">
-          <!-- ✅ CORRIGÉ : Utilise getCalculatedLevel() -->
           <h3>Niveau {{ getCalculatedLevel() }}</h3>
           <p>Progression</p>
         </div>
@@ -130,7 +133,6 @@
           </div>
         </div>
 
-        <!-- ✅ DÉCOMMENTÉ - Genre -->
         <div *ngIf="user.gender" class="info-item">
           <mat-icon>wc</mat-icon>
           <div class="info-text">
@@ -139,7 +141,6 @@
           </div>
         </div>
 
-        <!-- ✅ DÉCOMMENTÉ - Date de naissance -->
         <div *ngIf="user.birth_date" class="info-item">
           <mat-icon>cake</mat-icon>
           <div class="info-text">
@@ -301,7 +302,7 @@
       </div>
     </mat-card>
 
-    <!-- REFERRAL INFO (si code parrain disponible) -->
+    <!-- REFERRAL INFO -->
     <mat-card *ngIf="user.referral_code" class="info-card">
       <div class="card-header">
         <h2>

@@ -8,23 +8,6 @@
   <!-- Header: Stats + Filters -->
   <div class="grid-header" *ngIf="hasBadges() && !loading">
 
-    <!-- Stats Bar -->
-    <div class="stats-bar">
-      <div class="stat-item total">
-        <span class="stat-value">{{ stats().total }}</span>
-        <span class="stat-label">Total</span>
-      </div>
-
-      <div class="stat-item unlocked">
-        <span class="stat-value">{{ stats().unlocked }}</span>
-        <span class="stat-label">Débloqués</span>
-      </div>
-
-      <div class="stat-item progress">
-        <span class="stat-value">{{ stats().completionRate }}%</span>
-        <span class="stat-label">Complété</span>
-      </div>
-    </div>
 
     <!-- Filters (Chips) -->
     <div class="filters-section" *ngIf="showFilters">

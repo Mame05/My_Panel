@@ -37,3 +37,93 @@ body {
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+
+/* ===== Ajoutez ces styles dans votre styles.scss global ===== */
+
+/* ============================================
+   Share Bottom Sheet
+   ============================================ */
+
+.share-bottom-sheet {
+  .mat-bottom-sheet-container {
+    padding: 0;
+    border-radius: 20px 20px 0 0;
+    max-width: 500px;
+    margin: 0 auto;
+  }
+}
+
+.share-sheet-backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+/* ============================================
+   Comment Bottom Sheet
+   ============================================ */
+
+.comment-bottom-sheet {
+  .mat-bottom-sheet-container {
+    padding: 0;
+    border-radius: 20px 20px 0 0;
+    max-width: 600px;
+    margin: 0 auto;
+    max-height: 85vh;
+  }
+}
+
+.comment-sheet-backdrop {
+  background: rgba(0, 0, 0, 0.5);
+  backdrop-filter: blur(4px);
+}
+
+/* ============================================
+   Sort Menu (Comments)
+   ============================================ */
+
+.mat-mdc-menu-panel.sort-menu {
+  min-width: 160px;
+  border-radius: 12px;
+  box-shadow: 0 4px 20px rgba(0, 0, 0, 0.15);
+
+  .mat-mdc-menu-content {
+    padding: 4px;
+  }
+
+  .mat-mdc-menu-item {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-height: 40px;
+    border-radius: 8px;
+    font-size: 13px;
+    padding: 0 12px;
+
+    mat-icon {
+      font-size: 18px;
+      width: 18px;
+      height: 18px;
+      color: #64748b;
+      margin-right: 0;
+    }
+
+    .check-icon {
+      margin-left: auto;
+      color: #f97316;
+    }
+
+    &.active {
+      background: rgba(249, 115, 22, 0.1);
+      color: #f97316;
+
+      mat-icon {
+        color: #f97316;
+      }
+    }
+
+    &:hover:not(.active) {
+      background: #f8fafc;
+    }
+  }
+}
