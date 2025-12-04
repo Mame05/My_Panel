@@ -293,8 +293,8 @@ resendOtp(data: any) {
 /**
    * Initialiser Mot de passe
    */
-resetPassword(data: { resetCode: string, newPassword: string, confirmPassword: string }) {
-  return this.http.post(`${this.apiUrl}/reset-password`, data)
+resetPassword(data: { phone: string; code: string; newPassword: string; confirmPassword: string }) {
+  return this.http.post(`${this.apiUrl}/reset-password-otp`, data)
     .pipe(catchError(this.handleError));
 }
 

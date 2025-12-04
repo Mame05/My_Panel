@@ -1,34 +1,40 @@
-import { CommonModule } from '@angular/common';
+import { CommonModule, Location } from '@angular/common';
 import { Component, signal } from '@angular/core';
 import { FormBuilder, ReactiveFormsModule, Validators } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
 import { MatFormFieldModule, MatLabel } from '@angular/material/form-field';
+import { MatIconModule } from '@angular/material/icon';
 import { MatInputModule } from '@angular/material/input';
+import { MatTooltipModule } from '@angular/material/tooltip';
 import { Router } from '@angular/router';
 import { AuthService } from 'shared-services/lib/auth/auth.service';
 
 @Component({
   selector: 'app-reset-password',
   standalone: true,
-  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatLabel],
+  imports: [CommonModule, ReactiveFormsModule, MatFormFieldModule, MatInputModule, MatButtonModule, MatLabel, MatIconModule, MatTooltipModule],
   templateUrl: './reset-password.html',
   styleUrl: './reset-password.scss'
 })
 export class ResetPassword {
-   errorMessage = signal('');
+  errorMessage = signal('');
   successMessage = signal('');
   isLoading = signal(false);
+  showNewPassword = false;
+  showConfirmPassword = false;
+  showBackButton = true; // 👈 tu peux le passer à false pour cacher la flèche
 
   resetForm = this.fb.group({
-    resetCode: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
-    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[^A-Za-z0-9]).+$/)]],
+    code: ['', [Validators.required, Validators.pattern(/^\d{6}$/)]],
+    newPassword: ['', [Validators.required, Validators.minLength(8), Validators.pattern(/^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)/)]],
     confirmPassword: ['', Validators.required]
   }, { validators: this.passwordsMatchValidator });
 
   constructor(
     private fb: FormBuilder,
     private authService: AuthService,
-    private router: Router
+    private router: Router,
+    private location: Location
   ) {}
 
   passwordsMatchValidator(group: any) {
@@ -50,7 +56,6 @@ export class ResetPassword {
       hasLower: /[a-z]/.test(pwd),
       hasUpper: /[A-Z]/.test(pwd),
       hasNumber: /\d/.test(pwd),
-      hasSpecial: /[^A-Za-z0-9]/.test(pwd),
       hasLength: pwd.length >= 8,
     };
   }
@@ -76,16 +81,30 @@ get passwordsMatch() {
     this.errorMessage.set('');
     this.successMessage.set('');
 
+    // ✅ Récupérer le numéro de téléphone depuis sessionStorage
+    const phone = sessionStorage.getItem('resetPhone');
+    if (!phone) {
+      this.errorMessage.set("Numéro de téléphone introuvable. Veuillez refaire la demande de réinitialisation.");
+      this.isLoading.set(false);
+      return;
+    }
+
+    // ✅ Adapter les champs au format attendu par le backend
      const payload = {
-    resetCode: this.resetForm.get('resetCode')?.value || '',
-    newPassword: this.resetForm.get('newPassword')?.value || '',
-    confirmPassword: this.resetForm.get('confirmPassword')?.value || ''
-    };
+      phone: phone,
+      code: this.resetForm.get('code')?.value || '',
+      newPassword: this.resetForm.get('newPassword')?.value || '',
+      confirmPassword: this.resetForm.get('confirmPassword')?.value || ''
+      };
 
     this.authService.resetPassword(payload).subscribe({
-      next: (res) => {
+      next: (res: any) => {
         this.isLoading.set(false);
-        this.successMessage.set('Mot de passe réinitialisé avec succès ! Vous pouvez maintenant vous connecter.');
+        this.successMessage.set(res.message || 'Mot de passe réinitialisé avec succès ! Vous pouvez maintenant vous connecter.');
+
+        // ✅ Nettoyage du numéro une fois terminé
+        sessionStorage.removeItem('resetPhone');
+
         // Redirection après quelques secondes
         setTimeout(() => this.router.navigate(['/auth/login']), 3000);
       },
@@ -103,6 +122,13 @@ get passwordsMatch() {
       }
     });
   }
+  togglePasswordVisibility(type: 'new' | 'confirm') {
+  if (type === 'new') this.showNewPassword = !this.showNewPassword;
+  else this.showConfirmPassword = !this.showConfirmPassword;
+}
 
+ goBack(): void {
+  this.location.back();
+}
 
 }
