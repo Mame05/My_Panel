@@ -26,6 +26,17 @@ export const ReferenceData_ROUTES: Routes = [
     }
   },
 
+  // Ajouter pays
+  {
+    path: 'countries/create',
+    loadComponent: () => import('./countries/countrie-create/countrie-create')
+       .then(m => m.CountrieCreate ),
+    data: {
+      title: 'Ajouter un pays',
+      //permissions: ['users.read']
+    }
+  },
+
    // Détails countrie
   {
     path: 'countries/:id',
@@ -33,6 +44,62 @@ export const ReferenceData_ROUTES: Routes = [
        .then(m => m.CountrieDetail ),
     data: {
       title: 'Détail d\'un pays',
+      //permissions: ['users.read']
+    }
+  },
+
+
+  // Modifier un pays
+  {
+    path: 'countries/:id/edit',
+    loadComponent: () => import('./countries/countrie-edit/countrie-edit')
+       .then(m => m.CountrieEdit ),
+    data: {
+      title: 'Modifier un pays',
+      //permissions: ['users.read']
+    }
+  },
+
+   // Nouvelle région
+  {
+    path: 'countries/:id/regions/create',
+    loadComponent: () => import('./countries/regions/region-create/region-create')
+       .then(m => m.RegionCreate ),
+    data: {
+      title: 'Ajouter une région',
+      //permissions: ['users.read']
+    }
+  },
+
+  // Modifier une région
+  {
+    path: 'countries/:id/regions/:regionId/edit',
+    loadComponent: () => import('./countries/regions/region-edit/region-edit')
+       .then(m => m.RegionEdit ),
+    data: {
+      title: 'Modifier une région',
+      //permissions: ['users.read']
+    }
+  },
+
+   // Nouvelle ville
+  {
+    path: 'countries/:id/regions/:regionId/cities/create',
+    loadComponent: () => import('./countries/cities/city-create/city-create')
+       .then(m => m.CityCreate ),
+    data: {
+      title: 'Ajouter une ville',
+      //permissions: ['users.read']
+    }
+  },
+
+   // Modifier une ville
+  {
+    path: 'countries/:id/regions/:regionId/cities/:cityId/edit',
+    loadComponent: () => import('./countries/cities/city-edit/city-edit')
+       .then(m => m.CityEdit ),
+    data: {
+      title: 'Modifier une ville',
       //permissions: ['users.read']
     }
   },
@@ -49,6 +116,28 @@ export const ReferenceData_ROUTES: Routes = [
     }
   },
 
+   // Nouvelle profession
+  {
+    path: 'professions/create',
+    loadComponent: () => import('./professions/profession-create/profession-create')
+       .then(m => m.ProfessionCreate ),
+    data: {
+      title: 'Ajouter une profession',
+      //permissions: ['users.read']
+    }
+  },
+
+  // Modifier profession
+  {
+    path: 'professions/:id/edit',
+    loadComponent: () => import('./professions/profession-edit/profession-edit')
+       .then(m => m.ProfessionEdit ),
+    data: {
+      title: 'Modifier une profession',
+      //permissions: ['users.read']
+    }
+  },
+
   /* GESTION NIVEAUX EDUCATION  */
      // Liste des niveaux d\'éducation
   {
@@ -57,6 +146,28 @@ export const ReferenceData_ROUTES: Routes = [
        .then(m => m.EducationLevelList ),
     data: {
       title: 'Gestion des  niveaux d\'éducation',
+      //permissions: ['users.read']
+    }
+  },
+
+   // Ajouter un niveau d\'éducation
+  {
+    path: 'education-levels/create',
+    loadComponent: () => import('./education-levels/education-level-create/education-level-create')
+       .then(m => m.EducationLevelCreate ),
+    data: {
+      title: 'Ajouter un niveau d\'éducation',
+      //permissions: ['users.read']
+    }
+  },
+
+   // Modifier un niveau d\'éducation
+  {
+    path: 'education-levels/:id/edit',
+    loadComponent: () => import('./education-levels/education-level-edit/education-level-edit')
+       .then(m => m.EducationLevelEdit ),
+    data: {
+      title: 'Modifier un niveau d\'éducation',
       //permissions: ['users.read']
     }
   },

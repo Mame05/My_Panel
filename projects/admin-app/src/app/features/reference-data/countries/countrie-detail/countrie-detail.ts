@@ -10,6 +10,7 @@ import { MatTabsModule } from '@angular/material/tabs';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
 import { City, Country, ReferenceDataService, Region } from 'shared-services/lib/reference-data/reference-data.service';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-countrie-detail',
@@ -73,29 +74,39 @@ export class CountrieDetail implements OnInit {
   loadCities() {
     this.loadingCities = true;
     this.referenceDataService.getCitiesByCountry(this.country.id).subscribe({
-      next: (data) => { this.cities = data; this.filteredCities = data; this.loadingCities = false; },
+      next: (data) => { 
+        this.cities = data; 
+        this.filteredCities = data; 
+        this.loadingCities = false; 
+
+        console.log("Villes chargées :", this.cities);
+        console.log(JSON.stringify(this.cities[0], null, 2));
+      },
       error: () => this.loadingCities = false
     });
   }
 
-  getRegionName(regionId: number): string {
+  getRegionName(regionId: number | undefined): string {
+    if (!regionId) return 'N/A';
     const region = this.regions.find(r => r.id === regionId);
     return region ? region.name : 'N/A';
   }
 
   getCityCountByRegion(regionId: number): number {
-    return this.cities.filter(c => c.region_id === regionId).length;
+    return this.cities.filter(c => c.region?.id === regionId).length;
   }
 
   selectRegion(region: Region) {
     this.selectedRegionFilter = region.id;
-    this.filteredCities = this.cities.filter(c => c.region_id === region.id);
+    this.filteredCities = this.cities.filter(c => c.region?.id === region.id);
     this.selectedTabIndex = 1;
   }
 
   filterByRegion(regionId: number | null) {
     this.selectedRegionFilter = regionId;
-    this.filteredCities = regionId ? this.cities.filter(c => c.region_id === regionId) : this.cities;
+    this.filteredCities = regionId 
+      ? this.cities.filter(c => c.region?.id === regionId) 
+      : this.cities;
   }
 
   getPercentage(value: number, max: number): number {
@@ -110,8 +121,10 @@ export class CountrieDetail implements OnInit {
 
   onTabChange(index: number) { this.selectedTabIndex = index; }
 
-  editCountry() { 
-    this.router.navigate(['/countries/edit', this.country.id]);
+  editCountry(country: any) { 
+    console.log('Modifier pays', country);
+    // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/countries', country.id, 'edit']);
   }
   viewRegionCities(region: Region): void {
   // Exemple : navigation vers la page des villes d'une région
@@ -123,72 +136,282 @@ export class CountrieDetail implements OnInit {
 
 // Ajouter une nouvelle région
   addRegion() {
-    const regionName = prompt('Nom de la nouvelle région :');
-    if (!regionName) return;
-
-    const newRegion: Partial<Region> = { name: regionName, country_id: this.country.id, code: `R${Date.now()}` };
-    this.referenceDataService.createRegion(newRegion as Region).subscribe({
-      next: (region) => this.regions.push(region),
-      error: (err) => console.error(err)
-    });
+    console.log('Ajouter une région');
+    // Naviguer vers le formulaire
+    this.router.navigate([`reference-data/countries/${this.country.id}/regions/create`]);
   }
 
   // Modifier une région
-  editRegion(region: any, event?: Event) {
-    if (event) event.stopPropagation();
-    const name = prompt('Modifier le nom de la région :', region.name);
-    if (!name) return;
-    region.name = name;
-    this.referenceDataService.updateRegion(region.id, region).subscribe({
-      next: (updated) => console.log('Région mise à jour', updated),
-      error: (err) => console.error(err)
-    });
+  editRegion(region: any) {
+    console.log('Modifier pays', region);
+    // Naviguer vers le formulaire
+    this.router.navigate([`reference-data/countries/${this.country.id}/regions`, region.id, 'edit']);
   }
 
   // Supprimer une région
-  deleteRegion(region: any, event?: Event) {
-    if (event) event.stopPropagation();
-    if (!confirm(`Supprimer la région "${region.name}" ?`)) return;
-    this.referenceDataService.deleteRegion(region.id).subscribe({
-      next: () => this.regions = this.regions.filter(r => r.id !== region.id),
-      error: (err) => console.error(err)
+  deleteRegion(region: any) {
+    Swal.fire({
+    title: 'Supprimer la région ?',
+    text: `Voulez-vous vraiment supprimer la région : ${region.name} ?`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Oui, supprimer',
+    cancelButtonText: 'Annuler',
+    cancelButtonColor: '#d33'
+  }).then((result) => {
+    if (result.isConfirmed) {
+
+      this.referenceDataService.deleteRegion(region.id).subscribe({
+        next: () => {
+          Swal.fire({
+            icon: 'success',
+            title: 'Région supprimée',
+            text: 'La région a été supprimée avec succès',
+            timer: 2000,
+            showConfirmButton: false
+          });
+
+          // Rafraîchir la liste sur la page actuelle
+          this.loadRegions();  
+        },
+        error: (error) => {
+          Swal.close(); // Fermer le loader
+
+          if (error.status === 400) {
+          Swal.fire({
+            title: 'Impossible de supprimer cette région',
+            html: `
+              <p>Elle contient des villes donc elle ne peux pas être supprimé.</p>
+              <p>Vous pouvez la désactiver à la place.</p>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Oui, désactiver',
+            cancelButtonText: 'Annuler',
+            cancelButtonColor: '#d33'
+          }).then((res) => {
+            if (res.isConfirmed) {
+              // Appeler la méthode pour désactiver la région
+              this.toggleRegionStatus(region);
+            }
+          });
+        } else if (error.status === 404) {
+          Swal.fire({
+            title: 'Introuvable',
+            text: "La région n'existe plus.",
+            icon: 'warning'
+          });
+        } else {
+          Swal.fire({
+            title: 'Erreur',
+            text: "Une erreur s'est produite lors de la suppression.",
+            icon: 'error'
+          });
+        }
+      }
+      });
+
+    }
+  });
+    
+  }
+
+  // Méthode pour désactiver/activer la région
+toggleRegionStatus(region: Region) {
+  const action = region.is_active ? 'désactiver' : 'activer';
+  
+    Swal.fire({
+      title: `${action.charAt(0).toUpperCase() + action.slice(1)} cette région ?`,
+      html: `Voulez-vous vraiment <strong>${action}</strong> <strong>${region.name}</strong> ?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: `Oui, ${action}`,
+      cancelButtonText: 'Annuler',
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire({
+          title: `${action.charAt(0).toUpperCase() + action.slice(1)}...`,
+          text: 'Veuillez patienter',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+  
+        this.referenceDataService.toggleRegionStatus(region.id).subscribe({
+          next: (updatedRegion) => {
+            // Met à jour de la région dans la liste
+            const index = this.regions.findIndex(c => c.id === region.id);
+            if (index !== -1) {
+              this.regions[index] = updatedRegion;
+              //this.applyFilter(); // rafraîchit la table / grille
+            }
+  
+            Swal.fire({
+              title: 'Succès !',
+              text: `La région a été ${action} avec succées.`,
+              icon: 'success',
+              timer: 2000,
+              timerProgressBar: true,
+              showConfirmButton: false
+            });
+          },
+          error: (err) => {
+            Swal.fire({
+              title: 'Erreur',
+              text: "Une erreur est survenue lors de la mise à jour du statut.",
+              icon: 'error'
+            });
+          }
+        });
+      }
     });
   }
 
   // Ajouter une ville à une région
-  addCityToRegion(region: any, event?: Event) {
-    if (event) event.stopPropagation();
-    const cityName = prompt(`Nom de la nouvelle ville pour la région ${region.name} :`);
-    if (!cityName) return;
-    const newCity: Partial<City> = { name: cityName, region_id: region.id, code: `C${Date.now()}` };
-    this.referenceDataService.createCity(newCity as City).subscribe({
-      next: (city) => { this.cities.push(city); this.filteredCities.push(city); },
-      error: (err) => console.error(err)
-    });
+  addCityToRegion(region: any) {
+    console.log('Ajouter une ville');
+    // Naviguer vers le formulaire
+    this.router.navigate([`reference-data/countries/${this.country.id}/regions/${region.id}/cities/create`]);
+    
   }
 
   // Modifier une ville
   editCity(city: City) {
-    const name = prompt('Modifier le nom de la ville :', city.name);
-    if (!name) return;
-    city.name = name;
-    this.referenceDataService.updateCity(city.id, city).subscribe({
-      next: (updated) => console.log('Ville mise à jour', updated),
-      error: (err) => console.error(err)
-    });
+     // Naviguer vers le formulaire
+    this.router.navigate([`reference-data/countries/${this.country.id}/regions/${city.region?.id}/cities`, city.id, `edit`]);
   }
 
   // Supprimer une ville
-  deleteCity(city: City) {
-    if (!confirm(`Supprimer la ville "${city.name}" ?`)) return;
+  deleteCity(city: any) {
+    Swal.fire({
+    title: 'Supprimer la ville ?',
+    text: `Voulez-vous vraiment supprimer la ville : ${city.name} ?`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Oui, supprimer',
+    cancelButtonText: 'Annuler',
+    cancelButtonColor: '#d33'
+  }).then((result) => {
+    if (result.isConfirmed) {
     this.referenceDataService.deleteCity(city.id).subscribe({
       next: () => {
+        Swal.fire({
+          icon: 'success',
+          title: 'Vile supprimée',
+          text: 'La ville a été supprimée avec succès',
+          timer: 2000,
+          showConfirmButton: false
+          });
         this.cities = this.cities.filter(c => c.id !== city.id);
         this.filteredCities = this.filteredCities.filter(c => c.id !== city.id);
       },
-      error: (err) => console.error(err)
+      error: (error) => {
+        Swal.close(); // Fermer le loader
+
+        if (error.status === 400) {
+        Swal.fire({
+          title: 'Impossible de supprimer cette ville',
+            html: `
+              <p>Elle contient des données(Utilisateurs) associées donc elle ne peux pas être supprimé.</p>
+              <p>Vous pouvez la désactiver à la place.</p>
+            `,
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonText: 'Oui, désactiver',
+            cancelButtonText: 'Annuler',
+            cancelButtonColor: '#d33'
+          }).then((res) => {
+            if (res.isConfirmed) {
+              // Appeler la méthode pour désactiver la ville
+              this.toggleCityStatus(city);
+            }
+          });
+        } else if (error.status === 404) {
+          Swal.fire({
+            title: 'Introuvable',
+            text: "La ville n'existe plus.",
+            icon: 'warning'
+          });
+        } else {
+          Swal.fire({
+            title: 'Erreur',
+            text: "Une erreur s'est produite lors de la suppression.",
+            icon: 'error'
+          });
+        }
+      }
+      });
+    }
+  });
+  }
+
+  // Méthode pour désactiver/activer la région
+toggleCityStatus(city: City) {
+  const action = city.is_active ? 'désactiver' : 'activer';
+  
+    Swal.fire({
+      title: `${action.charAt(0).toUpperCase() + action.slice(1)} cette ville ?`,
+      html: `Voulez-vous vraiment <strong>${action}</strong> <strong>${city.name}</strong> ?`,
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonText: `Oui, ${action}`,
+      cancelButtonText: 'Annuler',
+      confirmButtonColor: '#3085d6',
+      cancelButtonColor: '#d33'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        Swal.fire({
+          title: `${action.charAt(0).toUpperCase() + action.slice(1)}...`,
+          text: 'Veuillez patienter',
+          allowOutsideClick: false,
+          didOpen: () => Swal.showLoading()
+        });
+  
+        this.referenceDataService.toggleCityStatus(city.id).subscribe({
+          next: (updatedCity) => {
+            // Met à jour de la ville dans la liste principale
+            const mainIndex = this.cities.findIndex(c => c.id === updatedCity.id);
+            if (mainIndex !== -1) {
+              this.cities[mainIndex] = updatedCity;
+            }
+
+            /** 🔥 2️⃣ Mise à jour de la ville dans `filteredCities` si filtrage actif */
+            const filteredIndex = this.filteredCities.findIndex(c => c.id === updatedCity.id);
+            if (filteredIndex !== -1) {
+              this.filteredCities[filteredIndex] = updatedCity;
+            }
+
+            /** 🔥 3️⃣ Recalcul du filtre si une région est sélectionnée */
+            if (this.selectedRegionFilter) {
+              this.filteredCities = this.cities.filter(
+                c => c.region?.id === this.selectedRegionFilter
+              );
+            } else {
+              this.filteredCities = [...this.cities];
+            }
+  
+            Swal.fire({
+              title: 'Succès !',
+              text: `La ville a été ${action} avec succées.`,
+              icon: 'success',
+              timer: 2000,
+              timerProgressBar: true,
+              showConfirmButton: false
+            });
+          },
+          error: (err) => {
+            Swal.fire({
+              title: 'Erreur',
+              text: "Une erreur est survenue lors de la mise à jour du statut.",
+              icon: 'error'
+            });
+          }
+        });
+      }
     });
   }
+
 
    // Méthode pour sélectionner/désélectionner une région
   toggleSelectRegion(region: any) {

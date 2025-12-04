@@ -1,0 +1,95 @@
+<div class="city-form-container">
+
+  <!-- ===== CARD DU TITRE ===== -->
+  <mat-card class="header-card">
+    <div class="header-content">
+      <button mat-icon-button (click)="onCancel()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div class="header-info">
+        <h1 class="page-title">Modifier la ville</h1>
+        <p class="page-description">
+          Modifier les information de <strong>{{ cityForm.value.name }}</strong> de la région <strong>{{ regionName }}</strong>
+        </p>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- ===== CARD DU FORMULAIRE ===== -->
+  <mat-card class="form-card">
+
+    <form [formGroup]="cityForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-grid">
+
+        <mat-form-field appearance="outline" floatLabel="always">
+          <mat-label>Nom de la ville</mat-label>
+          <input matInput formControlName="name" placeholder="Ex: Dakar, Thiès..." />
+          <mat-error>{{ getErrorMessage('name') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" floatLabel="always">
+          <mat-label>Code</mat-label>
+          <input matInput formControlName="code" placeholder="Ex: DK01, TH01..." />
+          <mat-error>{{ getErrorMessage('code') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" floatLabel="always">
+          <mat-label>Population</mat-label>
+          <input matInput type="number" formControlName="population" placeholder="Ex: 350000" />
+          <mat-error>{{ getErrorMessage('population') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" floatLabel="always">
+          <mat-label>Code postal</mat-label>
+          <input matInput formControlName="postal_code" placeholder="Ex: 11000" />
+        </mat-form-field>
+
+        <div class="toggle-field">
+          <mat-slide-toggle formControlName="is_major" color="primary">
+            <span class="toggle-label">
+              <mat-icon>
+                {{ cityForm.get('is_major')?.value ? 'star' : 'star_border' }}
+              </mat-icon>
+              Ville principale
+            </span>
+          </mat-slide-toggle>
+          <span class="toggle-hint">
+            {{ cityForm.get('is_major')?.value ? 'Ville majeure / capitale régionale' : 'Ville normale' }}
+          </span>
+        </div>
+
+        <div class="toggle-field">
+          <mat-slide-toggle formControlName="is_active" color="primary">
+            <span class="toggle-label">
+              <mat-icon>
+                {{ cityForm.get('is_active')?.value ? 'toggle_on' : 'toggle_off' }}
+              </mat-icon>
+              Ville active
+            </span>
+          </mat-slide-toggle>
+          <span class="toggle-hint">
+            {{ cityForm.get('is_active')?.value ? 'Visible dans le système' : 'Masquée du système' }}
+          </span>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="cityForm.invalid">
+          <mat-icon>edit</mat-icon>
+          Modifier
+        </button>
+      </div>
+
+    </form>
+  </mat-card>
+</div>
+
+

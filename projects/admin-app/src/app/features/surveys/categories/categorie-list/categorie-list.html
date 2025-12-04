@@ -27,6 +27,75 @@
     </div>
   </div>
 
+  <!-- CARDS STATISTIQUES -->
+  <div class="stats-grid">
+    <!-- Total Catégories -->
+    <mat-card class="stat-card stat-card-primary">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">category</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Total Catégories</div>
+        <div class="stat-value">{{ getTotalCategories() }}</div>
+        <div class="stat-trend positive">
+          <mat-icon>trending_up</mat-icon>
+          <span>+{{ getNewCategoriesThisMonth() }} ce mois</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Catégories Actives -->
+    <mat-card class="stat-card stat-card-success">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">check_circle</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Catégories Actives</div>
+        <div class="stat-value">{{ getActiveCategories() }}</div>
+        <div class="stat-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getActivePercentage()"></div>
+          </div>
+          <span class="progress-text">{{ getActivePercentage() }}% du total</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Total Sondages -->
+    <mat-card class="stat-card stat-card-info">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">poll</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Total Sondages</div>
+        <div class="stat-value">{{ getTotalSurveys() | number }}</div>
+        <div class="stat-detail">
+          <mat-icon>bar_chart</mat-icon>
+          <span>{{ getAverageSurveysPerCategory() }} moy./catégorie</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Catégorie la Plus Populaire -->
+    <mat-card class="stat-card stat-card-warning">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">trending_up</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Plus Populaire</div>
+        <div class="stat-value stat-value-small">{{ getMostPopularCategory()?.name || 'N/A' }}</div>
+        <div class="stat-detail">
+          <mat-icon>poll</mat-icon>
+          <span>{{ getMostPopularCategory()?.survey_count || 0 }} sondages</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
   <!-- FILTRES & RECHERCHE -->
   <mat-card class="filters-card">
     <div class="filters-header">
@@ -219,6 +288,10 @@
                     <mat-icon>edit</mat-icon>
                     <span>Modifier</span>
                   </button>
+                  <button mat-menu-item (click)="toggleCategoryStatus(category)">
+                    <mat-icon>{{ category.is_active ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                    {{ category.is_active ? 'Désactiver' : 'Activer' }}
+                  </button>
                   <mat-divider></mat-divider>
                   <button mat-menu-item class="danger-item" (click)="deleteCategory(category)">
                     <mat-icon>delete</mat-icon>
@@ -241,7 +314,7 @@
       @if (viewMode === 'grid') {
         <div class="grid-view">
           @for (category of filteredCategories; track category.id) {
-            <div class="category-card" matRipple (click)="viewCategory(category)">
+            <div class="category-card" matRipple>
               <div class="card-header">
                 <mat-checkbox class="grid-checkbox"
                       (click)="$event.stopPropagation()"
@@ -269,13 +342,18 @@
 
               <div class="card-actions">
                 <button mat-button color="primary" (click)="viewCategory(category); $event.stopPropagation()">
-                  <mat-icon>visibility</mat-icon>
-                  Voir
+                  <mat-icon>visibility</mat-icon> Voir
                 </button>
                 <button mat-button (click)="editCategory(category); $event.stopPropagation()">
-                  <mat-icon>edit</mat-icon>
-                  Modifier
+                  <mat-icon>edit</mat-icon> Modifier
                 </button>
+                <button mat-button (click)="toggleCategoryStatus(category)">
+                <mat-icon>{{ category.is_active ? 'toggle_on' : 'toggle_off' }} </mat-icon>
+                {{ category.is_active ? 'Désactiver' : 'Activer' }}
+              </button>
+              <button mat-button color="warn" (click)="deleteCategory(category)">
+                <mat-icon>delete</mat-icon> Supprimer
+              </button>
               </div>
             </div>
           }

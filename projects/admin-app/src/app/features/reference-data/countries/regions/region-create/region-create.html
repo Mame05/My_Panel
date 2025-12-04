@@ -1,0 +1,69 @@
+<div class="region-form-container">
+
+  <!-- ===== CARD DU TITRE ===== -->
+  <mat-card class="header-card">
+    <div class="header-content">
+      <button mat-icon-button (click)="onCancel()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div class="header-info">
+        <h1 class="page-title">Nouvelle région</h1>
+        <p class="page-description">
+          Ajoutez une nouvelle région pour <strong>{{ countryName }}</strong>
+        </p>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- ===== CARD DU FORMULAIRE ===== -->
+  <mat-card class="form-card">
+
+    <form [formGroup]="regionForm" (ngSubmit)="onSubmit()">
+
+      <div class="form-grid">
+
+        <mat-form-field appearance="outline" floatLabel="always">
+          <mat-label>Nom de la région</mat-label>
+          <input matInput formControlName="name" placeholder="Ex: Dakar, Kédougou..." />
+          <mat-error>{{ getErrorMessage('name') }}</mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" floatLabel="always">
+          <mat-label>Code</mat-label>
+          <input matInput formControlName="code" placeholder="Ex: SN-DK, SN-KD..." />
+          <mat-error>{{ getErrorMessage('code') }}</mat-error>
+        </mat-form-field>
+
+        <div class="toggle-field">
+          <mat-slide-toggle formControlName="is_active" color="primary">
+            <span class="toggle-label">
+              <mat-icon>
+                {{ regionForm.get('is_active')?.value ? 'toggle_on' : 'toggle_off' }}
+              </mat-icon>
+              Région active
+            </span>
+          </mat-slide-toggle>
+          <span class="toggle-hint">
+            {{ regionForm.get('is_active')?.value ? 'Visible dans le système' : 'Masquée du système' }}
+          </span>
+        </div>
+
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+
+        <button mat-raised-button color="primary" type="submit" [disabled]="regionForm.invalid">
+          <mat-icon>add</mat-icon>
+          Créer
+        </button>
+      </div>
+
+    </form>
+  </mat-card>
+</div>
+

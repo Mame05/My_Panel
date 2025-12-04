@@ -1,0 +1,130 @@
+<div class="education-form-container">
+  <!-- ===== CARD DU TITRE ===== -->
+  <mat-card class="header-card">
+    <div class="header-content">
+      <button mat-icon-button (click)="onCancel()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div class="header-info">
+        <h1 class="page-title">Nouveau niveau d’éducation</h1>
+        <p class="page-description">
+          Ajoutez un nouveau niveau d’éducation au système
+        </p>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- ===== CARD DU FORMULAIRE ===== -->
+  <mat-card class="form-card">
+    <div *ngIf="isLoading" class="loading-overlay">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Chargement...</p>
+    </div>
+
+    <form [formGroup]="educationForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <!-- Nom -->
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Nom du niveau</mat-label>
+          <mat-icon matPrefix>school</mat-icon>
+          <input matInput formControlName="name" placeholder="Ex: Primaire, Secondaire..." (blur)="generateKey()" />
+          <mat-error *ngIf="educationForm.get('name')?.hasError('required') && educationForm.get('name')?.touched">
+            Le nom est obligatoire
+          </mat-error>
+          <mat-error *ngIf="educationForm.get('name')?.hasError('maxlength')">
+            Maximum 100 caractères
+          </mat-error>
+        </mat-form-field>
+
+        <!-- Clé -->
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Clé unique</mat-label>
+          <mat-icon matPrefix>key</mat-icon>
+          <input matInput formControlName="key" placeholder="Ex: primaire, secondaire..." />
+          <button mat-icon-button matSuffix type="button" (click)="generateKey()" matTooltip="Générer automatiquement">
+            <mat-icon>auto_fix_high</mat-icon>
+          </button>
+          <mat-error *ngIf="educationForm.get('key')?.hasError('required') && educationForm.get('key')?.touched">
+            La clé est obligatoire
+          </mat-error>
+          <mat-error *ngIf="educationForm.get('key')?.hasError('maxlength')">
+            Maximum 100 caractères
+          </mat-error>
+          <mat-hint>Identifiant technique unique (généré automatiquement)</mat-hint>
+        </mat-form-field>
+
+        <!-- Icône -->
+        <mat-form-field appearance="outline">
+          <mat-label>Icône</mat-label>
+          <mat-icon matPrefix>{{ educationForm.get('icon')?.value || 'school' }}</mat-icon>
+          <mat-select formControlName="icon" (selectionChange)="onIconSelection($event.value)">
+            <mat-option *ngFor="let icon of icons" [value]="icon">
+              <mat-icon>{{ icon }}</mat-icon> {{ icon }}
+            </mat-option>
+            <mat-option value="other">Autre...</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <!-- Champ pour nouvelle icône -->
+        <mat-form-field *ngIf="isOtherIconSelected" appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Nouvelle icône</mat-label>
+          <mat-icon matPrefix>add</mat-icon>
+          <input matInput placeholder="Saisissez une nouvelle icône" formControlName="customIcon" (input)="validateCustomIcon()"/>
+          <mat-error *ngIf="educationForm.get('customIcon')?.invalid && educationForm.get('customIcon')?.touched">
+            {{ getErrorMessage('customIcon') }}
+          </mat-error>
+
+          <!-- Avertissement : icône non Material -->
+          <mat-hint class="icon-warning" *ngIf="invalidMaterialIcon">
+            <span>⚠️ Attention : si cette icône n’existe pas dans Material Icons, elle risque de ne pas s’afficher.</span>
+            <span>ℹ️ Seul le texte que vous avez saisi sera visible dans la liste des icônes.</span>
+          </mat-hint>
+        </mat-form-field>
+
+        <!-- Niveau -->
+        <mat-form-field appearance="outline">
+          <mat-label>Level</mat-label>
+          <mat-icon matPrefix>trending_up</mat-icon>
+          <input matInput type="number" formControlName="level" min="0" />
+          <mat-hint>Numéro du niveau (0 = débutant)</mat-hint>
+        </mat-form-field>
+
+        <!-- Ordre d'affichage -->
+        <mat-form-field appearance="outline">
+          <mat-label>Ordre d'affichage</mat-label>
+          <mat-icon matPrefix>sort</mat-icon>
+          <input matInput type="number" formControlName="sort_order" min="0" />
+          <mat-hint>Ordre de tri dans les listes (0 = premier)</mat-hint>
+          <mat-hint class="form-warning" *ngIf="ordreExiste">
+            ⚠️ Cet ordre est déjà utilisé. L’élément sera placé après les autres éléments du même ordre.
+          </mat-hint>
+        </mat-form-field>
+
+        <!-- Toggle actif -->
+        <div class="toggle-field">
+          <mat-slide-toggle formControlName="is_active" color="primary">
+            <span class="toggle-label">
+              <mat-icon>{{ educationForm.get('is_active')?.value ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+              Niveau actif
+            </span>
+          </mat-slide-toggle>
+          <span class="toggle-hint">
+            {{ educationForm.get('is_active')?.value ? 'Visible et disponible' : 'Masqué du système' }}
+          </span>
+        </div>
+      </div>
+
+      <!-- Boutons -->
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()" [disabled]="isLoading">
+          <mat-icon>close</mat-icon> Annuler
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="educationForm.invalid || isLoading">
+          <mat-icon>add</mat-icon> Créer
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>
+

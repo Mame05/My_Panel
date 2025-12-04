@@ -14,13 +14,38 @@ export const SURVEYS_ROUTES: Routes = [
       permissions: ['surveys.read']
     }
   },
+   
+   /* GESTION CATEGORIES DES SONDAGES  */
 
+   // Liste des catégories
   {
     path: 'categories',
     loadComponent: () => import('./categories/categorie-list/categorie-list')
       .then(c => c.CategorieList),
     data: {
       title: 'Gestion des Catégories des sondages',
+      permissions: ['surveys.read']
+    }
+  },
+
+  // Ajout de catégorie
+  {
+    path: 'categories/create',
+    loadComponent: () => import('./categories/categorie-create/categorie-create')
+      .then(c => c.CategorieCreate),
+    data: {
+      title: 'Ajouter une catégorie',
+      permissions: ['surveys.read']
+    }
+  },
+
+  // Modification de catégorie
+  {
+    path: 'categories/:id/edit',
+    loadComponent: () => import('./categories/categorie-edit/categorie-edit')
+      .then(c => c.CategorieEdit),
+    data: {
+      title: 'Modifier une catégorie',
       permissions: ['surveys.read']
     }
   },
