@@ -1,0 +1,73 @@
+<div class="country-form-container">
+  <!-- ===== CARD DU TITRE ===== -->
+  <mat-card class="header-card">
+    <div class="header-content">
+      <button mat-icon-button (click)="onCancel()" class="back-button">
+        <mat-icon>arrow_back</mat-icon>
+      </button>
+
+      <div class="header-info">
+        <h1 class="page-title">Nouveau pays</h1>
+        <p class="page-description">
+          Ajoutez un nouveau pays au système
+        </p>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- ===== CARD DU FORMULAIRE ===== -->
+  <mat-card class="form-card">
+    <form [formGroup]="countryForm" (ngSubmit)="onSubmit()">
+      <div class="form-grid">
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Nom du pays</mat-label>
+          <input matInput formControlName="name" placeholder="Ex: Sénégal, Côte d'Ivoire ..." />
+          <mat-error>
+            {{ getErrorMessage('name') }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Code</mat-label>
+          <input matInput formControlName="code" placeholder="Ex: 221, 226..." />
+          <mat-error>
+            {{ getErrorMessage('code') }}
+          </mat-error>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline" class="full-width" floatLabel="always">
+          <mat-label>Nom court</mat-label>
+          <input matInput formControlName="short_name" placeholder="Ex: SEN, CI..." />
+          <mat-error>
+            {{ getErrorMessage('short_name') }}
+          </mat-error>
+        </mat-form-field>
+
+        <div class="toggle-field">
+          <mat-slide-toggle formControlName="is_active" color="primary">
+            <span class="toggle-label">
+              <mat-icon>
+                {{ countryForm.get('is_active')?.value ? 'toggle_on' : 'toggle_off' }}
+              </mat-icon>
+              Pays actif
+            </span>
+          </mat-slide-toggle>
+          <span class="toggle-hint">
+            {{ countryForm.get('is_active')?.value ? 'Visible et disponible' : 'Masquée du système' }}
+          </span>
+        </div>
+      </div>
+
+      <div class="form-actions">
+        <button mat-stroked-button type="button" (click)="onCancel()">
+          <mat-icon>close</mat-icon>
+          Annuler
+        </button>
+        <button mat-raised-button color="primary" type="submit" [disabled]="countryForm.invalid">
+          <mat-icon>add</mat-icon>
+          Créer
+        </button>
+      </div>
+    </form>
+  </mat-card>
+</div>

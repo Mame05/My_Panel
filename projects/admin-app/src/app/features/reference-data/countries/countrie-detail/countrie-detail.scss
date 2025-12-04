@@ -296,6 +296,7 @@
     box-shadow: var(--shadow-md);
     transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
     border: none;
+    cursor: pointer;
 
     &:hover {
       transform: translateY(-2px);
@@ -635,6 +636,21 @@
       margin-top: 0;
     }
   }
+  /* Carte en mode désactivée */
+  .region-card.inactive-region {
+    opacity: 0.45;
+    filter: grayscale(100%);
+    border: 2px solid #b0b0b0 !important;
+    background: #f1f1f1 !important;
+    pointer-events: auto; /* pour garder les clics actifs */
+  }
+
+  /* Optionnel : désactiver l'effet hover pour une région inactive */
+  .region-card.inactive-region:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
 }
  /* ====== ANIMATIONS & EFFETS SPÉCIAUX ====== */
 @keyframes float {
@@ -972,6 +988,21 @@
       transform: translateY(0);
      }
     }
+    /* Carte en mode désactivée */
+  .city-item.inactive-city {
+    opacity: 0.45;
+    filter: grayscale(100%);
+    border: 2px solid #b0b0b0 !important;
+    background: #f1f1f1 !important;
+    pointer-events: auto; /* pour garder les clics actifs */
+  }
+
+  /* Optionnel : désactiver l'effet hover pour une région inactive */
+  .city-item.inactive-city:hover {
+    transform: none;
+    box-shadow: none;
+  }
+
 
 
 /* ==== Tooltip stylé ==== */

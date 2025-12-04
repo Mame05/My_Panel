@@ -19,6 +19,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatTableDataSource, MatTableModule } from '@angular/material/table';
 import { Country, ReferenceDataService } from 'shared-services/lib/reference-data/reference-data.service';
 import { ActivatedRoute, Router, RouterLink, RouterModule } from '@angular/router';
+import Swal from 'sweetalert2';
 
 
 @Component({
@@ -138,7 +139,7 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
 }
 
   /** ✅ Renvoie le nombre de pays ayant un statut donné */
-  getStatusCount(status: string): number {
+  getStatusCounts(status: string): number {
     return this.countries.filter((c) =>
       status === 'active' ? c.is_active : !c.is_active
     ).length;
@@ -150,11 +151,6 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
     if (this.searchText) count++;
     if (this.statusFilter) count++;
     return count;
-  }
-
-  addCountry() {
-    // Logique pour ajouter un pays
-    console.log('Ajouter un pays');
   }
 
   exportCountries() {
@@ -180,7 +176,13 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
     return country.id;
   }
 
-  // ✅ MÉTHODE MODIFIÉE : Ouvre le dialog avec les régions et villes
+  // Gestion des actions
+
+   addCountry() {
+    console.log('Ajouter un pays');
+    // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/countries/create']);
+  }
   viewCountry(country: Country) {
     // Navigation relative pour rester dans le module reference-data
     this.router.navigate([country.id], {relativeTo: this.route});
@@ -188,11 +190,147 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
 
   editCountry(country: any) {
     console.log('Modifier pays', country);
+    // Naviguer vers le formulaire
+    this.router.navigate(['reference-data/countries', country.id, 'edit']);
   }
 
-  deleteCountry(country: any) {
-    console.log('Supprimer pays', country);
-  }
+  // Supprimer un pays ou proposer la désactivation si impossible
+deleteCountry(country: any) {
+  console.log('Supprimer pays', country);
+
+  Swal.fire({
+    title: 'Supprimer ce pays ?',
+    html: `Voulez-vous vraiment supprimer <strong>${country.name}</strong> ?<br>
+           <small class="text-danger">Cette action est irréversible.</small>`,
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonText: 'Oui, supprimer',
+    cancelButtonText: 'Annuler',
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#6c757d',
+  }).then((result) => {
+    if (result.isConfirmed) {
+      // Loader pendant l'appel
+      Swal.fire({
+        title: 'Suppression...',
+        text: 'Veuillez patienter',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      this.referenceDataService.deleteCountry(country.id).subscribe({
+        next: () => {
+          // Mise à jour du tableau interne
+          this.countries = this.countries.filter(c => c.id !== country.id);
+          // 🔥 Mise à jour de la MatTable
+          this.dataSource.data = [...this.countries];
+
+          // 🔥 Si tu veux actualiser les filtres actifs
+          this.applyFilter();
+
+          Swal.fire({
+            title: 'Supprimé !',
+            text: `Le pays ${country.name} a été supprimé avec succès.`,
+            icon: 'success',
+            timer: 2000,
+            timerProgressBar: true,
+            showConfirmButton: false
+          });
+        },
+        error: (error) => {
+          Swal.close(); // Fermer le loader
+
+          if (error.status === 400) {
+            Swal.fire({
+              title: 'Impossible de supprimer ce pays',
+              html: `
+                <p>Il contient des données(Utilisateur, Région, ...) associées donc il ne peut pas être supprimé.</p>
+                <p>Vous pouvez désactiver ce pays à la place.</p>
+              `,
+              icon: 'warning',
+              confirmButtonText: 'Désactiver ce pays',
+              showCancelButton: true,
+              cancelButtonText: 'Annuler',
+              confirmButtonColor: '#3085d6',
+              cancelButtonColor: '#d33'
+            }).then((result) => {
+              if (result.isConfirmed) {
+                this.toggleCountryStatus(country);
+              }
+            }); 
+
+          } else if (error.status === 404) {
+            Swal.fire({
+              title: 'Introuvable',
+              text: "Le pays n'existe plus.",
+              icon: 'warning'
+            });
+          } else {
+            Swal.fire({
+              title: 'Erreur',
+              text: "Une erreur s'est produite lors de la suppression.",
+              icon: 'error'
+            });
+          }
+        }
+      });
+    }
+  });
+}
+
+  // Changer le statut d'un pays
+  toggleCountryStatus(country: Country) {
+  const action = country.is_active ? 'désactiver' : 'activer';
+
+  Swal.fire({
+    title: `${action.charAt(0).toUpperCase() + action.slice(1)} ce pays ?`,
+    html: `Voulez-vous vraiment <strong>${action}</strong> <strong>${country.name}</strong> ?`,
+    icon: 'question',
+    showCancelButton: true,
+    confirmButtonText: `Oui, ${action}`,
+    cancelButtonText: 'Annuler',
+    confirmButtonColor: '#3085d6',
+    cancelButtonColor: '#d33'
+  }).then((result) => {
+    if (result.isConfirmed) {
+      Swal.fire({
+        title: `${action.charAt(0).toUpperCase() + action.slice(1)}...`,
+        text: 'Veuillez patienter',
+        allowOutsideClick: false,
+        didOpen: () => Swal.showLoading()
+      });
+
+      this.referenceDataService.toggleCountryStatus(country.id).subscribe({
+        next: (updatedCountry) => {
+          // Met à jour le pays dans la liste
+          const index = this.countries.findIndex(c => c.id === country.id);
+          if (index !== -1) {
+            this.countries[index] = updatedCountry;
+            this.applyFilter(); // rafraîchit la table / grille
+          }
+
+          Swal.fire({
+            title: 'Succès !',
+            text: `Le pays a été ${action} avec succès.`,
+            icon: 'success',
+            timer: 2000,
+            timerProgressBar: true,
+            showConfirmButton: false
+          });
+        },
+        error: (err) => {
+          Swal.fire({
+            title: 'Erreur',
+            text: "Une erreur est survenue lors de la mise à jour du statut.",
+            icon: 'error'
+          });
+        }
+      });
+    }
+  });
+}
+
+  
  // Méthode pour rafraichir les données
   refreshData(): void {
   this.loadCountries(); // Recharge tous les pays
@@ -235,8 +373,104 @@ applyPreset(preset: 'all' | 'active' | 'inactive') {
   totalCount(): number {
     return this.filteredCountries.length;
   }
-  
-  
 
+  // Méthodes pour les cards de statistiques 
+
+/**
+ * Retourne le nombre total de pays
+ */
+getTotalCountries(): number {
+  return this.countries?.length || 0;
+}
+
+/**
+ * Retourne le nombre de pays actifs
+ */
+getActiveCountries(): number {
+  return this.countries?.filter(c => c.is_active)?.length || 0;
+}
+
+/**
+ * Retourne le nombre de pays inactifs
+ */
+getInactiveCountries(): number {
+  return this.countries?.filter(c => !c.is_active)?.length || 0;
+}
+
+/**
+ * Calcule le pourcentage de pays actifs
+ */
+getActivePercentage(): number {
+  const total = this.getTotalCountries();
+  if (total === 0) return 0;
+  return Math.round((this.getActiveCountries() / total) * 100);
+}
+
+/**
+ * Retourne le nombre total d'utilisateurs dans tous les pays
+ */
+getTotalUsers(): number {
+  return this.countries?.reduce((sum, country) => sum + (country.user_count || 0), 0) || 0;
+}
+
+/**
+ * Calcule la moyenne d'utilisateurs par pays
+ */
+getAverageUsersPerCountry(): string {
+  const total = this.getTotalCountries();
+  if (total === 0) return '0';
+  const average = this.getTotalUsers() / total;
+  return average.toFixed(1);
+}
+
+/**
+ * Retourne le nombre de nouveaux pays ajoutés ce mois
+ * (basé sur created_at)
+ */
+getNewCountriesThisMonth(): number {
+  if (!this.countries) return 0;
+  
+  const now = new Date();
+  const startOfMonth = new Date(now.getFullYear(), now.getMonth(), 1);
+  
+  return this.countries.filter(country => {
+    const createdAt = new Date((country.created_at ?? '') as string);
+    return createdAt >= startOfMonth;
+  }).length;
+}
+
+/**
+ * Retourne le nombre de pays par statut (pour les filtres)
+ */
+getStatusCount(status: string): number {
+  if (!this.countries) return 0;
+  
+  switch(status) {
+    case 'active':
+      return this.getActiveCountries();
+    case 'inactive':
+      return this.getInactiveCountries();
+    default:
+      return 0;
+  }
+}
+
+/**
+ * Optionnel: Retourne les 3 pays avec le plus d'utilisateurs
+ */
+getTopCountriesByUsers(): any[] {
+  if (!this.countries) return [];
+  
+  return [...this.countries]
+    .sort((a, b) => (b.user_count || 0) - (a.user_count || 0))
+    .slice(0, 3);
+}
+
+/**
+ * Optionnel: Retourne les pays sans utilisateurs
+ */
+getCountriesWithoutUsers(): number {
+  return this.countries?.filter(c => !c.user_count || c.user_count === 0)?.length || 0;
+}
 
 }

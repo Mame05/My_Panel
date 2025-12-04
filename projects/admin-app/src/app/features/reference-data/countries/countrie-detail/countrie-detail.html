@@ -45,8 +45,8 @@
           <mat-icon class="stat-icon">groups</mat-icon>
         </div>
         <div class="stat-details">
-          <span class="stat-number">{{ country.user_count || 0 }}</span>
-          <span class="stat-label">Utilisateurs</span>
+          <span class="stat-number">{{ country.user_count || 0 }} </span>
+          <span class="stat-label"> Utilisateurs</span>
           <div class="stat-bar">
             <div class="stat-fill" [style.width.%]="getPercentage(country.user_count, 1000)"></div>
           </div>
@@ -59,8 +59,8 @@
           <mat-icon class="stat-icon">map</mat-icon>
         </div>
         <div class="stat-details">
-          <span class="stat-number">{{ regions.length }}</span>
-          <span class="stat-label">Régions</span>
+          <span class="stat-number">{{ regions.length }} </span>
+          <span class="stat-label"> Régions</span>
           <div class="stat-bar">
             <div class="stat-fill" [style.width.%]="getPercentage(regions.length, 50)"></div>
           </div>
@@ -73,8 +73,8 @@
           <mat-icon class="stat-icon">location_city</mat-icon>
         </div>
         <div class="stat-details">
-          <span class="stat-number">{{ cities.length }}</span>
-          <span class="stat-label">Villes</span>
+          <span class="stat-number">{{ cities.length }} </span>
+          <span class="stat-label"> Villes</span>
           <div class="stat-bar">
             <div class="stat-fill" [style.width.%]="getPercentage(cities.length, 200)"></div>
           </div>
@@ -132,6 +132,7 @@
                 <div *ngFor="let region of regions" 
                     class="region-card" 
                    [class.selected]="region.id === selectedRegionId"
+                   [class.inactive-region]="!region.is_active"
                    (click)="toggleSelectRegion(region)">
   
                   <div class="region-header">
@@ -156,22 +157,23 @@
                     <span class="stat-text">
                       <span class="stat-number">{{ getCityCountByRegion(region.id) }}</span>
                             villes
-                    </span>
+                      </span>
                   </div>
 
                   <!-- Les 3 boutons apparaîtront quand la région est sélectionnée -->
                   <div class="region-actions">
-                    <button class="btn-edit" mat-button (click)="editRegion(region, $event)" matTooltip="Modifier la région">
-                      <mat-icon>edit</mat-icon>
-                         
+                    <button class="btn-edit" mat-button (click)="editRegion(region)" matTooltip="Modifier la région">
+                      <mat-icon>edit</mat-icon>     
                     </button>
-                    <button class="btn-delete" mat-button (click)="deleteRegion(region, $event)" matTooltip="Supprimer la région">
-                       <mat-icon>delete</mat-icon>
-                          
+                    <button mat-button (click)="toggleRegionStatus(region)">
+                      <mat-icon>{{ region.is_active ? 'toggle_on' : 'toggle_off' }} </mat-icon>
+                      {{ region.is_active ? 'Désactiver' : 'Activer' }}
                     </button>
-                    <button class="btn-add-city" mat-button (click)="addCityToRegion(region, $event)" matTooltip="Ajouter une ville">
-                       <mat-icon>add_location_alt</mat-icon>
-                       
+                    <button class="btn-delete" mat-button (click)="deleteRegion(region)" matTooltip="Supprimer la région">
+                       <mat-icon>delete</mat-icon>     
+                    </button>
+                    <button class="btn-add-city" mat-button (click)="addCityToRegion(region)" matTooltip="Ajouter une ville">
+                       <mat-icon>add_location_alt</mat-icon>     
                     </button>
                   </div>
                 </div>
@@ -233,7 +235,8 @@
               </div>
 
               <div class="cities-list" *ngIf="filteredCities.length > 0">
-                <div class="city-item" *ngFor="let city of filteredCities">
+                <div class="city-item" *ngFor="let city of filteredCities"
+                   [class.inactive-city]="!city.is_active">
                   <div class="city-main">
                     <div class="city-icon-wrapper">
                       <mat-icon>location_city</mat-icon>
@@ -245,11 +248,15 @@
                   </div>
                   <div class="city-region-tag">
                     <mat-icon>map</mat-icon>
-                    {{ getRegionName(city.region_id) }}
+                    {{ getRegionName(city.region?.id) }}
                   </div>
                   <div class="city-actions">
                     <button class="btn-edit" mat-button  (click)="editCity(city)" matTooltip="Modifier la ville">
                       <mat-icon>edit</mat-icon>
+                    </button>
+                    <button mat-button (click)="toggleCityStatus(city)">
+                      <mat-icon>{{ city.is_active ? 'toggle_on' : 'toggle_off' }} </mat-icon>
+                      {{ city.is_active ? 'Désactiver' : 'Activer' }}
                     </button>
                     <button class="btn-delete" mat-button  (click)="deleteCity(city)" matTooltip="Supprimer la ville">
                       <mat-icon>delete</mat-icon>
@@ -270,7 +277,7 @@
       <mat-icon>close</mat-icon>
       Fermer
     </button>  -->
-    <button mat-raised-button class="action-primary" (click)="editCountry()">
+    <button mat-raised-button class="action-primary" (click)="editCountry(country)">
       <mat-icon>edit</mat-icon>
       Modifier le pays
     </button>

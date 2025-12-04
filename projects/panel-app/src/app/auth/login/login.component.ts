@@ -332,7 +332,70 @@ export class LoginComponent implements OnInit, OnDestroy {
 
   showPasswordError(): boolean {
     const control = this.loginForm.get('password');
-    return !!(control && control.invalid && control.touched);
+    return !!(control && control.invalid && (control.dirty || control.touched));
+  }
+
+  // ================================================================
+  // MESSAGES D'ERREUR CONTEXTUELS
+  // ================================================================
+  getLoginErrorMessage(): string {
+    const control = this.loginForm.get('login');
+    
+    if (!control || !control.errors) {
+      return '';
+    }
+
+    if (control.errors['required']) {
+      return 'Veuillez saisir votre email ou numéro de téléphone';
+    }
+
+    if (control.errors['invalidEmail']) {
+      return 'Format d\'email invalide. Exemple : user@example.com';
+    }
+
+    if (control.errors['invalidPhone']) {
+      return 'Format de téléphone invalide. Exemple : 771234567, +221771234567 ou 77 123 45 67';
+    }
+
+    if (control.errors['invalidFormat']) {
+      return 'Veuillez entrer un email valide ou un numéro de téléphone';
+    }
+
+    return 'Saisie invalide';
+  }
+
+  getPasswordErrorMessage(): string {
+    const control = this.loginForm.get('password');
+    
+    if (!control || !control.errors) {
+      return '';
+    }
+
+    if (control.errors['required']) {
+      return 'Veuillez saisir votre mot de passe';
+    }
+
+   /* if (control.errors['minlength']) {
+      const minLength = control.errors['minlength'].requiredLength;
+      const actualLength = control.errors['minlength'].actualLength;
+      return `Le mot de passe doit contenir au moins ${minLength} caractères (actuellement ${actualLength})`;
+    }
+     if (control.errors['pattern']) {
+    return 'Le mot de passe doit contenir au moins une lettre majuscule, une lettre minuscule et un chiffre';
+  }*/
+
+    return 'Mot de passe invalide';
+  }
+
+  // ================================================================
+  // GESTION DES ÉVÉNEMENTS BLUR (perte de focus)
+  // ================================================================
+  onLoginFieldBlur(): void {
+    this.loginForm.get('login')?.markAsTouched();
+  }
+
+  onPasswordFieldBlur(): void {
+    this.loginForm.get('password')?.markAsTouched();
   }
 
   // ================================================================

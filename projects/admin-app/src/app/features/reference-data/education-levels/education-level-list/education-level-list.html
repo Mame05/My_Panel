@@ -28,6 +28,75 @@
     </div>
   </div>
 
+  <!-- CARDS STATISTIQUES -->
+  <div class="stats-grid">
+    <!-- Total Niveaux -->
+    <mat-card class="stat-card stat-card-primary">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">school</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Total Niveaux</div>
+        <div class="stat-value">{{ getTotalEducationLevels() }}</div>
+        <div class="stat-trend positive">
+          <mat-icon>trending_up</mat-icon>
+          <span>+{{ getNewLevelsThisMonth() }} ce mois</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Niveaux Actifs -->
+    <mat-card class="stat-card stat-card-success">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">check_circle</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Niveaux Actifs</div>
+        <div class="stat-value">{{ getActiveLevels() }}</div>
+        <div class="stat-progress">
+          <div class="progress-bar">
+            <div class="progress-fill" [style.width.%]="getActivePercentage()"></div>
+          </div>
+          <span class="progress-text">{{ getActivePercentage() }}% du total</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Total Utilisateurs -->
+    <mat-card class="stat-card stat-card-info">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">groups</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Total Utilisateurs</div>
+        <div class="stat-value">{{ getTotalUsers() | number }}</div>
+        <div class="stat-detail">
+          <mat-icon>person</mat-icon>
+          <span>{{ getAverageUsersPerLevel() }} moy./niveau</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- Niveau le Plus Populaire -->
+    <mat-card class="stat-card stat-card-warning">
+      <div class="stat-icon-wrapper">
+        <div class="stat-icon-bg"></div>
+        <mat-icon class="stat-icon">trending_up</mat-icon>
+      </div>
+      <div class="stat-content">
+        <div class="stat-label">Plus Populaire</div>
+        <div class="stat-value stat-value-small">{{ getMostPopularLevel()?.name || 'N/A' }}</div>
+        <div class="stat-detail">
+          <mat-icon>person</mat-icon>
+          <span>{{ getMostPopularLevel()?.user_count || 0 }} utilisateurs</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
   <!-- FILTRES & RECHERCHE -->
   <mat-card class="filters-card">
     <div class="filters-header">
@@ -90,7 +159,7 @@
               <span class="option-content">
                 <span class="status-indicator active"></span>
                 <span>Actif</span>
-                <span class="option-count">{{ getStatusCount('active') }}</span>
+                <span class="option-count">{{ getStatusCounts('active') }}</span>
               </span>
             </mat-option>
 
@@ -98,7 +167,7 @@
               <span class="option-content">
                 <span class="status-indicator inactive"></span>
                 <span>Inactif</span>
-                <span class="option-count">{{ getStatusCount('inactive') }}</span>
+                <span class="option-count">{{ getStatusCounts('inactive') }}</span>
               </span>
             </mat-option>
           </mat-select>
@@ -287,6 +356,10 @@
                       <mat-icon>edit</mat-icon>
                       <span>Modifier</span>
                     </button>
+                    <button mat-menu-item (click)="toggleEducationLevelStatus(level)">
+                      <mat-icon>{{ level.is_active ? 'toggle_on' : 'toggle_off' }}</mat-icon>
+                      {{ level.is_active ? 'Désactiver' : 'Activer' }}
+                    </button>
                     <mat-divider></mat-divider>
                     <button mat-menu-item class="danger-item" (click)="deleteEducationLevel(level)">
                       <mat-icon>delete</mat-icon>
@@ -339,8 +412,19 @@
               </div>
 
               <div class="card-actions">
-                <button mat-button color="primary" (click)="viewEducationLevel(level)">Voir</button>
-                <button mat-button (click)="editEducationLevel(level)">Modifier</button>
+                <button mat-button color="primary" (click)="viewEducationLevel(level)">
+                  <mat-icon>visibility</mat-icon> Voir
+                </button>
+                <button mat-button (click)="editEducationLevel(level)">
+                  <mat-icon>edit</mat-icon> Modifier
+                </button>
+                <button mat-button (click)="toggleEducationLevelStatus(level)">
+                  <mat-icon>{{ level.is_active ? 'toggle_on' : 'toggle_off' }} </mat-icon>
+                  {{ level.is_active ? 'Désactiver' : 'Activer' }}
+                </button>
+                <button mat-button color="warn" (click)="deleteEducationLevel(level)">
+                  <mat-icon>delete</mat-icon> Supprimer
+                </button>
               </div>
             </div>
           }

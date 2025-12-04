@@ -52,7 +52,7 @@ export const routes: Routes = [
 
   // Réinitialisation mot de passe
   {
-    path: 'reset-password',
+    path: 'reset-password-otp',
     loadComponent: () => import('./auth/reset-password/reset-password')
       .then(m => m.ResetPassword),
     title: 'Réinitialisation mot de passe - Afrik Survey'

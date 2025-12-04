@@ -1,18 +1,18 @@
 import { ComponentFixture, TestBed } from '@angular/core/testing';
 
-import { CountrieDetailDialog } from './countrie-detail-dialog';
+import { CategorieEdit } from './categorie-edit';
 
-describe('CountrieDetailDialog', () => {
-  let component: CountrieDetailDialog;
-  let fixture: ComponentFixture<CountrieDetailDialog>;
+describe('CategorieEdit', () => {
+  let component: CategorieEdit;
+  let fixture: ComponentFixture<CategorieEdit>;
 
   beforeEach(async () => {
     await TestBed.configureTestingModule({
-      imports: [CountrieDetailDialog]
+      imports: [CategorieEdit]
     })
     .compileComponents();
 
-    fixture = TestBed.createComponent(CountrieDetailDialog);
+    fixture = TestBed.createComponent(CategorieEdit);
     component = fixture.componentInstance;
     fixture.detectChanges();
   });
