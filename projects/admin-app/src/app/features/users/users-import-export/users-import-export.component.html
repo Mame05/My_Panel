@@ -1,14 +1,15 @@
-<!-- ================================================================ -->
-<!-- USERS IMPORT/EXPORT COMPONENT TEMPLATE -->
-<!-- ================================================================ -->
+<!-- users-import-export.component.html - VERSION COMPLÈTE CORRIGÉE -->
 
 <div class="import-export-container">
 
-  <!-- Header avec gradient orange -->
-  <div class="page-header orange-header">
+  <!-- Header -->
+  <div class="page-header">
     <div class="header-content">
-      <div>
-        <h1>Import / Export</h1>
+      <div class="header-text">
+        <h1>
+          <mat-icon>import_export</mat-icon>
+          Import / Export
+        </h1>
         <p>Exporter les données des utilisateurs</p>
       </div>
       <div class="header-stats">
@@ -18,7 +19,7 @@
         </div>
         <div class="stat-chip">
           <mat-icon>view_column</mat-icon>
-          <span>{{ selectedColumnsCount() }} colonnes sélectionnées</span>
+          <span>{{ selectedColumnsCount() }} colonnes</span>
         </div>
       </div>
     </div>
@@ -31,91 +32,121 @@
       <mat-card-header>
         <mat-icon class="section-icon">download</mat-icon>
         <mat-card-title>Export des utilisateurs</mat-card-title>
+        <mat-card-subtitle>Sélectionnez les colonnes à exporter</mat-card-subtitle>
       </mat-card-header>
 
       <mat-card-content>
 
         <!-- Options d'export -->
         <div class="export-options">
-          <h3>Options d'export</h3>
+          <h3>Format d'export</h3>
 
           <form [formGroup]="exportForm" class="options-form">
-            <div class="option-group">
-              <label>Format :</label>
-              <mat-radio-group formControlName="format">
-                <mat-radio-button value="excel">
-                  <mat-icon>table_chart</mat-icon> Excel (.xlsx)
-                </mat-radio-button>
-                <mat-radio-button value="csv">
-                  <mat-icon>text_snippet</mat-icon> CSV (.csv)
-                </mat-radio-button>
-              </mat-radio-group>
-            </div>
+            <mat-radio-group formControlName="format" class="format-group">
+              <mat-radio-button value="csv" class="format-option">
+                <div class="format-content">
+                  <mat-icon>text_snippet</mat-icon>
+                  <div>
+                    <strong>CSV</strong>
+                    <span>Compatible avec tous les tableurs</span>
+                  </div>
+                </div>
+              </mat-radio-button>
+              <mat-radio-button value="excel" class="format-option">
+                <div class="format-content">
+                  <mat-icon>table_chart</mat-icon>
+                  <div>
+                    <strong>Excel (.xlsx)</strong>
+                    <span>Format natif Microsoft Excel</span>
+                  </div>
+                </div>
+              </mat-radio-button>
+            </mat-radio-group>
           </form>
         </div>
 
-        <mat-divider class="my-4"></mat-divider>
+        <mat-divider class="section-divider"></mat-divider>
 
         <!-- Sélection des colonnes -->
         <div class="columns-selection">
           <div class="selection-header">
             <h3>Colonnes à exporter</h3>
             <div class="selection-actions">
-              <button mat-button (click)="selectAll()">
-                <mat-icon>check_box</mat-icon> Tout sélectionner
+              <button mat-stroked-button (click)="selectAll()" matTooltip="Sélectionner toutes les colonnes">
+                <mat-icon>check_box</mat-icon>
+                Tout
               </button>
-              <button mat-button (click)="deselectAll()">
-                <mat-icon>check_box_outline_blank</mat-icon> Tout désélectionner
+              <button mat-stroked-button (click)="deselectAll()" matTooltip="Désélectionner toutes les colonnes">
+                <mat-icon>check_box_outline_blank</mat-icon>
+                Aucun
               </button>
             </div>
           </div>
 
           <!-- Colonnes par catégorie -->
-          @for (category of ['personal', 'account', 'activity', 'demographic']; track category) {
-            <div class="column-category">
-              <div class="category-header" (click)="toggleCategory(category)">
-                <mat-checkbox
-                  [checked]="isCategorySelected(category)"
-                  [indeterminate]="isCategoryPartiallySelected(category)"
-                  (click)="$event.stopPropagation()">
-                </mat-checkbox>
-                <mat-icon>{{ getCategoryIcon(category) }}</mat-icon>
-                <span class="category-name">{{ getCategoryLabel(category) }}</span>
-              </div>
+          <div class="categories-grid">
+            @for (category of categories; track category) {
+              <div class="column-category">
+                <!-- Header de catégorie -->
+                <div class="category-header" (click)="toggleCategory(category)">
+                  <mat-checkbox
+                    [checked]="isCategorySelected(category)"
+                    [indeterminate]="isCategoryPartiallySelected(category)"
+                    (click)="$event.stopPropagation()"
+                    (change)="toggleCategory(category)">
+                  </mat-checkbox>
+                  <mat-icon>{{ getCategoryIcon(category) }}</mat-icon>
+                  <span class="category-name">{{ getCategoryLabel(category) }}</span>
+                </div>
 
-              <div class="category-columns">
-                @for (column of getColumnsByCategory(category); track column.key) {
-                  <div class="column-item" (click)="toggleColumn(column)">
-                    <mat-checkbox
-                      [checked]="column.selected"
-                      (click)="$event.stopPropagation()">
-                    </mat-checkbox>
-                    <span>{{ column.label }}</span>
-                  </div>
-                }
+                <!-- Liste des colonnes -->
+                <div class="category-columns">
+                  @for (column of getColumnsByCategory(category); track column.key) {
+                    <div class="column-item"
+                         [class.selected]="column.selected"
+                         (click)="toggleColumn(column)">
+                      <mat-checkbox
+                        [checked]="column.selected"
+                        (click)="$event.stopPropagation()"
+                        (change)="toggleColumn(column)">
+                      </mat-checkbox>
+                      <span class="column-label">{{ column.label }}</span>
+                    </div>
+                  }
+                </div>
               </div>
-            </div>
-          }
+            }
+          </div>
         </div>
 
         <!-- Progress bar -->
         @if (isExporting()) {
           <div class="export-progress">
-            <p>Export en cours...</p>
+            <div class="progress-info">
+              <mat-icon class="spinning">sync</mat-icon>
+              <span>{{ exportMessage() }}</span>
+            </div>
             <mat-progress-bar mode="determinate" [value]="exportProgress()"></mat-progress-bar>
+            <span class="progress-percent">{{ exportProgress() | number:'1.0-0' }}%</span>
           </div>
         }
 
       </mat-card-content>
 
-      <mat-card-actions>
+      <mat-card-actions align="end">
         <button
           mat-raised-button
           color="primary"
+          class="export-button"
           (click)="exportUsers()"
           [disabled]="isExporting() || selectedColumnsCount() === 0">
-          <mat-icon>download</mat-icon>
-          Exporter {{ totalUsers() }} utilisateurs
+          @if (isExporting()) {
+            <mat-icon class="spinning">sync</mat-icon>
+            Export en cours...
+          } @else {
+            <mat-icon>download</mat-icon>
+            Exporter {{ totalUsers() }} utilisateurs
+          }
         </button>
       </mat-card-actions>
     </mat-card>

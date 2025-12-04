@@ -1372,3 +1372,161 @@
     }
   }
 }
+
+// ===== AJOUTER DANS social-dashboard.component.scss =====
+
+// Modération stats dans la card
+.moderation-stats {
+  display: flex;
+  gap: 1.5rem;
+  margin-bottom: 1rem;
+
+  .mod-stat {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+
+    .realtime-value {
+      font-size: 1.75rem;
+      font-weight: 700;
+
+      &.pending {
+        color: #f59e0b;
+      }
+
+      &.flagged {
+        color: #ef4444;
+      }
+    }
+
+    .realtime-subtitle {
+      font-size: 0.75rem;
+      color: rgba(0, 0, 0, 0.6);
+    }
+  }
+}
+
+// Activity stream amélioré
+.activity-stream {
+  margin-top: 2rem;
+  background: rgba(249, 115, 22, 0.03);
+  border-radius: 12px;
+  padding: 1.5rem;
+  border: 1px solid rgba(249, 115, 22, 0.1);
+
+  h5 {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 1rem 0;
+    color: #333;
+    font-weight: 600;
+
+    mat-icon {
+      color: #f97316;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  .activity-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .activity-item {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem 1rem;
+    background: white;
+    border-radius: 8px;
+    border: 1px solid rgba(0, 0, 0, 0.06);
+    transition: all 0.2s ease;
+
+    &:hover {
+      border-color: rgba(249, 115, 22, 0.3);
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.1);
+    }
+
+    .activity-icon {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+
+      &.comment {
+        background: rgba(59, 130, 246, 0.1);
+        color: #3b82f6;
+      }
+
+      &.like {
+        background: rgba(239, 68, 68, 0.1);
+        color: #ef4444;
+      }
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+    }
+
+    .activity-time {
+      font-size: 0.75rem;
+      color: rgba(0, 0, 0, 0.5);
+      font-weight: 500;
+      min-width: 45px;
+    }
+
+    .activity-content {
+      flex: 1;
+      font-size: 0.875rem;
+      color: #333;
+
+      strong {
+        color: #f97316;
+      }
+
+      .activity-target {
+        color: #3b82f6;
+        font-weight: 500;
+      }
+    }
+  }
+
+  .empty-activity {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 2rem;
+    color: rgba(0, 0, 0, 0.4);
+
+    mat-icon {
+      font-size: 48px;
+      width: 48px;
+      height: 48px;
+      margin-bottom: 0.5rem;
+    }
+
+    p {
+      margin: 0;
+      font-size: 0.875rem;
+    }
+  }
+}
+
+// Ajustement grid pour 3 cards
+.realtime-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 1.5rem;
+
+  @media (max-width: 768px) {
+    grid-template-columns: 1fr;
+  }
+}

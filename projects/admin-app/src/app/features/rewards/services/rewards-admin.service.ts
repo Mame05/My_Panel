@@ -420,4 +420,28 @@ export class RewardsAdminService {
   }
 
 
+  /**
+   * 📸 Upload image de badge
+   */
+  uploadBadgeImage(badgeId: number, file: File): Observable<{
+    message: string;
+    badge: { id: number; name: string; image_url: string };
+    imageUrls: { thumbnail: string; small: string; medium: string };
+  }> {
+    const formData = new FormData();
+    formData.append('file', file);
+
+    return this.http.post<any>(`${this.badgesUrl}/admin/${badgeId}/image`, formData);
+  }
+
+  /**
+   * 🗑️ Supprimer image de badge
+   */
+  deleteBadgeImage(badgeId: number): Observable<{ message: string }> {
+    return this.http.delete<{ message: string }>(`${this.badgesUrl}/admin/${badgeId}/image`);
+  }
+
+
+
+
 }

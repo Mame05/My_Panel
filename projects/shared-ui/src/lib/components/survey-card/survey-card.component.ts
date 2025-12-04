@@ -116,6 +116,10 @@ export class SurveyCardComponent implements OnInit {
   // ============================================
 
   handlePrimaryAction() {
+    // ✅ DEBUG - Ajoute ça temporairement pour voir la valeur
+    console.log('🔍 my_status =', this.survey.my_status);
+    console.log('🔍 survey =', this.survey);
+
     switch (this.survey.my_status) {
       case 'none':
         this.onStart.emit(this.survey);
@@ -125,6 +129,11 @@ export class SurveyCardComponent implements OnInit {
         break;
       case 'completed':
         this.onViewResults.emit(this.survey);
+        break;
+      default:
+        // ✅ AJOUT DU DEFAULT - Si my_status est undefined/null, traiter comme "none"
+        console.log('⚠️ my_status non reconnu, traitement comme nouveau sondage');
+        this.onStart.emit(this.survey);
         break;
     }
   }

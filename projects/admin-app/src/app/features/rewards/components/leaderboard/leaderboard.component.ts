@@ -223,4 +223,43 @@ export class LeaderboardComponent implements OnInit {
     return entry.rank;
   }
 
+
+  /**
+   * 🔤 Récupère les initiales du nom
+   */
+  getInitials(name: string): string {
+    if (!name) return '?';
+    const parts = name.split(' ');
+    if (parts.length >= 2) {
+      return (parts[0][0] + parts[1][0]).toUpperCase();
+    }
+    return name.substring(0, 2).toUpperCase();
+  }
+
+  /**
+   * 🎨 Génère un gradient pour l'avatar
+   */
+  getAvatarGradient(userId: number): string {
+    const colors = [
+      ['#f97316', '#fb923c'],
+      ['#3b82f6', '#60a5fa'],
+      ['#10b981', '#34d399'],
+      ['#8b5cf6', '#a78bfa'],
+      ['#ec4899', '#f472b6'],
+      ['#f59e0b', '#fbbf24']
+    ];
+    const pair = colors[userId % colors.length];
+    return `linear-gradient(135deg, ${pair[0]} 0%, ${pair[1]} 100%)`;
+  }
+
+  /**
+   * 🎨 Génère un gradient pour le niveau
+   */
+  getLevelGradient(level: number): string {
+    if (level >= 20) return 'linear-gradient(135deg, #f59e0b 0%, #fbbf24 100%)';
+    if (level >= 10) return 'linear-gradient(135deg, #8b5cf6 0%, #a78bfa 100%)';
+    if (level >= 5) return 'linear-gradient(135deg, #3b82f6 0%, #60a5fa 100%)';
+    return 'linear-gradient(135deg, #10b981 0%, #34d399 100%)';
+  }
+
 }

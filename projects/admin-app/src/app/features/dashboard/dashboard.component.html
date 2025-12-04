@@ -1,494 +1,846 @@
-<!-- ================================================================
-     DASHBOARD TEMPLATE COMPLET - AFRIK SURVEY (corrigé)
-     ================================================================ -->
-
 <div class="dashboard-container">
 
-  <!-- ============== HERO HEADER ORANGE ============== -->
-  <section class="dashboard-hero">
-    <div class="hero-left">
-      <div class="hero-icon">
-        <mat-icon>dashboard</mat-icon>
-      </div>
-
-      <div class="hero-texts">
-        <h1 class="hero-title">
-          {{
-            selectedDashboard() === 'admin' ? 'Dashboard Administrateur' :
-              selectedDashboard() === 'ops' ? 'Dashboard Opérations' :
-                selectedDashboard() === 'growth' ? 'Dashboard Growth' :
-                  selectedDashboard() === 'security' ? 'Dashboard Sécurité' : 'Tableau de Bord'
-          }}
-        </h1>
-
-        <p class="hero-subtitle">
-          Bienvenue{{ getUserFirstname() ? ', ' + getUserFirstname() + ' ' + getUserLastname() : '' }}
-          <mat-chip class="role-chip" [disableRipple]="true">{{ userRole() }}</mat-chip>
-        </p>
-
-        <div class="hero-metrics">
-          <span><strong>{{ formatNumber(getDAU()) }}</strong> en ligne</span>
-          <span class="sep">|</span>
-          <span>
-            <mat-icon>insights</mat-icon>
-            <strong>{{ formatPercentage(getActivationRate()) }}</strong> ce mois
-          </span>
+  <!-- ================================================================ -->
+  <!-- HEADER AFRIK SURVEY -->
+  <!-- ================================================================ -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <div class="header-left">
+        <div class="header-icon-container">
+          <mat-icon class="header-icon">dashboard</mat-icon>
+          <div class="icon-glow"></div>
         </div>
-      </div>
-    </div>
-
-    <div class="hero-actions">
-      <!-- Switch de dashboard pour Admin -->
-      <mat-button-toggle-group
-        *ngIf="isAdmin()"
-        [formControl]="dashboardTypeControl"
-        class="dashboard-selector">
-        <mat-button-toggle value="overview">Vue d'ensemble</mat-button-toggle>
-        <mat-button-toggle value="admin">Admin</mat-button-toggle>
-        <mat-button-toggle value="ops">Opérations</mat-button-toggle>
-        <mat-button-toggle value="growth">Growth</mat-button-toggle>
-        <mat-button-toggle value="security">Sécurité</mat-button-toggle>
-      </mat-button-toggle-group>
-
-
-      <!-- Période -->
-      <mat-form-field class="period-selector" appearance="outline">
-        <mat-label>Période</mat-label>
-        <mat-select [formControl]="periodControl">
-          <mat-option value="today">Aujourd'hui</mat-option>
-          <mat-option value="week">Cette semaine</mat-option>
-          <mat-option value="month">Ce mois</mat-option>
-          <mat-option value="quarter">Ce trimestre</mat-option>
-          <mat-option value="year">Cette année</mat-option>
-        </mat-select>
-      </mat-form-field>
-
-      <!-- Auto refresh -->
-      <mat-slide-toggle
-        class="auto-refresh"
-        [checked]="autoRefresh()"
-        (change)="toggleAutoRefresh()"
-        color="primary">
-        Auto ({{ refreshInterval() }}s)
-      </mat-slide-toggle>
-
-      <!-- Actions -->
-      <div class="hero-buttons">
-        <button mat-stroked-button color="basic" (click)="refreshDashboard()" [disabled]="isLoading()">
-          <mat-icon>refresh</mat-icon> Actualiser
-        </button>
-
-        <button mat-stroked-button color="basic" [matMenuTriggerFor]="menu">
-          <mat-icon>more_vert</mat-icon> Options
-        </button>
-        <mat-menu #menu="matMenu">
-          <button mat-menu-item *ngIf="canSimulateBudget()" (click)="simulateBudget()">
-            <mat-icon>calculate</mat-icon>
-            <span>Simuler budget</span>
-          </button>
-          <button mat-menu-item (click)="simulateBudgetWithUsers(500)">
-            <mat-icon>groups</mat-icon>
-            <span>Impact +500 users</span>
-          </button>
-          <button mat-menu-item (click)="simulateBudgetWithUsers(1000)">
-            <mat-icon>groups_3</mat-icon>
-            <span>Impact +1000 users</span>
-          </button>
-          <mat-divider></mat-divider>
-          <button mat-menu-item>
-            <mat-icon>settings</mat-icon>
-            <span>Paramètres</span>
-          </button>
-        </mat-menu>
-
-        <button mat-flat-button color="primary" *ngIf="canExport()" (click)="exportDashboard()">
-          <mat-icon>download</mat-icon> Exporter
-        </button>
-      </div>
-    </div>
-  </section>
-
-  <!-- Bar niveau de menace (sécurité) -->
-  <div class="threat-level-bar"
-       *ngIf="selectedDashboard() === 'security' && threatLevel()"
-       [class.critical]="threatLevel() === 'CRITICAL'"
-       [class.high]="threatLevel() === 'HIGH'"
-       [class.medium]="threatLevel() === 'MEDIUM'"
-       [class.low]="threatLevel() === 'LOW'">
-    <mat-icon>security</mat-icon>
-    <span>Niveau de menace: {{ threatLevel() }}</span>
-  </div>
-
-  <!-- ============== LOADING ============== -->
-  <div class="loading-container" *ngIf="isLoading()">
-    <mat-spinner diameter="50"></mat-spinner>
-    <p class="loading-text">Chargement complet des données...</p>
-  </div>
-
-  <!-- ============== ALERTES CRITIQUES ============== -->
-  <div class="alerts-section mb-5" id="alerts-section" *ngIf="criticalAlerts().length > 0 && !isLoading()">
-    <mat-expansion-panel class="critical-alerts-panel" [expanded]="criticalAlerts().length > 2">
-      <mat-expansion-panel-header>
-        <mat-panel-title>
-          <div class="alerts-header">
-            <mat-icon class="alert-icon pulse">warning</mat-icon>
-            <span>Alertes Critiques</span>
-            <mat-chip class="alert-count" color="warn">{{ criticalAlerts().length }}</mat-chip>
-          </div>
-        </mat-panel-title>
-      </mat-expansion-panel-header>
-
-      <div class="alerts-list">
-        <div class="alert-item" *ngFor="let alert of criticalAlerts()">
-          <mat-icon [style.color]="getSeverityColor(alert.severity)">
-            {{ alert.severity === 'critical' ? 'error' : 'warning' }}
-          </mat-icon>
-          <div class="alert-content">
-            <h4 class="alert-title">{{ alert.title }}</h4>
-            <p class="alert-message">{{ alert.message }}</p>
-            <span class="alert-time">{{ alert.created_at | date:'short' }}</span>
-          </div>
-          <div class="alert-actions">
-            <button mat-icon-button (click)="viewAlertDetails(alert)" matTooltip="Voir détails">
-              <mat-icon>visibility</mat-icon>
-            </button>
-            <button mat-icon-button (click)="acknowledgeAlert(alert)" matTooltip="Confirmer">
-              <mat-icon>check</mat-icon>
-            </button>
-          </div>
-        </div>
-      </div>
-    </mat-expansion-panel>
-  </div>
-
-  <!-- ============== CONTENU ============== -->
-  <div class="dashboard-content mt-4" *ngIf="!isLoading()">
-
-    <!-- KPIs -->
-    <div class="kpi-grid">
-      <!-- Points -->
-      <mat-card class="kpi-card orange-card">
-        <mat-card-content>
-          <div class="kpi-header">
-            <div class="kpi-icon">
-              <mat-icon>account_balance_wallet</mat-icon>
+        <div class="header-info">
+          <h1 class="page-title">Dashboard Global</h1>
+          <p class="page-description">
+            Vue d'ensemble du système Afrik Survey
+          </p>
+          <div class="header-meta">
+            <div class="meta-item">
+              <span class="live-dot"></span>
+              <span>{{ getDAU() | number }} en ligne</span>
             </div>
-            <button mat-icon-button [matMenuTriggerFor]="pointsMenu">
-              <mat-icon>more_vert</mat-icon>
-            </button>
-            <mat-menu #pointsMenu="matMenu">
-              <button mat-menu-item (click)="loadCompleteData()">Rafraîchir</button>
-              <button mat-menu-item>Voir projections</button>
-            </mat-menu>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <mat-icon>people</mat-icon>
+              <span>{{ getMAU() | number }} utilisateurs actifs ce mois</span>
+            </div>
           </div>
-          <div class="kpi-value">{{ formatCurrency(totalPointsLiability()) }}</div>
-          <div class="kpi-label">Points en circulation</div>
-          <div class="kpi-footer">
-            <mat-icon class="trend-icon">
-              {{ getPaymentForecastTrend() === 'increasing' ? 'trending_up'
-              : getPaymentForecastTrend() === 'decreasing' ? 'trending_down'
-                : 'trending_flat' }}
-            </mat-icon>
-            <span class="trend-value">{{ getPointsProjectionNext30Days() | number }} pts</span>
-            <span class="trend-period">projection 30j</span>
-          </div>
-        </mat-card-content>
-      </mat-card>
+        </div>
+      </div>
 
-      <!-- Utilisateurs -->
-      <mat-card class="kpi-card">
-        <mat-card-content>
-          <div class="kpi-header">
-            <div class="kpi-icon blue"><mat-icon>people</mat-icon></div>
+      <div class="header-actions">
+        <mat-form-field appearance="outline" class="period-selector">
+          <mat-label>Période</mat-label>
+          <mat-select [formControl]="periodControl">
+            <mat-option value="today">Aujourd'hui</mat-option>
+            <mat-option value="week">Cette semaine</mat-option>
+            <mat-option value="month">Ce mois</mat-option>
+            <mat-option value="quarter">Ce trimestre</mat-option>
+            <mat-option value="year">Cette année</mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <button mat-stroked-button (click)="refreshDashboard()" [disabled]="isLoading()">
+          <mat-icon>refresh</mat-icon>
+          Actualiser
+        </button>
+
+        <button mat-raised-button color="primary" *ngIf="canExport()" (click)="exportDashboard()">
+          <mat-icon>download</mat-icon>
+          Exporter
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  @if (isLoading()) {
+    <div class="loading-overlay">
+      <div class="loading-content">
+        <mat-spinner diameter="56"></mat-spinner>
+        <p>Chargement du dashboard...</p>
+      </div>
+    </div>
+  }
+
+  @if (!isLoading()) {
+    <!-- ================================================================ -->
+      <!-- KPIs PRINCIPAUX -->
+      <!-- ================================================================ -->
+    <div class="kpis-grid">
+
+      <!-- Utilisateurs Totaux -->
+      <div class="kpi-card primary" matRipple>
+        <div class="kpi-icon">
+          <mat-icon>people</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ getTotalUsers() | number }}</div>
+          <div class="kpi-label">Utilisateurs Inscrits</div>
+        </div>
+        <div class="kpi-footer">
+          <div class="kpi-metric">
+            <mat-icon>trending_up</mat-icon>
+            <span>{{ getDAU() | number }} actifs aujourd'hui</span>
           </div>
-          <div class="kpi-value">{{ formatNumber(getDAU()) }}</div>
-          <div class="kpi-label">Utilisateurs Actifs (DAU)</div>
-          <mat-progress-bar mode="determinate" [value]="activeUsersPercentage()" color="accent"></mat-progress-bar>
-          <div class="kpi-footer">
-            <span class="metric-label">WAU: {{ formatNumber(getWAU()) }}</span>
-            <span class="metric-label">MAU: {{ formatNumber(getMAU()) }}</span>
-            <span class="metric-label">Activation: {{ formatPercentage(getActivationRate()) }}</span>
-          </div>
-        </mat-card-content>
-      </mat-card>
+        </div>
+      </div>
 
       <!-- Sondages -->
-      <mat-card class="kpi-card">
-        <mat-card-content>
-          <div class="kpi-header">
-            <div class="kpi-icon green"><mat-icon>poll</mat-icon></div>
-          </div>
-          <div class="kpi-value">{{ getActiveSurveys() }}/{{ getTotalSurveys() }}</div>
+      <div class="kpi-card success" matRipple>
+        <div class="kpi-icon">
+          <mat-icon>poll</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ getActiveSurveys() }}</div>
           <div class="kpi-label">Sondages Actifs</div>
-          <div class="kpi-stats">
-            <div class="stat-item">
-              <span class="stat-value">{{ formatPercentage(getCompletionRate()) }}</span>
-              <span class="stat-label">Complétion</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">{{ formatPercentage(getAbandonRate()) }}</span>
-              <span class="stat-label">Abandon</span>
-            </div>
-            <div class="stat-item">
-              <span class="stat-value">{{ getAvgDuration() }}s</span>
-              <span class="stat-label">Durée moy.</span>
-            </div>
+        </div>
+        <div class="kpi-footer">
+          <div class="kpi-metric">
+            <mat-icon>inventory</mat-icon>
+            <span>{{ getTotalSurveys() }} au total</span>
           </div>
-        </mat-card-content>
-      </mat-card>
+        </div>
+      </div>
 
-      <!-- Santé -->
-      <mat-card class="kpi-card"
-                [class.warning]="systemHealthStatus() === 'warning' || totalAnomalies() > 5"
-                [class.critical]="systemHealthStatus() === 'critical' || totalAnomalies() > 10">
-        <mat-card-content>
-          <div class="kpi-header">
-            <div class="kpi-icon" [class]="systemHealthStatus()">
-              <mat-icon>{{ getStatusIcon(systemHealthStatus()) }}</mat-icon>
-            </div>
-            <mat-chip *ngIf="totalAnomalies() > 0" color="warn">{{ totalAnomalies() }} anomalies</mat-chip>
+      <!-- Paiements en Attente -->
+      <div class="kpi-card warning" matRipple [class.alert]="getPendingPaymentsCount() > 50">
+        <div class="kpi-icon">
+          <mat-icon>payment</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ getPendingPaymentsCount() | number }}</div>
+          <div class="kpi-label">Paiements en Attente</div>
+        </div>
+        <div class="kpi-footer">
+          <div class="kpi-metric">
+            <mat-icon>schedule</mat-icon>
+            <span>{{ formatCurrency(getPendingPaymentsAmount()) }}</span>
           </div>
-          <div class="kpi-value">{{ systemHealthScore() }}%</div>
+        </div>
+      </div>
+
+      <!-- Points Disponibles -->
+      <div class="kpi-card info" matRipple>
+        <div class="kpi-icon">
+          <mat-icon>stars</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ formatNumber(getAvailablePoints()) }}</div>
+          <div class="kpi-label">Points Disponibles</div>
+        </div>
+        <div class="kpi-footer">
+          <div class="kpi-metric">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <span>Dette: {{ formatCurrency(getAvailablePoints()) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Montant Payé ce Mois -->
+      <div class="kpi-card accent" matRipple>
+        <div class="kpi-icon">
+          <mat-icon>payments</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ formatCurrency(getMonthlyPayouts()) }}</div>
+          <div class="kpi-label">Payé ce Mois</div>
+        </div>
+        <div class="kpi-footer">
+          <div class="kpi-metric">
+            <mat-icon>receipt</mat-icon>
+            <span>Frais: {{ formatCurrency(getMonthlyFees()) }}</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Santé Système -->
+      <div class="kpi-card health" matRipple [class.critical]="getSystemHealthScore() < 80">
+        <div class="kpi-icon">
+          <mat-icon>{{ getHealthIcon() }}</mat-icon>
+        </div>
+        <div class="kpi-body">
+          <div class="kpi-value">{{ getSystemHealthScore() }}%</div>
           <div class="kpi-label">Santé Système</div>
-          <div class="health-metrics">
-            <div class="metric"><mat-icon>speed</mat-icon><span>{{ getLatency() }}ms</span></div>
-            <div class="metric"><mat-icon>cloud_done</mat-icon><span>{{ formatPercentage(getUptime()) }}</span></div>
-            <div class="metric"><mat-icon>api</mat-icon><span>{{ formatNumber(getApiCalls()) }}/h</span></div>
+        </div>
+        <div class="kpi-footer">
+          <div class="kpi-metric">
+            <mat-icon>speed</mat-icon>
+            <span>{{ getLatency() }}ms latence</span>
           </div>
-        </mat-card-content>
-      </mat-card>
-    </div>
+        </div>
+      </div>
 
-    <!-- Bandeau temps réel -->
-    <div class="realtime-bar" *ngIf="realtime()">
-      <div class="realtime-item"><mat-icon>person</mat-icon><span>{{ realtime()!.metrics.online_users }} en ligne</span></div>
-      <div class="realtime-item"><mat-icon>trending_up</mat-icon><span>{{ realtime()!.metrics.responses_per_minute }} réponses/min</span></div>
-      <div class="realtime-item"><mat-icon>person_add</mat-icon><span>{{ realtime()!.metrics.new_registrations }} inscriptions</span></div>
-      <div class="realtime-item"><mat-icon>assignment</mat-icon><span>{{ realtime()!.metrics.active_responses }} en cours</span></div>
-      <div class="realtime-item" *ngIf="getCriticalEvents() > 0"><mat-icon color="warn">error</mat-icon><span class="text-warn">{{ getCriticalEvents() }} événements critiques</span></div>
-    </div>
-
-    <!-- Onglets -->
-    <div class="charts-section">
-      <mat-tab-group class="dashboard-tabs"
-                     animationDuration="0ms"
-                     [selectedIndex]="0"
-                     (selectedTabChange)="onTabChanged($event)">
-
-        <!-- 1. Vue d'ensemble -->
-        <mat-tab label="Vue d'ensemble">
-          <div class="tab-content">
-
-            <mat-card class="section-card" *ngIf="productionQuality()?.top_surveys?.length">
-              <mat-card-header>
-                <mat-card-title>Top Sondages Actifs</mat-card-title>
-              </mat-card-header>
-              <mat-card-content>
-                <div class="surveys-list">
-                  <div class="survey-item"
-                       *ngFor="let survey of productionQuality()!.top_surveys"
-                       (click)="loadSurveyAnalytics(survey.id)">
-                    <div class="survey-info">
-                      <h4>{{ survey.title }}</h4>
-                      <mat-progress-bar mode="determinate"
-                                        [value]="(survey.current_participants / survey.max_participants) * 100"></mat-progress-bar>
-                    </div>
-                    <div class="survey-stats">
-                      <span>{{ survey.current_participants }}/{{ survey.max_participants }}</span>
-                      <mat-chip>{{ formatPercentage(survey.completion_rate) }}</mat-chip>
-                    </div>
-                  </div>
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <div class="charts-grid">
-              <mat-card class="chart-card">
-                <mat-card-header>
-                  <mat-card-title>Évolution des Coûts</mat-card-title>
-                  <button mat-icon-button (click)="refreshDashboard()"><mat-icon>refresh</mat-icon></button>
-                </mat-card-header>
-                <mat-card-content>
-                  <div class="chart-viewport lg"><canvas #revenueChart></canvas></div>
-                </mat-card-content>
-              </mat-card>
-
-              <mat-card class="chart-card">
-                <mat-card-header><mat-card-title>Croissance Utilisateurs</mat-card-title></mat-card-header>
-                <mat-card-content><div class="chart-viewport lg"><canvas #userGrowthChart></canvas></div></mat-card-content>
-              </mat-card>
-
-              <mat-card class="chart-card">
-                <mat-card-header><mat-card-title>Distribution Sondages</mat-card-title></mat-card-header>
-                <mat-card-content><div class="chart-viewport md"><canvas #surveyChart></canvas></div></mat-card-content>
-              </mat-card>
-
-              <mat-card class="chart-card">
-                <mat-card-header><mat-card-title>Courbe de Rétention</mat-card-title></mat-card-header>
-                <mat-card-content><div class="chart-viewport md"><canvas #retentionChart></canvas></div></mat-card-content>
-              </mat-card>
-            </div>
-          </div>
-        </mat-tab>
-
-        <!-- 2. Utilisateurs -->
-        <mat-tab label="Utilisateurs" [disabled]="!canViewGrowth() && !isAdmin()">
-          <div class="tab-content">
-
-            <mat-card class="section-card" *ngIf="userOnboardingFunnel()">
-              <mat-card-header><mat-card-title>Entonnoir d'Onboarding (30 jours)</mat-card-title></mat-card-header>
-              <mat-card-content>
-                <div class="funnel-stats">
-                  <div class="funnel-step"><mat-icon>person_add</mat-icon><span class="value">{{ userOnboardingFunnel()!.funnel.registrations }}</span><span class="label">Inscriptions</span></div>
-                  <mat-icon class="arrow">arrow_forward</mat-icon>
-                  <div class="funnel-step"><mat-icon>email</mat-icon><span class="value">{{ userOnboardingFunnel()!.funnel.email_verified }}</span><span class="label">Email vérifié</span><mat-chip>{{ formatPercentage(userOnboardingFunnel()!.conversion_rates.registration_to_email) }}</mat-chip></div>
-                  <mat-icon class="arrow">arrow_forward</mat-icon>
-                  <div class="funnel-step"><mat-icon>phone</mat-icon><span class="value">{{ userOnboardingFunnel()!.funnel.phone_verified }}</span><span class="label">Tél vérifié</span><mat-chip>{{ formatPercentage(userOnboardingFunnel()!.conversion_rates.email_to_phone) }}</mat-chip></div>
-                  <mat-icon class="arrow">arrow_forward</mat-icon>
-                  <div class="funnel-step"><mat-icon>poll</mat-icon><span class="value">{{ userOnboardingFunnel()!.funnel.first_survey_completed }}</span><span class="label">1er sondage</span><mat-chip color="primary">{{ formatPercentage(getOnboardingConversionRate()) }}</mat-chip></div>
-                </div>
-
-                <!-- ✅ Fix conteneur -->
-                <div class="chart-viewport md">
-                  <canvas #onboardingFunnel></canvas>
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <div class="charts-grid">
-              <mat-card class="chart-card" *ngIf="userSegmentation()">
-                <mat-card-header><mat-card-title>Segmentation</mat-card-title></mat-card-header>
-                <mat-card-content>
-                  <div class="chart-viewport md">
-                    <canvas #userSegmentChart></canvas>
-                  </div>
-                  <div class="segment-stats">
-                    <div class="segment" *ngFor="let segment of userSegmentation()!.by_level">
-                      <span class="level">Niveau {{ segment.level }}</span>
-                      <mat-chip>{{ segment.count }} users</mat-chip>
-                      <span class="points">Moy: {{ formatNumber(segment.avg_points) }} pts</span>
-                    </div>
-                  </div>
-                </mat-card-content>
-              </mat-card>
-
-              <mat-card class="chart-card" *ngIf="userRetentionCohorts()">
-                <mat-card-header><mat-card-title>Cohortes de Rétention</mat-card-title></mat-card-header>
-                <mat-card-content>
-                  <div class="chart-viewport md">
-                    <canvas #cohortHeatmap></canvas>
-                  </div>
-                </mat-card-content>
-              </mat-card>
-            </div>
-
-            <mat-card class="section-card" *ngIf="userValue()">
-              <mat-card-header><mat-card-title>Valeur des Utilisateurs</mat-card-title></mat-card-header>
-              <mat-card-content>
-                <div class="value-metrics">
-                  <div class="metric-card"><h3>{{ formatNumber(userValue()!.total_points_earned) }}</h3><p>Points totaux distribués</p></div>
-                  <div class="metric-card"><h3>{{ formatNumber(userValue()!.total_points_available) }}</h3><p>Points disponibles</p></div>
-                  <div class="metric-card"><h3>{{ formatNumber(getUserLTV()) }}</h3><p>LTV moyen (points)</p></div>
-                  <div class="metric-card"><h3>{{ formatNumber(userValue()!.avg_points_per_user) }}</h3><p>Moyenne par utilisateur</p></div>
-                </div>
-              </mat-card-content>
-            </mat-card>
-          </div>
-        </mat-tab>
-
-        <!-- 3. Paiements -->
-        <mat-tab label="Paiements"
-                 [matBadge]="getPendingPayments()._count"
-                 matBadgeColor="warn"
-                 [matBadgeHidden]="getPendingPayments()._count === 0"
-                 [disabled]="!canViewPayments()">
-          <div class="tab-content">
-            <!-- (contenu identique à ta version, avec chart-viewport ajouté autour des canvas) -->
-            <mat-card class="section-card">
-              <mat-card-header><mat-card-title>Conformité SLA</mat-card-title>
-                <mat-chip [color]="slaComplianceRate() >= 90 ? 'primary' : 'warn'">{{ formatPercentage(slaComplianceRate()) }}</mat-chip>
-              </mat-card-header>
-              <mat-card-content>
-                <div class="chart-viewport sm"><canvas #slaChart></canvas></div>
-                <div class="sla-details">
-                  <p>Cible: {{ getSLATargetHours() }}h</p>
-                  <p>Demandes en retard: {{ paymentSLA()?.breached_requests?.length || 0 }}</p>
-                </div>
-              </mat-card-content>
-            </mat-card>
-
-            <mat-card class="section-card" *ngIf="paymentForecast()">
-              <mat-card-header><mat-card-title>Prévisions de Paiements</mat-card-title>
-                <mat-chip>Tendance: {{ getPaymentForecastTrend() }}</mat-chip>
-              </mat-card-header>
-              <mat-card-content>
-                <div class="chart-viewport md"><canvas #paymentForecastChart></canvas></div>
-              </mat-card-content>
-            </mat-card>
-          </div>
-        </mat-tab>
-
-        <!-- 4. Sécurité -->
-        <mat-tab label="Sécurité"
-                 [matBadge]="highPriorityAlerts().length + getCriticalEvents()"
-                 matBadgeColor="warn"
-                 [matBadgeHidden]="highPriorityAlerts().length === 0 && getCriticalEvents() === 0"
-                 [disabled]="!canViewSecurity()">
-          <div class="tab-content">
-            <mat-card class="section-card" *ngIf="fraudHeatmapData()">
-              <mat-card-header><mat-card-title>Heatmap des Tentatives de Fraude</mat-card-title>
-                <mat-chip>Pic: {{ getPeakFraudHour() }}</mat-chip>
-              </mat-card-header>
-              <mat-card-content>
-                <div class="chart-viewport lg"><canvas #fraudHeatmap></canvas></div>
-                <div class="heatmap-legend"><span>Faible</span><div class="gradient-bar"></div><span>Élevé</span></div>
-              </mat-card-content>
-            </mat-card>
-          </div>
-        </mat-tab>
-
-        <!-- 5. Analytics & Projections (Admin) -->
-        <mat-tab label="Analytics & Projections" *ngIf="isAdmin()">
-          <div class="tab-content">
-            <mat-card class="section-card" *ngIf="pointsProjection()">
-              <mat-card-header><mat-card-title>Projection des Points</mat-card-title></mat-card-header>
-              <mat-card-content>
-                <div class="chart-viewport md"><canvas #pointsProjectionChart></canvas></div>
-              </mat-card-content>
-            </mat-card>
-          </div>
-        </mat-tab>
-
-        <!-- 6. Analyse Sondage -->
-        <mat-tab label="Analyse Sondage" *ngIf="selectedSurveyId()">
-          <div class="tab-content">
-            <mat-card class="section-card" *ngIf="surveyCompletionHeatmap()">
-              <mat-card-header><mat-card-title>Heatmap de Complétion</mat-card-title></mat-card-header>
-              <mat-card-content>
-                <div class="chart-viewport lg"><canvas #surveyHeatmapChart></canvas></div>
-              </mat-card-content>
-            </mat-card>
-          </div>
-        </mat-tab>
-
-      </mat-tab-group>
-    </div>
-
-    <!-- Actions rapides -->
-    <div class="quick-actions">
-      <h3 class="section-title">Actions Rapides</h3>
-      <div class="actions-grid">
-        <button mat-raised-button color="primary" routerLink="/surveys/new"><mat-icon>add</mat-icon>Nouveau Sondage</button>
-        <button mat-raised-button routerLink="/payments" *ngIf="canViewPayments()">
-          <mat-icon>payment</mat-icon> Gérer Paiements
-          <mat-chip *ngIf="getPendingPayments()._count > 0">{{ getPendingPayments()._count }}</mat-chip>
-        </button>
-        <button mat-raised-button routerLink="/users"><mat-icon>people</mat-icon> Voir Utilisateurs</button>
-        <button mat-raised-button routerLink="/reports" *ngIf="isAdmin()"><mat-icon>assessment</mat-icon> Rapports Complets</button>
-        <button mat-raised-button (click)="loadCompleteData()" color="accent"><mat-icon>sync</mat-icon> Rafraîchir Tout</button>
-        <button mat-raised-button *ngIf="totalAnomalies() > 0" color="warn"><mat-icon>warning</mat-icon> Voir {{ totalAnomalies() }} Anomalies</button>
+    <!-- Analyses de Sondages -->
+    <div class="kpi-card purple" matRipple [routerLink]="['/survey-analysis']" style="cursor: pointer;">
+      <div class="kpi-icon">
+        <mat-icon>analytics</mat-icon>
+      </div>
+      <div class="kpi-body">
+        <div class="kpi-value">{{ getTotalAnalyses() | number }}</div>
+        <div class="kpi-label">Analyses de Sondages</div>
+      </div>
+      <div class="kpi-footer">
+        <div class="kpi-metric">
+          <mat-icon>visibility</mat-icon>
+          <span>{{ getPublishedAnalyses() | number }} publiées</span>
+        </div>
       </div>
     </div>
 
-  </div>
+
+
+    </div>
+
+    <!-- ================================================================ -->
+      <!-- ALERTES CRITIQUES -->
+      <!-- ================================================================ -->
+    @if (criticalAlerts().length > 0) {
+      <mat-card class="alerts-card">
+        <div class="alerts-header">
+          <mat-icon class="pulse">warning</mat-icon>
+          <h3>Alertes Critiques</h3>
+          <mat-chip class="alert-count">{{ criticalAlerts().length }}</mat-chip>
+        </div>
+        <div class="alerts-list">
+          @for (alert of criticalAlerts(); track alert.id) {
+            <div class="alert-item">
+              <mat-icon [style.color]="getSeverityColor(alert.severity)">error</mat-icon>
+              <div class="alert-content">
+                <strong>{{ alert.title }}</strong>
+                <p>{{ alert.message }}</p>
+              </div>
+              <button mat-icon-button (click)="acknowledgeAlert(alert)">
+                <mat-icon>check</mat-icon>
+              </button>
+            </div>
+          }
+        </div>
+      </mat-card>
+    }
+
+    <!-- ================================================================ -->
+      <!-- SECTION UTILISATEURS -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>people</mat-icon>
+          <h2>Utilisateurs & Activité</h2>
+        </div>
+        <button mat-icon-button [routerLink]="['/users']">
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      <div class="card-body">
+        <div class="metrics-row">
+          <div class="metric-item">
+            <span class="metric-label">Total inscrits</span>
+            <span class="metric-value">{{ getTotalUsers() | number }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Actifs aujourd'hui</span>
+            <span class="metric-value">{{ getDAU() | number }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Actifs ce mois</span>
+            <span class="metric-value">{{ getMAU() | number }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Taux d'activation</span>
+            <span class="metric-value">{{ formatPercentage(getActivationRate()) }}</span>
+          </div>
+        </div>
+
+        <div class="chart-container">
+          <canvas #userGrowthChart></canvas>
+        </div>
+      </div>
+    </mat-card>
+
+
+
+    <!-- ================================================================ -->
+      <!-- SECTION ACQUISITION & CONVERSION (Phase 1) -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>trending_up</mat-icon>
+          <h2>Acquisition & Conversion</h2>
+        </div>
+        <mat-chip class="info-chip">
+          Taux global: {{ getOverallConversionRate() }}%
+        </mat-chip>
+      </div>
+
+      <div class="card-body">
+        <!-- Métriques du funnel -->
+        <div class="funnel-metrics">
+          <div class="funnel-step">
+            <div class="step-value">{{ getRegistrations() | number }}</div>
+            <div class="step-label">Inscriptions</div>
+            <div class="step-bar" [style.width.%]="100"></div>
+          </div>
+
+          <mat-icon class="funnel-arrow">arrow_forward</mat-icon>
+
+          <div class="funnel-step">
+            <div class="step-value">{{ getEmailVerified() | number }}</div>
+            <div class="step-label">Email vérifié</div>
+            <div class="step-rate">{{ getEmailVerificationRate() }}%</div>
+            <div class="step-bar" [style.width.%]="getEmailVerificationRate()"></div>
+          </div>
+
+          <mat-icon class="funnel-arrow">arrow_forward</mat-icon>
+
+          <div class="funnel-step">
+            <div class="step-value">{{ getPhoneVerified() | number }}</div>
+            <div class="step-label">Tél vérifié</div>
+            <div class="step-rate">{{ getPhoneVerificationRate() }}%</div>
+            <div class="step-bar" [style.width.%]="getPhoneVerificationRate()"></div>
+          </div>
+
+          <mat-icon class="funnel-arrow">arrow_forward</mat-icon>
+
+          <div class="funnel-step success">
+            <div class="step-value">{{ getFirstSurveyCompleted() | number }}</div>
+            <div class="step-label">1er sondage</div>
+            <div class="step-rate">{{ getOverallConversionRate() }}%</div>
+            <div class="step-bar" [style.width.%]="getOverallConversionRate()"></div>
+          </div>
+        </div>
+
+        <!-- Graphique du funnel -->
+        <div class="chart-container">
+          <canvas #acquisitionFunnelChart></canvas>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- ================================================================ -->
+      <!-- SECTION RÉTENTION (Phase 1) -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>loyalty</mat-icon>
+          <h2>Rétention & Fidélité</h2>
+        </div>
+        <button mat-icon-button matTooltip="La rétention mesure le % d'utilisateurs qui reviennent après X jours">
+          <mat-icon>info</mat-icon>
+        </button>
+      </div>
+
+      <div class="card-body">
+        <!-- Métriques de rétention -->
+        <div class="retention-metrics">
+          <div class="retention-item">
+            <div class="retention-icon day-0">
+              <mat-icon>today</mat-icon>
+            </div>
+            <div class="retention-content">
+              <div class="retention-value">100%</div>
+              <div class="retention-label">Jour 0 (Inscription)</div>
+            </div>
+          </div>
+
+          <div class="retention-item">
+            <div class="retention-icon day-1" [class.good]="getRetentionDay1() >= 40" [class.warning]="getRetentionDay1() < 40 && getRetentionDay1() >= 25">
+              <mat-icon>filter_1</mat-icon>
+            </div>
+            <div class="retention-content">
+              <div class="retention-value">{{ getRetentionDay1() }}%</div>
+              <div class="retention-label">Jour 1</div>
+              <div class="retention-cohort">Cohorte: {{ getDay1CohortSize() }} users</div>
+            </div>
+          </div>
+
+          <div class="retention-item">
+            <div class="retention-icon day-7" [class.good]="getRetentionDay7() >= 20" [class.warning]="getRetentionDay7() < 20 && getRetentionDay7() >= 10">
+              <mat-icon>filter_7</mat-icon>
+            </div>
+            <div class="retention-content">
+              <div class="retention-value">{{ getRetentionDay7() }}%</div>
+              <div class="retention-label">Jour 7</div>
+              <div class="retention-cohort">Cohorte: {{ getDay7CohortSize() }} users</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphique de rétention -->
+        <div class="chart-container">
+          <canvas #retentionChart></canvas>
+        </div>
+
+        <!-- Indicateurs de santé -->
+        <div class="retention-health">
+          <div class="health-indicator" [class.good]="getRetentionDay1() >= 40" [class.warning]="getRetentionDay1() < 40 && getRetentionDay1() >= 25" [class.bad]="getRetentionDay1() < 25">
+            <mat-icon>{{ getRetentionDay1() >= 40 ? 'check_circle' : getRetentionDay1() >= 25 ? 'warning' : 'error' }}</mat-icon>
+            <span>Rétention J+1 {{ getRetentionDay1() >= 40 ? 'excellente' : getRetentionDay1() >= 25 ? 'moyenne' : 'faible' }}</span>
+          </div>
+          <div class="health-indicator" [class.good]="getRetentionDay7() >= 20" [class.warning]="getRetentionDay7() < 20 && getRetentionDay7() >= 10" [class.bad]="getRetentionDay7() < 10">
+            <mat-icon>{{ getRetentionDay7() >= 20 ? 'check_circle' : getRetentionDay7() >= 10 ? 'warning' : 'error' }}</mat-icon>
+            <span>Rétention J+7 {{ getRetentionDay7() >= 20 ? 'excellente' : getRetentionDay7() >= 10 ? 'moyenne' : 'faible' }}</span>
+          </div>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- ================================================================ -->
+      <!-- SECTION ÉVOLUTION DES COÛTS (Phase 1) -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>show_chart</mat-icon>
+          <h2>Évolution des Coûts de Paiement</h2>
+        </div>
+        <div class="header-actions">
+          <mat-chip class="total-chip">
+            Total ce mois: {{ formatCurrency(getMonthlyPayouts()) }}
+          </mat-chip>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <!-- Métriques clés -->
+        <div class="costs-summary">
+          <div class="cost-item">
+            <mat-icon>payments</mat-icon>
+            <div>
+              <span class="cost-label">Montant total payé</span>
+              <span class="cost-value">{{ formatCurrency(getMonthlyPayouts()) }}</span>
+            </div>
+          </div>
+          <div class="cost-item">
+            <mat-icon>receipt</mat-icon>
+            <div>
+              <span class="cost-label">Frais totaux</span>
+              <span class="cost-value warning">{{ formatCurrency(getMonthlyFees()) }}</span>
+            </div>
+          </div>
+          <div class="cost-item">
+            <mat-icon>account_balance</mat-icon>
+            <div>
+              <span class="cost-label">Net payé</span>
+              <span class="cost-value success">{{ formatCurrency(getMonthlyNetPaid()) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphique d'évolution -->
+        <div class="chart-container">
+          <canvas #paymentCostsChart></canvas>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- ================================================================ -->
+      <!-- SECTION DISTRIBUTION GÉOGRAPHIQUE (Phase 3) -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>public</mat-icon>
+          <h2>Distribution Géographique</h2>
+        </div>
+        <mat-chip class="info-chip">
+          {{ getTopCountries().length }} pays actifs
+        </mat-chip>
+      </div>
+
+      <div class="card-body">
+        <!-- Top pays en cards -->
+        <div class="countries-grid">
+          @for (country of getTopCountries().slice(0, 6); track country.country) {
+            <div class="country-card">
+              <div class="country-flag">
+                <mat-icon>flag</mat-icon>
+              </div>
+              <div class="country-info">
+                <strong>{{ country.country }}</strong>
+                <span class="country-count">{{ country.count | number }} utilisateurs</span>
+                <span class="country-avg">Moy: {{ formatNumber(country.avg_points) }} pts</span>
+              </div>
+              <div class="country-bar">
+                <div class="bar-fill" [style.width.%]="(country.count / getTopCountries()[0].count) * 100"></div>
+              </div>
+            </div>
+          }
+        </div>
+
+        <!-- Graphique -->
+        <div class="chart-container">
+          <canvas #countryDistributionChart></canvas>
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- ================================================================ -->
+      <!-- SECTION PROJECTION DES POINTS (Phase 3) -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>insights</mat-icon>
+          <h2>Projection des Points</h2>
+        </div>
+        <mat-chip class="info-chip">
+          Basé sur tendance des 30 derniers jours
+        </mat-chip>
+      </div>
+
+      <div class="card-body">
+        <!-- Métriques de projection -->
+        <div class="projection-cards">
+          <div class="projection-card current">
+            <mat-icon>today</mat-icon>
+            <div>
+              <span class="projection-label">Moyenne quotidienne</span>
+              <span class="projection-value">{{ formatNumber(getCurrentDailyAvg()) }} pts</span>
+            </div>
+          </div>
+
+          <div class="projection-card">
+            <mat-icon>calendar_view_day</mat-icon>
+            <div>
+              <span class="projection-label">Projection 30 jours</span>
+              <span class="projection-value">{{ formatNumber(getProjection30Days()) }} pts</span>
+              <span class="projection-currency">≈ {{ formatCurrency(getProjection30Days()) }}</span>
+            </div>
+          </div>
+
+          <div class="projection-card">
+            <mat-icon>date_range</mat-icon>
+            <div>
+              <span class="projection-label">Projection 90 jours</span>
+              <span class="projection-value">{{ formatNumber(getProjection90Days()) }} pts</span>
+              <span class="projection-currency">≈ {{ formatCurrency(getProjection90Days()) }}</span>
+            </div>
+          </div>
+
+          <div class="projection-card">
+            <mat-icon>calendar_month</mat-icon>
+            <div>
+              <span class="projection-label">Projection 180 jours</span>
+              <span class="projection-value">{{ formatNumber(getProjection180Days()) }} pts</span>
+              <span class="projection-currency">≈ {{ formatCurrency(getProjection180Days()) }}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphique de projection -->
+        <div class="chart-container">
+          <canvas #pointsProjectionChart></canvas>
+        </div>
+
+        <!-- Facteur de croissance -->
+        @if (getGrowthFactor() !== 0) {
+          <div class="growth-factor" [class.positive]="getGrowthFactor() > 0" [class.negative]="getGrowthFactor() < 0">
+            <mat-icon>{{ getGrowthFactor() > 0 ? 'trending_up' : 'trending_down' }}</mat-icon>
+            <span>Facteur de croissance: {{ getGrowthFactor() > 0 ? '+' : '' }}{{ (getGrowthFactor() * 100).toFixed(1) }}%</span>
+          </div>
+        }
+      </div>
+    </mat-card>
+
+    <!-- ================================================================ -->
+      <!-- SECTION TOP PROVIDERS DE PAIEMENT (Phase 3) -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>account_balance</mat-icon>
+          <h2>Moyens de Paiement</h2>
+        </div>
+        <button mat-icon-button [matMenuTriggerFor]="providersMenu">
+          <mat-icon>more_vert</mat-icon>
+        </button>
+        <mat-menu #providersMenu="matMenu">
+          <button mat-menu-item (click)="refreshDashboard()">
+            <mat-icon>refresh</mat-icon>
+            <span>Actualiser</span>
+          </button>
+          <button mat-menu-item>
+            <mat-icon>settings</mat-icon>
+            <span>Configurer providers</span>
+          </button>
+        </mat-menu>
+      </div>
+
+      <div class="card-body">
+        <!-- Stats providers -->
+        <div class="providers-stats">
+          @for (provider of getPaymentProviders(); track provider.provider) {
+            <div class="provider-item">
+              <div class="provider-header">
+                <div class="provider-icon">
+                  <mat-icon>payment</mat-icon>
+                </div>
+                <div class="provider-info">
+                  <strong>{{ provider.provider }}</strong>
+                  <span>{{ provider.method }}</span>
+                </div>
+                <mat-chip>{{ provider.transactions }} trans.</mat-chip>
+              </div>
+
+              <div class="provider-metrics">
+                <div class="provider-metric">
+                  <span class="metric-label">Montant total</span>
+                  <span class="metric-value">{{ formatCurrency(provider.gross_amount) }}</span>
+                </div>
+                <div class="provider-metric">
+                  <span class="metric-label">Frais</span>
+                  <span class="metric-value warning">{{ formatCurrency(provider.fees) }}</span>
+                  <span class="metric-rate">({{ provider.avg_fee_rate }}%)</span>
+                </div>
+                <div class="provider-metric">
+                  <span class="metric-label">Net</span>
+                  <span class="metric-value success">{{ formatCurrency(provider.net_amount) }}</span>
+                </div>
+              </div>
+
+              <mat-progress-bar
+                mode="determinate"
+                [value]="(provider.gross_amount / getTotalProvidersAmount()) * 100">
+              </mat-progress-bar>
+            </div>
+          }
+        </div>
+
+        <!-- Graphique providers -->
+        <div class="chart-container">
+          <canvas #providersChart></canvas>
+        </div>
+      </div>
+    </mat-card>
+
+
+    <!-- ================================================================ -->
+      <!-- SECTION SONDAGES -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>poll</mat-icon>
+          <h2>Sondages & Production</h2>
+        </div>
+        <button mat-icon-button [routerLink]="['/surveys']">
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      <div class="card-body">
+        <div class="metrics-row">
+          <div class="metric-item">
+            <span class="metric-label">Total</span>
+            <span class="metric-value">{{ getTotalSurveys() }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Actifs</span>
+            <span class="metric-value success">{{ getActiveSurveys() }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Brouillons</span>
+            <span class="metric-value warning">{{ getDraftSurveys() }}</span>
+          </div>
+          <div class="metric-item">
+            <span class="metric-label">Terminés</span>
+            <span class="metric-value">{{ getCompletedSurveys() }}</span>
+          </div>
+        </div>
+
+        @if (getTopSurveys().length > 0) {
+          <div class="top-surveys">
+            <h4>Top Sondages Actifs</h4>
+            <div class="surveys-list">
+              @for (survey of getTopSurveys(); track survey.id) {
+                <div class="survey-item" (click)="viewSurvey(survey.id)">
+                  <div class="survey-info">
+                    <strong>{{ survey.title }}</strong>
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="(survey.response_count / survey.max_participants) * 100">
+                    </mat-progress-bar>
+                  </div>
+                  <div class="survey-stats">
+                    <span>{{ survey.response_count }}/{{ survey.max_participants }}</span>
+                    <mat-chip>{{ survey.points_reward }} pts</mat-chip>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        }
+      </div>
+    </mat-card>
+
+    <!-- ================================================================ -->
+      <!-- SECTION PAIEMENTS -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>payment</mat-icon>
+          <h2>Paiements & Économie</h2>
+        </div>
+        <button mat-icon-button [routerLink]="['/payments']">
+          <mat-icon>arrow_forward</mat-icon>
+        </button>
+      </div>
+
+      <div class="card-body">
+        <div class="payments-grid">
+
+          <!-- Backlog -->
+          <div class="payment-section">
+            <h4>File d'attente</h4>
+            <div class="payment-stat">
+              <mat-icon class="warning">pending</mat-icon>
+              <div>
+                <span class="stat-value">{{ getPendingPaymentsCount() }}</span>
+                <span class="stat-label">En attente</span>
+              </div>
+            </div>
+            <div class="payment-amount">
+              {{ formatCurrency(getPendingPaymentsAmount()) }}
+            </div>
+          </div>
+
+          <!-- SLA -->
+          <div class="payment-section">
+            <h4>Conformité SLA</h4>
+            <div class="sla-gauge">
+              <div class="gauge-value" [class.good]="getSLARate() >= 90" [class.warning]="getSLARate() < 90 && getSLARate() >= 70" [class.bad]="getSLARate() < 70">
+                {{ getSLARate() }}%
+              </div>
+            </div>
+            <span class="stat-label">Objectif: &gt;90%</span>
+          </div>
+
+          <!-- Ce mois -->
+          <div class="payment-section">
+            <h4>Payé ce mois</h4>
+            <div class="payment-stat">
+              <mat-icon class="success">check_circle</mat-icon>
+              <div>
+                <span class="stat-value">{{ formatCurrency(getMonthlyPayouts()) }}</span>
+                <span class="stat-label">Net payé</span>
+              </div>
+            </div>
+            <div class="payment-amount small">
+              Frais: {{ formatCurrency(getMonthlyFees()) }}
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- ================================================================ -->
+      <!-- SECTION SÉCURITÉ & SANTÉ -->
+      <!-- ================================================================ -->
+    <mat-card class="section-card">
+      <div class="card-header">
+        <div class="card-title">
+          <mat-icon>security</mat-icon>
+          <h2>Sécurité & Santé Système</h2>
+        </div>
+      </div>
+
+      <div class="card-body">
+        <div class="security-grid">
+
+          <!-- Santé -->
+          <div class="security-item">
+            <div class="security-icon" [class.good]="getSystemHealthScore() >= 90" [class.warning]="getSystemHealthScore() < 90 && getSystemHealthScore() >= 70">
+              <mat-icon>{{ getHealthIcon() }}</mat-icon>
+            </div>
+            <div class="security-content">
+              <span class="security-value">{{ getSystemHealthScore() }}%</span>
+              <span class="security-label">Uptime {{ formatPercentage(getUptime()) }}</span>
+            </div>
+          </div>
+
+          <!-- Fraude -->
+          <div class="security-item">
+            <div class="security-icon" [class.good]="getSuspiciousAccounts() === 0" [class.warning]="getSuspiciousAccounts() > 0">
+              <mat-icon>shield</mat-icon>
+            </div>
+            <div class="security-content">
+              <span class="security-value">{{ getSuspiciousAccounts() }}</span>
+              <span class="security-label">Comptes suspects</span>
+            </div>
+          </div>
+
+          <!-- Events critiques -->
+          <div class="security-item">
+            <div class="security-icon" [class.good]="getCriticalEvents() === 0" [class.bad]="getCriticalEvents() > 0">
+              <mat-icon>error</mat-icon>
+            </div>
+            <div class="security-content">
+              <span class="security-value">{{ getCriticalEvents() }}</span>
+              <span class="security-label">Événements critiques</span>
+            </div>
+          </div>
+
+          <!-- Latence -->
+          <div class="security-item">
+            <div class="security-icon good">
+              <mat-icon>speed</mat-icon>
+            </div>
+            <div class="security-content">
+              <span class="security-value">{{ getLatency() }}ms</span>
+              <span class="security-label">Latence moyenne</span>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </mat-card>
+
+    <!-- ================================================================ -->
+      <!-- ACTIONS RAPIDES -->
+      <!-- ================================================================ -->
+    <mat-card class="actions-card">
+      <h3>Actions Rapides</h3>
+      <div class="actions-grid">
+        <button mat-raised-button color="primary" [routerLink]="['/surveys', 'new']">
+          <mat-icon>add</mat-icon>
+          Nouveau Sondage
+        </button>
+        <button mat-raised-button [routerLink]="['/payments']">
+          <mat-icon>payment</mat-icon>
+          Gérer Paiements
+          @if (getPendingPaymentsCount() > 0) {
+            <mat-chip class="chip-badge">{{ getPendingPaymentsCount() }}</mat-chip>
+          }
+        </button>
+        <button mat-raised-button [routerLink]="['/users']">
+          <mat-icon>people</mat-icon>
+          Voir Utilisateurs
+        </button>
+        <button mat-raised-button [routerLink]="['/survey-analysis']">
+          <mat-icon>analytics</mat-icon>
+          Analyses
+        </button>
+        @if (isAdmin()) {
+          <button mat-raised-button [routerLink]="['/reports']">
+            <mat-icon>assessment</mat-icon>
+            Rapports
+          </button>
+        }
+        <button mat-raised-button color="accent" (click)="refreshDashboard()">
+          <mat-icon>sync</mat-icon>
+          Rafraîchir
+        </button>
+      </div>
+    </mat-card>
+
+  }
+
 </div>

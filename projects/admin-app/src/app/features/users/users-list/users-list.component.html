@@ -31,20 +31,39 @@
         </div>
       </div>
 
+      <!-- Dans header-actions -->
       <div class="header-actions">
-        <button mat-stroked-button class="action-btn secondary">
-          <mat-icon>upload</mat-icon>
-          <span>Importer</span>
-        </button>
-        <button mat-stroked-button class="action-btn secondary" (click)="exportUsers()">
-          <mat-icon>download</mat-icon>
+
+        <!-- ✅ NOUVEAU : Menu export avec options -->
+        <button mat-stroked-button
+                class="action-btn secondary"
+                [matMenuTriggerFor]="exportMenu"
+                [disabled]="isExporting()">
+          @if (isExporting()) {
+            <mat-spinner diameter="18"></mat-spinner>
+          } @else {
+            <mat-icon>download</mat-icon>
+          }
           <span>Exporter</span>
         </button>
+
         <button mat-raised-button color="primary" class="action-btn primary" (click)="addNewUser()">
           <mat-icon>person_add</mat-icon>
           <span>Nouveau</span>
         </button>
       </div>
+
+      <!-- Menu Export -->
+      <mat-menu #exportMenu="matMenu">
+        <button mat-menu-item (click)="exportUsers('xlsx')">
+          <mat-icon>table_chart</mat-icon>
+          <span>Excel (.xlsx)</span>
+        </button>
+        <button mat-menu-item (click)="exportUsers('csv')">
+          <mat-icon>grid_on</mat-icon>
+          <span>CSV (.csv)</span>
+        </button>
+      </mat-menu>
     </div>
   </div>
 

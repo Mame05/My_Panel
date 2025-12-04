@@ -50,10 +50,12 @@
         </div>
 
         <!-- XP Progress -->
+        <!-- XP Progress -->
         <div class="xp-progress">
           <div class="xp-text">
-            <span>{{ user.xp }} / {{ user.next_level_xp }} XP</span>
-            <span>{{ getLevelProgress().toFixed(0) }}%</span>
+            <!-- ✅ CORRIGÉ : XP / seuil prochain niveau -->
+            <span>{{ user.xp }} / {{ getNextLevelThreshold() }} XP</span>
+            <span>{{ getLevelProgress() }}%</span>
           </div>
           <mat-progress-bar
             mode="determinate"
@@ -95,7 +97,8 @@
       <mat-card class="stat-card">
         <mat-icon class="stat-icon level">military_tech</mat-icon>
         <div class="stat-info">
-          <h3>Niveau {{ user.level }}</h3>
+          <!-- ✅ CORRIGÉ : Utilise getCalculatedLevel() -->
+          <h3>Niveau {{ getCalculatedLevel() }}</h3>
           <p>Progression</p>
         </div>
       </mat-card>

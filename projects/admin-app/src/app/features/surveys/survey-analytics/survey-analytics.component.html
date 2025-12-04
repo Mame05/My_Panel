@@ -264,166 +264,347 @@
       </div>
     </mat-tab>
 
-    <!-- Tab 2: Comparaison -->
-    <mat-tab>
-      <ng-template mat-tab-label>
-        <mat-icon class="tab-icon">compare_arrows</mat-icon>
-        Comparaison
-      </ng-template>
-
-      <div class="tab-content">
-        <!-- Sélection pour comparaison -->
-        <mat-card class="comparison-selector">
-          <mat-card-content>
-            <form [formGroup]="comparisonForm">
-              <div class="comparison-controls">
-                <mat-form-field appearance="outline" class="survey-multi-select">
-                  <mat-label>Sélectionner des sondages à comparer</mat-label>
-                  <mat-select formControlName="surveyIds" multiple>
-                    <mat-select-trigger>
-                      @if (comparisonForm.get('surveyIds')?.value?.length > 0) {
-                        {{ comparisonForm.get('surveyIds')?.value?.length }} sondage(s) sélectionné(s)
-                      }
-                    </mat-select-trigger>
-                    @for (survey of surveys(); track survey.id) {
-                      <mat-option [value]="survey.id">
-                        {{ survey.title }}
-                      </mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-
-                <mat-form-field appearance="outline">
-                  <mat-label>Métrique à comparer</mat-label>
-                  <mat-select formControlName="metric">
-                    @for (metric of comparisonMetrics; track metric.value) {
-                      <mat-option [value]="metric.value">
-                        {{ metric.label }}
-                      </mat-option>
-                    }
-                  </mat-select>
-                </mat-form-field>
-              </div>
-            </form>
-          </mat-card-content>
-        </mat-card>
-
-        @if (hasComparison()) {
-          <!-- Graphique de comparaison -->
-          <mat-card class="comparison-chart-card">
-            <mat-card-header>
-              <mat-card-title>Comparaison des Sondages</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-              <div class="chart-container">
-                <canvas id="comparisonChart"></canvas>
-              </div>
-            </mat-card-content>
-          </mat-card>
-
-          <!-- Tableau comparatif -->
-          <mat-card class="comparison-table-card">
-            <mat-card-header>
-              <mat-card-title>Tableau Comparatif</mat-card-title>
-            </mat-card-header>
-            <mat-card-content>
-              <table mat-table [dataSource]="comparisonData()" class="comparison-table">
-                <!-- Colonne Titre -->
-                <ng-container matColumnDef="title">
-                  <th mat-header-cell *matHeaderCellDef>Sondage</th>
-                  <td mat-cell *matCellDef="let item">{{ item.title }}</td>
-                </ng-container>
-
-                <!-- Colonne Taux de complétion -->
-                <ng-container matColumnDef="completionRate">
-                  <th mat-header-cell *matHeaderCellDef>Taux Complétion</th>
-                  <td mat-cell *matCellDef="let item">
-                    <div class="metric-cell">
-                      <mat-progress-bar
-                        mode="determinate"
-                        [value]="item.metrics.completionRate">
-                      </mat-progress-bar>
-                      <span>{{ item.metrics.completionRate }}%</span>
-                    </div>
-                  </td>
-                </ng-container>
-
-                <!-- Colonne Qualité -->
-                <ng-container matColumnDef="avgQuality">
-                  <th mat-header-cell *matHeaderCellDef>Qualité Moyenne</th>
-                  <td mat-cell *matCellDef="let item">
-                    <mat-chip [color]="getQualityColor(item.metrics.avgQuality)">
-                      {{ item.metrics.avgQuality.toFixed(1) }}%
-                    </mat-chip>
-                  </td>
-                </ng-container>
-
-                <!-- Colonne Durée -->
-                <ng-container matColumnDef="avgDuration">
-                  <th mat-header-cell *matHeaderCellDef>Durée Moyenne</th>
-                  <td mat-cell *matCellDef="let item">
-                    <span class="duration-value">
-                      <mat-icon>timer</mat-icon>
-                      {{ item.metrics.avgDuration.toFixed(1) }} min
-                    </span>
-                  </td>
-                </ng-container>
-
-                <!-- Colonne Total -->
-                <ng-container matColumnDef="totalResponses">
-                  <th mat-header-cell *matHeaderCellDef>Total Réponses</th>
-                  <td mat-cell *matCellDef="let item">
-                    <strong>{{ item.metrics.totalResponses }}</strong>
-                  </td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="['title', 'completionRate', 'avgQuality', 'avgDuration', 'totalResponses']"></tr>
-                <tr mat-row *matRowDef="let row; columns: ['title', 'completionRate', 'avgQuality', 'avgDuration', 'totalResponses'];"></tr>
-              </table>
-            </mat-card-content>
-          </mat-card>
-        } @else {
-          <div class="empty-state">
-            <mat-icon>compare</mat-icon>
-            <h3>Sélectionnez des sondages à comparer</h3>
-            <p>Choisissez au moins 2 sondages pour voir la comparaison</p>
-          </div>
-        }
-      </div>
-    </mat-tab>
-
-    <!-- Tab 3: Export Croisé -->
+    <!-- Tab 2: Export Croisé - NOUVELLE VERSION COMPLÈTE -->
     <mat-tab>
       <ng-template mat-tab-label>
         <mat-icon class="tab-icon">table_chart</mat-icon>
         Export Croisé
       </ng-template>
 
-      <div class="tab-content">
-        <mat-card>
-          <mat-card-header>
-            <mat-card-title>Configuration Export Croisé</mat-card-title>
-            <mat-card-subtitle>Générer des tableaux croisés dynamiques pour analyse approfondie</mat-card-subtitle>
-          </mat-card-header>
-          <mat-card-content>
-            <div class="cross-export-info">
-              <mat-icon>info</mat-icon>
-              <p>L'export croisé permet de :</p>
-              <ul>
-                <li>Comparer les réponses identiques entre sondages</li>
-                <li>Analyser l'évolution des opinions dans le temps</li>
-                <li>Segmenter par critères démographiques</li>
-                <li>Générer des matrices de corrélation</li>
-                <li>Exporter vers Excel avec tableaux croisés dynamiques</li>
-              </ul>
-              <button mat-raised-button color="primary" disabled>
-                <mat-icon>build</mat-icon>
-                Fonctionnalité en développement
-              </button>
+      <!-- VERSION FINALE CORRIGÉE DU TEMPLATE -->
+
+      <div class="tab-content cross-export-content">
+        <mat-stepper #stepper orientation="horizontal" linear="true" class="cross-export-stepper">
+
+          <!-- ÉTAPE 1 -->
+          <mat-step [stepControl]="surveySelectionForm" [editable]="true">
+            <ng-template matStepLabel>
+        <span class="step-label">
+          <mat-icon>poll</mat-icon>
+          Sélection des sondages
+        </span>
+            </ng-template>
+
+            <div class="step-content">
+              <mat-card class="selection-card">
+                <mat-card-header>
+                  <mat-card-title>Choisissez les sondages à analyser</mat-card-title>
+                  <mat-card-subtitle>Sélectionnez au moins 2 sondages pour l'export croisé</mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content>
+                  <form [formGroup]="surveySelectionForm">
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>Sondages à comparer</mat-label>
+                      <mat-select formControlName="surveyIds" multiple required>
+                        <mat-select-trigger>
+                          @if (surveySelectionForm.value.surveyIds?.length > 0) {
+                            {{ surveySelectionForm.value.surveyIds.length }} sondage(s) sélectionné(s)
+                          }
+                        </mat-select-trigger>
+                        @for (survey of surveysWithResponses(); track survey.id) {
+                          <mat-option [value]="survey.id">
+                      <span class="survey-option">
+                        <strong>{{ survey.title }}</strong>
+                        <span class="survey-meta">
+                          {{ survey.current_participants }} réponses
+                        </span>
+                      </span>
+                          </mat-option>
+                        }
+                      </mat-select>
+                    </mat-form-field>
+                  </form>
+
+                  <div class="action-buttons">
+                    <button mat-raised-button
+                            color="primary"
+                            matStepperNext
+                            [disabled]="!surveySelectionForm.valid"
+                            (click)="analyzeSurveys()">
+                      Analyser les questions communes
+                      <mat-icon>arrow_forward</mat-icon>
+                    </button>
+                  </div>
+                </mat-card-content>
+              </mat-card>
             </div>
-          </mat-card-content>
-        </mat-card>
+          </mat-step>
+
+          <!-- ÉTAPE 2 CORRIGÉE -->
+          <mat-step [stepControl]="questionsForm">
+            <ng-template matStepLabel>
+    <span class="step-label">
+      <mat-icon>help_outline</mat-icon>
+      Questions communes
+    </span>
+            </ng-template>
+
+            <div class="step-content">
+              <mat-card class="questions-card">
+                <mat-card-header>
+                  <mat-card-title>Questions communes détectées</mat-card-title>
+                  <mat-card-subtitle>
+                    {{ selectedQuestions().length }} / {{ commonQuestions().length }} question(s) sélectionnée(s)
+                  </mat-card-subtitle>
+                </mat-card-header>
+                <mat-card-content>
+
+                  <!-- ✅ AJOUT : Boutons de sélection rapide -->
+                  <div class="selection-actions">
+                    <button mat-button (click)="selectAllQuestions()" type="button">
+                      <mat-icon>select_all</mat-icon>
+                      Tout sélectionner
+                    </button>
+                    <button mat-button (click)="deselectAllQuestions()" type="button">
+                      <mat-icon>deselect</mat-icon>
+                      Tout désélectionner
+                    </button>
+                  </div>
+
+                  <!-- Liste des questions -->
+                  <div class="questions-list">
+                    @for (question of commonQuestions(); track question.key) {
+                      <div class="question-item">
+                        <mat-checkbox
+                          [checked]="isQuestionSelected(question.key)"
+                          (change)="toggleQuestion(question, $event.checked)">
+                          <div class="question-info">
+                            <strong>{{ question.title }}</strong>
+                            <div class="question-meta">
+                              <mat-chip-set>
+                                <mat-chip>{{ question.response_count }} réponses</mat-chip>
+                                <mat-chip>{{ question.type }}</mat-chip>
+                                <mat-chip>{{ question.surveys_present.length }} sondages</mat-chip>
+                              </mat-chip-set>
+                            </div>
+                          </div>
+                        </mat-checkbox>
+                      </div>
+                    }
+                  </div>
+
+                  <div class="action-buttons">
+                    <button mat-button matStepperPrevious type="button">
+                      <mat-icon>arrow_back</mat-icon>
+                      Retour
+                    </button>
+                    <button mat-raised-button
+                            color="primary"
+                            matStepperNext
+                            type="button"
+                            [disabled]="selectedQuestions().length === 0">
+                      Configurer la segmentation
+                      <mat-icon>arrow_forward</mat-icon>
+                    </button>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </mat-step>
+
+          <!-- ÉTAPE 3 -->
+          <mat-step [stepControl]="segmentationForm">
+            <ng-template matStepLabel>
+        <span class="step-label">
+          <mat-icon>group</mat-icon>
+          Segmentation
+        </span>
+            </ng-template>
+
+            <div class="step-content">
+              <mat-card class="segmentation-card">
+                <mat-card-header>
+                  <mat-card-title>Configuration de la segmentation</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <form [formGroup]="segmentationForm">
+
+                    <!-- Segmentation démographique -->
+                    <mat-expansion-panel expanded>
+                      <mat-expansion-panel-header>
+                        <mat-panel-title>
+                          <mat-icon>people</mat-icon>
+                          Segmentation démographique
+                        </mat-panel-title>
+                      </mat-expansion-panel-header>
+
+                      <div class="segment-options" formGroupName="demographic">
+                        <mat-checkbox formControlName="by_gender">
+                          Par genre
+                        </mat-checkbox>
+                        <mat-checkbox formControlName="by_age">
+                          Par tranche d'âge
+                        </mat-checkbox>
+                        <mat-checkbox formControlName="by_location">
+                          Par localisation
+                        </mat-checkbox>
+                      </div>
+                    </mat-expansion-panel>
+
+                    <!-- Segmentation comportementale -->
+                    <mat-expansion-panel>
+                      <mat-expansion-panel-header>
+                        <mat-panel-title>
+                          <mat-icon>psychology</mat-icon>
+                          Segmentation comportementale
+                        </mat-panel-title>
+                      </mat-expansion-panel-header>
+
+                      <div class="segment-options" formGroupName="behavioral">
+                        <mat-checkbox formControlName="by_level">
+                          Par niveau utilisateur
+                        </mat-checkbox>
+                        <mat-checkbox formControlName="by_quality">
+                          Par score de qualité
+                        </mat-checkbox>
+                      </div>
+                    </mat-expansion-panel>
+
+                  </form>
+
+                  <div class="action-buttons">
+                    <button mat-button matStepperPrevious>
+                      <mat-icon>arrow_back</mat-icon>
+                      Retour
+                    </button>
+                    <button mat-raised-button color="primary" matStepperNext>
+                      Options d'export
+                      <mat-icon>arrow_forward</mat-icon>
+                    </button>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </mat-step>
+
+          <!-- ÉTAPE 4 -->
+          <mat-step [stepControl]="outputForm">
+            <ng-template matStepLabel>
+        <span class="step-label">
+          <mat-icon>save_alt</mat-icon>
+          Options d'export
+        </span>
+            </ng-template>
+
+            <div class="step-content">
+              <mat-card class="export-options-card">
+                <mat-card-header>
+                  <mat-card-title>Configuration de l'export</mat-card-title>
+                </mat-card-header>
+                <mat-card-content>
+                  <form [formGroup]="outputForm">
+
+                    <mat-form-field appearance="outline" class="full-width">
+                      <mat-label>Format d'export</mat-label>
+                      <mat-select formControlName="format" required>
+                        <mat-option value="excel">
+                          <mat-icon>table_chart</mat-icon>
+                          Excel (.xlsx)
+                        </mat-option>
+                        <mat-option value="csv">
+                          <mat-icon>description</mat-icon>
+                          CSV (.csv)
+                        </mat-option>
+                        <mat-option value="json">
+                          <mat-icon>code</mat-icon>
+                          JSON
+                        </mat-option>
+                      </mat-select>
+                    </mat-form-field>
+
+                    <div formGroupName="analysis">
+                      <h4>Options d'analyse</h4>
+                      <mat-checkbox formControlName="include_pivot_tables">
+                        Inclure tableaux croisés dynamiques
+                      </mat-checkbox>
+                      <mat-checkbox formControlName="include_trends">
+                        Inclure analyse de tendances
+                      </mat-checkbox>
+                    </div>
+
+                    <div formGroupName="content">
+                      <h4>Contenu de l'export</h4>
+                      <mat-checkbox formControlName="include_raw_data">
+                        Inclure les données brutes
+                      </mat-checkbox>
+                      <mat-checkbox formControlName="include_visualizations">
+                        Inclure les graphiques
+                      </mat-checkbox>
+                    </div>
+
+                  </form>
+
+                  <div class="action-buttons">
+                    <button mat-button matStepperPrevious>
+                      <mat-icon>arrow_back</mat-icon>
+                      Retour
+                    </button>
+                    <button mat-raised-button
+                            color="accent"
+                            (click)="previewExport()">
+                      <mat-icon>visibility</mat-icon>
+                      Prévisualiser
+                    </button>
+                    <button mat-raised-button
+                            color="primary"
+                            (click)="generateExport()"
+                            [disabled]="isGenerating()">
+                      @if (isGenerating()) {
+                        <mat-spinner diameter="20"></mat-spinner>
+                        Génération...
+                      } @else {
+                        <mat-icon>download</mat-icon>
+                        Générer l'export
+                      }
+                    </button>
+                  </div>
+                </mat-card-content>
+              </mat-card>
+            </div>
+          </mat-step>
+        </mat-stepper>
+
+        <!-- RÉSULTAT -->
+        @if (exportResult()) {
+          <mat-card class="result-card">
+            <mat-card-header>
+              <mat-icon color="primary">check_circle</mat-icon>
+              <mat-card-title>Export généré avec succès!</mat-card-title>
+            </mat-card-header>
+            <mat-card-content>
+              <div class="export-result">
+                <div class="result-info">
+                  @if (exportResult()!.file_name) {
+                    <p><strong>Fichier:</strong> {{ exportResult()!.file_name }}</p>
+                  }
+                  @if (exportResult()!.file_size) {
+                    <p><strong>Taille:</strong> {{ formatFileSize(exportResult()!.file_size) }}</p>
+                  }
+                  <p><strong>Format:</strong> {{ outputForm.get('format')?.value?.toUpperCase() || 'EXCEL' }}</p>
+                  <p><strong>Généré le:</strong> {{ exportResult()!.metadata.generated_at | date:'medium' }}</p>
+                </div>
+
+                <div class="result-actions">
+                  @if (exportResult()!.download_url) {
+                    <a mat-raised-button
+                       color="primary"
+                       [href]="exportResult()!.download_url"
+                       download>
+                      <mat-icon>download</mat-icon>
+                      Télécharger le fichier
+                    </a>
+                  }
+                  <button mat-button (click)="resetExport()">
+                    <mat-icon>refresh</mat-icon>
+                    Nouvelle analyse
+                  </button>
+                </div>
+              </div>
+            </mat-card-content>
+          </mat-card>
+        }
       </div>
     </mat-tab>
+
   </mat-tab-group>
 </div>

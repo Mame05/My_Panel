@@ -2,6 +2,7 @@
 
 
 export * from './lib/surveys/surveys.service';
+export * from './lib/surveys/cross-export.service';
 export * from './lib/surveys/models/survey.interface';
 export * from './lib/surveys/dto/index';
 

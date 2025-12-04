@@ -1,5 +1,5 @@
 // ================================================================
-// SURVEY DETAIL COMPONENT - AFRIK SURVEY V2 AVEC VRAIES DONNÉES
+// SURVEY DETAIL COMPONENT - AFRIK SURVEY V2 AVEC DONNÉES ENRICHIES
 // ================================================================
 // Fichier: projects/admin-app/src/app/features/surveys/survey-detail/survey-detail.component.ts
 
@@ -31,15 +31,15 @@ import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule } from '@angular/material/paginator';
 import { MatTabsModule } from '@angular/material/tabs';
 
-// Services & Models
+// Services & Models - UTILISER LES TYPES ENRICHIS
 import {
   SurveysService,
-  Survey,
+  SurveyEnriched,
   SurveyAnalytics,
   UpdateSurveyDto,
   SurveyComment
 } from 'shared-services';
-import {SurveyResponsesComponent} from '@admin/features/surveys/survey-responses/survey-responses.component';
+import { SurveyResponsesComponent } from '@admin/features/surveys/survey-responses/survey-responses.component';
 
 @Component({
   selector: 'app-survey-detail',
@@ -77,27 +77,120 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
 
   private destroy$ = new Subject<void>();
 
-  // State signals avec vraies données
+  // ✅ State signals avec le type ENRICHI
   surveyId = signal<number | null>(null);
-  survey = signal<Survey | null>(null);
+  survey = signal<SurveyEnriched | null>(null);
   analytics = signal<SurveyAnalytics | null>(null);
   comments = signal<SurveyComment[]>([]);
   isLoading = signal(true);
   isUpdating = signal(false);
   activeTab = signal(0);
 
-  // Computed properties
+  // ================================================================
+  // ✅ COMPUTED PROPERTIES - UTILISER LES CHAMPS ENRICHIS
+  // ================================================================
+
+  // Participation (basé sur les données enrichies)
+  participationRate = computed(() => {
+    const survey = this.survey();
+    return survey?.participation_rate || 0;
+  });
+
   participationProgress = computed(() => {
     const survey = this.survey();
-    if (!survey || !survey.max_participants) return 0;
-    return Math.round((survey.current_participants / survey.max_participants) * 100);
+    return survey?.participation_rate || 0;
   });
 
+  // Completion rate (déjà en pourcentage dans les données enrichies)
   completionRate = computed(() => {
     const survey = this.survey();
-    return survey?.completion_rate ? Math.round(survey.completion_rate * 100) : 0;
+    return survey?.completion_rate || 0;
   });
 
+  // Participants
+  completedParticipants = computed(() => {
+    const survey = this.survey();
+    return survey?.completed_participants || 0;
+  });
+
+  eligibleParticipants = computed(() => {
+    const survey = this.survey();
+    return survey?.estimated_eligible_count || 0;
+  });
+
+  inProgressParticipants = computed(() => {
+    const survey = this.survey();
+    return survey?.in_progress_participants || 0;
+  });
+
+  abandonedParticipants = computed(() => {
+    const survey = this.survey();
+    return survey?.abandoned_participants || 0;
+  });
+
+  // Budget (utiliser les champs enrichis)
+  totalBudgetSpent = computed(() => {
+    const survey = this.survey();
+    return survey?.budget_spent || 0;
+  });
+
+  budgetRealisticMax = computed(() => {
+    const survey = this.survey();
+    return survey?.budget_realistic_max || 0;
+  });
+
+  budgetTechnicalMax = computed(() => {
+    const survey = this.survey();
+    return survey?.budget_technical_max || 0;
+  });
+
+  budgetUsageRate = computed(() => {
+    const survey = this.survey();
+    return survey?.budget_usage_rate || 0;
+  });
+
+  budgetEfficiency = computed(() => {
+    const survey = this.survey();
+    return survey?.budget_efficiency || 0;
+  });
+
+  // Performance
+  healthScore = computed(() => {
+    const survey = this.survey();
+    return survey?.health_score || 0;
+  });
+
+  performanceStatus = computed(() => {
+    const survey = this.survey();
+    return survey?.performance_status || 'critical';
+  });
+
+  needsBoost = computed(() => {
+    const survey = this.survey();
+    return survey?.needs_boost || false;
+  });
+
+  isOnTrack = computed(() => {
+    const survey = this.survey();
+    return survey?.is_on_track || false;
+  });
+
+  daysToTarget = computed(() => {
+    const survey = this.survey();
+    return survey?.days_to_target;
+  });
+
+  participantsPerDay = computed(() => {
+    const survey = this.survey();
+    return survey?.participants_per_day || 0;
+  });
+
+  abandonmentRate = computed(() => {
+    const survey = this.survey();
+    return survey?.abandonment_rate || 0;
+  });
+
+  // Social
   totalLikes = computed(() => {
     const survey = this.survey();
     return survey?._count?.likes || survey?.like_count || 0;
@@ -108,30 +201,12 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
     return survey?._count?.comments || survey?.comment_count || 0;
   });
 
-  totalCost = computed(() => {
+  totalShares = computed(() => {
     const survey = this.survey();
-    if (!survey) return 0;
-    return (survey.current_participants || 0) * (survey.points_reward || 0);
+    return survey?._count?.shares || survey?.share_count || 0;
   });
 
-  maxPotentialCost = computed(() => {
-    const survey = this.survey();
-    if (!survey) return 0;
-    return (survey.max_participants || 0) * (survey.points_reward || 0);
-  });
-
-  budgetUsage = computed(() => {
-    const total = this.totalCost();
-    const max = this.maxPotentialCost();
-    return max > 0 ? Math.round((total / max) * 100) : 0;
-  });
-
-  completedParticipants = computed(() => {
-    const survey = this.survey();
-    const analytics = this.analytics();
-    return survey?.completed_participants || analytics?.overview?.total_completed || 0;
-  });
-
+  // Durée moyenne
   averageDuration = computed(() => {
     const survey = this.survey();
     const analytics = this.analytics();
@@ -144,6 +219,7 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
     return survey?.estimated_duration || 0;
   });
 
+  // Score de qualité
   qualityScore = computed(() => {
     const analytics = this.analytics();
     if (analytics?.quality_metrics?.avg_quality_score) {
@@ -161,6 +237,10 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  // ================================================================
+  // ✅ CHARGEMENT DES DONNÉES ENRICHIES
+  // ================================================================
+
   private loadSurveyData() {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
@@ -172,22 +252,37 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
     this.surveyId.set(surveyId);
     this.isLoading.set(true);
 
-    // Charger toutes les vraies données en parallèle
+    // ✅ Charger le sondage ENRICHI et autres données
     forkJoin({
-      survey: this.surveysService.getSurveyById(surveyId),
+      survey: this.surveysService.getEnrichedSurvey(surveyId),
       analytics: this.surveysService.getSurveyAnalytics(surveyId),
       comments: this.surveysService.getComments(surveyId, 1, 5)
     }).pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (data) => {
-          this.survey.set(data.survey);
-          this.analytics.set(data.analytics);
-          this.comments.set(data.comments.comments || []);
+        next: (response) => {
+          console.log('✅ Survey enrichi chargé:', response.survey);
+
+          // Extraire les données depuis la réponse
+          const surveyData = response.survey.data || response.survey;
+
+          this.survey.set(surveyData);
+          this.analytics.set(response.analytics);
+          this.comments.set(response.comments.comments || []);
           this.isLoading.set(false);
+
+          // Log des métriques enrichies pour debug
+          console.log('📊 Métriques enrichies:', {
+            eligible: surveyData.estimated_eligible_count,
+            participationRate: surveyData.participation_rate,
+            budgetSpent: surveyData.budget_spent,
+            budgetRealistic: surveyData.budget_realistic_max,
+            healthScore: surveyData.health_score,
+            performanceStatus: surveyData.performance_status
+          });
         },
         error: (error) => {
           console.error('Erreur lors du chargement:', error);
-          // Charger au moins le sondage de base
+          // Fallback: charger le sondage de base
           this.loadSurveyBasic(surveyId);
         }
       });
@@ -198,7 +293,29 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (survey) => {
-          this.survey.set(survey);
+          // Si on ne peut pas avoir les données enrichies,
+          // on utilise le survey de base avec des valeurs par défaut
+          const enrichedSurvey: SurveyEnriched = {
+            ...survey,
+            estimated_eligible_count: survey.max_participants,
+            participation_rate: 0,
+            completion_rate: survey.completion_rate * 100,
+            is_on_track: false,
+            needs_boost: false,
+            budget_spent: (survey.completed_participants || 0) * survey.points_reward,
+            budget_realistic_max: survey.max_participants * survey.points_reward,
+            budget_technical_max: survey.max_participants * survey.points_reward,
+            budget_usage_rate: 0,
+            budget_efficiency: 0,
+            targeting_effectiveness: 0,
+            days_to_target: null,
+            participants_per_day: 0,
+            abandonment_rate: 0,
+            health_score: 0,
+            performance_status: 'critical'
+          };
+
+          this.survey.set(enrichedSurvey);
           this.isLoading.set(false);
         },
         error: (error) => {
@@ -265,7 +382,8 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (updatedSurvey) => {
-          this.survey.set(updatedSurvey);
+          // Recharger les données enrichies après mise à jour
+          this.loadSurveyData();
           this.showNotification(
             `Sondage ${newStatus === 'active' ? 'activé' : 'suspendu'} avec succès`,
             'success'
@@ -280,19 +398,32 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
       });
   }
 
-  exportData(format: 'csv' | 'json' | 'xlsx' = 'csv') {
+  exportData(format: 'csv' | 'json' | 'xlsx' = 'xlsx') {
     const surveyId = this.surveyId();
     if (!surveyId) return;
 
-    this.surveysService.exportSurveyData(surveyId, { format })
+    this.showNotification('Export en cours...', 'info');
+
+    this.surveysService.exportSurveyResponses(surveyId, { format })
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (blob) => {
+          // Créer l'URL et télécharger
           const url = window.URL.createObjectURL(blob);
           const link = document.createElement('a');
           link.href = url;
-          link.download = `survey-${surveyId}-${new Date().getTime()}.${format}`;
+
+          // Nom du fichier
+          const surveyTitle = this.survey()?.title || 'survey';
+          const sanitizedTitle = surveyTitle
+            .replace(/[^a-zA-Z0-9àâäéèêëïîôùûüç\s-]/g, '')
+            .replace(/\s+/g, '_')
+            .substring(0, 50);
+          const timestamp = new Date().toISOString().split('T')[0];
+
+          link.download = `${sanitizedTitle}_reponses_${timestamp}.${format}`;
           link.click();
+
           window.URL.revokeObjectURL(url);
           this.showNotification(`Export ${format.toUpperCase()} réussi`, 'success');
         },
@@ -323,7 +454,10 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
     }
   }
 
-  // Méthodes helper
+  // ================================================================
+  // MÉTHODES HELPER
+  // ================================================================
+
   getStatusLabel(status: string | undefined): string {
     const statusLabels: Record<string, string> = {
       'draft': 'Brouillon',
@@ -346,11 +480,10 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
     return statusIcons[status || ''] || 'help';
   }
 
-
-  getCategoryIcon(category: Survey['category']): string {
+  getCategoryIcon(category: SurveyEnriched['category']): string {
     if (!category) return 'category';
 
-    // ✅ CORRECTION: extraire l'icône de l'objet
+    // Extraire l'icône de l'objet category
     if (typeof category === 'object' && category.icon) {
       return category.icon;
     }
@@ -389,6 +522,68 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
     if (expirationDate < now) return 'expired';
     if (daysUntilExpiration <= 7) return 'soon';
     return 'active';
+  }
+
+  getPerformanceClass(): string {
+    const status = this.performanceStatus();
+    const classMap = {
+      'excellent': 'performance-excellent',
+      'good': 'performance-good',
+      'needs-attention': 'performance-warning',
+      'critical': 'performance-critical'
+    };
+    return classMap[status] || 'performance-default';
+  }
+
+  getPerformanceIcon(): string {
+    const status = this.performanceStatus();
+    const iconMap = {
+      'excellent': 'star',
+      'good': 'thumb_up',
+      'needs-attention': 'warning',
+      'critical': 'error'
+    };
+    return iconMap[status] || 'help';
+  }
+
+  getPerformanceLabel(): string {
+    const status = this.performanceStatus();
+    const labelMap = {
+      'excellent': 'Excellent',
+      'good': 'Bon',
+      'needs-attention': 'Attention requise',
+      'critical': 'Critique'
+    };
+    return labelMap[status] || 'Inconnu';
+  }
+
+  formatDaysToTarget(): string {
+    const days = this.daysToTarget();
+    if (days === null) return 'N/A';
+    if (days === 0) return 'Objectif atteint';
+    if (days === 1) return '1 jour';
+    if (days! < 7) return `${days} jours`;
+    if (days! < 30) {
+      const weeks = Math.ceil(days! / 7);
+      return `${weeks} semaine${weeks > 1 ? 's' : ''}`;
+    }
+    const months = Math.ceil(days! / 30);
+    return `${months} mois`;
+  }
+
+  getBudgetStatusClass(): string {
+    const usage = this.budgetUsageRate();
+    if (usage < 50) return 'budget-low';
+    if (usage < 70) return 'budget-medium';
+    if (usage < 90) return 'budget-high';
+    return 'budget-critical';
+  }
+
+  getBudgetProgressColor(): 'primary' | 'accent' | 'warn' {
+    const usage = this.budgetUsageRate();
+    if (usage > 80) return 'warn';
+    if (usage > 60) return 'accent';
+    return 'primary';
   }
 
   private showNotification(message: string, type: 'success' | 'error' | 'info' = 'info') {

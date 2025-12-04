@@ -359,20 +359,22 @@
           </div>
 
           <div class="analytics-grid">
+            <!-- Sondages -->
             <div class="analytics-card">
               <div class="analytics-header">
                 <mat-icon class="analytics-icon survey">poll</mat-icon>
                 <h5>Sondages</h5>
               </div>
               <div class="analytics-body">
-                <div class="analytics-value">{{ getCommentsByType('user_survey') }}</div>
-                <div class="analytics-percentage">{{ getTypePercentage('user_survey') }}%</div>
+                <div class="analytics-value">{{ getCommentsByType('survey') }}</div>
+                <div class="analytics-percentage">{{ getTypePercentage('survey') }}%</div>
               </div>
               <div class="analytics-bar">
-                <div class="bar" [style.width.%]="getTypePercentage('user_survey')"></div>
+                <div class="bar" [style.width.%]="getTypePercentage('survey')"></div>
               </div>
             </div>
 
+            <!-- Analyses -->
             <div class="analytics-card">
               <div class="analytics-header">
                 <mat-icon class="analytics-icon analysis">analytics</mat-icon>
@@ -387,6 +389,7 @@
               </div>
             </div>
 
+            <!-- État Modération -->
             <div class="analytics-card">
               <div class="analytics-header">
                 <mat-icon class="analytics-icon moderation">shield</mat-icon>
@@ -416,25 +419,17 @@
           </div>
 
           <div class="realtime-grid">
-            <!-- Users Online -->
+            <!-- Sessions Actives -->
             <div class="realtime-card users-online">
               <div class="realtime-header">
                 <mat-icon class="realtime-icon">people</mat-icon>
-                <h5>Utilisateurs Actifs</h5>
+                <h5>Sessions Actives</h5>
               </div>
-              <div class="realtime-value">{{ onlineUsers() }}</div>
-              <div class="realtime-subtitle">En ligne maintenant</div>
-              <div class="realtime-chart">
-                <!-- Simulation d'une mini-courbe d'activité -->
-                <div class="activity-dots">
-                  @for (i of [1,2,3,4,5,6,7,8,9,10]; track i) {
-                    <div class="dot active"></div>
-                  }
-                </div>
-              </div>
+              <div class="realtime-value">{{ realtimeData().activeSessions }}</div>
+              <div class="realtime-subtitle">Utilisateurs actifs (< 30 min)</div>
             </div>
 
-            <!-- Today's Activity -->
+            <!-- Activité Aujourd'hui -->
             <div class="realtime-card todays-activity">
               <div class="realtime-header">
                 <mat-icon class="realtime-icon">today</mat-icon>
@@ -442,85 +437,77 @@
               </div>
               <div class="realtime-metrics">
                 <div class="metric">
-                  <span class="metric-value">{{ realtimeStats().commentsToday || todayGrowth().comments }}</span>
+                  <span class="metric-value">{{ realtimeData().commentsToday }}</span>
                   <span class="metric-label">Commentaires</span>
                 </div>
                 <div class="metric">
-                  <span class="metric-value">{{ realtimeStats().likesToday || todayGrowth().likes }}</span>
+                  <span class="metric-value">{{ realtimeData().likesToday }}</span>
                   <span class="metric-label">Likes</span>
                 </div>
               </div>
             </div>
 
-            <!-- Moderation Queue -->
+            <!-- File de Modération -->
             <div class="realtime-card moderation-queue">
               <div class="realtime-header">
                 <mat-icon class="realtime-icon">pending_actions</mat-icon>
                 <h5>File de Modération</h5>
               </div>
-              <div class="realtime-value pending">{{ realtimeStats().pendingModeration || getModerationStats().pending }}</div>
-              <div class="realtime-subtitle">En attente de validation</div>
-              @if (realtimeStats().pendingModeration > 0) {
-                <button mat-stroked-button routerLink="/admin/social/comments" [queryParams]="{filter: 'pending'}" class="quick-action-small">
+              <div class="moderation-stats">
+                <div class="mod-stat">
+                  <span class="realtime-value pending">{{ realtimeData().pendingModeration }}</span>
+                  <span class="realtime-subtitle">En attente</span>
+                </div>
+                <div class="mod-stat">
+                  <span class="realtime-value flagged">{{ realtimeData().flaggedComments }}</span>
+                  <span class="realtime-subtitle">Signalés</span>
+                </div>
+              </div>
+              @if (realtimeData().pendingModeration > 0 || realtimeData().flaggedComments > 0) {
+                <button mat-stroked-button
+                        routerLink="/admin/social/comments"
+                        [queryParams]="{filter: 'pending'}"
+                        class="quick-action-small">
                   <mat-icon>arrow_forward</mat-icon>
-                  Modérer
+                  Modérer maintenant
                 </button>
               }
             </div>
-
-            <!-- System Status -->
-            <div class="realtime-card system-status">
-              <div class="realtime-header">
-                <mat-icon class="realtime-icon">monitor_heart</mat-icon>
-                <h5>État Système</h5>
-              </div>
-              <div class="status-indicators">
-                <div class="status-item">
-                  <div class="status-dot healthy"></div>
-                  <span>API Social</span>
-                </div>
-                <div class="status-item">
-                  <div class="status-dot healthy"></div>
-                  <span>Base de données</span>
-                </div>
-                <div class="status-item">
-                  <div class="status-dot healthy"></div>
-                  <span>Notifications</span>
-                </div>
-              </div>
-              <div class="system-uptime">
-                <span class="uptime-label">Uptime:</span>
-                <span class="uptime-value">99.9%</span>
-              </div>
-            </div>
           </div>
 
-          <!-- Recent Activity Stream -->
+          <!-- Flux d'Activité Récente (Vraies données) -->
           <div class="activity-stream">
-            <h5>Flux d'Activité Récente</h5>
-            <div class="activity-items">
-              @for (comment of recentComments().slice(0, 5); track trackByCommentId($index, comment)) {
-                <div class="activity-item">
-                  <div class="activity-time">{{ comment.created_at | date:'HH:mm' }}</div>
-                  <div class="activity-content">
-                    <strong>{{ comment.author?.name || 'Utilisateur' }}</strong>
-                    a commenté sur
-                    <span class="activity-target">{{ getTargetLabel(comment.target_type) }} #{{ comment.target_id }}</span>
+            <h5>
+              <mat-icon>history</mat-icon>
+              Activité de la Dernière Heure
+            </h5>
+
+            @if (realtimeData().recentActivity.length > 0) {
+              <div class="activity-items">
+                @for (activity of realtimeData().recentActivity; track activity.id) {
+                  <div class="activity-item">
+                    <div class="activity-icon" [ngClass]="activity.type">
+                      <mat-icon>{{ getActivityIcon(activity.type) }}</mat-icon>
+                    </div>
+                    <div class="activity-time">{{ activity.createdAt | date:'HH:mm' }}</div>
+                    <div class="activity-content">
+                      <strong>{{ activity.userName }}</strong>
+                      {{ getActivityLabel(activity.type) }}
+                      <span class="activity-target">{{ getTargetLabel(activity.targetType) }} #{{ activity.targetId }}</span>
+                    </div>
                   </div>
-                  <div class="activity-actions">
-                    @if (!comment.is_approved) {
-                      <mat-chip class="status-chip pending-mini">En attente</mat-chip>
-                    }
-                    @if (comment.is_flagged) {
-                      <mat-chip class="status-chip flagged-mini">Signalé</mat-chip>
-                    }
-                  </div>
-                </div>
-              }
-            </div>
+                }
+              </div>
+            } @else {
+              <div class="empty-activity">
+                <mat-icon>schedule</mat-icon>
+                <p>Aucune activité dans la dernière heure</p>
+              </div>
+            }
           </div>
         </div>
       </mat-tab>
+
 
     </mat-tab-group>
   </mat-card>

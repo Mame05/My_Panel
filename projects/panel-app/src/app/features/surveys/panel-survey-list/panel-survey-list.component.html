@@ -1,4 +1,7 @@
-<!-- ===== projects/panel-app/src/app/features/surveys/panel-survey-list.component.html ===== -->
+<!-- ================================================================ -->
+<!-- projects/panel-app/src/app/features/surveys/panel-survey-list.component.html -->
+<!-- ✅ VERSION CORRIGÉE AVEC COMPTEURS DU BACKEND -->
+<!-- ================================================================ -->
 
 <div class="panel-surveys-container">
 
@@ -11,10 +14,6 @@
           <mat-icon>assignment</mat-icon>
           <span>Sondages</span>
         </h1>
-
-
-
-
       </div>
 
       <!-- Search Bar -->
@@ -48,16 +47,18 @@
       class="status-tabs"
       dynamicHeight>
 
+      <!-- ✅ ONGLET TOUS - Utilise allCount() -->
       <mat-tab>
         <ng-template mat-tab-label>
           <div class="tab-content">
             <mat-icon>apps</mat-icon>
             <span class="tab-text">Tous</span>
-            <span class="badge" *ngIf="totalSurveys() > 0">{{ totalSurveys() }}</span>
+            <span class="badge" *ngIf="allCount() > 0">{{ allCount() }}</span>
           </div>
         </ng-template>
       </mat-tab>
 
+      <!-- ✅ ONGLET DISPONIBLES - Utilise availableCount() -->
       <mat-tab>
         <ng-template mat-tab-label>
           <div class="tab-content">
@@ -68,6 +69,7 @@
         </ng-template>
       </mat-tab>
 
+      <!-- ✅ ONGLET EN COURS - Utilise inProgressCount() -->
       <mat-tab>
         <ng-template mat-tab-label>
           <div class="tab-content">
@@ -78,6 +80,7 @@
         </ng-template>
       </mat-tab>
 
+      <!-- ✅ ONGLET COMPLÉTÉS - Utilise completedCount() -->
       <mat-tab>
         <ng-template mat-tab-label>
           <div class="tab-content">

@@ -1,0 +1,625 @@
+// ===== apps/admin-app/src/app/features/settings/components/sms-settings/sms-settings.component.scss =====
+
+// Palette
+$primary-color: #f97316;
+$primary-light: #fed7aa;
+$success-color: #22c55e;
+$error-color: #ef4444;
+$accent-color: #3b82f6;
+$text-primary: #0f172a;
+$text-secondary: #64748b;
+$border-color: #e2e8f0;
+$bg-light: #f8fafc;
+
+.sms-settings-container {
+  padding: 24px;
+  max-width: 1400px;
+  margin: 0 auto;
+  background: #ffffff;
+}
+
+// ==========================================================================
+// HEADER
+// ==========================================================================
+
+.page-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  padding: 20px 24px;
+  background: linear-gradient(135deg, $primary-color 0%, darken($primary-color, 8%) 100%);
+  border-radius: 16px;
+  color: white;
+  box-shadow: 0 10px 30px rgba(15, 23, 42, 0.22);
+
+  .header-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+
+    .header-icon {
+      width: 56px;
+      height: 56px;
+      background: rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      backdrop-filter: blur(6px);
+
+      mat-icon {
+        font-size: 28px;
+        width: 28px;
+        height: 28px;
+      }
+    }
+
+    .header-text {
+      h1 {
+        margin: 0;
+        font-size: 24px;
+        font-weight: 600;
+      }
+
+      p {
+        margin: 4px 0 0;
+        opacity: 0.96;
+        font-size: 14px;
+      }
+    }
+  }
+
+  .header-actions {
+    button {
+      background: rgba(255, 255, 255, 0.12);
+      color: white;
+      border-color: rgba(255, 255, 255, 0.3);
+      border-radius: 999px;
+      padding-inline: 18px;
+
+      mat-icon {
+        margin-right: 6px;
+      }
+
+      &:hover {
+        background: rgba(255, 255, 255, 0.22);
+      }
+    }
+  }
+}
+
+// ==========================================================================
+// RÉSUMÉ CONFIG
+// ==========================================================================
+
+.current-config {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 12px;
+  margin: 12px 0 20px;
+
+  .config-item {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .config-label {
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: $text-secondary;
+    }
+
+    .config-value {
+      font-size: 13px;
+      color: $text-primary;
+    }
+  }
+}
+
+.config-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 500;
+  background: $bg-light;
+  border: 1px solid $border-color;
+
+  mat-icon {
+    font-size: 16px;
+    width: 16px;
+    height: 16px;
+  }
+
+  &.primary {
+    background: #ffedd5;
+    border-color: #fed7aa;
+    color: #9a3412;
+  }
+
+  &.accent {
+    background: #dbeafe;
+    border-color: #bfdbfe;
+    color: #1d4ed8;
+  }
+
+  &.muted {
+    background: #e5e7eb;
+    border-color: #d4d4d8;
+    color: #4b5563;
+  }
+
+  &.success {
+    background: #dcfce7;
+    border-color: #bbf7d0;
+    color: #166534;
+  }
+
+  &.warning {
+    background: #fef3c7;
+    border-color: #fde68a;
+    color: #92400e;
+  }
+
+  &.danger {
+    background: #fee2e2;
+    border-color: #fecaca;
+    color: #b91c1c;
+  }
+}
+
+// ==========================================================================
+// STATS GRID
+// ==========================================================================
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.stat-card {
+  border-radius: 14px;
+  border: 1px solid $border-color;
+  box-shadow: 0 4px 10px rgba(15, 23, 42, 0.08);
+  transition: transform 0.12s ease, box-shadow 0.12s ease;
+
+  &:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(15, 23, 42, 0.12);
+  }
+
+  mat-card-content {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 18px 20px !important;
+  }
+
+  .stat-icon {
+    width: 46px;
+    height: 46px;
+    border-radius: 14px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+
+    mat-icon {
+      font-size: 22px;
+      width: 22px;
+      height: 22px;
+      color: white;
+    }
+
+    &.primary {
+      background: linear-gradient(135deg, $primary-color, darken($primary-color, 8%));
+    }
+
+    &.success {
+      background: linear-gradient(135deg, $success-color, darken($success-color, 8%));
+    }
+
+    &.error {
+      background: linear-gradient(135deg, $error-color, darken($error-color, 8%));
+    }
+
+    &.accent {
+      background: linear-gradient(135deg, $accent-color, darken($accent-color, 8%));
+    }
+  }
+
+  .stat-info {
+    display: flex;
+    flex-direction: column;
+
+    .stat-value {
+      font-size: 22px;
+      font-weight: 700;
+      color: $text-primary;
+    }
+
+    .stat-label {
+      font-size: 12px;
+      color: $text-secondary;
+    }
+  }
+}
+
+// ==========================================================================
+// SETTINGS CARD & TABS
+// ==========================================================================
+
+.settings-card {
+  border-radius: 18px;
+  overflow: hidden;
+  border: 1px solid $border-color;
+  box-shadow: 0 10px 25px rgba(15, 23, 42, 0.12);
+
+  ::ng-deep {
+    .mat-mdc-tab-header {
+      background: $bg-light;
+      border-bottom: 1px solid $border-color;
+    }
+
+    .mat-mdc-tab-labels {
+      gap: 4px;
+      padding: 8px;
+    }
+
+    .mat-mdc-tab {
+      border-radius: 999px;
+      min-width: auto;
+      padding: 0 20px;
+      font-size: 13px;
+      text-transform: none;
+
+      &.mdc-tab--active {
+        background: #ffffff;
+        box-shadow: 0 2px 6px rgba(15, 23, 42, 0.14);
+      }
+    }
+
+    .mat-mdc-tab-body-wrapper {
+      padding: 0;
+    }
+  }
+}
+
+.tab-content {
+  padding: 24px;
+}
+
+// ==========================================================================
+// FORM SECTIONS
+// ==========================================================================
+
+.form-section {
+  margin-bottom: 24px;
+
+  h3 {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 8px;
+    font-size: 16px;
+    font-weight: 600;
+    color: $text-primary;
+
+    mat-icon {
+      color: $primary-color;
+      font-size: 20px;
+      width: 20px;
+      height: 20px;
+    }
+  }
+
+  h4 {
+    margin: 16px 0 12px;
+    font-size: 14px;
+    font-weight: 600;
+    color: $text-secondary;
+  }
+
+  .section-description {
+    margin: 0 0 16px;
+    font-size: 13px;
+    color: $text-secondary;
+    line-height: 1.5;
+  }
+}
+
+.hint-text {
+  margin: 0;
+  font-size: 12px;
+  color: $text-secondary;
+}
+
+.form-row {
+  margin-bottom: 16px;
+
+  &.two-columns {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 16px;
+
+    @media (max-width: 768px) {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  &.toggle-row {
+    padding: 10px 0;
+  }
+}
+
+.full-width {
+  width: 100%;
+}
+
+mat-divider {
+  margin: 24px 0;
+}
+
+.form-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 12px;
+  padding-top: 16px;
+  border-top: 1px solid $border-color;
+  margin-top: 24px;
+
+  button {
+    mat-icon {
+      margin-right: 8px;
+    }
+
+    mat-spinner {
+      margin-right: 8px;
+    }
+  }
+}
+
+// ==========================================================================
+// PROVIDER HEADER
+// ==========================================================================
+
+.provider-header {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  padding: 8px 0 16px;
+
+  .provider-logo {
+    width: 64px;
+    height: 64px;
+    object-fit: contain;
+    border-radius: 12px;
+    background: $bg-light;
+    padding: 8px;
+    border: 1px solid $border-color;
+  }
+
+  .provider-info {
+    flex: 1;
+
+    h3 {
+      margin: 0 0 4px;
+    }
+
+    p {
+      margin: 0 0 8px;
+      color: $text-secondary;
+      font-size: 14px;
+    }
+
+    .doc-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      font-size: 13px;
+      color: $accent-color;
+      text-decoration: none;
+
+      mat-icon {
+        font-size: 16px;
+        width: 16px;
+        height: 16px;
+      }
+
+      &:hover {
+        text-decoration: underline;
+      }
+    }
+  }
+}
+
+// ==========================================================================
+// SENDER MAPPING
+// ==========================================================================
+
+.sender-mapping-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+  gap: 12px;
+}
+
+.sender-mapping-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  background: $bg-light;
+  border-radius: 10px;
+  border: 1px solid $border-color;
+
+  .country-code {
+    font-family: monospace;
+    font-weight: 600;
+    color: $primary-color;
+    min-width: 52px;
+  }
+
+  .country-name {
+    flex: 1;
+    font-size: 14px;
+    color: $text-primary;
+  }
+
+  .sender-input {
+    width: 90px;
+    padding: 6px 10px;
+    border: 1px solid $border-color;
+    border-radius: 6px;
+    font-size: 13px;
+    text-align: center;
+    background: #ffffff;
+
+    &:focus {
+      outline: none;
+      border-color: $primary-color;
+      box-shadow: 0 0 0 2px $primary-light;
+    }
+  }
+}
+
+// ==========================================================================
+// LOGS TABLE
+// ==========================================================================
+
+.logs-table-container {
+  margin: 16px 0;
+  border: 1px solid $border-color;
+  border-radius: 10px;
+  overflow: hidden;
+  background: #ffffff;
+}
+
+.logs-table {
+  width: 100%;
+  border-collapse: collapse;
+
+  th {
+    background: $bg-light;
+    font-weight: 600;
+    color: $text-secondary;
+    font-size: 12px;
+  }
+
+  td {
+    font-size: 13px;
+  }
+
+  tr.mat-mdc-row {
+    transition: background-color 0.1s ease;
+
+    &:hover {
+      background-color: #f1f5f9;
+    }
+  }
+
+  .provider-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 4px 8px;
+    border-radius: 999px;
+    font-size: 12px;
+    font-weight: 500;
+
+    mat-icon {
+      font-size: 14px;
+      width: 14px;
+      height: 14px;
+    }
+
+    &.lafricamobile {
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    &.afriksms {
+      background: #fef3c7;
+      color: #92400e;
+    }
+  }
+}
+
+.empty-state {
+  padding: 48px;
+  text-align: center;
+  color: $text-secondary;
+
+  mat-icon {
+    font-size: 48px;
+    width: 48px;
+    height: 48px;
+    margin-bottom: 12px;
+    opacity: 0.5;
+  }
+
+  p {
+    margin: 0;
+    font-size: 14px;
+  }
+}
+
+// ==========================================================================
+// RESPONSIVE
+// ==========================================================================
+
+@media (max-width: 768px) {
+  .sms-settings-container {
+    padding: 16px;
+  }
+
+  .page-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+
+    .header-actions {
+      width: 100%;
+
+      button {
+        width: 100%;
+      }
+    }
+  }
+
+  .stats-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .tab-content {
+    padding: 16px;
+  }
+
+  .sender-mapping-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .logs-table-container {
+    overflow-x: auto;
+  }
+}
+
+// ==========================================================================
+// SNACKBAR STYLES (global)
+// ==========================================================================
+
+:host ::ng-deep {
+  .snackbar-success {
+    --mdc-snackbar-container-color: #{$success-color};
+    --mdc-snackbar-supporting-text-color: white;
+  }
+
+  .snackbar-error {
+    --mdc-snackbar-container-color: #{$error-color};
+    --mdc-snackbar-supporting-text-color: white;
+  }
+}

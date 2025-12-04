@@ -57,10 +57,12 @@
       <!-- Progression Level -->
       <div class="level-progress" *ngIf="userProfile()?.user">
         <div class="level-info">
-          <span class="level-label">Niveau {{ userProfile()?.user?.level || 1 }}</span>
+          <!-- ✅ CORRIGÉ : Utilise getCalculatedLevel() -->
+          <span class="level-label">Niveau {{ getCalculatedLevel() }}</span>
+          <!-- ✅ CORRIGÉ : Affiche XP / seuil prochain niveau -->
           <span class="xp-info">
             {{ formatXp(userProfile()?.user?.xp) }} /
-            {{ formatXp(userProfile()?.user?.next_level_xp) }} XP
+                  {{ getNextLevelThreshold() }} XP
           </span>
         </div>
 

@@ -1681,3 +1681,169 @@
     grid-template-columns: repeat(3, 1fr);
   }
 }
+
+/* ================================================================
+   DASHBOARD - CSS ADDITIONNEL POUR XP/NIVEAU
+   À ajouter dans dashboard.component.scss
+   ================================================================ */
+
+/* ✅ NOUVEAU : Style pour l'info XP total */
+.xp-total-info {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  margin: 12px 0;
+  background: rgba(249, 115, 22, 0.08);
+  border-radius: 8px;
+  font-size: 0.85rem;
+  color: #666;
+
+  mat-icon {
+    font-size: 18px;
+    width: 18px;
+    height: 18px;
+    color: #f97316;
+  }
+
+  span {
+    color: #555;
+    font-weight: 500;
+  }
+}
+
+/* ✅ Amélioration de la barre XP */
+.xp-progress {
+  margin: 16px 0;
+
+  .xp-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 8px;
+
+    .xp-label {
+      font-size: 0.85rem;
+      color: #666;
+      font-weight: 500;
+    }
+
+    .xp-value {
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: #f97316;
+    }
+  }
+
+  .xp-bar {
+    height: 10px !important;
+    border-radius: 5px;
+
+    ::ng-deep {
+      .mdc-linear-progress__buffer {
+        background-color: rgba(249, 115, 22, 0.15);
+      }
+
+      .mdc-linear-progress__bar-inner {
+        border-color: #f97316;
+      }
+    }
+  }
+
+  .xp-footer {
+    display: flex;
+    justify-content: flex-end;
+    margin-top: 6px;
+
+    .xp-remaining {
+      font-size: 0.8rem;
+      color: #888;
+      font-style: italic;
+    }
+  }
+}
+
+/* ✅ Amélioration du niveau display */
+.level-display {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 16px;
+
+  .level-number {
+    width: 72px;
+    height: 72px;
+    border-radius: 50%;
+    background: linear-gradient(135deg, #f97316 0%, #ea580c 100%);
+    color: white;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 2rem;
+    font-weight: 700;
+    box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+    animation: levelPulse 2s ease-in-out infinite;
+  }
+
+  .level-info {
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+
+    .level-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .level-rank {
+      font-size: 0.9rem;
+      color: #666;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+
+      &::before {
+        content: '🏆';
+        font-size: 0.8rem;
+      }
+    }
+  }
+}
+
+/* Animation du niveau */
+@keyframes levelPulse {
+  0%, 100% {
+    transform: scale(1);
+    box-shadow: 0 4px 15px rgba(249, 115, 22, 0.4);
+  }
+  50% {
+    transform: scale(1.02);
+    box-shadow: 0 6px 20px rgba(249, 115, 22, 0.5);
+  }
+}
+
+/* Badges row amélioration */
+.badges-row {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 12px;
+  background: linear-gradient(135deg, rgba(139, 92, 246, 0.08) 0%, rgba(139, 92, 246, 0.04) 100%);
+  border-radius: 12px;
+  margin-top: 12px;
+
+  mat-icon:first-child {
+    color: #8b5cf6;
+  }
+
+  span {
+    flex: 1;
+    font-size: 0.9rem;
+    color: #555;
+  }
+
+  button {
+    color: #8b5cf6;
+  }
+}

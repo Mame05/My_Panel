@@ -1,9 +1,9 @@
 // ================================================================
 // SURVEYS LIST COMPONENT - AFRIK SURVEY V2 ULTRA MODERNE
-// Style identique à Users avec sélection colonnes et grid view
+// Version avec chargement dynamique des catégories
 // ================================================================
 
-import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
+import { Component, OnInit, OnDestroy, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
@@ -42,8 +42,13 @@ import {
   SurveysResponse,
   SurveysService,
   SurveyStats,
-  BulkSurveyActionDto
+  BulkSurveyActionDto,
+  SurveyEnriched,
+  EnrichedSurveysResponse
 } from 'shared-services';
+
+// ✅ AJOUT : Import du service de données de référence
+import { ReferenceDataService, Category } from 'shared-services';
 
 @Component({
   selector: 'admin-surveys-panel-survey-list',
@@ -75,7 +80,7 @@ import {
     MatNativeDateModule,
     MatButtonToggleModule,
     MatSnackBarModule,
-    MatExpansionModule // ✅ Ajouté pour les filtres avancés
+    MatExpansionModule
   ],
   templateUrl: './surveys-list.component.html',
   styleUrls: ['./surveys-list.component.scss'],
@@ -91,16 +96,21 @@ import {
 export class SurveysListComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   protected surveysService = inject(SurveysService);
+  protected referenceDataService = inject(ReferenceDataService); // ✅ AJOUT
   private router = inject(Router);
   private snackBar = inject(MatSnackBar);
 
   // ✅ Signals
-  surveys = signal<Survey[]>([]);
+  surveys = signal<SurveyEnriched[]>([]);
+  summary = signal<any>(null);
   stats = signal<SurveyStats | null>(null);
   isLoading = signal(false);
   totalCount = signal(0);
   currentPage = signal(1);
   pageSize = signal(20);
+
+  // ✅ NOUVEAU : Signal pour les catégories chargées depuis l'API
+  categoriesLoaded = signal<Category[]>([]);
 
   // ✅ View mode ('table' ou 'grid')
   viewMode: 'table' | 'grid' = 'table';
@@ -115,7 +125,7 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     dateFrom: null as Date | null,
     dateTo: null as Date | null,
 
-    // ✅ NOUVEAUX FILTRES AVANCÉS
+    // ✅ FILTRES AVANCÉS
     // 1. Filtres de participation
     participantsMin: null as number | null,
     participantsMax: null as number | null,
@@ -174,7 +184,7 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     { key: 'actions', label: 'Actions', visible: true, required: true }
   ];
 
-  // ✅ Options pour les filtres
+  // ✅ Options pour les filtres (statuts fixes)
   statusOptions = [
     { value: '', label: 'Tous les statuts' },
     { value: 'draft', label: 'Brouillon' },
@@ -184,14 +194,26 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     { value: 'archived', label: 'Archivé' }
   ];
 
-  categoryOptions = [
-    { value: '', label: 'Toutes les catégories' },
-    { value: 'marketing', label: 'Marketing' },
-    { value: 'satisfaction', label: 'Satisfaction' },
-    { value: 'produit', label: 'Produit' },
-    { value: 'service', label: 'Service' },
-    { value: 'autre', label: 'Autre' }
-  ];
+  // ✅ NOUVEAU : Options de catégories dynamiques
+  categoryOptions = computed(() => {
+    const categories = this.categoriesLoaded();
+    const options = [
+      { value: '', label: 'Toutes les catégories', icon: '' }
+    ];
+
+    // Ajouter les catégories chargées depuis l'API
+    categories.forEach(cat => {
+      if (cat.is_active) {
+        options.push({
+          value: cat.key,
+          label: cat.name,
+          icon: cat.icon
+        });
+      }
+    });
+
+    return options;
+  });
 
   priorityOptions = [
     { value: '', label: 'Toutes priorités' },
@@ -236,6 +258,7 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   private searchSubject = new Subject<string>();
 
   ngOnInit(): void {
+    this.loadCategories(); // ✅ CHARGER LES CATÉGORIES EN PREMIER
     this.loadData();
     this.loadStats();
     this.setupSearch();
@@ -259,7 +282,29 @@ export class SurveysListComponent implements OnInit, OnDestroy {
       });
   }
 
-  // ✅ MÉTHODE PRINCIPALE DE CHARGEMENT DES DONNÉES
+  // ================================================================
+  // ✅ NOUVEAU : CHARGEMENT DES CATÉGORIES DEPUIS L'API
+  // ================================================================
+
+  private loadCategories(): void {
+    this.referenceDataService.getCategories()
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (categories: Category[]) => {
+          console.log('✅ Catégories chargées:', categories.length);
+          this.categoriesLoaded.set(categories);
+        },
+        error: (error) => {
+          console.error('❌ Erreur lors du chargement des catégories:', error);
+          this.showNotification('Erreur lors du chargement des catégories', 'error');
+        }
+      });
+  }
+
+  // ================================================================
+  // CHARGEMENT DES DONNÉES
+  // ================================================================
+
   private loadData(): void {
     this.isLoading.set(true);
 
@@ -271,30 +316,30 @@ export class SurveysListComponent implements OnInit, OnDestroy {
       category: this.filters.category || undefined,
       sort: 'created_at',
       order: 'desc',
-      ...this.getAdvancedFilterParams() // ✅ Ajout des filtres avancés
+      ...this.getAdvancedFilterParams()
     };
 
-    this.surveysService.getAllSurveys(params)
+    this.surveysService.getEnrichedSurveys(params)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (response: SurveysResponse) => {
-          // Debug pour vérifier les données
-          console.log('📊 Surveys loaded:', response.data);
+        next: (response: EnrichedSurveysResponse) => {
+          console.log('📊 Surveys enrichis loaded:', response.data);
+          console.log('📈 Summary:', response.summary);
 
           this.surveys.set(response.data || []);
           this.totalCount.set(response.pagination?.total || 0);
+          this.summary.set(response.summary);
           this.isLoading.set(false);
         },
         error: (error) => {
-          console.error('Erreur lors du chargement des sondages:', error);
+          console.error('Erreur lors du chargement des sondages enrichis:', error);
           this.surveys.set([]);
           this.isLoading.set(false);
-          this.showNotification('Erreur lors du chargement des sondages', 'error');
+          this.showNotification('Erreur lors du chargement des sondages enrichis', 'error');
         }
       });
   }
 
-  // ✅ MÉTHODE AJOUTÉE : loadDataWithFilters
   private loadDataWithFilters(additionalParams: any = {}): void {
     this.isLoading.set(true);
 
@@ -306,18 +351,18 @@ export class SurveysListComponent implements OnInit, OnDestroy {
       order: 'desc'
     };
 
-    // Fusionner tous les paramètres
     const params = {
       ...baseParams,
       ...additionalParams
     };
 
-    this.surveysService.getAllSurveys(params as SurveyQueryParams)
+    this.surveysService.getEnrichedSurveys(params as SurveyQueryParams)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
-        next: (response: SurveysResponse) => {
+        next: (response: EnrichedSurveysResponse) => {
           this.surveys.set(response.data || []);
           this.totalCount.set(response.pagination?.total || 0);
+          this.summary.set(response.summary);
           this.isLoading.set(false);
         },
         error: (error) => {
@@ -363,6 +408,7 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   }
 
   refreshData(): void {
+    this.loadCategories(); // ✅ Recharger aussi les catégories
     this.loadData();
     this.loadStats();
   }
@@ -372,7 +418,6 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     this.onSearchChange('');
   }
 
-  // ✅ Méthodes de filtrage avancé
   applyAdvancedFilters(): void {
     const params: any = {
       ...this.getBasicFilterParams(),
@@ -398,12 +443,10 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   private getAdvancedFilterParams(): any {
     const params: any = {};
 
-    // Participants
     if (this.filters.participantsMin !== null) params.participants_min = this.filters.participantsMin;
     if (this.filters.participantsMax !== null) params.participants_max = this.filters.participantsMax;
     if (this.filters.completionRateMin !== null) params.completion_rate_min = this.filters.completionRateMin;
 
-    // Coût (en FCFA)
     if (this.filters.costMin !== null || this.filters.costMax !== null) {
       params.cost_filter = {
         min: this.filters.costMin,
@@ -411,16 +454,13 @@ export class SurveysListComponent implements OnInit, OnDestroy {
       };
     }
 
-    // Récompenses
     if (this.filters.pointsMin !== null) params.points_min = this.filters.pointsMin;
     if (this.filters.pointsMax !== null) params.points_max = this.filters.pointsMax;
     if (this.filters.xpMin !== null) params.xp_min = this.filters.xpMin;
 
-    // Durée
     if (this.filters.durationMin !== null) params.duration_min = this.filters.durationMin;
     if (this.filters.durationMax !== null) params.duration_max = this.filters.durationMax;
 
-    // Expiration
     if (this.filters.expiringDays !== null) {
       if (this.filters.expiringDays === -1) {
         params.expired = true;
@@ -430,14 +470,11 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     }
     if (this.filters.hasExpiration !== null) params.has_expiration = this.filters.hasExpiration;
 
-    // Engagement
     if (this.filters.likesMin !== null) params.likes_min = this.filters.likesMin;
     if (this.filters.commentsMin !== null) params.comments_min = this.filters.commentsMin;
 
-    // Qualité
     if (this.filters.avgQualityScoreMin !== null) params.quality_score_min = this.filters.avgQualityScoreMin;
 
-    // Spéciaux
     if (this.filters.onlyMyCreated) params.my_surveys = true;
     if (this.filters.hasTargeting !== null) params.has_targeting = this.filters.hasTargeting;
     if (this.filters.priority) params.priority = this.filters.priority;
@@ -446,7 +483,6 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     return params;
   }
 
-  // ✅ Présets de filtres rapides améliorés
   applyFilterPreset(preset: string): void {
     this.resetFilters();
 
@@ -492,18 +528,15 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     this.applyAdvancedFilters();
   }
 
-  // ✅ Compteur de filtres actifs amélioré
   getActiveFiltersCount(): number {
     let count = 0;
 
-    // Filtres basiques
     if (this.searchTerm) count++;
     if (this.filters.status) count++;
     if (this.filters.category) count++;
     if (this.filters.creator) count++;
     if (this.filters.dateFrom || this.filters.dateTo) count++;
 
-    // Nouveaux filtres avancés
     if (this.filters.participantsMin !== null || this.filters.participantsMax !== null) count++;
     if (this.filters.completionRateMin !== null) count++;
     if (this.filters.costMin !== null || this.filters.costMax !== null) count++;
@@ -611,6 +644,17 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     return Math.round(stats.avg_completion_rate * 100);
   }
 
+  // ✅ NOUVEAU : Pour la nouvelle carte "Budget Total Distribué"
+  getTotalBudgetDistributed(): number {
+    const stats = this.stats();
+    return stats?.total_points_distributed || 0;
+  }
+
+  getTotalEligibleBudget(): number {
+    const summary = this.summary();
+    return summary?.total_budget_realistic || 0;
+  }
+
   // ================================================================
   // GESTION DES COLONNES
   // ================================================================
@@ -665,19 +709,110 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   }
 
   // ================================================================
-  // MÉTHODES D'AFFICHAGE DES SONDAGES
+  // ✅ MÉTHODES D'AFFICHAGE - CORRIGÉES POUR CATÉGORIES
   // ================================================================
 
+  /**
+   * 🏷️ Obtenir le label de la catégorie
+   * Gère les objets Category de la DB
+   */
+  getCategoryLabel(category: string | Category | any): string {
+    // Si c'est un objet Category avec name
+    if (typeof category === 'object' && category !== null) {
+      if (category.name) {
+        return category.name;
+      }
+      if (category.key) {
+        return this.formatCategoryKey(category.key);
+      }
+    }
 
-  getSurveyIcon(category: Survey['category']): string {
-    if (!category) return 'category';
+    // Si c'est une string
+    if (typeof category === 'string') {
+      return this.formatCategoryKey(category);
+    }
 
-    // ✅ CORRECTION: extraire l'icône de l'objet
-    if (typeof category === 'object' && category.icon) {
-      return category.icon;
+    return 'Non définie';
+  }
+
+  /**
+   * 🎨 Obtenir l'icône/emoji de la catégorie
+   */
+  getSurveyIcon(category: string | Category | any): string {
+    // Si c'est un objet avec icon
+    if (typeof category === 'object' && category !== null) {
+      if (category.icon && category.icon !== 'category') {
+        return category.icon; // Retourne l'emoji
+      }
+      if (category.key) {
+        return this.getMaterialIconFromKey(category.key);
+      }
+    }
+
+    // Si c'est une string
+    if (typeof category === 'string') {
+      return this.getMaterialIconFromKey(category);
     }
 
     return 'category';
+  }
+
+  /**
+   * 🎨 Map des icônes Material Design par clé de catégorie
+   */
+  private getMaterialIconFromKey(key: string): string {
+    const iconMap: Record<string, string> = {
+      'automobile': 'directions_car',
+      'sport': 'sports_soccer',
+      'alimentation': 'restaurant',
+      'entreprenariat': 'business_center',
+      'societe': 'groups',
+      'politique': 'how_to_vote',
+      'transport': 'local_shipping',
+      'internet': 'language',
+      'telecommunications': 'cell_tower',
+      'education': 'school',
+      'jeux': 'sports_esports',
+      'complement_de_profil': 'person',
+      'sociologie': 'psychology',
+      'voyage': 'flight',
+      'histoire': 'history_edu',
+      'audiovisuel': 'movie',
+      'musique': 'music_note',
+      'celebrations': 'celebration',
+      'loisirs': 'beach_access',
+      'finance': 'attach_money',
+      'sante': 'local_hospital',
+      'intelligence_artificielle': 'smart_toy',
+      'panel': 'assessment',
+      'divers': 'category',
+      'travail_et_emploi': 'work',
+      'emploi_des_jeunes_et_insertion_post_etudes': 'school',
+      'reseaux_sociaux_medias_sociaux': 'share',
+      'actualite_conflits_mondiaux': 'public',
+      'avis_des_panelistes': 'rate_review',
+      'environnement_et_developpement_durable': 'eco',
+      'mode_de_vie_et_choix_de_societe': 'lifestyle',
+      'tabous_assumes': 'lock_open',
+      'activites_cheloues': 'nightlife',
+      'sexualite': 'favorite',
+      'socio_economique': 'trending_up',
+      'sondages_fun': 'emoji_emotions',
+      'analyse_statistiques_panel': 'analytics',
+      'developpement_durable_environnement': 'park'
+    };
+
+    return iconMap[key] || 'category';
+  }
+
+  /**
+   * 📝 Formater une clé en texte lisible
+   */
+  private formatCategoryKey(key: string): string {
+    return key
+      .split('_')
+      .map(word => word.charAt(0).toUpperCase() + word.slice(1))
+      .join(' ');
   }
 
   getSurveyGradient(survey: Survey): string {
@@ -703,11 +838,6 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     return option?.label || status;
   }
 
-  getCategoryLabel(category: string): string {
-    const option = this.categoryOptions.find(c => c.value === category);
-    return option?.label || category;
-  }
-
   formatDuration(minutes: number | undefined): string {
     return this.surveysService.formatDuration(minutes);
   }
@@ -728,9 +858,8 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     }
   }
 
-  getParticipationProgress(survey: Survey): number {
-    if (!survey.max_participants || survey.max_participants === 0) return 0;
-    return Math.min(100, (survey.current_participants / survey.max_participants) * 100);
+  getParticipationProgress(survey: SurveyEnriched): number {
+    return Math.min(100, survey.participation_rate || 0);
   }
 
   getCreatorInitials(survey: Survey): string {
@@ -745,14 +874,12 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     return `${survey.creator.firstname || ''} ${survey.creator.lastname || ''}`.trim() || 'Anonyme';
   }
 
-  // Méthodes helper pour les nouvelles colonnes
-  getTotalCost(survey: Survey): number {
-    const currentCost = (survey.current_participants || 0) * (survey.points_reward || 0);
-    return currentCost;
+  getTotalCost(survey: SurveyEnriched): number {
+    return survey.budget_spent || 0;
   }
 
-  getMaxPotentialCost(survey: Survey): number {
-    return (survey.max_participants || 0) * (survey.points_reward || 0);
+  getMaxPotentialCost(survey: SurveyEnriched): number {
+    return survey.budget_realistic_max || 0;
   }
 
   formatCost(amount: number): string {
@@ -807,6 +934,63 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     const likes = survey._count?.likes || 0;
     const comments = survey._count?.comments || 0;
     return likes + comments;
+  }
+
+  onImageError(event: Event): void {
+    const img = event.target as HTMLImageElement;
+    const wrapper = img.closest('.survey-image-wrapper, .survey-card-image-wrapper');
+    if (wrapper) {
+      wrapper.classList.add('image-error');
+    }
+  }
+
+  getBudgetStatus(survey: SurveyEnriched): 'low' | 'medium' | 'high' | 'critical' {
+    const rate = survey.budget_usage_rate || 0;
+    if (rate < 50) return 'low';
+    if (rate < 70) return 'medium';
+    if (rate < 90) return 'high';
+    return 'critical';
+  }
+
+  getPerformanceStatusClass(survey: SurveyEnriched): string {
+    const status = survey.performance_status || 'good';
+    const classMap: Record<string, string> = {
+      'excellent': 'status-excellent',
+      'good': 'status-good',
+      'needs-attention': 'status-warning',
+      'critical': 'status-critical'
+    };
+    return classMap[status] || 'status-default';
+  }
+
+  formatDaysToTarget(days: number | null): string {
+    if (days === null) return 'N/A';
+    if (days === 0) return 'Objectif atteint';
+    if (days === 1) return '1 jour';
+    if (days < 7) return `${days} jours`;
+    if (days < 30) {
+      const weeks = Math.ceil(days / 7);
+      return `${weeks} semaine${weeks > 1 ? 's' : ''}`;
+    }
+    const months = Math.ceil(days / 30);
+    return `${months} mois`;
+  }
+
+  getProgressBarColor(rate: number): 'primary' | 'accent' | 'warn' {
+    if (rate < 20) return 'warn';
+    if (rate < 50) return 'accent';
+    return 'primary';
+  }
+
+  getTotalStarted(survey: SurveyEnriched): number {
+    const completed = survey.completed_participants || 0;
+    const inProgress = survey.in_progress_participants || 0;
+    const abandoned = survey.abandoned_participants || 0;
+    return completed + inProgress + abandoned;
+  }
+
+  formatNumber(value: number): string {
+    return new Intl.NumberFormat('fr-FR').format(value);
   }
 
   // ================================================================
@@ -951,7 +1135,7 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   }
 
   createNewSurvey(): void {
-    this.router.navigate(['/admin/surveys/new']);
+    this.router.navigate(['/surveys/new']);
   }
 
   exportSurveys(): void {
@@ -1067,31 +1251,4 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   trackByColumnKey(index: number, column: any): string {
     return column.key;
   }
-
-
-
-
-
-  /**
-   * 🖼️ Gérer les erreurs de chargement d'image
-   * Si une image échoue à charger, on affiche l'icône de fallback
-   */
-  onImageError(event: Event): void {
-    const img = event.target as HTMLImageElement;
-
-    // Ajouter la classe d'erreur au wrapper parent
-    const wrapper = img.closest('.survey-image-wrapper, .survey-card-image-wrapper');
-    if (wrapper) {
-      wrapper.classList.add('image-error');
-    }
-
-    // Log pour debug (à retirer en production)
-    console.warn('Erreur de chargement d\'image:', img.src);
-
-    // Optionnel : Tenter de charger une image de fallback
-    // img.src = '/assets/images/survey-placeholder.png';
-  }
-
-
-
 }

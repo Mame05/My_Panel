@@ -16,7 +16,8 @@ import {
   UserSurvey,
   EligibilityCheck,
   SurveyComment,
-  SurveyExportData
+  SurveyExportData,
+  EnrichedSurveysResponse, SurveyEnriched
 } from './models/survey.interface';
 
 import {
@@ -74,6 +75,64 @@ export class SurveysService {
     }
 
     return this.http.get<SurveysResponse>(this.apiUrl, { params: httpParams });
+  }
+
+  // ================================================================
+  // SONDAGES ENRICHIS - Nouvelles méthodes
+  // ================================================================
+
+  /**
+   * 📊 Récupérer tous les sondages ENRICHIS avec métriques calculées (ADMIN)
+   */
+  getEnrichedSurveys(params?: SurveyQueryParams): Observable<EnrichedSurveysResponse> {
+    console.log('🌐 GET /api/surveys/enriched', params);
+
+    let httpParams = new HttpParams();
+
+    if (params) {
+      if (params.page !== undefined) httpParams = httpParams.set('page', params.page.toString());
+      if (params.limit !== undefined) httpParams = httpParams.set('limit', params.limit.toString());
+      if (params.search) httpParams = httpParams.set('search', params.search);
+      if (params.status) httpParams = httpParams.set('status', params.status);
+      if (params.category_id) httpParams = httpParams.set('category_id', params.category_id.toString());
+      if (params.creator_id) httpParams = httpParams.set('creator_id', params.creator_id.toString());
+      if (params.sort) httpParams = httpParams.set('sort', params.sort);
+      if (params.order) httpParams = httpParams.set('order', params.order);
+      if (params.date_from) httpParams = httpParams.set('date_from', params.date_from);
+      if (params.date_to) httpParams = httpParams.set('date_to', params.date_to);
+      if (params.has_responses !== undefined) httpParams = httpParams.set('has_responses', params.has_responses.toString());
+    }
+
+    return this.http.get<EnrichedSurveysResponse>(`${this.apiUrl}/enriched`, { params: httpParams });
+  }
+
+  /**
+   * 📊 Récupérer un sondage enrichi par ID (ADMIN)
+   */
+  getEnrichedSurvey(id: number): Observable<{ success: boolean; data: SurveyEnriched }> {
+    console.log(`🌐 GET /api/surveys/${id}/enriched`);
+    return this.http.get<{ success: boolean; data: SurveyEnriched }>(
+      `${this.apiUrl}/${id}/enriched`
+    );
+  }
+
+  /**
+   * 📊 Récupérer les statistiques enrichies du dashboard (ADMIN)
+   */
+  getEnrichedDashboardStats(): Observable<any> {
+    console.log('🌐 GET /api/surveys/dashboard/enriched-stats');
+    return this.http.get<any>(`${this.apiUrl}/dashboard/enriched-stats`);
+  }
+
+  /**
+   * 🔍 Analyser des critères de ciblage (ADMIN)
+   */
+  analyzeTargeting(targetCriteria: any): Observable<any> {
+    console.log('🌐 POST /api/surveys/analyze-targeting', targetCriteria);
+    return this.http.post<any>(
+      `${this.apiUrl}/analyze-targeting`,
+      { target_criteria: targetCriteria }
+    );
   }
 
   /**
@@ -394,7 +453,8 @@ export class SurveysService {
   // ================================================================
 
   /**
-   * Transformer la réponse des stats du backend
+   * ✅ Transformer la réponse des stats du backend
+   * Inclut TOUTES les propriétés requises par SurveyStats
    */
   private transformSurveyStatsResponse(response: any): SurveyStats {
     const byStatus: any = {
@@ -414,14 +474,32 @@ export class SurveysService {
     }
 
     return {
+      // Compteurs de sondages
       total_surveys: response.total_surveys || 0,
       active_surveys: response.active_surveys || 0,
       draft_surveys: response.draft_surveys || 0,
       completed_surveys: response.completed_surveys || 0,
+      paused_surveys: response.paused_surveys || 0,  // ✅ AJOUTÉ
+
+      // ✅ AJOUT : Compteurs de réponses détaillés
       total_responses: response.total_responses || 0,
+      completed_responses: response.completed_responses || 0,
+      in_progress_responses: response.in_progress_responses || 0,
+      abandoned_responses: response.abandoned_responses || 0,
+
+      // Taux de complétion moyen
       avg_completion_rate: response.avg_completion_rate || 0,
+
+      // Répartition par statut
       by_status: byStatus,
+
+      // ✅ AJOUT : Points distribués réels
+      total_points_distributed: response.total_points_distributed || 0,
+
+      // Répartition par catégorie
       by_category: response.by_category || [],
+
+      // Activité récente
       recent_activity: response.recent_activity || {
         surveys_created_today: 0,
         surveys_created_week: 0,
@@ -630,6 +708,115 @@ export class SurveysService {
     }
 
     return this.http.get<any>(`${this.apiUrl}/responses/all`, { params: httpParams });
+  }
+
+
+
+
+
+  // ================================================================
+  // HELPER METHODS POUR DONNÉES ENRICHIES
+  // ================================================================
+
+  getPerformanceStatusClass(status: SurveyEnriched['performance_status']): string {
+    const classMap = {
+      'excellent': 'status-excellent',
+      'good': 'status-good',
+      'needs-attention': 'status-warning',
+      'critical': 'status-critical'
+    };
+    return classMap[status] || 'status-default';
+  }
+
+  getPerformanceStatusIcon(status: SurveyEnriched['performance_status']): string {
+    const iconMap = {
+      'excellent': 'star',
+      'good': 'thumb_up',
+      'needs-attention': 'warning',
+      'critical': 'error'
+    };
+    return iconMap[status] || 'help';
+  }
+
+  getPerformanceStatusLabel(status: SurveyEnriched['performance_status']): string {
+    const labelMap = {
+      'excellent': 'Excellent',
+      'good': 'Bon',
+      'needs-attention': 'Attention requise',
+      'critical': 'Critique'
+    };
+    return labelMap[status] || 'Inconnu';
+  }
+
+  formatCostFCFA(amount: number): string {
+    return new Intl.NumberFormat('fr-FR', {
+      style: 'currency',
+      currency: 'XOF',
+      minimumFractionDigits: 0,
+      maximumFractionDigits: 0
+    }).format(amount);
+  }
+
+  formatPercentage(value: number, decimals: number = 1): string {
+    return `${value.toFixed(decimals)}%`;
+  }
+
+  formatDaysToTarget(days: number | null): string {
+    if (days === null) return 'N/A';
+    if (days === 0) return 'Objectif atteint';
+    if (days === 1) return '1 jour';
+    if (days < 7) return `${days} jours`;
+    if (days < 30) {
+      const weeks = Math.ceil(days / 7);
+      return `${weeks} semaine${weeks > 1 ? 's' : ''}`;
+    }
+    const months = Math.ceil(days / 30);
+    return `${months} mois`;
+  }
+
+  getBudgetStatus(budgetUsageRate: number): 'low' | 'medium' | 'high' | 'critical' {
+    if (budgetUsageRate < 50) return 'low';
+    if (budgetUsageRate < 70) return 'medium';
+    if (budgetUsageRate < 90) return 'high';
+    return 'critical';
+  }
+
+  getProgressBarColor(rate: number): 'primary' | 'accent' | 'warn' {
+    if (rate < 20) return 'warn';
+    if (rate < 50) return 'accent';
+    return 'primary';
+  }
+
+  getBudgetStatusClass(status: 'low' | 'medium' | 'high' | 'critical'): string {
+    const classMap = {
+      'low': 'budget-low',
+      'medium': 'budget-medium',
+      'high': 'budget-high',
+      'critical': 'budget-critical'
+    };
+    return classMap[status] || 'budget-default';
+  }
+
+
+
+
+
+  /**
+   * 📊 Exporter les réponses d'un sondage en Excel (format professionnel)
+   * - Uniquement les réponses COMPLÈTES
+   * - Labels des questions (pas les IDs techniques)
+   * - 3 feuilles: Réponses, Résumé, Analyse par question
+   */
+  exportSurveyResponses(
+    surveyId: number,
+    options: { format?: 'xlsx' | 'csv' | 'json' } = { format: 'xlsx' }
+  ): Observable<Blob> {
+    const params = new HttpParams().set('format', options.format || 'xlsx');
+
+    return this.http.get(`${this.apiUrl}/${surveyId}/export-responses`, {
+      params,
+      responseType: 'blob'
+    });
   }
 
 

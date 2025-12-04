@@ -571,3 +571,41 @@ button:focus {
     border: 2px solid var(--info-color);
   }
 }
+
+
+// Dans user-edit.component.scss
+
+.info-box {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  padding: 1rem;
+  border-radius: var(--radius-md);
+  font-size: 0.875rem;
+
+  mat-icon {
+    flex-shrink: 0;
+  }
+
+  // Style info (bleu)
+  &:not(.warning) {
+    background: rgba(59, 130, 246, 0.05);
+    border-left: 4px solid var(--info-color);
+    color: var(--info-color);
+
+    mat-icon {
+      color: var(--info-color);
+    }
+  }
+
+  // Style warning (orange)
+  &.warning {
+    background: rgba(249, 115, 22, 0.05);
+    border-left: 4px solid var(--warning-color);
+    color: var(--warning-color);
+
+    mat-icon {
+      color: var(--warning-color);
+    }
+  }
+}

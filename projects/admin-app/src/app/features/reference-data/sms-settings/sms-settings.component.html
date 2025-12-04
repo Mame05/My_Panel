@@ -1,0 +1,513 @@
+<!-- ===== apps/admin-app/src/app/features/settings/components/sms-settings/sms-settings.component.html ===== -->
+
+<div class="sms-settings-container">
+  <!-- HEADER -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-icon">
+        <mat-icon>sms</mat-icon>
+      </div>
+      <div class="header-text">
+        <h1>Configuration SMS</h1>
+        <p>Gérez les providers SMS, le fallback et l’historique des envois.</p>
+      </div>
+    </div>
+    <div class="header-actions">
+      <button mat-stroked-button color="primary" (click)="loadData()" [disabled]="loading()">
+        <mat-icon>refresh</mat-icon>
+        Actualiser
+      </button>
+    </div>
+  </div>
+
+  <!-- RÉSUMÉ CONFIG ACTUELLE -->
+  @if (settings(); as cfg) {
+    <div class="current-config">
+      <div class="config-item">
+        <span class="config-label">Provider actif</span>
+        <span class="config-value config-chip primary">
+          <mat-icon>{{ getProviderIcon(cfg.activeProvider) }}</mat-icon>
+          {{ cfg.activeProvider === 'lafricamobile' ? "L'Afrique Mobile" : 'AfrikSMS' }}
+        </span>
+      </div>
+
+      <div class="config-item">
+        <span class="config-label">Fallback</span>
+        @if (cfg.fallbackEnabled && cfg.fallbackProvider) {
+          <span class="config-value config-chip accent">
+            <mat-icon>sync_alt</mat-icon>
+            Vers {{ cfg.fallbackProvider === 'lafricamobile' ? "L'Afrique Mobile" : 'AfrikSMS' }}
+          </span>
+        } @else {
+          <span class="config-value config-chip muted">
+            <mat-icon>block</mat-icon>
+            Désactivé
+          </span>
+        }
+      </div>
+
+      <div class="config-item">
+        <span class="config-label">Taux de succès (30j)</span>
+        @if (stats(); as s) {
+          <span
+            class="config-value config-chip"
+            [class.success]="successRateNum() >= 95"
+            [class.warning]="successRateNum() < 95 && successRateNum() >= 80"
+            [class.danger]="successRateNum() < 80"
+          >
+            <mat-icon>percent</mat-icon>
+            {{ s.successRate }}
+          </span>
+        } @else {
+          <span class="config-value config-chip muted">
+            <mat-icon>pending</mat-icon>
+            En cours de calcul…
+          </span>
+        }
+      </div>
+    </div>
+  }
+
+  <!-- STATS CARDS -->
+  @if (stats(); as s) {
+    <div class="stats-grid">
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-icon primary">
+            <mat-icon>send</mat-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.total }}</span>
+            <span class="stat-label">SMS envoyés (30 derniers jours)</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-icon success">
+            <mat-icon>check_circle</mat-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.success }}</span>
+            <span class="stat-label">Succès</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-icon error">
+            <mat-icon>error</mat-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.failed }}</span>
+            <span class="stat-label">Échecs</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+
+      <mat-card class="stat-card">
+        <mat-card-content>
+          <div class="stat-icon accent">
+            <mat-icon>percent</mat-icon>
+          </div>
+          <div class="stat-info">
+            <span class="stat-value">{{ s.successRate }}</span>
+            <span class="stat-label">Taux de succès global</span>
+          </div>
+        </mat-card-content>
+      </mat-card>
+    </div>
+  }
+
+  <!-- TABS -->
+  <mat-card class="settings-card">
+    <mat-tab-group animationDuration="200ms">
+      <!-- TAB: Général -->
+      <mat-tab label="Général">
+        <div class="tab-content">
+          <form [formGroup]="generalForm" (ngSubmit)="saveGeneralSettings()">
+            <div class="form-section">
+              <h3>
+                <mat-icon>settings</mat-icon>
+                Provider actif
+              </h3>
+              <p class="section-description">
+                Sélectionnez le provider SMS principal. Tous les envois standards passeront par ce provider.
+              </p>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Provider principal</mat-label>
+                  <mat-select formControlName="activeProvider">
+                    <mat-option value="lafricamobile">
+                      <mat-icon>public</mat-icon>
+                      L'Afrique Mobile (LAMPUSH)
+                    </mat-option>
+                    <mat-option value="afriksms">
+                      <mat-icon>sms</mat-icon>
+                      AfrikSMS
+                    </mat-option>
+                  </mat-select>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="form-section">
+              <h3>
+                <mat-icon>sync_alt</mat-icon>
+                Fallback automatique
+              </h3>
+              <p class="section-description">
+                Si le provider principal échoue, le système peut réessayer automatiquement avec un provider de secours.
+              </p>
+
+              <div class="form-row toggle-row">
+                <mat-slide-toggle formControlName="fallbackEnabled" color="primary">
+                  Activer le fallback automatique
+                </mat-slide-toggle>
+              </div>
+
+              @if (generalForm.get('fallbackEnabled')?.value) {
+                <div class="form-row">
+                  <mat-form-field appearance="outline" class="full-width">
+                    <mat-label>Provider de fallback</mat-label>
+                    <mat-select formControlName="fallbackProvider">
+                      <mat-option value="lafricamobile">L'Afrique Mobile</mat-option>
+                      <mat-option value="afriksms">AfrikSMS</mat-option>
+                    </mat-select>
+                  </mat-form-field>
+                </div>
+
+                <p class="hint-text">
+                  Exemple : si L'Afrique Mobile est le provider actif et échoue, AfrikSMS sera utilisé automatiquement.
+                </p>
+              }
+            </div>
+
+            <div class="form-actions">
+              <button mat-flat-button color="primary" type="submit" [disabled]="saving() || generalForm.invalid">
+                @if (saving()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                  <mat-icon>save</mat-icon>
+                  Sauvegarder
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </mat-tab>
+
+      <!-- TAB: L'Afrique Mobile -->
+      <mat-tab label="L'Afrique Mobile">
+        <div class="tab-content">
+          <form [formGroup]="lamForm" (ngSubmit)="saveLamSettings()">
+            <div class="provider-header">
+              <img src="assets/images/lam-logo.png" alt="L'Afrique Mobile" class="provider-logo" onerror="this.style.display='none'">
+              <div class="provider-info">
+                <h3>L'Afrique Mobile (LAMPUSH)</h3>
+                <p>API SMS professionnelle pour l'Afrique de l'Ouest.</p>
+                <a href="https://developers.lafricamobile.com/docs/sms/introduction" target="_blank" class="doc-link">
+                  <mat-icon>open_in_new</mat-icon>
+                  Documentation API
+                </a>
+              </div>
+              <mat-slide-toggle formControlName="isActive" color="primary">
+                Actif
+              </mat-slide-toggle>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="form-section">
+              <h3>Credentials API</h3>
+
+              <div class="form-row two-columns">
+                <mat-form-field appearance="outline">
+                  <mat-label>Account ID</mat-label>
+                  <input matInput formControlName="accountId" placeholder="AFRIKSURVEY_02">
+                  <mat-hint>Identifiant fourni par L'Afrique Mobile</mat-hint>
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Password</mat-label>
+                  <input matInput formControlName="password" type="password" placeholder="••••••••">
+                  <mat-hint>Mot de passe API</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>URL API</mat-label>
+                  <input matInput formControlName="apiUrl">
+                  <mat-hint>Ex : https://lamsms.lafricamobile.com/api</mat-hint>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="form-section">
+              <h3>
+                <mat-icon>badge</mat-icon>
+                Senders (noms d'expéditeur)
+              </h3>
+              <p class="section-description">
+                ⚠️ Les senders doivent être validés par L'Afrique Mobile. En attendant, utilisez <strong>"LAM"</strong>
+                ou le sender approuvé pour votre compte.
+              </p>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Sender par défaut</mat-label>
+                  <input matInput formControlName="defaultSender" placeholder="LAM">
+                  <mat-hint>Utilisé si aucun sender spécifique n'est défini pour le pays.</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <h4>Mapping par pays</h4>
+              <div class="sender-mapping-grid">
+                @for (country of countryCodes; track trackByCode($index, country)) {
+                  <div class="sender-mapping-item">
+                    <span class="country-code">+{{ country.code }}</span>
+                    <span class="country-name">{{ country.country }}</span>
+                    <input
+                      [(ngModel)]="country.sender"
+                      [ngModelOptions]="{standalone: true}"
+                      placeholder="LAM"
+                      class="sender-input">
+                  </div>
+                }
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button mat-stroked-button type="button" (click)="checkCredits()" [disabled]="loading()">
+                <mat-icon>account_balance_wallet</mat-icon>
+                Vérifier les crédits
+              </button>
+              <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+                @if (saving()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                  <mat-icon>save</mat-icon>
+                  Sauvegarder
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </mat-tab>
+
+      <!-- TAB: AfrikSMS -->
+      <mat-tab label="AfrikSMS">
+        <div class="tab-content">
+          <form [formGroup]="afriksmsForm" (ngSubmit)="saveAfriksmsSettings()">
+            <div class="provider-header">
+              <img src="assets/images/afriksms-logo.png" alt="AfrikSMS" class="provider-logo" onerror="this.style.display='none'">
+              <div class="provider-info">
+                <h3>AfrikSMS</h3>
+                <p>Solution SMS multi-pays pour l'Afrique.</p>
+                <a href="https://afriksms.com/docapi" target="_blank" class="doc-link">
+                  <mat-icon>open_in_new</mat-icon>
+                  Documentation API
+                </a>
+              </div>
+              <mat-slide-toggle formControlName="isActive" color="primary">
+                Actif
+              </mat-slide-toggle>
+            </div>
+
+            <mat-divider></mat-divider>
+
+            <div class="form-section">
+              <h3>Credentials API</h3>
+
+              <div class="form-row two-columns">
+                <mat-form-field appearance="outline">
+                  <mat-label>Client ID</mat-label>
+                  <input matInput formControlName="clientId">
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>API Key</mat-label>
+                  <input matInput formControlName="apiKey" type="password">
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Base URL</mat-label>
+                  <input matInput formControlName="baseUrl">
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Sender par défaut</mat-label>
+                  <input matInput formControlName="defaultSender">
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button mat-flat-button color="primary" type="submit" [disabled]="saving()">
+                @if (saving()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                } @else {
+                  <mat-icon>save</mat-icon>
+                  Sauvegarder
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </mat-tab>
+
+      <!-- TAB: Test -->
+      <mat-tab label="Test SMS">
+        <div class="tab-content">
+          <form [formGroup]="testForm" (ngSubmit)="sendTestSms()">
+            <div class="form-section">
+              <h3>
+                <mat-icon>science</mat-icon>
+                Envoyer un SMS de test
+              </h3>
+              <p class="section-description">
+                Testez rapidement la configuration en envoyant un SMS sur un numéro de votre choix.
+              </p>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Numéro de téléphone</mat-label>
+                  <input matInput formControlName="phone">
+                  <mat-icon matPrefix>phone</mat-icon>
+                  <mat-hint>Format international recommandé (+221…)</mat-hint>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Message</mat-label>
+                  <textarea matInput formControlName="message" rows="3"></textarea>
+                </mat-form-field>
+              </div>
+
+              <div class="form-row">
+                <mat-form-field appearance="outline" class="full-width">
+                  <mat-label>Provider (optionnel)</mat-label>
+                  <mat-select formControlName="provider">
+                    <mat-option value="">Utiliser le provider actif</mat-option>
+                    <mat-option value="lafricamobile">L'Afrique Mobile</mat-option>
+                    <mat-option value="afriksms">AfrikSMS</mat-option>
+                  </mat-select>
+                  <mat-hint>Laissez vide pour utiliser le provider principal avec fallback.</mat-hint>
+                </mat-form-field>
+              </div>
+            </div>
+
+            <div class="form-actions">
+              <button mat-flat-button color="accent" type="submit" [disabled]="testing() || testForm.invalid">
+                @if (testing()) {
+                  <mat-spinner diameter="20"></mat-spinner>
+                  Envoi en cours...
+                } @else {
+                  <mat-icon>send</mat-icon>
+                  Envoyer le test
+                }
+              </button>
+            </div>
+          </form>
+        </div>
+      </mat-tab>
+
+      <!-- TAB: Historique -->
+      <mat-tab label="Historique">
+        <div class="tab-content">
+          <div class="form-section">
+            <h3>
+              <mat-icon>history</mat-icon>
+              Historique des envois
+            </h3>
+            <p class="section-description">
+              Consultez les derniers SMS envoyés, leur statut et le provider utilisé.
+            </p>
+          </div>
+
+          <div class="logs-table-container">
+            <table mat-table [dataSource]="logs()" class="logs-table">
+              <!-- Date -->
+              <ng-container matColumnDef="sent_at">
+                <th mat-header-cell *matHeaderCellDef>Date</th>
+                <td mat-cell *matCellDef="let log">{{ formatDate(log.sent_at) }}</td>
+              </ng-container>
+
+              <!-- Phone -->
+              <ng-container matColumnDef="phone">
+                <th mat-header-cell *matHeaderCellDef>Téléphone</th>
+                <td mat-cell *matCellDef="let log">{{ log.phone }}</td>
+              </ng-container>
+
+              <!-- Provider -->
+              <ng-container matColumnDef="provider">
+                <th mat-header-cell *matHeaderCellDef>Provider</th>
+                <td mat-cell *matCellDef="let log">
+                  <span class="provider-badge" [class]="log.provider">
+                    <mat-icon>{{ getProviderIcon(log.provider) }}</mat-icon>
+                    {{ log.provider }}
+                  </span>
+                </td>
+              </ng-container>
+
+              <!-- Sender -->
+              <ng-container matColumnDef="sender_id">
+                <th mat-header-cell *matHeaderCellDef>Sender</th>
+                <td mat-cell *matCellDef="let log">{{ log.sender_id || '-' }}</td>
+              </ng-container>
+
+              <!-- Status -->
+              <ng-container matColumnDef="status">
+                <th mat-header-cell *matHeaderCellDef>Statut</th>
+                <td mat-cell *matCellDef="let log">
+                  <mat-chip [color]="getStatusColor(log.status)" selected>
+                    {{ log.status }}
+                  </mat-chip>
+                </td>
+              </ng-container>
+
+              <!-- Message -->
+              <ng-container matColumnDef="message">
+                <th mat-header-cell *matHeaderCellDef>Message</th>
+                <td mat-cell *matCellDef="let log" [matTooltip]="log.message">
+                  {{ truncateMessage(log.message) }}
+                </td>
+              </ng-container>
+
+              <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+              <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            </table>
+
+            @if (logs().length === 0) {
+              <div class="empty-state">
+                <mat-icon>inbox</mat-icon>
+                <p>Aucun SMS envoyé pour le moment.</p>
+              </div>
+            }
+          </div>
+
+          <mat-paginator
+            [length]="logsTotal()"
+            [pageSize]="logsPageSize()"
+            [pageSizeOptions]="[10, 20, 50, 100]"
+            (page)="onPageChange($event)"
+            showFirstLastButtons>
+          </mat-paginator>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-card>
+</div>

@@ -1,255 +1,328 @@
-
 <div class="dashboard-container">
-  <!-- Loading -->
-  <div class="loading-overlay" *ngIf="loading()">
-    <mat-spinner diameter="60"></mat-spinner>
-    <p>Chargement des statistiques...</p>
-  </div>
 
-  <ng-container *ngIf="!loading() && systemStats() as stats">
-    <!-- Hero Section -->
-    <section class="hero-section">
-      <div class="hero-background">
-        <div class="gradient-orb orb-1"></div>
-        <div class="gradient-orb orb-2"></div>
-      </div>
-
-      <div class="hero-content">
-        <div class="hero-header">
-          <div>
-            <h1>Système de Récompenses</h1>
-            <p>Gestion des badges, XP et gamification</p>
-          </div>
-          <button mat-raised-button color="primary" (click)="refresh()">
-            <mat-icon>refresh</mat-icon>
-            Actualiser
-          </button>
+  <!-- ================================================================ -->
+  <!-- HEADER SECTION STYLE AFRIK SURVEY -->
+  <!-- ================================================================ -->
+  <div class="page-header">
+    <div class="header-background"></div>
+    <div class="header-content">
+      <div class="header-left">
+        <div class="header-icon-container">
+          <mat-icon class="header-icon">emoji_events</mat-icon>
+          <div class="icon-glow"></div>
         </div>
-
-        <!-- Quick Actions -->
-        <div class="quick-actions">
-          <button mat-raised-button class="action-btn" (click)="navigateTo('badges/new')">
-            <mat-icon>add_circle</mat-icon>
-            Créer un badge
-          </button>
-          <button mat-stroked-button class="action-btn" (click)="navigateTo('badges')">
-            <mat-icon>military_tech</mat-icon>
-            Gérer les badges
-          </button>
-          <button mat-stroked-button class="action-btn" (click)="navigateTo('xp-config')">
-            <mat-icon>settings</mat-icon>
-            Config XP
-          </button>
-          <button mat-stroked-button class="action-btn" (click)="navigateTo('leaderboard')">
-            <mat-icon>leaderboard</mat-icon>
-            Classement
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- Main Stats Grid -->
-    <div class="main-content">
-      <div class="stats-grid">
-        <!-- Users Stats -->
-        <mat-card class="stat-card users-card">
-          <div class="card-header">
-            <div class="icon-wrapper users">
-              <mat-icon>people</mat-icon>
-            </div>
-            <div>
-              <h3>Utilisateurs</h3>
-              <p>Statistiques utilisateurs</p>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="main-stat">
-              <span class="value">{{ formatNumber(stats.users.total) }}</span>
-              <span class="label">Utilisateurs actifs</span>
-            </div>
-            <div class="mini-stats">
-              <div class="mini-stat">
-                <mat-icon>bar_chart</mat-icon>
-                <div>
-                  <span class="value">Niveau {{ stats.users.avgLevel }}</span>
-                  <span class="label">Niveau moyen</span>
-                </div>
+        <div class="header-info">
+          <h1 class="page-title">Système de Récompenses</h1>
+          <p class="page-description">
+            Gestion des badges, XP et gamification de la plateforme
+          </p>
+          @if (systemStats()) {
+            <div class="header-meta">
+              <div class="meta-item">
+                <span class="live-dot"></span>
+                <span>{{ formatNumber(systemStats()!.users.total) }} utilisateurs</span>
               </div>
-              <div class="mini-stat">
+              <div class="meta-divider"></div>
+              <div class="meta-item">
                 <mat-icon>star</mat-icon>
-                <div>
-                  <span class="value">{{ formatNumber(stats.users.avgXp) }} XP</span>
-                  <span class="label">XP moyen</span>
-                </div>
+                <span>{{ formatNumber(systemStats()!.xp.totalAwarded) }} XP distribués</span>
+              </div>
+              <div class="meta-divider"></div>
+              <div class="meta-item">
+                <mat-icon>military_tech</mat-icon>
+                <span>{{ badgeStats()?.totalBadges || 0 }} badges</span>
               </div>
             </div>
-          </div>
-        </mat-card>
-
-        <!-- XP Stats -->
-        <mat-card class="stat-card xp-card">
-          <div class="card-header">
-            <div class="icon-wrapper xp">
-              <mat-icon>emoji_events</mat-icon>
-            </div>
-            <div>
-              <h3>Expérience (XP)</h3>
-              <p>Distribution XP</p>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="main-stat">
-              <span class="value">{{ formatNumber(stats.xp.totalAwarded) }}</span>
-              <span class="label">XP total distribué</span>
-            </div>
-            <div class="mini-stats">
-              <div class="mini-stat">
-                <mat-icon>person</mat-icon>
-                <div>
-                  <span class="value">{{ formatNumber(stats.xp.avgPerUser) }}</span>
-                  <span class="label">XP par utilisateur</span>
-                </div>
-              </div>
-              <div class="mini-stat">
-                <mat-icon>today</mat-icon>
-                <div>
-                  <span class="value">{{ formatNumber(stats.xp.dailyAverage) }}</span>
-                  <span class="label">Moyenne quotidienne</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </mat-card>
-
-        <!-- Badges Stats -->
-        <mat-card class="stat-card badges-card" *ngIf="badgeStats() as bStats">
-          <div class="card-header">
-            <div class="icon-wrapper badges">
-              <mat-icon>military_tech</mat-icon>
-            </div>
-            <div>
-              <h3>Badges</h3>
-              <p>Système de badges</p>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="main-stat">
-              <span class="value">{{ bStats.totalBadges }}</span>
-              <span class="label">Badges disponibles</span>
-            </div>
-            <div class="mini-stats">
-              <div class="mini-stat">
-                <mat-icon>check_circle</mat-icon>
-                <div>
-                  <span class="value">{{ bStats.activeBadges }}</span>
-                  <span class="label">Badges actifs</span>
-                </div>
-              </div>
-              <div class="mini-stat">
-                <mat-icon>stars</mat-icon>
-                <div>
-                  <span class="value">{{ formatNumber(bStats.totalEarned) }}</span>
-                  <span class="label">Badges obtenus</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </mat-card>
-
-        <!-- Activity Stats -->
-        <mat-card class="stat-card activity-card">
-          <div class="card-header">
-            <div class="icon-wrapper activity">
-              <mat-icon>trending_up</mat-icon>
-            </div>
-            <div>
-              <h3>Activité</h3>
-              <p>Transactions récentes</p>
-            </div>
-          </div>
-          <div class="card-body">
-            <div class="main-stat">
-              <span class="value">{{ formatNumber(stats.activity.today) }}</span>
-              <span class="label">Aujourd'hui</span>
-            </div>
-            <div class="mini-stats">
-              <div class="mini-stat">
-                <mat-icon>calendar_today</mat-icon>
-                <div>
-                  <span class="value">{{ formatNumber(stats.activity.week) }}</span>
-                  <span class="label">Cette semaine</span>
-                </div>
-              </div>
-              <div class="mini-stat">
-                <mat-icon>date_range</mat-icon>
-                <div>
-                  <span class="value">{{ formatNumber(stats.activity.month) }}</span>
-                  <span class="label">Ce mois</span>
-                </div>
-              </div>
-            </div>
-          </div>
-        </mat-card>
+          }
+        </div>
       </div>
 
-      <!-- Rarity Distribution & Most Popular -->
-      <div class="bottom-grid" *ngIf="badgeStats() as bStats">
-        <!-- Rarity Distribution -->
-        <mat-card class="chart-card">
-          <div class="card-header">
-            <mat-icon>donut_large</mat-icon>
-            <h3>Distribution par Rareté</h3>
-          </div>
-          <div class="rarity-list">
-            <div class="rarity-item" *ngFor="let item of bStats.rareityDistribution | keyvalue">
-              <div class="rarity-badge" [style.background]="getRarityColor(item.key)">
-                <mat-icon>military_tech</mat-icon>
-              </div>
-              <div class="rarity-info">
-                <span class="rarity-name">{{ getRarityLabel(item.key) }}</span>
-                <span class="rarity-count">{{ item.value }} badge{{ item.value > 1 ? 's' : '' }}</span>
-              </div>
-            </div>
-          </div>
-        </mat-card>
-
-        <!-- Most Popular Badges -->
-        <mat-card class="chart-card">
-          <div class="card-header">
-            <mat-icon>whatshot</mat-icon>
-            <h3>Badges les Plus Populaires</h3>
-          </div>
-          <div class="popular-list">
-            <div class="popular-item" *ngFor="let badge of bStats.mostPopular; let i = index">
-              <div class="rank-badge">{{ i + 1 }}</div>
-              <div class="badge-info">
-                <span class="badge-name">{{ badge.name }}</span>
-                <span class="badge-count">{{ formatNumber(badge.earnedCount) }} utilisateurs</span>
-              </div>
-            </div>
-          </div>
-        </mat-card>
-
-        <!-- Recent Unlocks -->
-        <mat-card class="chart-card full-width">
-          <div class="card-header">
-            <mat-icon>history</mat-icon>
-            <h3>Débloc ages Récents</h3>
-          </div>
-          <div class="unlocks-list">
-            <div class="unlock-item" *ngFor="let unlock of bStats.recentUnlocks">
-              <div class="unlock-badge" [style.background]="getRarityColor(unlock.badgeRarity)">
-                <mat-icon>military_tech</mat-icon>
-              </div>
-              <div class="unlock-info">
-                <span class="unlock-badge-name">{{ unlock.badgeName }}</span>
-                <span class="unlock-user">{{ unlock.userName }}</span>
-              </div>
-              <span class="unlock-date">{{ unlock.earnedAt | date:'short' }}</span>
-            </div>
-          </div>
-        </mat-card>
+      <div class="header-actions">
+        <button mat-stroked-button class="action-btn secondary" (click)="refresh()">
+          <mat-icon>refresh</mat-icon>
+          <span>Actualiser</span>
+        </button>
+        <button mat-raised-button color="primary" class="action-btn primary" (click)="navigateTo('badges')">
+          <mat-icon>military_tech</mat-icon>
+          <span>Gérer les Badges</span>
+        </button>
       </div>
     </div>
-  </ng-container>
+  </div>
+
+  <!-- Loading -->
+  @if (loading()) {
+    <div class="loading-container">
+      <mat-spinner diameter="48"></mat-spinner>
+      <p>Chargement des statistiques...</p>
+    </div>
+  }
+
+  @if (!loading() && systemStats()) {
+    <!-- ================================================================ -->
+      <!-- QUICK ACTIONS -->
+      <!-- ================================================================ -->
+    <div class="quick-actions-grid">
+      <button mat-stroked-button class="quick-action-btn" (click)="navigateTo('badges')">
+        <div class="action-icon badges">
+          <mat-icon>military_tech</mat-icon>
+        </div>
+        <div class="action-info">
+          <span class="action-title">Gérer les Badges</span>
+          <span class="action-subtitle">{{ badgeStats()?.totalBadges || 0 }} badges</span>
+        </div>
+        <mat-icon class="action-arrow">chevron_right</mat-icon>
+      </button>
+
+      <button mat-stroked-button class="quick-action-btn" (click)="navigateTo('xp-config')">
+        <div class="action-icon xp">
+          <mat-icon>settings</mat-icon>
+        </div>
+        <div class="action-info">
+          <span class="action-title">Configuration XP</span>
+          <span class="action-subtitle">Règles d'attribution</span>
+        </div>
+        <mat-icon class="action-arrow">chevron_right</mat-icon>
+      </button>
+
+      <button mat-stroked-button class="quick-action-btn" (click)="navigateTo('leaderboard')">
+        <div class="action-icon leaderboard">
+          <mat-icon>leaderboard</mat-icon>
+        </div>
+        <div class="action-info">
+          <span class="action-title">Classement</span>
+          <span class="action-subtitle">Top utilisateurs</span>
+        </div>
+        <mat-icon class="action-arrow">chevron_right</mat-icon>
+      </button>
+
+      <button mat-stroked-button class="quick-action-btn" (click)="navigateTo('history')">
+        <div class="action-icon history">
+          <mat-icon>history</mat-icon>
+        </div>
+        <div class="action-info">
+          <span class="action-title">Historique</span>
+          <span class="action-subtitle">Transactions XP</span>
+        </div>
+        <mat-icon class="action-arrow">chevron_right</mat-icon>
+      </button>
+    </div>
+
+    <!-- ================================================================ -->
+      <!-- STATS CARDS -->
+      <!-- ================================================================ -->
+    <div class="stats-grid">
+      <!-- Card 1: Utilisateurs -->
+      <div class="stat-card" matRipple>
+        <div class="stat-header">
+          <div class="stat-icon users">
+            <mat-icon>people</mat-icon>
+          </div>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ formatNumber(systemStats()!.users.total) }}</div>
+          <div class="stat-label">Utilisateurs Actifs</div>
+        </div>
+        <div class="stat-footer">
+          <div class="stat-details">
+            <div class="detail-item">
+              <mat-icon>bar_chart</mat-icon>
+              <span>Niveau {{ systemStats()!.users.avgLevel }} moy.</span>
+            </div>
+            <div class="detail-item">
+              <mat-icon>star</mat-icon>
+              <span>{{ formatNumber(systemStats()!.users.avgXp) }} XP moy.</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2: XP Total -->
+      <div class="stat-card" matRipple>
+        <div class="stat-header">
+          <div class="stat-icon xp">
+            <mat-icon>emoji_events</mat-icon>
+          </div>
+          <div class="stat-badge success">Distribué</div>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ formatNumber(systemStats()!.xp.totalAwarded) }}</div>
+          <div class="stat-label">XP Total Distribué</div>
+        </div>
+        <div class="stat-footer">
+          <div class="stat-details">
+            <div class="detail-item">
+              <mat-icon>person</mat-icon>
+              <span>{{ formatNumber(systemStats()!.xp.avgPerUser) }} par user</span>
+            </div>
+            <div class="detail-item">
+              <mat-icon>today</mat-icon>
+              <span>{{ formatNumber(systemStats()!.xp.dailyAverage) }}/jour</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3: Badges -->
+      @if (badgeStats()) {
+        <div class="stat-card" matRipple>
+          <div class="stat-header">
+            <div class="stat-icon badges">
+              <mat-icon>military_tech</mat-icon>
+            </div>
+          </div>
+          <div class="stat-body">
+            <div class="stat-value">{{ badgeStats()!.totalBadges }}</div>
+            <div class="stat-label">Badges Disponibles</div>
+          </div>
+          <div class="stat-footer">
+            <div class="stat-details">
+              <div class="detail-item">
+                <mat-icon>check_circle</mat-icon>
+                <span>{{ badgeStats()!.activeBadges }} actifs</span>
+              </div>
+              <div class="detail-item">
+                <mat-icon>card_giftcard</mat-icon>
+                <span>{{ formatNumber(badgeStats()!.totalEarned) }} obtenus</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      }
+
+      <!-- Card 4: Activité -->
+      <div class="stat-card highlight" matRipple>
+        <div class="stat-header">
+          <div class="stat-icon activity">
+            <mat-icon>trending_up</mat-icon>
+          </div>
+        </div>
+        <div class="stat-body">
+          <div class="stat-value">{{ formatNumber(systemStats()!.activity.today) }}</div>
+          <div class="stat-label">Transactions Aujourd'hui</div>
+        </div>
+        <div class="stat-footer">
+          <div class="stat-details">
+            <div class="detail-item">
+              <mat-icon>date_range</mat-icon>
+              <span>{{ formatNumber(systemStats()!.activity.week) }} cette semaine</span>
+            </div>
+            <div class="detail-item">
+              <mat-icon>calendar_month</mat-icon>
+              <span>{{ formatNumber(systemStats()!.activity.month) }} ce mois</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ================================================================ -->
+      <!-- BOTTOM SECTION -->
+      <!-- ================================================================ -->
+    @if (badgeStats()) {
+      <div class="bottom-grid">
+
+        <!-- Distribution par Rareté -->
+        <mat-card class="content-card">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <mat-icon>donut_large</mat-icon>
+              <h3>Distribution par Rareté</h3>
+            </div>
+          </div>
+          <div class="card-content">
+            <div class="rarity-grid">
+              @for (item of badgeStats()!.rareityDistribution | keyvalue; track item.key) {
+                <div class="rarity-card" [style.border-color]="getRarityColor(item.key)">
+                  <div class="rarity-icon" [style.background]="getRarityColor(item.key)">
+                    <mat-icon>military_tech</mat-icon>
+                  </div>
+                  <div class="rarity-info">
+                    <span class="rarity-count">{{ item.value }}</span>
+                    <span class="rarity-name">{{ getRarityLabel(item.key) }}</span>
+                  </div>
+                </div>
+              }
+            </div>
+          </div>
+        </mat-card>
+
+        <!-- Badges Populaires -->
+        <mat-card class="content-card">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <mat-icon>whatshot</mat-icon>
+              <h3>Badges les Plus Populaires</h3>
+            </div>
+            <button mat-stroked-button (click)="navigateTo('badges')" class="view-all-btn">
+              Voir tous
+              <mat-icon>arrow_forward</mat-icon>
+            </button>
+          </div>
+          <div class="card-content">
+            <div class="popular-list">
+              @for (badge of badgeStats()!.mostPopular; let i = $index; track i) {
+                <div class="popular-item">
+                  <div class="rank-badge" [class]="'rank-' + (i + 1)">{{ i + 1 }}</div>
+                  <div class="badge-icon-small">
+                    <mat-icon>military_tech</mat-icon>
+                  </div>
+                  <div class="badge-info">
+                    <span class="badge-name">{{ badge.name }}</span>
+                    <span class="badge-earned">{{ formatNumber(badge.earnedCount) }} utilisateurs</span>
+                  </div>
+                </div>
+              }
+
+              @if (!badgeStats()!.mostPopular || badgeStats()!.mostPopular.length === 0) {
+                <div class="empty-list">
+                  <mat-icon>info</mat-icon>
+                  <p>Aucun badge populaire pour le moment</p>
+                </div>
+              }
+            </div>
+          </div>
+        </mat-card>
+
+        <!-- Déblocages Récents -->
+        <mat-card class="content-card full-width">
+          <div class="card-toolbar">
+            <div class="toolbar-title">
+              <mat-icon>history</mat-icon>
+              <h3>Déblocages Récents</h3>
+            </div>
+            <div class="toolbar-meta">
+              <span class="live-dot"></span>
+              <span>En temps réel</span>
+            </div>
+          </div>
+          <div class="card-content">
+            <div class="unlocks-grid">
+              @for (unlock of badgeStats()!.recentUnlocks; let i = $index; track i) {
+                <div class="unlock-card">
+                  <div class="unlock-badge" [style.background]="getRarityColor(unlock.badgeRarity)">
+                    <mat-icon>military_tech</mat-icon>
+                  </div>
+                  <div class="unlock-info">
+                    <span class="unlock-badge-name">{{ unlock.badgeName }}</span>
+                    <span class="unlock-user">{{ unlock.userName }}</span>
+                  </div>
+                  <span class="unlock-time">{{ unlock.earnedAt | date:'dd/MM HH:mm' }}</span>
+                </div>
+              }
+
+              @if (!badgeStats()!.recentUnlocks || badgeStats()!.recentUnlocks.length === 0) {
+                <div class="empty-list full">
+                  <mat-icon>history</mat-icon>
+                  <p>Aucun déblocage récent</p>
+                </div>
+              }
+            </div>
+          </div>
+        </mat-card>
+
+      </div>
+    }
+  }
+
 </div>

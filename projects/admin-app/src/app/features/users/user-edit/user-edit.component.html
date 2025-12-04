@@ -1,9 +1,7 @@
-<!-- user-edit.component.html - Version Afrik Survey V2 -->
+<!-- user-edit.component.html - VERSION COMPLÈTE -->
 <div class="user-edit-container">
 
-  <!-- ================================================================ -->
-  <!-- HEADER SECTION -->
-  <!-- ================================================================ -->
+  <!-- HEADER -->
   <div class="header-section">
     <button mat-icon-button (click)="goBack()" class="back-button">
       <mat-icon>arrow_back</mat-icon>
@@ -23,9 +21,7 @@
     }
   </div>
 
-  <!-- ================================================================ -->
-  <!-- LOADING STATE -->
-  <!-- ================================================================ -->
+  <!-- LOADING -->
   @if (isLoading()) {
     <div class="loading-container">
       <mat-spinner diameter="48"></mat-spinner>
@@ -33,9 +29,7 @@
     </div>
   }
 
-  <!-- ================================================================ -->
   <!-- MAIN CONTENT -->
-  <!-- ================================================================ -->
   @if (!isLoading()) {
     <div class="content-container">
 
@@ -46,9 +40,6 @@
             <mat-icon>person</mat-icon>
             <span>Informations personnelles</span>
           </mat-panel-title>
-          <mat-panel-description>
-            Nom, email, téléphone, pays...
-          </mat-panel-description>
         </mat-expansion-panel-header>
 
         <div class="panel-content">
@@ -58,7 +49,7 @@
             <div class="form-row">
               <mat-form-field appearance="outline">
                 <mat-label>Prénom</mat-label>
-                <input matInput formControlName="firstname" >
+                <input matInput formControlName="firstname">
                 <mat-icon matPrefix>person</mat-icon>
                 @if (personalInfoForm.get('firstname')?.hasError('required') && personalInfoForm.get('firstname')?.touched) {
                   <mat-error>Le prénom est requis</mat-error>
@@ -70,13 +61,10 @@
 
               <mat-form-field appearance="outline">
                 <mat-label>Nom</mat-label>
-                <input matInput formControlName="lastname" >
+                <input matInput formControlName="lastname">
                 <mat-icon matPrefix>person</mat-icon>
                 @if (personalInfoForm.get('lastname')?.hasError('required') && personalInfoForm.get('lastname')?.touched) {
                   <mat-error>Le nom est requis</mat-error>
-                }
-                @if (personalInfoForm.get('lastname')?.hasError('minlength')) {
-                  <mat-error>Minimum 2 caractères</mat-error>
                 }
               </mat-form-field>
             </div>
@@ -84,7 +72,7 @@
             <!-- Email -->
             <mat-form-field appearance="outline" class="full-width">
               <mat-label>Email</mat-label>
-              <input matInput type="email" formControlName="email" placeholder="email@exemple.com">
+              <input matInput type="email" formControlName="email">
               <mat-icon matPrefix>email</mat-icon>
               @if (personalInfoForm.get('email')?.hasError('required') && personalInfoForm.get('email')?.touched) {
                 <mat-error>L'email est requis</mat-error>
@@ -98,114 +86,166 @@
             <div class="form-row">
               <mat-form-field appearance="outline">
                 <mat-label>Téléphone</mat-label>
-                <input matInput formControlName="phone" >
+                <input matInput formControlName="phone" placeholder="221 7X XXX XX XX">
                 <mat-icon matPrefix>phone</mat-icon>
-                @if (personalInfoForm.get('phone')?.hasError('pattern')) {
-                  <mat-error>Format de téléphone invalide</mat-error>
-                }
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Genre</mat-label>
                 <mat-select formControlName="gender">
                   <mat-option value="">Non spécifié</mat-option>
-                  <mat-option value="male">
-                    <div class="option-content">
-                      <mat-icon>male</mat-icon>
-                      <span>Homme</span>
-                    </div>
-                  </mat-option>
-                  <mat-option value="female">
-                    <div class="option-content">
-                      <mat-icon>female</mat-icon>
-                      <span>Femme</span>
-                    </div>
-                  </mat-option>
-                  <mat-option value="other">
-                    <div class="option-content">
-                      <mat-icon>person</mat-icon>
-                      <span>Autre</span>
-                    </div>
-                  </mat-option>
+                  <mat-option value="M">Homme</mat-option>
+                  <mat-option value="F">Femme</mat-option>
+                  <mat-option value="other">Autre</mat-option>
                 </mat-select>
                 <mat-icon matPrefix>wc</mat-icon>
               </mat-form-field>
             </div>
 
-            <!-- Date de naissance et Pays -->
-            <div class="form-row">
-              <mat-form-field appearance="outline">
-                <mat-label>Date de naissance</mat-label>
-                <input matInput [matDatepicker]="birthPicker" formControlName="birth_date">
-                <mat-icon matPrefix>cake</mat-icon>
-                <mat-datepicker-toggle matSuffix [for]="birthPicker"></mat-datepicker-toggle>
-                <mat-datepicker #birthPicker></mat-datepicker>
-              </mat-form-field>
+            <!-- Date de naissance -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Date de naissance</mat-label>
+              <input matInput [matDatepicker]="birthPicker" formControlName="birth_date">
+              <mat-icon matPrefix>cake</mat-icon>
+              <mat-datepicker-toggle matSuffix [for]="birthPicker"></mat-datepicker-toggle>
+              <mat-datepicker #birthPicker></mat-datepicker>
+            </mat-form-field>
 
-              <mat-form-field appearance="outline">
-                <mat-label>Pays</mat-label>
-                <mat-select formControlName="country_id">
-                  <mat-option value="">Sélectionnez un pays</mat-option>
-                  @for (country of countries; track country.id) {
-                    <mat-option [value]="country.id">
-                      <div class="option-content country-option">
-                        <span class="country-flag">{{ country.flag }}</span>
-                        <span>{{ country.name }}</span>
-                      </div>
-                    </mat-option>
-                  }
-                </mat-select>
-                <mat-icon matPrefix>public</mat-icon>
-              </mat-form-field>
+            <!-- Section Localisation -->
+            <div class="section-divider">
+              <mat-icon>location_on</mat-icon>
+              <span>Localisation</span>
             </div>
 
-            <!-- Actions pour ce panneau -->
-            <div class="panel-actions">
-              <button mat-button type="button" (click)="resetForm('personal')">
-                <mat-icon>refresh</mat-icon>
-                Réinitialiser
-              </button>
-              <button
-                mat-raised-button
-                color="primary"
-                (click)="savePersonalInfo()"
-                [disabled]="!personalInfoForm.valid || isSaving()"
-              >
-                @if (isSaving()) {
-                  <mat-spinner diameter="20"></mat-spinner>
-                } @else {
-                  <mat-icon>save</mat-icon>
+            <!-- Pays -->
+            <mat-form-field appearance="outline" class="full-width">
+              <mat-label>Pays</mat-label>
+              <mat-select formControlName="country_id" (selectionChange)="onCountryChange($event.value)">
+                <mat-option [value]="null">Sélectionnez un pays</mat-option>
+                @for (country of countries(); track country.id) {
+                  <mat-option [value]="country.id">
+                    <span class="country-flag">{{ country.flag }}</span>
+                    {{ country.name }}
+                  </mat-option>
                 }
-                Enregistrer
-              </button>
+              </mat-select>
+              <mat-icon matPrefix>public</mat-icon>
+            </mat-form-field>
+
+            <!-- Région et Ville -->
+            <div class="form-row">
+              <mat-form-field appearance="outline">
+                <mat-label>Région</mat-label>
+                <mat-select formControlName="region_id" (selectionChange)="onRegionChange($event.value)">
+                  <mat-option [value]="null">Sélectionnez une région</mat-option>
+                  @for (region of regions(); track region.id) {
+                    <mat-option [value]="region.id">{{ region.name }}</mat-option>
+                  }
+                </mat-select>
+                <mat-icon matPrefix>map</mat-icon>
+              </mat-form-field>
+
+              <mat-form-field appearance="outline">
+                <mat-label>Ville</mat-label>
+                <mat-select formControlName="city_id">
+                  <mat-option [value]="null">Sélectionnez une ville</mat-option>
+                  @for (city of cities(); track city.id) {
+                    <mat-option [value]="city.id">{{ city.name }}</mat-option>
+                  }
+                </mat-select>
+                <mat-icon matPrefix>location_city</mat-icon>
+              </mat-form-field>
             </div>
 
           </form>
         </div>
       </mat-expansion-panel>
 
-      <!-- ===== COMPTE ET PERMISSIONS ===== -->
+      <!-- ===== MOT DE PASSE (Création uniquement) ===== -->
+      @if (isNewUser()) {
+        <mat-expansion-panel expanded class="form-panel">
+          <mat-expansion-panel-header>
+            <mat-panel-title>
+              <mat-icon>lock</mat-icon>
+              <span>Mot de passe</span>
+            </mat-panel-title>
+            <mat-panel-description>
+              Définir le mot de passe initial
+            </mat-panel-description>
+          </mat-expansion-panel-header>
+
+          <div class="panel-content">
+            <form [formGroup]="passwordForm" class="form-grid">
+
+              <div class="form-row">
+                <mat-form-field appearance="outline">
+                  <mat-label>Mot de passe</mat-label>
+                  <input matInput
+                         [type]="hidePassword ? 'password' : 'text'"
+                         formControlName="password"
+                         autocomplete="new-password">
+                  <mat-icon matPrefix>lock</mat-icon>
+                  <button mat-icon-button matSuffix type="button"
+                          (click)="hidePassword = !hidePassword">
+                    <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  @if (passwordForm.get('password')?.hasError('required') && passwordForm.get('password')?.touched) {
+                    <mat-error>Le mot de passe est requis</mat-error>
+                  }
+                  @if (passwordForm.get('password')?.hasError('minlength')) {
+                    <mat-error>Minimum 8 caractères</mat-error>
+                  }
+                </mat-form-field>
+
+                <mat-form-field appearance="outline">
+                  <mat-label>Confirmer le mot de passe</mat-label>
+                  <input matInput
+                         [type]="hideConfirmPassword ? 'password' : 'text'"
+                         formControlName="confirm_password"
+                         autocomplete="new-password">
+                  <mat-icon matPrefix>lock</mat-icon>
+                  <button mat-icon-button matSuffix type="button"
+                          (click)="hideConfirmPassword = !hideConfirmPassword">
+                    <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  @if (passwordForm.get('confirm_password')?.hasError('required') && passwordForm.get('confirm_password')?.touched) {
+                    <mat-error>La confirmation est requise</mat-error>
+                  }
+                  @if (passwordForm.hasError('passwordMismatch') && passwordForm.get('confirm_password')?.touched) {
+                    <mat-error>Les mots de passe ne correspondent pas</mat-error>
+                  }
+                </mat-form-field>
+              </div>
+
+              <div class="info-box">
+                <mat-icon>info</mat-icon>
+                <span>Le mot de passe doit contenir au moins 8 caractères.</span>
+              </div>
+
+            </form>
+          </div>
+        </mat-expansion-panel>
+      }
+
+      <!-- ===== COMPTE ET RÔLE ===== -->
       <mat-expansion-panel class="form-panel" [expanded]="isNewUser()">
         <mat-expansion-panel-header>
           <mat-panel-title>
             <mat-icon>security</mat-icon>
-            <span>{{ isNewUser() ? 'Rôle et permissions' : 'Informations du compte' }}</span>
+            <span>Compte et Rôle</span>
           </mat-panel-title>
-          <mat-panel-description>
-            {{ isNewUser() ? 'Définir le rôle de l\'utilisateur' : 'Rôle, statut, vérifications' }}
-          </mat-panel-description>
         </mat-expansion-panel-header>
 
         <div class="panel-content">
           <form [formGroup]="accountForm" class="form-grid">
 
             <div class="form-row">
-              <!-- Rôle -->
               <mat-form-field appearance="outline">
                 <mat-label>Rôle</mat-label>
-                <mat-select formControlName="role_key" [disabled]="!isNewUser()">
-                  @for (role of roles; track role.key) {
-                    <mat-option [value]="role.key">
+                <mat-select formControlName="role_id">
+                  <mat-option [value]="null">Sélectionnez un rôle</mat-option>
+                  @for (role of roles(); track role.id) {
+                    <mat-option [value]="role.id">
                       <div class="option-content role-option">
                         <mat-icon [style.color]="role.color">{{ role.icon }}</mat-icon>
                         <span>{{ role.name }}</span>
@@ -214,20 +254,14 @@
                   }
                 </mat-select>
                 <mat-icon matPrefix>badge</mat-icon>
-                @if (isNewUser()) {
-                  <mat-hint>Sélectionnez le rôle pour ce nouvel utilisateur</mat-hint>
-                } @else {
-                  <mat-hint>Contactez un super admin pour changer le rôle</mat-hint>
-                }
-                @if (accountForm.get('role_key')?.hasError('required') && accountForm.get('role_key')?.touched) {
+                @if (accountForm.get('role_id')?.hasError('required') && accountForm.get('role_id')?.touched) {
                   <mat-error>Le rôle est requis</mat-error>
                 }
               </mat-form-field>
 
-              <!-- Statut -->
               <mat-form-field appearance="outline">
                 <mat-label>Statut</mat-label>
-                <mat-select formControlName="status" [disabled]="isNewUser()">
+                <mat-select formControlName="status">
                   @for (status of statuses; track status.value) {
                     <mat-option [value]="status.value">
                       <div class="option-content status-option">
@@ -238,55 +272,34 @@
                   }
                 </mat-select>
                 <mat-icon matPrefix>toggle_on</mat-icon>
-                @if (isNewUser()) {
-                  <mat-hint>Le statut sera défini à "Actif" par défaut</mat-hint>
-                } @else {
-                  <mat-hint>Changez le statut du compte utilisateur</mat-hint>
-                }
               </mat-form-field>
             </div>
 
-            <!-- Informations sur le rôle sélectionné -->
-            @if (accountForm.get('role_key')?.value) {
-              <div class="role-info-card">
-                @let roleInfo = getRoleInfo(accountForm.get('role_key')?.value);
-                @if (roleInfo) {
+            <!-- Info rôle -->
+            @if (accountForm.get('role_id')?.value) {
+              @let roleInfo = getRoleInfo(accountForm.get('role_id')?.value);
+              @if (roleInfo) {
+                <div class="role-info-card">
                   <div class="role-preview">
                     <mat-icon [style.color]="roleInfo.color">{{ roleInfo.icon }}</mat-icon>
                     <div class="role-details">
                       <h4>{{ roleInfo.name }}</h4>
-                      <p>
-                        @switch (roleInfo.key) {
-                          @case ('admin') {
-                            Accès complet à toutes les fonctionnalités de la plateforme
-                          }
-                          @case ('moderator') {
-                            Peut modérer les commentaires et gérer les utilisateurs
-                          }
-                          @case ('panelist') {
-                            Utilisateur standard qui peut répondre aux sondages
-                          }
-                        }
-                      </p>
+                      <p>{{ roleInfo.description || 'Aucune description' }}</p>
                     </div>
                   </div>
-                }
-              </div>
+                </div>
+              }
             }
 
-            <!-- Actions pour ce panneau -->
             @if (!isNewUser()) {
               <div class="panel-actions">
                 <button mat-button type="button" (click)="resetForm('account')">
                   <mat-icon>refresh</mat-icon>
                   Réinitialiser
                 </button>
-                <button
-                  mat-raised-button
-                  color="primary"
-                  (click)="saveAccountInfo()"
-                  [disabled]="!accountForm.valid || isSaving()"
-                >
+                <button mat-raised-button color="primary"
+                        (click)="saveAccountInfo()"
+                        [disabled]="!accountForm.valid || isSaving()">
                   @if (isSaving()) {
                     <mat-spinner diameter="20"></mat-spinner>
                   } @else {
@@ -301,7 +314,7 @@
         </div>
       </mat-expansion-panel>
 
-      <!-- ===== SÉCURITÉ (seulement en édition) ===== -->
+      <!-- ===== SÉCURITÉ (Édition uniquement) ===== -->
       @if (!isNewUser()) {
         <mat-expansion-panel class="form-panel">
           <mat-expansion-panel-header>
@@ -310,43 +323,51 @@
               <span>Sécurité</span>
             </mat-panel-title>
             <mat-panel-description>
-              Modification du mot de passe
+              Réinitialisation du mot de passe
             </mat-panel-description>
           </mat-expansion-panel-header>
 
           <div class="panel-content">
             <form [formGroup]="securityForm" class="form-grid">
 
-              <mat-form-field appearance="outline" class="full-width">
-                <mat-label>Mot de passe actuel</mat-label>
-                <input matInput type="password" formControlName="current_password">
-                <mat-icon matPrefix>lock</mat-icon>
-                <mat-hint>Entrez le mot de passe actuel de l'utilisateur</mat-hint>
-              </mat-form-field>
-
               <div class="form-row">
                 <mat-form-field appearance="outline">
                   <mat-label>Nouveau mot de passe</mat-label>
-                  <input matInput type="password" formControlName="new_password">
+                  <input matInput
+                         [type]="hidePassword ? 'password' : 'text'"
+                         formControlName="new_password">
                   <mat-icon matPrefix>lock_open</mat-icon>
+                  <button mat-icon-button matSuffix type="button"
+                          (click)="hidePassword = !hidePassword">
+                    <mat-icon>{{ hidePassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
+                  @if (securityForm.get('new_password')?.hasError('required') && securityForm.get('new_password')?.touched) {
+                    <mat-error>Le mot de passe est requis</mat-error>
+                  }
                   @if (securityForm.get('new_password')?.hasError('minlength')) {
                     <mat-error>Minimum 8 caractères</mat-error>
                   }
                 </mat-form-field>
 
                 <mat-form-field appearance="outline">
-                  <mat-label>Confirmer le mot de passe</mat-label>
-                  <input matInput type="password" formControlName="confirm_password">
+                  <mat-label>Confirmer</mat-label>
+                  <input matInput
+                         [type]="hideConfirmPassword ? 'password' : 'text'"
+                         formControlName="confirm_password">
                   <mat-icon matPrefix>lock_open</mat-icon>
+                  <button mat-icon-button matSuffix type="button"
+                          (click)="hideConfirmPassword = !hideConfirmPassword">
+                    <mat-icon>{{ hideConfirmPassword ? 'visibility_off' : 'visibility' }}</mat-icon>
+                  </button>
                   @if (securityForm.hasError('passwordMismatch') && securityForm.get('confirm_password')?.touched) {
                     <mat-error>Les mots de passe ne correspondent pas</mat-error>
                   }
                 </mat-form-field>
               </div>
 
-              <div class="info-box">
-                <mat-icon>info</mat-icon>
-                <span>Le changement de mot de passe déconnectera l'utilisateur de toutes ses sessions actives.</span>
+              <div class="info-box warning">
+                <mat-icon>warning</mat-icon>
+                <span>Cette action déconnectera l'utilisateur de toutes ses sessions.</span>
               </div>
 
               <div class="panel-actions">
@@ -354,18 +375,15 @@
                   <mat-icon>refresh</mat-icon>
                   Réinitialiser
                 </button>
-                <button
-                  mat-raised-button
-                  color="warn"
-                  (click)="saveSecurityInfo()"
-                  [disabled]="!securityForm.valid || isSaving()"
-                >
+                <button mat-raised-button color="warn"
+                        (click)="saveSecurityInfo()"
+                        [disabled]="!securityForm.valid || isSaving()">
                   @if (isSaving()) {
                     <mat-spinner diameter="20"></mat-spinner>
                   } @else {
-                    <mat-icon>security</mat-icon>
+                    <mat-icon>lock_reset</mat-icon>
                   }
-                  Changer le mot de passe
+                  Réinitialiser le mot de passe
                 </button>
               </div>
 
@@ -373,21 +391,18 @@
           </div>
         </mat-expansion-panel>
 
-        <!-- ===== GAMIFICATION (lecture seule) ===== -->
+        <!-- ===== GAMIFICATION ===== -->
         <mat-expansion-panel class="form-panel">
           <mat-expansion-panel-header>
             <mat-panel-title>
               <mat-icon>military_tech</mat-icon>
               <span>Gamification</span>
             </mat-panel-title>
-            <mat-panel-description>
-              Niveau, XP, Points (lecture seule)
-            </mat-panel-description>
+            <mat-panel-description>Lecture seule</mat-panel-description>
           </mat-expansion-panel-header>
 
           <div class="panel-content">
             <form [formGroup]="gamificationForm" class="form-grid">
-
               <div class="form-row">
                 <mat-form-field appearance="outline">
                   <mat-label>Niveau</mat-label>
@@ -415,12 +430,6 @@
                   <mat-icon matPrefix>account_balance_wallet</mat-icon>
                 </mat-form-field>
               </div>
-
-              <div class="info-box">
-                <mat-icon>info</mat-icon>
-                <span>La gamification est gérée automatiquement par le système en fonction des actions de l'utilisateur.</span>
-              </div>
-
             </form>
           </div>
         </mat-expansion-panel>
@@ -433,28 +442,16 @@
           Annuler
         </button>
 
-        <div class="primary-actions">
-          @if (!isNewUser() && hasUnsavedChanges()) {
-            <button mat-stroked-button (click)="resetForm('personal')">
-              <mat-icon>undo</mat-icon>
-              Annuler les modifications
-            </button>
+        <button mat-raised-button color="primary"
+                (click)="savePersonalInfo()"
+                [disabled]="isSaving()">
+          @if (isSaving()) {
+            <mat-spinner diameter="20"></mat-spinner>
+          } @else {
+            <mat-icon>{{ isNewUser() ? 'person_add' : 'save' }}</mat-icon>
           }
-
-          <button
-            mat-raised-button
-            color="primary"
-            (click)="savePersonalInfo()"
-            [disabled]="!personalInfoForm.valid || isSaving()"
-          >
-            @if (isSaving()) {
-              <mat-spinner diameter="20"></mat-spinner>
-            } @else {
-              <mat-icon>{{ isNewUser() ? 'person_add' : 'save' }}</mat-icon>
-            }
-            {{ isNewUser() ? 'Créer l\'utilisateur' : 'Enregistrer les modifications' }}
-          </button>
-        </div>
+          {{ isNewUser() ? 'Créer l\'utilisateur' : 'Enregistrer' }}
+        </button>
       </div>
 
     </div>

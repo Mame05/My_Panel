@@ -1,3 +1,5 @@
+// users-list.component.ts - VERSION CORRIGÉE
+
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router, RouterModule } from '@angular/router';
@@ -5,7 +7,7 @@ import { FormsModule, ReactiveFormsModule } from '@angular/forms';
 import { Subject, takeUntil, debounceTime, distinctUntilChanged } from 'rxjs';
 import { trigger, transition, style, animate } from '@angular/animations';
 
-// ✅ Material Imports - Version V20 compatible
+// Material Imports
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { MatSortModule } from '@angular/material/sort';
@@ -14,7 +16,6 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatMenuModule } from '@angular/material/menu';
-
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatCardModule } from '@angular/material/card';
 import { MatBadgeModule } from '@angular/material/badge';
@@ -27,16 +28,18 @@ import { MatCheckboxModule } from '@angular/material/checkbox';
 import { MatDatepickerModule } from '@angular/material/datepicker';
 import { MatNativeDateModule } from '@angular/material/core';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
+import { MatChipsModule } from '@angular/material/chips';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 
-// ✅ Services & Models - Vos vrais types
+// Services & Models
 import {
   UsersService,
   type User,
   type UserQueryParams,
-  type UserStats, UpdateUserStatusDto, UsersResponse
+  type UserStats,
+  UpdateUserStatusDto,
+  UsersResponse
 } from '@services/users';
-import {MatChipsModule} from '@angular/material/chips';
-
 
 @Component({
   selector: 'admin-users-panel-survey-list',
@@ -67,6 +70,7 @@ import {MatChipsModule} from '@angular/material/chips';
     MatDatepickerModule,
     MatNativeDateModule,
     MatButtonToggleModule,
+    MatSnackBarModule
   ],
   templateUrl: './users-list.component.html',
   styleUrls: ['./users-list.component.scss'],
@@ -83,8 +87,12 @@ export class UsersListComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   protected usersService = inject(UsersService);
   private router = inject(Router);
+  private snackBar = inject(MatSnackBar);
 
-  // ✅ Signals avec valeurs par défaut correctes
+  // ════════════════════════════════════════════════════════════
+  // SIGNALS
+  // ════════════════════════════════════════════════════════════
+
   users = signal<User[]>([]);
   stats = signal<UserStats>({
     total_users: 0,
@@ -103,15 +111,19 @@ export class UsersListComponent implements OnInit, OnDestroy {
     by_country: [],
     by_level: []
   });
-  isLoading = signal(false);
-  totalCount = signal(0);
-  currentPage = signal(1);
-  pageSize = signal(20);
 
-  // ✅ View mode ('table' ou 'grid')
+  isLoading = signal(false);
+  isExporting = signal(false);
+  totalCount = signal(0);
+
+  // ✅ CORRECTION : pageSize doit être dans pageSizeOptions
+  currentPage = signal(1);
+  pageSize = signal(10);  // ✅ Changé de 20 à 10
+
+  // Vue
   viewMode: 'table' | 'grid' = 'table';
 
-  // ✅ Filtres
+  // Filtres
   searchTerm = '';
   filters = {
     status: '',
@@ -121,7 +133,7 @@ export class UsersListComponent implements OnInit, OnDestroy {
     dateTo: null as Date | null
   };
 
-  // ✅ Configuration des colonnes
+  // Colonnes
   availableColumns = [
     { key: 'select', label: 'Sélection', visible: true, required: false },
     { key: 'user', label: 'Utilisateur', visible: true, required: true },
@@ -133,15 +145,18 @@ export class UsersListComponent implements OnInit, OnDestroy {
     { key: 'actions', label: 'Actions', visible: true, required: true }
   ];
 
-  // ✅ Selection
+  // Selection
   selection = {
     selected: [] as User[],
     hasValue: () => this.selection.selected.length > 0,
     clear: () => this.selection.selected = []
   };
 
-  // ✅ Search subject pour debounce
   private searchSubject = new Subject<string>();
+
+  // ════════════════════════════════════════════════════════════
+  // LIFECYCLE
+  // ════════════════════════════════════════════════════════════
 
   ngOnInit(): void {
     this.loadData();
@@ -167,6 +182,10 @@ export class UsersListComponent implements OnInit, OnDestroy {
       });
   }
 
+  // ════════════════════════════════════════════════════════════
+  // CHARGEMENT DES DONNÉES
+  // ════════════════════════════════════════════════════════════
+
   private loadData(): void {
     this.isLoading.set(true);
 
@@ -181,7 +200,6 @@ export class UsersListComponent implements OnInit, OnDestroy {
       order: 'desc'
     };
 
-    // Ajouter les dates si elles sont définies
     if (this.filters.dateFrom) {
       (params as any).dateFrom = this.filters.dateFrom.toISOString();
     }
@@ -189,19 +207,31 @@ export class UsersListComponent implements OnInit, OnDestroy {
       (params as any).dateTo = this.filters.dateTo.toISOString();
     }
 
+    console.log('📥 Loading users with params:', params);
+
     this.usersService.getAllUsers(params)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: UsersResponse) => {
-          // ✅ Gestion correcte des types avec votre interface
+          console.log('✅ Users loaded:', response);
+
           this.users.set(response.users || []);
-          this.totalCount.set(response.pagination?.total || 0);
+
+          // ✅ CORRECTION : Utiliser le bon champ pour le total
+          if (response.pagination) {
+            this.totalCount.set(response.pagination.total_items || response.pagination.total || 0);
+          } else {
+            this.totalCount.set(response.users?.length || 0);
+          }
+
           this.isLoading.set(false);
         },
         error: (error) => {
-          console.error('Erreur lors du chargement des utilisateurs:', error);
+          console.error('❌ Erreur chargement utilisateurs:', error);
           this.users.set([]);
+          this.totalCount.set(0);
           this.isLoading.set(false);
+          this.showNotification('Erreur lors du chargement', 'error');
         }
       });
   }
@@ -211,17 +241,34 @@ export class UsersListComponent implements OnInit, OnDestroy {
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (stats: UserStats) => {
-          // ✅ Les stats sont déjà transformées par le service
+          console.log('✅ Stats loaded:', stats);
           this.stats.set(stats);
         },
         error: (error) => {
-          console.error('Erreur lors du chargement des stats:', error);
-          // Garder les valeurs par défaut en cas d'erreur
+          console.error('❌ Erreur chargement stats:', error);
         }
       });
   }
 
-  // ✅ Méthodes de recherche et filtrage
+  // ════════════════════════════════════════════════════════════
+  // PAGINATION - CORRIGÉE
+  // ════════════════════════════════════════════════════════════
+
+  onPageChange(event: PageEvent): void {
+    console.log('📄 Page change:', event);
+
+    // ✅ CORRECTION : Mat-paginator utilise pageIndex (0-based)
+    // Notre API utilise page (1-based)
+    this.currentPage.set(event.pageIndex + 1);
+    this.pageSize.set(event.pageSize);
+
+    this.loadData();
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // FILTRES
+  // ════════════════════════════════════════════════════════════
+
   onSearchChange(term: string): void {
     this.searchTerm = term;
     this.searchSubject.next(term);
@@ -230,17 +277,6 @@ export class UsersListComponent implements OnInit, OnDestroy {
   onFilterChange(): void {
     this.currentPage.set(1);
     this.loadData();
-  }
-
-  onPageChange(event: PageEvent): void {
-    this.currentPage.set(event.pageIndex + 1);
-    this.pageSize.set(event.pageSize);
-    this.loadData();
-  }
-
-  refreshData(): void {
-    this.loadData();
-    this.loadStats();
   }
 
   clearSearch(): void {
@@ -274,7 +310,7 @@ export class UsersListComponent implements OnInit, OnDestroy {
   applyQuickFilter(type: string): void {
     this.resetFilters();
 
-    switch(type) {
+    switch (type) {
       case 'active':
         this.filters.status = 'active';
         break;
@@ -290,7 +326,54 @@ export class UsersListComponent implements OnInit, OnDestroy {
     this.onFilterChange();
   }
 
-  // ✅ Méthodes helper pour les stats
+  // ════════════════════════════════════════════════════════════
+  // 📤 EXPORT - NOUVEAU
+  // ════════════════════════════════════════════════════════════
+
+  exportUsers(format: 'xlsx' | 'csv' = 'xlsx'): void {
+    this.isExporting.set(true);
+    this.showNotification(`Export ${format.toUpperCase()} en cours...`, 'info');
+
+    const params: UserQueryParams = {
+      search: this.searchTerm || undefined,
+      status: this.filters.status || undefined,
+      role: this.filters.role || undefined,
+      region: this.filters.region || undefined
+    };
+
+    this.usersService.exportUsers(params, format)
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (blob: Blob) => {
+          // Télécharger le fichier
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+
+          const timestamp = new Date().toISOString().split('T')[0];
+          const statusSuffix = this.filters.status || 'tous';
+          link.download = `utilisateurs_${statusSuffix}_${timestamp}.${format}`;
+
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+          window.URL.revokeObjectURL(url);
+
+          this.isExporting.set(false);
+          this.showNotification(`Export ${format.toUpperCase()} réussi !`, 'success');
+        },
+        error: (error) => {
+          console.error('❌ Erreur export:', error);
+          this.isExporting.set(false);
+          this.showNotification('Erreur lors de l\'export', 'error');
+        }
+      });
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // STATS HELPERS
+  // ════════════════════════════════════════════════════════════
+
   getGrowthPercentage(): number {
     const stats = this.stats();
     if (!stats || stats.total_users === 0) return 0;
@@ -309,7 +392,10 @@ export class UsersListComponent implements OnInit, OnDestroy {
     return stats.by_status[statusKey] || 0;
   }
 
-  // ✅ Gestion des colonnes
+  // ════════════════════════════════════════════════════════════
+  // COLONNES
+  // ════════════════════════════════════════════════════════════
+
   getVisibleColumns(): string[] {
     return this.availableColumns
       .filter(col => col.visible)
@@ -328,7 +414,10 @@ export class UsersListComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ✅ Selection methods
+  // ════════════════════════════════════════════════════════════
+  // SELECTION
+  // ════════════════════════════════════════════════════════════
+
   isAllSelected(): boolean {
     const numSelected = this.selection.selected.length;
     const numRows = this.users().length;
@@ -356,7 +445,10 @@ export class UsersListComponent implements OnInit, OnDestroy {
     }
   }
 
-  // ✅ User display methods
+  // ════════════════════════════════════════════════════════════
+  // AFFICHAGE
+  // ════════════════════════════════════════════════════════════
+
   getInitials(user: User): string {
     return this.usersService.getInitials(user);
   }
@@ -406,17 +498,23 @@ export class UsersListComponent implements OnInit, OnDestroy {
 
   getActivityStatus(lastLogin?: string): string {
     if (!lastLogin) return 'offline';
-
     const now = new Date();
     const login = new Date(lastLogin);
     const diffHours = (now.getTime() - login.getTime()) / (1000 * 60 * 60);
-
     if (diffHours <= 1) return 'online';
     if (diffHours <= 24) return 'recent';
     return 'offline';
   }
 
-  // ✅ Actions utilisateur
+  refreshData(): void {
+    this.loadData();
+    this.loadStats();
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // ACTIONS UTILISATEUR
+  // ════════════════════════════════════════════════════════════
+
   viewUser(user: User): void {
     this.router.navigate(['/users', user.id]);
   }
@@ -427,22 +525,18 @@ export class UsersListComponent implements OnInit, OnDestroy {
 
   toggleUserStatus(user: User): void {
     const newStatus = user.status === 'active' ? 'inactive' : 'active';
-
-    // ✅ Utilisation correcte de UpdateUserStatusDto
-    const statusDto: UpdateUserStatusDto = {
-      status: newStatus
-    };
+    const statusDto: UpdateUserStatusDto = { status: newStatus };
 
     this.usersService.updateUserStatus(user.id, statusDto)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: () => {
           this.loadData();
-          // TODO: Afficher notification de succès
+          this.showNotification(`Statut modifié vers "${newStatus}"`, 'success');
         },
         error: (error) => {
-          console.error('Erreur lors du changement de statut:', error);
-          // TODO: Afficher notification d'erreur
+          console.error('Erreur:', error);
+          this.showNotification('Erreur lors du changement de statut', 'error');
         }
       });
   }
@@ -457,56 +551,32 @@ export class UsersListComponent implements OnInit, OnDestroy {
       .subscribe({
         next: () => {
           this.loadData();
-          // TODO: Afficher notification de succès
+          this.showNotification('Utilisateur supprimé', 'success');
         },
         error: (error) => {
-          console.error('Erreur lors de la suppression:', error);
-          // TODO: Afficher notification d'erreur
+          console.error('Erreur:', error);
+          this.showNotification('Erreur lors de la suppression', 'error');
         }
       });
   }
 
   sendMessage(user: User): void {
     console.log('Envoyer message à:', user);
-    // TODO: Ouvrir modal de message
-  }
-
-  exportUsers(): void {
-    const params: UserQueryParams = {
-      search: this.searchTerm || undefined,
-      status: this.filters.status || undefined,
-      role: this.filters.role || undefined,
-      region: this.filters.region || undefined
-    };
-
-    this.usersService.exportUsers(params)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (blob: Blob) => {
-          // ✅ Gestion correcte du Blob
-          const url = window.URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `users_export_${new Date().getTime()}.csv`;
-          link.click();
-          window.URL.revokeObjectURL(url);
-        },
-        error: (error) => {
-          console.error('Erreur lors de l\'export:', error);
-          // TODO: Afficher notification d'erreur
-        }
-      });
+    this.showNotification('Fonctionnalité à implémenter', 'info');
   }
 
   addNewUser(): void {
     this.router.navigate(['/users/new']);
   }
 
-  // ✅ Bulk actions
+  // ════════════════════════════════════════════════════════════
+  // BULK ACTIONS
+  // ════════════════════════════════════════════════════════════
+
   bulkSendMessage(): void {
     if (this.selection.selected.length === 0) return;
-    console.log('Envoyer message à', this.selection.selected.length, 'utilisateurs');
-    // TODO: Implémenter l'envoi de message en masse
+    console.log('Message à', this.selection.selected.length, 'utilisateurs');
+    this.showNotification('Fonctionnalité à implémenter', 'info');
   }
 
   bulkUpdateStatus(status: string): void {
@@ -520,27 +590,25 @@ export class UsersListComponent implements OnInit, OnDestroy {
         next: () => {
           this.loadData();
           this.selection.clear();
-          // TODO: Afficher notification de succès
+          this.showNotification(`${userIds.length} utilisateurs mis à jour`, 'success');
         },
         error: (error) => {
-          console.error('Erreur lors de la mise à jour en masse:', error);
-          // TODO: Afficher notification d'erreur
+          console.error('Erreur:', error);
+          this.showNotification('Erreur lors de la mise à jour', 'error');
         }
       });
   }
 
   bulkExport(): void {
     if (this.selection.selected.length === 0) return;
-
-    const userIds = this.selection.selected.map(u => u.id);
-    console.log('Exporter', userIds.length, 'utilisateurs sélectionnés');
-    // TODO: Implémenter l'export des utilisateurs sélectionnés
+    console.log('Export', this.selection.selected.length, 'utilisateurs');
+    this.showNotification('Fonctionnalité à implémenter', 'info');
   }
 
   bulkDelete(): void {
     if (this.selection.selected.length === 0) return;
 
-    if (!confirm(`Êtes-vous sûr de vouloir supprimer ${this.selection.selected.length} utilisateurs ?`)) {
+    if (!confirm(`Supprimer ${this.selection.selected.length} utilisateurs ?`)) {
       return;
     }
 
@@ -552,21 +620,36 @@ export class UsersListComponent implements OnInit, OnDestroy {
         next: () => {
           this.loadData();
           this.selection.clear();
-          // TODO: Afficher notification de succès
+          this.showNotification(`${userIds.length} utilisateurs supprimés`, 'success');
         },
         error: (error) => {
-          console.error('Erreur lors de la suppression en masse:', error);
-          // TODO: Afficher notification d'erreur
+          console.error('Erreur:', error);
+          this.showNotification('Erreur lors de la suppression', 'error');
         }
       });
   }
 
-  // ✅ Méthodes utilitaires
+  // ════════════════════════════════════════════════════════════
+  // UTILITAIRES
+  // ════════════════════════════════════════════════════════════
+
   trackByUserId(index: number, user: User): number {
     return user.id;
   }
 
   trackByColumnKey(index: number, column: any): string {
     return column.key;
+  }
+
+  private showNotification(
+    message: string,
+    type: 'success' | 'error' | 'info' | 'warning' = 'info'
+  ): void {
+    this.snackBar.open(message, 'Fermer', {
+      duration: type === 'error' ? 5000 : 3000,
+      panelClass: [`snackbar-${type}`],
+      horizontalPosition: 'end',
+      verticalPosition: 'top'
+    });
   }
 }

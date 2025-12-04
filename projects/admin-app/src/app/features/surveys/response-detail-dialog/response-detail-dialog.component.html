@@ -1,0 +1,441 @@
+<div class="dialog-wrapper">
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- HEADER -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="dialog-header">
+    <div class="header-content">
+      <!-- User Info -->
+      <div class="user-section">
+        <div class="user-avatar" [class]="getStatus()">
+          {{ getUserInitials() }}
+        </div>
+        <div class="user-details">
+          <h2 class="user-name">{{ getUserName() }}</h2>
+          <p class="user-email">{{ getUserEmail() }}</p>
+          @if (getUserLocation()) {
+            <p class="user-location">
+              <mat-icon>location_on</mat-icon>
+              {{ getUserLocation() }}
+            </p>
+          }
+        </div>
+      </div>
+
+      <!-- Status Badge -->
+      <div class="status-badge" [class]="getStatus()">
+        <mat-icon>{{ getStatusIcon() }}</mat-icon>
+        <span>{{ getStatusLabel() }}</span>
+      </div>
+    </div>
+
+    <!-- Close Button -->
+    <button mat-icon-button class="close-button" (click)="close()">
+      <mat-icon>close</mat-icon>
+    </button>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- MÉTRIQUES RAPIDES -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <div class="metrics-bar">
+    <div class="metric-item">
+      <mat-icon>timer</mat-icon>
+      <div class="metric-content">
+        <span class="metric-value">{{ getDuration() }}</span>
+        <span class="metric-label">Durée</span>
+      </div>
+    </div>
+
+    <div class="metric-item">
+      <mat-icon>grade</mat-icon>
+      <div class="metric-content">
+        <span class="metric-value" [class]="getQualityColor()">{{ getQualityScore() }}%</span>
+        <span class="metric-label">Qualité</span>
+      </div>
+    </div>
+
+    <div class="metric-item">
+      <mat-icon>check_circle</mat-icon>
+      <div class="metric-content">
+        <span class="metric-value">{{ answeredCount() }}/{{ totalQuestions() }}</span>
+        <span class="metric-label">Questions</span>
+      </div>
+    </div>
+
+    @if (getPointsAwarded() > 0) {
+      <div class="metric-item reward">
+        <mat-icon>monetization_on</mat-icon>
+        <div class="metric-content">
+          <span class="metric-value">{{ getPointsAwarded() }}</span>
+          <span class="metric-label">Points</span>
+        </div>
+      </div>
+    }
+
+    @if (getXpAwarded() > 0) {
+      <div class="metric-item reward">
+        <mat-icon>star</mat-icon>
+        <div class="metric-content">
+          <span class="metric-value">{{ getXpAwarded() }}</span>
+          <span class="metric-label">XP</span>
+        </div>
+      </div>
+    }
+  </div>
+
+  <!-- Barre de progression -->
+  <div class="completion-bar">
+    <div class="completion-info">
+      <span>Complétion</span>
+      <span class="completion-percent">{{ completionPercent() }}%</span>
+    </div>
+    <mat-progress-bar
+      mode="determinate"
+      [value]="completionPercent()"
+      [color]="completionPercent() === 100 ? 'primary' : 'accent'">
+    </mat-progress-bar>
+  </div>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- CONTENU - ONGLETS -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <mat-dialog-content class="dialog-content">
+    <mat-tab-group [(selectedIndex)]="activeTab" animationDuration="200ms">
+
+      <!-- Tab Réponses -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>assignment</mat-icon>
+          <span>Réponses</span>
+        </ng-template>
+
+        <div class="tab-content">
+          @if (formattedResponses().length > 0) {
+            <div class="responses-list">
+              @for (question of formattedResponses(); track question.name; let i = $index; let last = $last) {
+                <div class="response-item" [class.unanswered]="!question.answered">
+
+                  <!-- Question Header -->
+                  <div class="question-header">
+                    <span class="question-number">Q{{ i + 1 }}</span>
+                    <span class="question-title">{{ question.title }}</span>
+                    <span class="question-type">{{ question.type }}</span>
+                  </div>
+
+                  <!-- Answer -->
+                  <div class="answer-container">
+
+                    <!-- Non répondu -->
+                    @if (!question.answered) {
+                      <div class="answer-empty">
+                        <mat-icon>remove_circle_outline</mat-icon>
+                        <span>Non répondu</span>
+                      </div>
+                    }
+
+                    <!-- BOOLEAN -->
+                    @else if (isBoolean(question.answer)) {
+                      <div class="answer-boolean" [class.yes]="question.answer" [class.no]="!question.answer">
+                        <mat-icon>{{ question.answer ? 'check_circle' : 'cancel' }}</mat-icon>
+                        <span>{{ question.answer ? 'Oui' : 'Non' }}</span>
+                      </div>
+                    }
+
+                    <!-- RATING -->
+                    @else if (question.type === 'rating' && isNumber(question.answer)) {
+                      <div class="answer-rating">
+                        <div class="stars">
+                          @for (star of getRatingScale(question); track star) {
+                            <mat-icon [class.filled]="star <= question.answer">
+                              {{ star <= question.answer ? 'star' : 'star_outline' }}
+                            </mat-icon>
+                          }
+                        </div>
+                        <span class="rating-value">{{ question.answer }} / {{ getRatingMax(question) }}</span>
+                      </div>
+                    }
+
+                    <!-- RANKING -->
+                    @else if (isRankingType(question) && isArray(question.answer)) {
+                      <ol class="answer-ranking">
+                        @for (item of question.answer; track item; let rank = $index) {
+                          <li>
+                            <span class="rank-number">{{ rank + 1 }}</span>
+                            <span class="rank-value">{{ item }}</span>
+                          </li>
+                        }
+                      </ol>
+                    }
+
+                    <!-- ARRAY / CHECKBOX / TAGBOX -->
+                    @else if (isArray(question.answer) && !isMatrixType(question)) {
+                      <div class="answer-chips">
+                        @for (val of question.answer; track val) {
+                          <mat-chip>
+                            <mat-icon>check</mat-icon>
+                            {{ val }}
+                          </mat-chip>
+                        }
+                      </div>
+                    }
+
+                    <!-- MATRIX -->
+                    @else if (isMatrixType(question) && question.answer) {
+                      <!-- Matrix Dynamic (array of objects) -->
+                      @if (isArray(question.answer) && question.answer.length > 0 && isObject(question.answer[0])) {
+                        <div class="answer-matrix">
+                          <table>
+                            <thead>
+                            <tr>
+                              <th>#</th>
+                              @for (col of getMatrixColumns(question.answer); track col) {
+                                <th>{{ col }}</th>
+                              }
+                            </tr>
+                            </thead>
+                            <tbody>
+                              @for (row of question.answer; track row; let rowIdx = $index) {
+                                <tr>
+                                  <td class="row-number">{{ rowIdx + 1 }}</td>
+                                  @for (col of getMatrixColumns(question.answer); track col) {
+                                    <td>{{ formatMatrixCell(row[col]) }}</td>
+                                  }
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                      <!-- Matrix Simple (object) -->
+                      @else if (isObject(question.answer)) {
+                        <div class="answer-matrix simple">
+                          <table>
+                            <tbody>
+                              @for (entry of getObjectEntries(question.answer); track entry.key) {
+                                <tr>
+                                  <th>{{ entry.key }}</th>
+                                  <td>{{ entry.value }}</td>
+                                </tr>
+                              }
+                            </tbody>
+                          </table>
+                        </div>
+                      }
+                    }
+
+                    <!-- OBJECT (multipletext, etc.) -->
+                    @else if (isObject(question.answer) && !isMatrixType(question)) {
+                      <div class="answer-object">
+                        @for (entry of getObjectEntries(question.answer); track entry.key) {
+                          <div class="object-row">
+                            <span class="object-key">{{ entry.key }}</span>
+                            <span class="object-value">{{ entry.value }}</span>
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    <!-- SIGNATURE -->
+                    @else if (isSignatureType(question) && isSignatureValue(question.answer)) {
+                      <div class="answer-signature">
+                        <img [src]="question.answer" alt="Signature" />
+                      </div>
+                    }
+
+                    <!-- FILE -->
+                    @else if (isFileType(question) && hasFiles(question.answer)) {
+                      <div class="answer-files">
+                        @for (file of getFiles(question.answer); track file.name) {
+                          <div class="file-item">
+                            <mat-icon>attach_file</mat-icon>
+                            <div class="file-info">
+                              <span class="file-name">{{ file.name || 'Fichier' }}</span>
+                              @if (file.size) {
+                                <span class="file-size">{{ formatFileSize(file.size) }}</span>
+                              }
+                            </div>
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    <!-- IMAGE PICKER -->
+                    @else if (isImagePickerType(question)) {
+                      <div class="answer-imagepicker">
+                        @for (img of getImagePickerValues(question); track img.value) {
+                          <div class="imagepicker-item">
+                            @if (img.imageLink) {
+                              <img [src]="img.imageLink" [alt]="img.text" />
+                            }
+                            <span>{{ img.text }}</span>
+                          </div>
+                        }
+                      </div>
+                    }
+
+                    <!-- TEXT / DEFAULT -->
+                    @else {
+                      <div class="answer-text">
+                        {{ question.answer }}
+                      </div>
+                    }
+                  </div>
+                </div>
+
+                @if (!last) {
+                  <div class="response-divider"></div>
+                }
+              }
+            </div>
+          } @else {
+            <div class="empty-state">
+              <mat-icon>inbox</mat-icon>
+              <h4>Aucune réponse</h4>
+              <p>Cette participation ne contient pas de données de réponse.</p>
+            </div>
+          }
+        </div>
+      </mat-tab>
+
+      <!-- Tab Informations -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>info</mat-icon>
+          <span>Informations</span>
+        </ng-template>
+
+        <div class="tab-content info-tab">
+          <div class="info-grid">
+            <!-- Dates -->
+            <div class="info-card">
+              <div class="info-card-header">
+                <mat-icon>schedule</mat-icon>
+                <h4>Chronologie</h4>
+              </div>
+              <div class="info-card-content">
+                <div class="info-row">
+                  <span class="info-label">Début</span>
+                  <span class="info-value">{{ getStartedDate() }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Fin</span>
+                  <span class="info-value">{{ getCompletedDate() }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Durée totale</span>
+                  <span class="info-value">{{ getDuration() }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Qualité -->
+            <div class="info-card">
+              <div class="info-card-header">
+                <mat-icon>analytics</mat-icon>
+                <h4>Qualité</h4>
+              </div>
+              <div class="info-card-content">
+                <div class="quality-display">
+                  <div class="quality-circle" [class]="getQualityColor()">
+                    <span class="quality-value">{{ getQualityScore() }}%</span>
+                  </div>
+                  <div class="quality-breakdown">
+                    <div class="info-row">
+                      <span class="info-label">Questions répondues</span>
+                      <span class="info-value">{{ answeredCount() }} / {{ totalQuestions() }}</span>
+                    </div>
+                    <div class="info-row">
+                      <span class="info-label">Taux de complétion</span>
+                      <span class="info-value">{{ completionPercent() }}%</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Récompenses -->
+            @if (getPointsAwarded() > 0 || getXpAwarded() > 0) {
+              <div class="info-card rewards-card">
+                <div class="info-card-header">
+                  <mat-icon>emoji_events</mat-icon>
+                  <h4>Récompenses</h4>
+                </div>
+                <div class="info-card-content">
+                  <div class="rewards-display">
+                    @if (getPointsAwarded() > 0) {
+                      <div class="reward-item points">
+                        <mat-icon>monetization_on</mat-icon>
+                        <span class="reward-value">{{ getPointsAwarded() }}</span>
+                        <span class="reward-label">Points</span>
+                      </div>
+                    }
+                    @if (getXpAwarded() > 0) {
+                      <div class="reward-item xp">
+                        <mat-icon>star</mat-icon>
+                        <span class="reward-value">{{ getXpAwarded() }}</span>
+                        <span class="reward-label">XP</span>
+                      </div>
+                    }
+                  </div>
+                </div>
+              </div>
+            }
+
+            <!-- Participant -->
+            <div class="info-card">
+              <div class="info-card-header">
+                <mat-icon>person</mat-icon>
+                <h4>Participant</h4>
+              </div>
+              <div class="info-card-content">
+                <div class="info-row">
+                  <span class="info-label">ID</span>
+                  <span class="info-value">#{{ data.response.user?.id || data.response.user_id }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Nom</span>
+                  <span class="info-value">{{ getUserName() }}</span>
+                </div>
+                <div class="info-row">
+                  <span class="info-label">Email</span>
+                  <span class="info-value">{{ getUserEmail() }}</span>
+                </div>
+                @if (getUserLocation()) {
+                  <div class="info-row">
+                    <span class="info-label">Localisation</span>
+                    <span class="info-value">{{ getUserLocation() }}</span>
+                  </div>
+                }
+              </div>
+            </div>
+          </div>
+        </div>
+      </mat-tab>
+
+      <!-- Tab JSON Brut -->
+      <mat-tab>
+        <ng-template mat-tab-label>
+          <mat-icon>code</mat-icon>
+          <span>JSON</span>
+        </ng-template>
+
+        <div class="tab-content json-tab">
+          <pre class="json-display">{{ data.response.response_data | json }}</pre>
+        </div>
+      </mat-tab>
+    </mat-tab-group>
+  </mat-dialog-content>
+
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <!-- FOOTER -->
+  <!-- ═══════════════════════════════════════════════════════════ -->
+  <mat-dialog-actions class="dialog-actions">
+    <button mat-button (click)="close()">
+      Fermer
+    </button>
+    <button mat-raised-button color="primary" (click)="exportData()">
+      <mat-icon>download</mat-icon>
+      Exporter JSON
+    </button>
+  </mat-dialog-actions>
+</div>

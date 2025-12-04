@@ -1,4 +1,6 @@
-// survey-responses.component.ts - VERSION CORRIGÉE
+// ================================================================
+// survey-responses.component.ts - VERSION COMPLÈTE CORRIGÉE
+// ================================================================
 // Fichier: projects/admin-app/src/app/features/surveys/survey-responses/survey-responses.component.ts
 
 import {
@@ -16,7 +18,7 @@ import { Subject, takeUntil } from 'rxjs';
 // Material Imports
 import { MatTableModule } from '@angular/material/table';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
-import { MatSortModule, Sort } from '@angular/material/sort';
+import { MatSortModule } from '@angular/material/sort';
 import { MatIconModule } from '@angular/material/icon';
 import { MatButtonModule } from '@angular/material/button';
 import { MatChipsModule } from '@angular/material/chips';
@@ -35,17 +37,21 @@ import { MatInputModule } from '@angular/material/input';
 import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatSelectModule } from '@angular/material/select';
 import { MatCheckbox } from '@angular/material/checkbox';
+import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 
 // Services
 import { SurveysService } from 'shared-services';
 
-// Interfaces pour les réponses
+// ════════════════════════════════════════════════════════════
+// INTERFACES
+// ════════════════════════════════════════════════════════════
+
 interface UserSurveyResponse {
   id: number;
   user_id: number;
   survey_id: number;
   status: 'in_progress' | 'completed' | 'abandoned';
-  response_data: any; // Format SurveyJS
+  response_data: any;
   completion_percent: number;
   started_at: string;
   completed_at?: string;
@@ -53,6 +59,7 @@ interface UserSurveyResponse {
   quality_score?: number;
   xp_awarded?: number;
   points_awarded?: number;
+  is_valid?: boolean | null;
   user?: {
     id: number;
     firstname: string;
@@ -71,6 +78,20 @@ interface SurveyQuestion {
   type: string;
   choices?: any[];
 }
+
+interface GlobalStats {
+  totalResponses: number;
+  completed: number;
+  inProgress: number;
+  abandoned: number;
+  avgQualityScore: number;
+  avgDurationMinutes: number;
+  totalPointsDistributed: number;
+}
+
+// ════════════════════════════════════════════════════════════
+// COMPOSANT
+// ════════════════════════════════════════════════════════════
 
 @Component({
   selector: 'app-survey-responses',
@@ -97,21 +118,26 @@ interface SurveyQuestion {
     MatFormFieldModule,
     MatSelectModule,
     FormsModule,
-    MatCheckbox
+    MatCheckbox,
+    MatProgressSpinnerModule
   ],
   templateUrl: './survey-responses.component.html',
   styleUrls: ['./survey-responses.component.scss']
 })
 export class SurveyResponsesComponent implements OnInit, OnDestroy {
-  // Utiliser setter/getter pour surveyId
+
+  // ════════════════════════════════════════════════════════════
+  // INPUTS
+  // ════════════════════════════════════════════════════════════
+
   private _surveyId: number | null = null;
+  private _surveyTitle: string = '';
 
   @Input()
   set surveyId(value: number | null) {
     console.log('SurveyId setter called with:', value);
     this._surveyId = value;
     if (value && !this.isInitialLoad) {
-      // Charger les données seulement si c'est après l'init
       this.loadResponses();
     }
   }
@@ -119,7 +145,19 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
     return this._surveyId;
   }
 
-  @Input() surveyDefinition: any; // Definition SurveyJS
+  @Input()
+  set surveyTitle(value: string) {
+    this._surveyTitle = value || '';
+  }
+  get surveyTitle(): string {
+    return this._surveyTitle;
+  }
+
+  @Input() surveyDefinition: any;
+
+  // ════════════════════════════════════════════════════════════
+  // SERVICES & LIFECYCLE
+  // ════════════════════════════════════════════════════════════
 
   private surveysService = inject(SurveysService);
   private snackBar = inject(MatSnackBar);
@@ -127,10 +165,19 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
   private destroy$ = new Subject<void>();
   private isInitialLoad = true;
 
-  // État
+  // ════════════════════════════════════════════════════════════
+  // ÉTAT - SIGNALS
+  // ════════════════════════════════════════════════════════════
+
+  // Données de la page courante
   responses = signal<UserSurveyResponse[]>([]);
   filteredResponses = signal<UserSurveyResponse[]>([]);
+
+  // États de chargement
   isLoading = signal(false);
+  isExporting = signal(false);
+
+  // Sélection
   selectedResponse = signal<UserSurveyResponse | null>(null);
 
   // Pagination
@@ -138,36 +185,40 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
   currentPage = signal(0);
   totalResponses = signal(0);
 
-  // Filtres - Stockage des valeurs actuelles
-  statusFilter = signal<string>('completed'); // Par défaut on veut les complétés
+  // Filtres
+  statusFilter = signal<string>('all');
   searchQuery = signal('');
 
   // Vue
   viewMode = signal<'table' | 'cards'>('table');
 
-  // Statistiques calculées localement sur les données chargées
-  totalCompleted = computed(() => {
-    const responses = this.responses();
-    return responses.filter(r => r.status === 'completed').length;
+  // ✅ STATS GLOBALES du backend (pas calculées sur la page)
+  globalStats = signal<GlobalStats>({
+    totalResponses: 0,
+    completed: 0,
+    inProgress: 0,
+    abandoned: 0,
+    avgQualityScore: 0,
+    avgDurationMinutes: 0,
+    totalPointsDistributed: 0
   });
 
-  averageQuality = computed(() => {
-    const responses = this.responses();
-    const completed = responses.filter(r => r.status === 'completed' && r.quality_score !== null);
-    if (!completed.length) return 0;
-    const sum = completed.reduce((acc, r) => acc + (r.quality_score || 0), 0);
-    return sum / completed.length;
-  });
+  // ════════════════════════════════════════════════════════════
+  // COMPUTED - Utilisent les stats globales du backend
+  // ════════════════════════════════════════════════════════════
 
-  averageTime = computed(() => {
-    const responses = this.responses();
-    const withTime = responses.filter(r => r.duration_seconds);
-    if (!withTime.length) return 0;
-    const totalSeconds = withTime.reduce((sum, r) => sum + (r.duration_seconds || 0), 0);
-    return Math.round(totalSeconds / withTime.length / 60);
-  });
+  // ✅ Ces computed utilisent les stats GLOBALES, pas les données de la page
+  totalCompleted = computed(() => this.globalStats().completed);
+  totalInProgress = computed(() => this.globalStats().inProgress);
+  totalAbandoned = computed(() => this.globalStats().abandoned);
+  averageQuality = computed(() => this.globalStats().avgQualityScore);
+  averageTime = computed(() => this.globalStats().avgDurationMinutes);
+  totalPointsDistributed = computed(() => this.globalStats().totalPointsDistributed);
 
-  // Colonnes du tableau
+  // ════════════════════════════════════════════════════════════
+  // COLONNES DU TABLEAU
+  // ════════════════════════════════════════════════════════════
+
   displayedColumns = [
     'select',
     'user',
@@ -180,11 +231,14 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
     'actions'
   ];
 
+  // ════════════════════════════════════════════════════════════
+  // LIFECYCLE HOOKS
+  // ════════════════════════════════════════════════════════════
+
   ngOnInit() {
     console.log('SurveyResponsesComponent initialized');
     this.isInitialLoad = false;
 
-    // Charger si surveyId est déjà défini
     if (this._surveyId) {
       this.loadResponses();
     }
@@ -195,14 +249,16 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
     this.destroy$.complete();
   }
 
+  // ════════════════════════════════════════════════════════════
+  // 📥 CHARGEMENT DES DONNÉES
+  // ════════════════════════════════════════════════════════════
+
   loadResponses() {
-    // Validation
     if (!this._surveyId) {
       console.error('Survey ID is required');
       return;
     }
 
-    // Éviter les requêtes multiples
     if (this.isLoading()) {
       console.log('Already loading, skipping...');
       return;
@@ -218,21 +274,20 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
 
     this.isLoading.set(true);
 
-    // Appel avec TOUS les paramètres dans le BON ORDRE
     this.surveysService.getSurveyResponses(
-      this._surveyId,                          // surveyId
-      this.currentPage() + 1,                  // page (base 1 pour le backend)
-      this.pageSize(),                         // limit
-      this.statusFilter() !== 'all' ? this.statusFilter() : undefined,  // status (optionnel)
-      this.searchQuery() || undefined,         // search (optionnel)
-      true                                      // includeUser
+      this._surveyId,
+      this.currentPage() + 1,
+      this.pageSize(),
+      this.statusFilter() !== 'all' ? this.statusFilter() : undefined,
+      this.searchQuery() || undefined,
+      true
     ).pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (data) => {
           console.log('Responses received:', data);
 
-          // Gérer différentes structures de réponse
           if (data && data.data) {
+            // Stocker les réponses de la page courante
             this.responses.set(data.data);
             this.filteredResponses.set(data.data);
 
@@ -240,11 +295,47 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
             if (data.pagination) {
               this.totalResponses.set(data.pagination.total);
             }
+
+            // ✅ IMPORTANT : Utiliser les stats GLOBALES du backend
+            if (data.stats) {
+              this.globalStats.set({
+                totalResponses: data.stats.totalResponses || 0,
+                completed: data.stats.statusBreakdown?.completed || 0,
+                inProgress: data.stats.statusBreakdown?.in_progress || 0,
+                abandoned: data.stats.statusBreakdown?.abandoned || 0,
+                avgQualityScore: data.stats.avgQualityScore || 0,
+                avgDurationMinutes: data.stats.avgDurationMinutes || 0,
+                totalPointsDistributed: data.stats.totalPointsDistributed || 0
+              });
+
+              console.log('✅ Global stats loaded:', this.globalStats());
+            } else {
+              // Fallback si pas de stats du backend
+              console.warn('⚠️ No stats from backend, using pagination total');
+              this.globalStats.update(stats => ({
+                ...stats,
+                totalResponses: data.pagination?.total || 0
+              }));
+            }
+
           } else if (Array.isArray(data)) {
-            // Si le backend retourne directement un tableau
+            // Fallback si le backend retourne directement un tableau
             this.responses.set(data);
             this.filteredResponses.set(data);
             this.totalResponses.set(data.length);
+
+            // Calculer les stats localement (fallback)
+            this.globalStats.set({
+              totalResponses: data.length,
+              completed: data.filter(r => r.status === 'completed').length,
+              inProgress: data.filter(r => r.status === 'in_progress').length,
+              abandoned: data.filter(r => r.status === 'abandoned').length,
+              avgQualityScore: this.calculateAvgQuality(data),
+              avgDurationMinutes: this.calculateAvgDuration(data),
+              totalPointsDistributed: this.calculateTotalPoints(data)
+            });
+
+            console.log('✅ Stats calculated locally:', this.globalStats());
           }
 
           this.isLoading.set(false);
@@ -257,35 +348,164 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
       });
   }
 
-  // Méthodes de gestion des filtres - DÉCLENCHENT LE BACKEND
+  // ════════════════════════════════════════════════════════════
+  // 📊 CALCULS FALLBACK (si backend ne retourne pas les stats)
+  // ════════════════════════════════════════════════════════════
+
+  private calculateAvgQuality(responses: UserSurveyResponse[]): number {
+    const completed = responses.filter(r => r.status === 'completed' && r.quality_score !== null && r.quality_score !== undefined);
+    if (!completed.length) return 0;
+    const sum = completed.reduce((acc, r) => acc + (r.quality_score || 0), 0);
+    return sum / completed.length;
+  }
+
+  private calculateAvgDuration(responses: UserSurveyResponse[]): number {
+    const withTime = responses.filter(r => r.duration_seconds);
+    if (!withTime.length) return 0;
+    const totalSeconds = withTime.reduce((sum, r) => sum + (r.duration_seconds || 0), 0);
+    return Math.round(totalSeconds / withTime.length / 60);
+  }
+
+  private calculateTotalPoints(responses: UserSurveyResponse[]): number {
+    return responses
+      .filter(r => r.status === 'completed')
+      .reduce((sum, r) => sum + (r.points_awarded || 0), 0);
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // 📤 EXPORT
+  // ════════════════════════════════════════════════════════════
+
+  /**
+   * Export Excel/CSV/JSON professionnel
+   */
+  exportAllResponses(format: 'xlsx' | 'csv' | 'json' = 'xlsx') {
+    if (!this._surveyId) {
+      this.showNotification('ID du sondage requis', 'error');
+      return;
+    }
+
+    // Vérifier qu'il y a des réponses complètes
+    if (this.totalCompleted() === 0) {
+      this.showNotification('Aucune réponse complète à exporter', 'warning');
+      return;
+    }
+
+    this.isExporting.set(true);
+    this.showNotification(`Export ${format.toUpperCase()} en cours...`, 'info');
+
+    this.surveysService.exportSurveyResponses(this._surveyId, { format })
+      .pipe(takeUntil(this.destroy$))
+      .subscribe({
+        next: (blob) => {
+          // Créer l'URL et télécharger
+          const url = window.URL.createObjectURL(blob);
+          const link = document.createElement('a');
+          link.href = url;
+
+          // Nom du fichier
+          const surveyTitle = this._surveyTitle || `survey-${this._surveyId}`;
+          const sanitizedTitle = surveyTitle
+            .replace(/[^a-zA-Z0-9àâäéèêëïîôùûüç\s-]/g, '')
+            .replace(/\s+/g, '_')
+            .substring(0, 50);
+          const timestamp = new Date().toISOString().split('T')[0];
+
+          link.download = `${sanitizedTitle}_reponses_${timestamp}.${format}`;
+          document.body.appendChild(link);
+          link.click();
+          document.body.removeChild(link);
+
+          window.URL.revokeObjectURL(url);
+          this.isExporting.set(false);
+          this.showNotification(
+            `Export ${format.toUpperCase()} réussi ! ${this.totalCompleted()} réponses exportées.`,
+            'success'
+          );
+        },
+        error: (error) => {
+          console.error('Erreur lors de l\'export:', error);
+          this.isExporting.set(false);
+          this.showNotification('Erreur lors de l\'export', 'error');
+        }
+      });
+  }
+
+  /**
+   * Export d'une réponse individuelle en JSON
+   */
+  exportResponse(response: UserSurveyResponse) {
+    const data = {
+      id: response.id,
+      participant: {
+        name: `${response.user?.firstname || ''} ${response.user?.lastname || ''}`.trim(),
+        email: response.user?.email,
+        city: response.user?.city,
+        country: response.user?.country?.name
+      },
+      status: response.status,
+      dates: {
+        started: response.started_at,
+        completed: response.completed_at
+      },
+      metrics: {
+        duration_minutes: response.duration_seconds ? Math.round(response.duration_seconds / 60) : null,
+        quality_score: response.quality_score ? `${(response.quality_score * 100).toFixed(1)}%` : null,
+        completion: `${(response.completion_percent * 100).toFixed(0)}%`
+      },
+      rewards: {
+        xp: response.xp_awarded,
+        points: response.points_awarded
+      },
+      responses: response.response_data
+    };
+
+    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
+    const url = window.URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = `reponse-${response.id}-${response.user?.firstname || 'anonyme'}.json`;
+    link.click();
+    window.URL.revokeObjectURL(url);
+
+    this.showNotification('Réponse exportée', 'success');
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // 🔍 FILTRAGE ET PAGINATION
+  // ════════════════════════════════════════════════════════════
+
   onSearchChange(value: string) {
     console.log('Search changed:', value);
     this.searchQuery.set(value);
-    this.currentPage.set(0); // Reset to first page
-    this.loadResponses(); // Reload from backend
+    this.currentPage.set(0);
+    this.loadResponses();
   }
 
   onStatusChange(value: string) {
     console.log('Status changed:', value);
     this.statusFilter.set(value);
-    this.currentPage.set(0); // Reset to first page
-    this.loadResponses(); // Reload from backend
+    this.currentPage.set(0);
+    this.loadResponses();
   }
 
   onPageChange(event: PageEvent) {
     console.log('Page changed:', event);
     this.currentPage.set(event.pageIndex);
     this.pageSize.set(event.pageSize);
-    this.loadResponses(); // Reload from backend
+    this.loadResponses();
   }
 
-  // Reset des filtres
   resetFilters() {
     this.statusFilter.set('all');
     this.searchQuery.set('');
     this.currentPage.set(0);
     this.loadResponses();
   }
+
+  // ════════════════════════════════════════════════════════════
+  // 👁️ DÉTAILS ET ACTIONS
+  // ════════════════════════════════════════════════════════════
 
   viewResponseDetails(response: UserSurveyResponse) {
     this.selectedResponse.set(response);
@@ -295,12 +515,12 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
   openResponseDialog(response: UserSurveyResponse) {
     console.log('Réponses détaillées:', response.response_data);
 
-    // Importer dynamiquement le dialog
     import('../response-detail-dialog/response-detail-dialog.component').then(({ ResponseDetailDialogComponent }) => {
       const dialogRef = this.dialog.open(ResponseDetailDialogComponent, {
         width: '900px',
         maxWidth: '95vw',
         maxHeight: '90vh',
+        panelClass: 'response-detail-dialog',
         data: {
           response: response,
           surveyDefinition: this.surveyDefinition
@@ -313,54 +533,54 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
     });
   }
 
-  parseAndDisplayResponses(response: UserSurveyResponse) {
-    const surveyQuestions = this.extractQuestionsFromDefinition();
-    const userAnswers = response.response_data;
+  deleteResponse(response: UserSurveyResponse) {
+    const userName = `${response.user?.firstname || ''} ${response.user?.lastname || ''}`.trim() || 'cet utilisateur';
 
-    console.log('Questions du sondage:', surveyQuestions);
-    console.log('Réponses de l\'utilisateur:', userAnswers);
-
-    const formattedResponses = surveyQuestions.map(question => {
-      const answer = userAnswers[question.name];
-      return {
-        question: question.title,
-        type: question.type,
-        answer: this.formatAnswer(answer, question),
-        questionName: question.name
-      };
-    });
-
-    console.log('Réponses formatées:', formattedResponses);
-    this.showResponseDetails(response, formattedResponses);
+    if (confirm(`Êtes-vous sûr de vouloir supprimer cette réponse de ${userName} ?`)) {
+      console.log('Suppression de la réponse:', response.id);
+      // TODO: Implémenter la suppression via l'API
+      this.showNotification('Fonctionnalité à implémenter', 'info');
+    }
   }
+
+  // ════════════════════════════════════════════════════════════
+  // 🎨 MÉTHODES UTILITAIRES D'AFFICHAGE
+  // ════════════════════════════════════════════════════════════
 
   extractQuestionsFromDefinition(): SurveyQuestion[] {
     if (!this.surveyDefinition) return [];
 
     const questions: SurveyQuestion[] = [];
 
+    const processElement = (element: any) => {
+      if (!element?.name) return;
+
+      // Ignorer les éléments visuels
+      const ignoredTypes = ['html', 'image', 'expression'];
+      if (ignoredTypes.includes(element.type)) return;
+
+      questions.push({
+        name: element.name,
+        title: element.title || element.name,
+        type: element.type,
+        choices: element.choices
+      });
+    };
+
     if (this.surveyDefinition.pages) {
       this.surveyDefinition.pages.forEach((page: any) => {
         if (page.elements) {
           page.elements.forEach((element: any) => {
-            questions.push({
-              name: element.name,
-              title: element.title || element.name,
-              type: element.type,
-              choices: element.choices
-            });
+            if (element.type === 'panel' && element.elements) {
+              element.elements.forEach((panelElement: any) => processElement(panelElement));
+            } else {
+              processElement(element);
+            }
           });
         }
       });
     } else if (this.surveyDefinition.elements) {
-      this.surveyDefinition.elements.forEach((element: any) => {
-        questions.push({
-          name: element.name,
-          title: element.title || element.name,
-          type: element.type,
-          choices: element.choices
-        });
-      });
+      this.surveyDefinition.elements.forEach((element: any) => processElement(element));
     }
 
     return questions;
@@ -381,6 +601,7 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
         return answer.toString();
 
       case 'checkbox':
+      case 'tagbox':
         if (Array.isArray(answer)) {
           return answer.join(', ');
         }
@@ -402,72 +623,13 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
         return JSON.stringify(answer, null, 2);
 
       default:
+        if (typeof answer === 'object') {
+          return JSON.stringify(answer);
+        }
         return answer.toString();
     }
   }
 
-  showResponseDetails(response: UserSurveyResponse, formattedResponses: any[]) {
-    const details = formattedResponses.map(r =>
-      `${r.question}: ${r.answer}`
-    ).join('\n');
-
-    alert(`Réponses de ${response.user?.firstname} ${response.user?.lastname}:\n\n${details}`);
-  }
-
-  exportResponse(response: UserSurveyResponse) {
-    const data = {
-      user: `${response.user?.firstname} ${response.user?.lastname}`,
-      email: response.user?.email,
-      status: response.status,
-      started: response.started_at,
-      completed: response.completed_at,
-      duration: response.duration_seconds ? `${Math.round(response.duration_seconds / 60)} min` : 'N/A',
-      quality: response.quality_score ? `${(response.quality_score * 100).toFixed(1)}%` : 'N/A',
-      responses: response.response_data
-    };
-
-    const blob = new Blob([JSON.stringify(data, null, 2)], { type: 'application/json' });
-    const url = window.URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `response-${response.id}-${Date.now()}.json`;
-    link.click();
-    window.URL.revokeObjectURL(url);
-  }
-
-  exportAllResponses() {
-    if (!this._surveyId) {
-      console.error('Survey ID is required');
-      return;
-    }
-
-    this.surveysService.exportSurveyData(this._surveyId, { format: 'xlsx' })
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (blob) => {
-          const url = window.URL.createObjectURL(blob);
-          const link = document.createElement('a');
-          link.href = url;
-          link.download = `survey-${this._surveyId}-responses-${Date.now()}.xlsx`;
-          link.click();
-          window.URL.revokeObjectURL(url);
-          this.showNotification('Export réussi', 'success');
-        },
-        error: (error) => {
-          console.error('Erreur lors de l\'export:', error);
-          this.showNotification('Erreur lors de l\'export', 'error');
-        }
-      });
-  }
-
-  deleteResponse(response: UserSurveyResponse) {
-    if (confirm(`Êtes-vous sûr de vouloir supprimer cette réponse ?`)) {
-      console.log('Suppression de la réponse:', response.id);
-      // TODO: Implémenter la suppression via l'API
-    }
-  }
-
-  // Méthodes utilitaires pour l'affichage
   getStatusIcon(status: string): string {
     const icons: Record<string, string> = {
       'completed': 'check_circle',
@@ -497,7 +659,7 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
   }
 
   getQualityColor(score: number | undefined): string {
-    if (!score) return '';
+    if (score === null || score === undefined) return '';
     if (score >= 0.9) return 'success';
     if (score >= 0.7) return 'primary';
     if (score >= 0.5) return 'warning';
@@ -506,8 +668,12 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
 
   formatDuration(seconds: number | undefined): string {
     if (!seconds) return 'N/A';
-    const minutes = Math.round(seconds / 60);
-    return `${minutes} min`;
+    const minutes = Math.floor(seconds / 60);
+    const secs = seconds % 60;
+    if (minutes > 0) {
+      return `${minutes}m ${secs}s`;
+    }
+    return `${secs}s`;
   }
 
   formatDate(date: string | undefined): string {
@@ -521,10 +687,21 @@ export class SurveyResponsesComponent implements OnInit, OnDestroy {
     });
   }
 
-  private showNotification(message: string, type: 'success' | 'error' | 'info' = 'info') {
+  formatPoints(points: number): string {
+    return new Intl.NumberFormat('fr-FR').format(points);
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // 🔔 NOTIFICATIONS
+  // ════════════════════════════════════════════════════════════
+
+  private showNotification(
+    message: string,
+    type: 'success' | 'error' | 'info' | 'warning' = 'info'
+  ) {
     this.snackBar.open(message, 'Fermer', {
-      duration: 3000,
-      panelClass: [`${type}-snackbar`],
+      duration: type === 'error' ? 5000 : 3000,
+      panelClass: [`snackbar-${type}`],
       horizontalPosition: 'end',
       verticalPosition: 'top'
     });

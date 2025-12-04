@@ -68,6 +68,10 @@ export class BadgeFormComponent implements OnInit {
   selectedColor = signal<string>('#f97316');
   uploadedImage = signal<string | null>(null);
 
+  // Ajouter signal pour le fichier
+  selectedFile = signal<File | null>(null);
+  uploadingImage = signal(false);
+
   // Icons library
   availableIcons = [
     'military_tech', 'emoji_events', 'star', 'workspace_premium',
@@ -211,8 +215,10 @@ export class BadgeFormComponent implements OnInit {
 
         this.selectedIcon.set(badge.icon || 'military_tech');
         this.selectedColor.set(badge.color || '#f97316');
-        if (badge.image_url) {
+        if (badge.image_url && this.isValidImageUrl(badge.image_url)) {
           this.uploadedImage.set(badge.image_url);
+        } else {
+          this.uploadedImage.set(null);
         }
 
         // Load criteria
@@ -247,39 +253,43 @@ export class BadgeFormComponent implements OnInit {
     this.badgeForm.patchValue({ color });
   }
 
+  /**
+   * Sélection fichier - stocke le fichier pour upload ultérieur
+   */
   onFileSelected(event: Event): void {
     const input = event.target as HTMLInputElement;
     if (input.files && input.files[0]) {
       const file = input.files[0];
 
-      // Validate file
+      // Validation
       if (!file.type.startsWith('image/')) {
-        this.snackBar.open('Veuillez sélectionner une image', 'Fermer', {
-          duration: 3000
-        });
+        this.snackBar.open('Veuillez sélectionner une image', 'Fermer', { duration: 3000 });
         return;
       }
 
-      if (file.size > 2 * 1024 * 1024) { // 2MB limit
-        this.snackBar.open('L\'image ne doit pas dépasser 2MB', 'Fermer', {
-          duration: 3000
-        });
+      if (file.size > 5 * 1024 * 1024) {
+        this.snackBar.open('L\'image ne doit pas dépasser 5MB', 'Fermer', { duration: 3000 });
         return;
       }
 
-      // Read file
+      // Stocker le fichier
+      this.selectedFile.set(file);
+
+      // Prévisualisation locale (base64 pour preview seulement)
       const reader = new FileReader();
       reader.onload = (e) => {
-        const dataUrl = e.target?.result as string;
-        this.uploadedImage.set(dataUrl);
-        this.badgeForm.patchValue({ image_url: dataUrl });
+        this.uploadedImage.set(e.target?.result as string);
       };
       reader.readAsDataURL(file);
     }
   }
 
+  /**
+   * Clear image
+   */
   clearImage(): void {
     this.uploadedImage.set(null);
+    this.selectedFile.set(null);
     this.badgeForm.patchValue({ image_url: '' });
   }
 
@@ -306,50 +316,68 @@ export class BadgeFormComponent implements OnInit {
     return template?.name || key;
   }
 
-  onSubmit(): void {
+  async onSubmit(): Promise<void> {
     if (this.badgeForm.invalid) {
-      this.snackBar.open('Veuillez remplir tous les champs requis', 'Fermer', {
-        duration: 3000
-      });
+      this.snackBar.open('Veuillez remplir tous les champs requis', 'Fermer', { duration: 3000 });
       return;
     }
 
     this.saving.set(true);
 
     // Build criteria object
-    const criteria: any = {};
+    const criteria: Record<string, number> = {};
     this.activeCriteria().forEach(c => {
       criteria[c.key] = c.value;
     });
 
+    // Préparer les données (sans image_url si on va uploader)
     const badgeData: CreateBadgeDto = {
       ...this.badgeForm.value,
-      criteria: Object.keys(criteria).length > 0 ? criteria : undefined
+      criteria: Object.keys(criteria).length > 0 ? criteria : undefined,
+      // Ne pas inclure image_url en base64
+      image_url: this.isEditMode() ? undefined : ''
     };
 
-    const request$ = this.isEditMode()
-      ? this.rewardsService.updateBadge(this.badgeId()!, badgeData)
-      : this.rewardsService.createBadge(badgeData);
+    try {
+      let savedBadge: Badge;
 
-    request$.subscribe({
-      next: () => {
+      if (this.isEditMode()) {
+        // Update badge
+        savedBadge = await this.rewardsService.updateBadge(this.badgeId()!, badgeData).toPromise() as Badge;
+      } else {
+        // Create badge
+        savedBadge = await this.rewardsService.createBadge(badgeData).toPromise() as Badge;
+      }
+
+      // Upload image si un fichier a été sélectionné
+      if (this.selectedFile()) {
+        this.uploadingImage.set(true);
+        try {
+          const imageResult = await this.rewardsService.uploadBadgeImage(
+            savedBadge.id,
+            this.selectedFile()!
+          ).toPromise();
+
+          this.snackBar.open('Badge et image enregistrés avec succès', 'OK', { duration: 2000 });
+        } catch (imgError) {
+          console.error('Erreur upload image:', imgError);
+          this.snackBar.open('Badge créé mais erreur lors de l\'upload de l\'image', 'OK', { duration: 3000 });
+        }
+        this.uploadingImage.set(false);
+      } else {
         this.snackBar.open(
           this.isEditMode() ? 'Badge modifié avec succès' : 'Badge créé avec succès',
           'OK',
           { duration: 2000 }
         );
-        this.router.navigate(['/rewards/badges']);
-      },
-      error: (error) => {
-        console.error('Error saving badge:', error);
-        this.snackBar.open(
-          'Erreur lors de l\'enregistrement du badge',
-          'Fermer',
-          { duration: 3000 }
-        );
-        this.saving.set(false);
       }
-    });
+
+      this.router.navigate(['/rewards/badges']);
+    } catch (error) {
+      console.error('Error saving badge:', error);
+      this.snackBar.open('Erreur lors de l\'enregistrement du badge', 'Fermer', { duration: 3000 });
+      this.saving.set(false);
+    }
   }
 
   cancel(): void {
@@ -374,5 +402,69 @@ export class BadgeFormComponent implements OnInit {
   isCriterionActive(templateKey: string): boolean {
     return this.activeCriteria().some(c => c.key === templateKey);
   }
+
+
+
+  // Ajouter dans badge-form.component.ts
+
+  /**
+   * Vérifie si l'URL de l'image est valide
+   */
+  isValidImageUrl(url: string): boolean {
+    if (!url || url.trim() === '') return false;
+    return url.startsWith('http') || url.startsWith('data:image');
+  }
+
+  /**
+   * Gestion erreur chargement image
+   */
+  onImageError(): void {
+    console.warn('Image failed to load, falling back to icon');
+    this.uploadedImage.set(null);
+    this.badgeForm.patchValue({ image_url: '' });
+  }
+
+  /**
+   * Ajuste une couleur (plus sombre ou plus claire)
+   */
+  adjustColor(hex: string, percent: number): string {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const amt = Math.round(2.55 * percent);
+    const R = (num >> 16) + amt;
+    const G = (num >> 8 & 0x00FF) + amt;
+    const B = (num & 0x0000FF) + amt;
+
+    return '#' + (0x1000000 +
+      (R < 255 ? (R < 1 ? 0 : R) : 255) * 0x10000 +
+      (G < 255 ? (G < 1 ? 0 : G) : 255) * 0x100 +
+      (B < 255 ? (B < 1 ? 0 : B) : 255)
+    ).toString(16).slice(1);
+  }
+
+  /**
+   * Récupère l'icône pour un critère
+   */
+  getCriterionIcon(key: string): string {
+    const icons: Record<string, string> = {
+      'min_level': 'trending_up',
+      'min_surveys_completed': 'poll',
+      'min_days_active': 'calendar_today',
+      'min_comments': 'comment',
+      'min_likes_given': 'thumb_up',
+      'min_referrals': 'group_add',
+      'streak_days': 'local_fire_department'
+    };
+    return icons[key] || 'check_circle';
+  }
+
+
+
+
+
+
+
+
+
+
 
 }

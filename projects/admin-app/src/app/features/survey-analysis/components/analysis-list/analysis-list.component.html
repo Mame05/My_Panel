@@ -1,322 +1,335 @@
-<!-- ================================================================
-     TEMPLATE - ANALYSIS LIST (Style Glassmorphism)
-     ================================================================ -->
-
 <div class="analysis-list-container">
 
-  <!-- Header avec actions -->
-  <div class="page-header glass-card">
+  <!-- ================================================================ -->
+  <!-- HEADER STYLE AFRIK SURVEY -->
+  <!-- ================================================================ -->
+  <div class="page-header">
+    <div class="header-background"></div>
     <div class="header-content">
-      <div class="header-title">
-        <div class="title-icon">
-          <mat-icon>analytics</mat-icon>
+      <div class="header-left">
+        <div class="header-icon-container">
+          <mat-icon class="header-icon">analytics</mat-icon>
+          <div class="icon-glow"></div>
         </div>
-        <div class="title-text">
-          <h1 class="gradient-text">Analyses de Sondages</h1>
-          <p class="subtitle">Gérez vos analyses générées par IA</p>
+        <div class="header-info">
+          <h1 class="page-title">Analyses de Sondages</h1>
+          <p class="page-description">
+            Gérez vos analyses générées par IA
+          </p>
+          <div class="header-meta">
+            <div class="meta-item">
+              <span class="live-dot"></span>
+              <span>{{ totalItems }} analyses</span>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <mat-icon>check_circle</mat-icon>
+              <span>{{ publishedCount }} publiées</span>
+            </div>
+          </div>
         </div>
       </div>
 
       <div class="header-actions">
-        <button
-          mat-raised-button
-          color="primary"
-          (click)="navigateToGenerator()"
-          class="generate-btn">
+        <button mat-raised-button color="primary" class="action-btn primary" (click)="navigateToGenerator()">
           <mat-icon>auto_awesome</mat-icon>
-          Générer une analyse
+          <span>Générer une analyse</span>
         </button>
-      </div>
-    </div>
-
-    <!-- Stats rapides -->
-    <div class="quick-stats">
-      <div class="stat-card">
-        <mat-icon class="stat-icon">article</mat-icon>
-        <div class="stat-content">
-          <span class="stat-value">{{ totalItems }}</span>
-          <span class="stat-label">Analyses</span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <mat-icon class="stat-icon success">check_circle</mat-icon>
-        <div class="stat-content">
-          <span class="stat-value">{{ publishedCount }}</span>
-          <span class="stat-label">Publiées</span>
-        </div>
-      </div>
-
-      <div class="stat-card">
-        <mat-icon class="stat-icon warning">edit_note</mat-icon>
-        <div class="stat-content">
-          <span class="stat-value">{{ draftCount }}</span>
-          <span class="stat-label">Brouillons</span>
-        </div>
       </div>
     </div>
   </div>
 
-  <!-- Filtres et recherche -->
-  <div class="filters-section glass-card">
-    <div class="filters-row">
-      <!-- Recherche -->
-      <mat-form-field appearance="outline" class="search-field">
-        <mat-label></mat-label>
-        <input
-          matInput
-          [(ngModel)]="filters.search"
-          (ngModelChange)="onSearchChange($event)"
-          placeholder="Titre, contenu, sondage..."
-        />
-        <mat-icon matPrefix>search</mat-icon>
-      </mat-form-field>
+  <!-- ================================================================ -->
+  <!-- STATS CARDS -->
+  <!-- ================================================================ -->
+  <div class="stats-grid">
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon primary">
+          <mat-icon>article</mat-icon>
+        </div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ totalItems }}</div>
+        <div class="stat-label">Analyses</div>
+      </div>
+    </div>
 
-      <!-- Statut -->
-      <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Statut</mat-label>
-        <mat-select
-          [(ngModel)]="filters.isPublished"
-          (selectionChange)="onFilterChange()">
-          <mat-option [value]="undefined">Tous</mat-option>
-          <mat-option [value]="true">Publiés</mat-option>
-          <mat-option [value]="false">Brouillons</mat-option>
-        </mat-select>
-      </mat-form-field>
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon success">
+          <mat-icon>check_circle</mat-icon>
+        </div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ publishedCount }}</div>
+        <div class="stat-label">Publiées</div>
+      </div>
+    </div>
 
-      <!-- Tri -->
-      <mat-form-field appearance="outline" class="filter-field">
-        <mat-label>Trier par</mat-label>
-        <mat-select
-          [(ngModel)]="filters.sortBy"
-          (selectionChange)="onSortChange()">
-          <mat-option [value]="AnalysisSortBy.RECENT">Plus récentes</mat-option>
-          <mat-option [value]="AnalysisSortBy.POPULAR">Plus populaires</mat-option>
-          <mat-option [value]="AnalysisSortBy.TRENDING">Tendances</mat-option>
-          <mat-option [value]="AnalysisSortBy.VIEWS">Plus vues</mat-option>
-        </mat-select>
-      </mat-form-field>
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon warning">
+          <mat-icon>edit_note</mat-icon>
+        </div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ draftCount }}</div>
+        <div class="stat-label">Brouillons</div>
+      </div>
+    </div>
+  </div>
 
-      <button
-        mat-stroked-button
-        (click)="clearFilters()"
-        class="clear-btn"
-        matTooltip="Réinitialiser les filtres">
+  <!-- ================================================================ -->
+  <!-- FILTERS SECTION -->
+  <!-- ================================================================ -->
+  <mat-card class="filters-card">
+    <div class="filters-header">
+      <div class="filters-title">
+        <mat-icon>tune</mat-icon>
+        <h3>Filtres et recherche</h3>
+      </div>
+      <button mat-button class="clear-btn" (click)="clearFilters()" matTooltip="Réinitialiser">
         <mat-icon>clear_all</mat-icon>
         Réinitialiser
       </button>
     </div>
 
-    <!-- Actions en masse -->
-    <div class="bulk-actions" *ngIf="selectedIds().length > 0">
-      <div class="bulk-info">
-        <mat-checkbox
-          [checked]="selectedIds().length === analyses().length"
-          [indeterminate]="selectedIds().length > 0 && selectedIds().length < analyses().length"
-          (change)="selectAll()">
-        </mat-checkbox>
-        <span class="selected-count">{{ selectedIds().length }} sélectionnée(s)</span>
-      </div>
+    <div class="filters-body">
+      <!-- Search -->
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Rechercher</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput
+               [(ngModel)]="filters.search"
+               (ngModelChange)="onSearchChange($event)"
+               placeholder="Titre, contenu, sondage...">
+        @if (filters.search) {
+          <button matSuffix mat-icon-button (click)="filters.search = ''; onSearchChange('')">
+            <mat-icon>close</mat-icon>
+          </button>
+        }
+      </mat-form-field>
 
-      <div class="bulk-buttons">
-        <button
-          mat-button
-          (click)="bulkPublish()"
-          class="bulk-btn publish">
-          <mat-icon>publish</mat-icon>
-          Publier
-        </button>
+      <div class="filter-grid">
+        <!-- Status -->
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-icon matPrefix>flag</mat-icon>
+          <mat-select [(ngModel)]="filters.isPublished" (selectionChange)="onFilterChange()">
+            <mat-option [value]="undefined">Tous</mat-option>
+            <mat-option [value]="true">Publiés</mat-option>
+            <mat-option [value]="false">Brouillons</mat-option>
+          </mat-select>
+        </mat-form-field>
 
-        <button
-          mat-button
-          (click)="bulkDelete()"
-          class="bulk-btn delete">
-          <mat-icon>delete</mat-icon>
-          Supprimer
-        </button>
+        <!-- Sort -->
+        <mat-form-field appearance="outline">
+          <mat-label>Trier par</mat-label>
+          <mat-icon matPrefix>sort</mat-icon>
+          <mat-select [(ngModel)]="filters.sortBy" (selectionChange)="onSortChange()">
+            <mat-option [value]="AnalysisSortBy.RECENT">Plus récentes</mat-option>
+            <mat-option [value]="AnalysisSortBy.POPULAR">Plus populaires</mat-option>
+            <mat-option [value]="AnalysisSortBy.TRENDING">Tendances</mat-option>
+            <mat-option [value]="AnalysisSortBy.VIEWS">Plus vues</mat-option>
+          </mat-select>
+        </mat-form-field>
       </div>
     </div>
-  </div>
+
+    <!-- Bulk Actions -->
+    @if (selectedIds().length > 0) {
+      <div class="bulk-actions">
+        <div class="bulk-info">
+          <mat-checkbox
+            [checked]="selectedIds().length === analyses().length"
+            [indeterminate]="selectedIds().length > 0 && selectedIds().length < analyses().length"
+            (change)="selectAll()">
+          </mat-checkbox>
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ selectedIds().length }} sélectionnée(s)</span>
+        </div>
+        <div class="bulk-buttons">
+          <button mat-stroked-button (click)="bulkPublish()">
+            <mat-icon>publish</mat-icon>
+            Publier
+          </button>
+          <button mat-stroked-button color="warn" (click)="bulkDelete()">
+            <mat-icon>delete</mat-icon>
+            Supprimer
+          </button>
+          <button mat-icon-button (click)="selectedIds.set([])" matTooltip="Annuler">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
+      </div>
+    }
+  </mat-card>
 
   <!-- Loading -->
-  <div class="loading-container" *ngIf="loading()">
-    <mat-spinner diameter="48"></mat-spinner>
-    <p>Chargement des analyses...</p>
-  </div>
-
-  <!-- Liste des analyses -->
-  <div class="analyses-grid" *ngIf="!loading() && analyses().length > 0">
-    <div
-      *ngFor="let analysis of analyses()"
-      class="analysis-card glass-card"
-      [class.selected]="isSelected(analysis.id)">
-
-      <!-- Checkbox de sélection -->
-      <div class="card-checkbox">
-        <mat-checkbox
-          [checked]="isSelected(analysis.id)"
-          (change)="toggleSelection(analysis.id)">
-        </mat-checkbox>
+  @if (loading()) {
+    <div class="loading-overlay">
+      <div class="loading-content">
+        <mat-spinner diameter="56"></mat-spinner>
+        <p>Chargement des analyses...</p>
       </div>
-
-      <!-- Badge statut -->
-      <div class="status-badge" [class]="getStatusColor(analysis.isPublished)">
-        <mat-icon>{{ analysis.isPublished ? 'check_circle' : 'edit_note' }}</mat-icon>
-        <span>{{ getStatusLabel(analysis.isPublished) }}</span>
-      </div>
-
-      <!-- Contenu -->
-      <div class="card-content" (click)="viewAnalysis(analysis.id)">
-        <!-- Header -->
-        <div class="card-header">
-          <h3 class="card-title">{{ analysis.title }}</h3>
-
-          <div class="card-badges">
-            <span class="ai-badge" *ngIf="analysis.aiGenerated" matTooltip="Généré par IA">
-              <mat-icon>auto_awesome</mat-icon>
-              IA
-            </span>
-          </div>
-        </div>
-
-        <!-- Excerpt -->
-        <p class="card-excerpt">
-          {{ analysis.content.substring(0, 150) }}{{ analysis.content.length > 150 ? '...' : '' }}
-        </p>
-
-        <!-- Meta info -->
-        <div class="card-meta">
-          <div class="meta-item" *ngIf="analysis.survey">
-            <mat-icon>poll</mat-icon>
-            <span>{{ analysis.survey.title }}</span>
-          </div>
-
-          <div class="meta-item" *ngIf="analysis.survey?.category">
-            <mat-icon>{{ analysis.survey?.category?.icon! || 'category' }}</mat-icon>
-            <span>{{ analysis.survey?.category?.name }}</span>
-          </div>
-
-          <div class="meta-item">
-            <mat-icon>calendar_today</mat-icon>
-            <span>{{ formatDate(analysis.createdAt) }}</span>
-          </div>
-        </div>
-
-        <!-- Stats -->
-        <div class="card-stats">
-          <div class="stat-item" matTooltip="Vues">
-            <mat-icon>visibility</mat-icon>
-            <span>{{ analysis.viewCount }}</span>
-          </div>
-
-          <div class="stat-item" matTooltip="Likes">
-            <mat-icon>thumb_up</mat-icon>
-            <span>{{ analysis.likeCount }}</span>
-          </div>
-
-          <div class="stat-item" matTooltip="Commentaires">
-            <mat-icon>comment</mat-icon>
-            <span>{{ analysis.commentCount }}</span>
-          </div>
-
-          <div class="stat-item" matTooltip="Partages">
-            <mat-icon>share</mat-icon>
-            <span>{{ analysis.shareCount }}</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- Actions -->
-      <div class="card-actions">
-        <button
-          mat-icon-button
-          (click)="viewAnalysis(analysis.id)"
-          matTooltip="Voir détails">
-          <mat-icon>visibility</mat-icon>
-        </button>
-
-        <button
-          mat-icon-button
-          (click)="editAnalysis(analysis.id)"
-          matTooltip="Modifier">
-          <mat-icon>edit</mat-icon>
-        </button>
-
-        <button
-          mat-icon-button
-          (click)="togglePublish(analysis)"
-          [matTooltip]="analysis.isPublished ? 'Dépublier' : 'Publier'">
-          <mat-icon>{{ analysis.isPublished ? 'unpublished' : 'publish' }}</mat-icon>
-        </button>
-
-        <button
-          mat-icon-button
-          [matMenuTriggerFor]="menu"
-          matTooltip="Plus d'options">
-          <mat-icon>more_vert</mat-icon>
-        </button>
-
-        <mat-menu #menu="matMenu">
-          <button mat-menu-item (click)="viewAnalysis(analysis.id)">
-            <mat-icon>visibility</mat-icon>
-            <span>Voir détails</span>
-          </button>
-
-          <button mat-menu-item (click)="editAnalysis(analysis.id)">
-            <mat-icon>edit</mat-icon>
-            <span>Modifier</span>
-          </button>
-
-          <button mat-menu-item (click)="togglePublish(analysis)">
-            <mat-icon>{{ analysis.isPublished ? 'unpublished' : 'publish' }}</mat-icon>
-            <span>{{ analysis.isPublished ? 'Dépublier' : 'Publier' }}</span>
-          </button>
-
-          <mat-divider></mat-divider>
-
-          <button mat-menu-item (click)="deleteAnalysis(analysis.id)" class="delete-action">
-            <mat-icon>delete</mat-icon>
-            <span>Supprimer</span>
-          </button>
-        </mat-menu>
-      </div>
-
     </div>
-  </div>
+  }
 
-  <!-- Empty state -->
-  <div class="empty-state glass-card" *ngIf="!loading() && analyses().length === 0">
-    <div class="empty-icon">
-      <mat-icon>analytics</mat-icon>
+  <!-- ================================================================ -->
+  <!-- ANALYSES GRID -->
+  <!-- ================================================================ -->
+  @if (!loading() && analyses().length > 0) {
+    <div class="analyses-grid">
+      @for (analysis of analyses(); track analysis.id) {
+        <div class="analysis-card" [class.selected]="isSelected(analysis.id)">
+
+          <!-- Checkbox -->
+          <div class="card-checkbox">
+            <mat-checkbox
+              [checked]="isSelected(analysis.id)"
+              (change)="toggleSelection(analysis.id)"
+              (click)="$event.stopPropagation()">
+            </mat-checkbox>
+          </div>
+
+          <!-- Status Badge -->
+          <div class="status-badge" [class.published]="analysis.isPublished" [class.draft]="!analysis.isPublished">
+            <mat-icon>{{ analysis.isPublished ? 'check_circle' : 'edit_note' }}</mat-icon>
+            <span>{{ getStatusLabel(analysis.isPublished) }}</span>
+          </div>
+
+          <!-- Content -->
+          <div class="card-content" (click)="viewAnalysis(analysis.id)">
+            <div class="card-header">
+              <h3 class="card-title">{{ analysis.title }}</h3>
+              @if (analysis.aiGenerated) {
+                <span class="ai-badge" matTooltip="Généré par IA">
+                  <mat-icon>auto_awesome</mat-icon>
+                  IA
+                </span>
+              }
+            </div>
+
+            <p class="card-excerpt">
+              {{ analysis.content.substring(0, 150) }}{{ analysis.content.length > 150 ? '...' : '' }}
+            </p>
+
+            <div class="card-meta">
+              @if (analysis.survey) {
+                <div class="meta-item">
+                  <mat-icon>poll</mat-icon>
+                  <span>{{ analysis.survey.title }}</span>
+                </div>
+              }
+              @if (analysis.survey?.category) {
+                <div class="meta-item">
+                  <mat-icon>{{ analysis.survey?.category?.icon || 'category' }}</mat-icon>
+                  <span>{{ analysis.survey?.category?.name }}</span>
+                </div>
+              }
+              <div class="meta-item">
+                <mat-icon>calendar_today</mat-icon>
+                <span>{{ formatDate(analysis.createdAt) }}</span>
+              </div>
+            </div>
+
+            <div class="card-stats">
+              <div class="stat-item" matTooltip="Vues">
+                <mat-icon>visibility</mat-icon>
+                <span>{{ analysis.viewCount }}</span>
+              </div>
+              <div class="stat-item" matTooltip="Likes">
+                <mat-icon>thumb_up</mat-icon>
+                <span>{{ analysis.likeCount }}</span>
+              </div>
+              <div class="stat-item" matTooltip="Commentaires">
+                <mat-icon>comment</mat-icon>
+                <span>{{ analysis.commentCount }}</span>
+              </div>
+              <div class="stat-item" matTooltip="Partages">
+                <mat-icon>share</mat-icon>
+                <span>{{ analysis.shareCount }}</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Actions -->
+          <div class="card-actions">
+            <button mat-icon-button (click)="viewAnalysis(analysis.id)" matTooltip="Voir détails">
+              <mat-icon>visibility</mat-icon>
+            </button>
+            <button mat-icon-button (click)="editAnalysis(analysis.id)" matTooltip="Modifier">
+              <mat-icon>edit</mat-icon>
+            </button>
+            <button mat-icon-button (click)="togglePublish(analysis)" [matTooltip]="analysis.isPublished ? 'Dépublier' : 'Publier'">
+              <mat-icon>{{ analysis.isPublished ? 'unpublished' : 'publish' }}</mat-icon>
+            </button>
+            <button mat-icon-button [matMenuTriggerFor]="menu" matTooltip="Plus d'options">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+
+            <mat-menu #menu="matMenu">
+              <button mat-menu-item (click)="viewAnalysis(analysis.id)">
+                <mat-icon>visibility</mat-icon>
+                <span>Voir détails</span>
+              </button>
+              <button mat-menu-item (click)="editAnalysis(analysis.id)">
+                <mat-icon>edit</mat-icon>
+                <span>Modifier</span>
+              </button>
+              <button mat-menu-item (click)="togglePublish(analysis)">
+                <mat-icon>{{ analysis.isPublished ? 'unpublished' : 'publish' }}</mat-icon>
+                <span>{{ analysis.isPublished ? 'Dépublier' : 'Publier' }}</span>
+              </button>
+              <mat-divider></mat-divider>
+              <button mat-menu-item (click)="deleteAnalysis(analysis.id)" class="delete-action">
+                <mat-icon>delete</mat-icon>
+                <span>Supprimer</span>
+              </button>
+            </mat-menu>
+          </div>
+
+        </div>
+      }
     </div>
-    <h3>Aucune analyse trouvée</h3>
-    <p>Commencez par générer votre première analyse via ChatGPT</p>
-    <button mat-raised-button color="primary" (click)="navigateToGenerator()">
-      <mat-icon>auto_awesome</mat-icon>
-      Générer une analyse
-    </button>
-  </div>
+  }
 
-  <!-- Pagination -->
-  <div class="pagination glass-card" *ngIf="!loading() && analyses().length > 0">
-    <button
-      mat-icon-button
-      (click)="previousPage()"
-      [disabled]="filters.page === 1">
-      <mat-icon>chevron_left</mat-icon>
-    </button>
+  <!-- ================================================================ -->
+  <!-- EMPTY STATE -->
+  <!-- ================================================================ -->
+  @if (!loading() && analyses().length === 0) {
+    <div class="empty-state">
+      <div class="empty-icon">
+        <mat-icon>analytics</mat-icon>
+      </div>
+      <h3>Aucune analyse trouvée</h3>
+      <p>Commencez par générer votre première analyse via ChatGPT</p>
+      <button mat-raised-button color="primary" (click)="navigateToGenerator()">
+        <mat-icon>auto_awesome</mat-icon>
+        Générer une analyse
+      </button>
+    </div>
+  }
 
-    <span class="page-info">
-      Page {{ filters.page }} / {{ totalPages }}
-      <span class="total-items">({{ totalItems }} total)</span>
-    </span>
+  <!-- ================================================================ -->
+  <!-- PAGINATION -->
+  <!-- ================================================================ -->
+  @if (!loading() && analyses().length > 0) {
+    <mat-card class="pagination-card">
+      <button mat-icon-button (click)="previousPage()" [disabled]="filters.page === 1">
+        <mat-icon>chevron_left</mat-icon>
+      </button>
 
-    <button
-      mat-icon-button
-      (click)="nextPage()"
-      [disabled]="filters.page === totalPages">
-      <mat-icon>chevron_right</mat-icon>
-    </button>
-  </div>
+      <span class="page-info">
+        Page {{ filters.page }} / {{ totalPages }}
+        <span class="total-items">({{ totalItems }} total)</span>
+      </span>
+
+      <button mat-icon-button (click)="nextPage()" [disabled]="filters.page === totalPages">
+        <mat-icon>chevron_right</mat-icon>
+      </button>
+    </mat-card>
+  }
 
 </div>

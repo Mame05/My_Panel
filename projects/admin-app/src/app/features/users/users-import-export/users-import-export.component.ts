@@ -1,9 +1,6 @@
-// ================================================================
-// USERS IMPORT/EXPORT COMPONENT - VERSION FINALE
-// ================================================================
-// Fichier: projects/admin-app/src/app/features/users/users-import-export/users-import-export.component.ts
+// users-import-export.component.ts - VERSION CORRIGÉE
 
-import { Component, OnInit, inject, signal } from '@angular/core';
+import { Component, OnInit, inject, signal, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormBuilder, FormGroup, ReactiveFormsModule } from '@angular/forms';
 
@@ -17,11 +14,10 @@ import { MatProgressBarModule } from '@angular/material/progress-bar';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatTooltipModule } from '@angular/material/tooltip';
 
 // Services et interfaces
-import { UsersService }  from '@services/users';
-import { UserQueryParams } from 'projects/shared-services/src/lib/users/dto/user-query.dto';
-import { User } from 'projects/shared-services/src/lib/users/models/user.interface';
+import { UsersService, User, UserQueryParams } from '@services/users';
 
 interface ExportColumn {
   key: string;
@@ -44,7 +40,8 @@ interface ExportColumn {
     MatProgressBarModule,
     MatSnackBarModule,
     MatChipsModule,
-    MatDividerModule
+    MatDividerModule,
+    MatTooltipModule
   ],
   templateUrl: './users-import-export.component.html',
   styleUrls: ['./users-import-export.component.scss']
@@ -58,6 +55,10 @@ export class UsersImportExportComponent implements OnInit {
   exportForm!: FormGroup;
   isExporting = signal(false);
   exportProgress = signal(0);
+  exportMessage = signal('');
+
+  // Statistiques
+  totalUsers = signal(0);
 
   // Colonnes disponibles pour l'export
   exportColumns = signal<ExportColumn[]>([
@@ -72,6 +73,7 @@ export class UsersImportExportComponent implements OnInit {
     { key: 'role', label: 'Rôle', selected: true, category: 'account' },
     { key: 'status', label: 'Statut', selected: true, category: 'account' },
     { key: 'level', label: 'Niveau', selected: false, category: 'account' },
+    { key: 'xp', label: 'XP', selected: false, category: 'account' },
     { key: 'available_points', label: 'Points disponibles', selected: false, category: 'account' },
     { key: 'total_points', label: 'Points totaux', selected: false, category: 'account' },
 
@@ -79,22 +81,30 @@ export class UsersImportExportComponent implements OnInit {
     { key: 'last_login_at', label: 'Dernière connexion', selected: false, category: 'activity' },
     { key: 'surveys_completed', label: 'Sondages complétés', selected: false, category: 'activity' },
     { key: 'created_at', label: 'Date d\'inscription', selected: true, category: 'activity' },
+    { key: 'email_verified', label: 'Email vérifié', selected: false, category: 'activity' },
+    { key: 'phone_verified', label: 'Téléphone vérifié', selected: false, category: 'activity' },
 
     // Démographique
     { key: 'gender', label: 'Genre', selected: false, category: 'demographic' },
     { key: 'birth_date', label: 'Date de naissance', selected: false, category: 'demographic' },
     { key: 'country', label: 'Pays', selected: true, category: 'demographic' },
+    { key: 'region', label: 'Région', selected: false, category: 'demographic' },
     { key: 'city', label: 'Ville', selected: false, category: 'demographic' }
   ]);
 
-  // Statistiques
-  totalUsers = signal(0);
-  selectedColumnsCount = signal(0);
+  // ✅ Computed pour le nombre de colonnes sélectionnées
+  selectedColumnsCount = computed(() => {
+    return this.exportColumns().filter(c => c.selected).length;
+  });
+
+  // ✅ Catégories disponibles
+  categories: Array<'personal' | 'account' | 'activity' | 'demographic'> = [
+    'personal', 'account', 'activity', 'demographic'
+  ];
 
   ngOnInit(): void {
     this.initializeForms();
     this.loadUserCount();
-    this.updateSelectedCount();
   }
 
   private initializeForms(): void {
@@ -107,84 +117,129 @@ export class UsersImportExportComponent implements OnInit {
     try {
       const stats = await this.usersService.getUserStats().toPromise();
       if (stats) {
-        this.totalUsers.set(stats.total_users);
+        this.totalUsers.set(stats.total_users || 0);
       }
     } catch (error) {
       console.error('Erreur chargement stats:', error);
+      // Fallback: compter via une requête
+      try {
+        const response = await this.usersService.getAllUsers({ page: 1, limit: 1 }).toPromise();
+        if (response?.pagination?.total) {
+          this.totalUsers.set(response.pagination.total);
+        }
+      } catch (e) {
+        console.error('Erreur fallback count:', e);
+      }
     }
   }
 
+  // ════════════════════════════════════════════════════════════
+  // GESTION DES COLONNES
+  // ════════════════════════════════════════════════════════════
+
+  /**
+   * ✅ Toggle une colonne individuelle
+   */
   toggleColumn(column: ExportColumn): void {
-    column.selected = !column.selected;
-    this.updateSelectedCount();
+    const columns = this.exportColumns();
+    const index = columns.findIndex(c => c.key === column.key);
+
+    if (index !== -1) {
+      columns[index] = { ...columns[index], selected: !columns[index].selected };
+      this.exportColumns.set([...columns]);
+    }
   }
 
+  /**
+   * ✅ Toggle toutes les colonnes d'une catégorie
+   */
   toggleCategory(category: string): void {
     const columns = this.exportColumns();
     const categoryColumns = columns.filter(c => c.category === category);
     const allSelected = categoryColumns.every(c => c.selected);
 
-    categoryColumns.forEach(c => c.selected = !allSelected);
-    this.exportColumns.set([...columns]);
-    this.updateSelectedCount();
+    // Toggle: si tout est sélectionné, tout désélectionner, sinon tout sélectionner
+    const newValue = !allSelected;
+
+    const updatedColumns = columns.map(c => {
+      if (c.category === category) {
+        return { ...c, selected: newValue };
+      }
+      return c;
+    });
+
+    this.exportColumns.set(updatedColumns);
   }
 
+  /**
+   * ✅ Vérifier si toutes les colonnes d'une catégorie sont sélectionnées
+   */
   isCategorySelected(category: string): boolean {
-    return this.exportColumns()
-      .filter(c => c.category === category)
-      .every(c => c.selected);
+    const categoryColumns = this.exportColumns().filter(c => c.category === category);
+    return categoryColumns.length > 0 && categoryColumns.every(c => c.selected);
   }
 
+  /**
+   * ✅ Vérifier si une catégorie est partiellement sélectionnée
+   */
   isCategoryPartiallySelected(category: string): boolean {
     const categoryColumns = this.exportColumns().filter(c => c.category === category);
     const selectedCount = categoryColumns.filter(c => c.selected).length;
     return selectedCount > 0 && selectedCount < categoryColumns.length;
   }
 
+  /**
+   * ✅ Sélectionner toutes les colonnes
+   */
   selectAll(): void {
-    const columns = this.exportColumns();
-    columns.forEach(c => c.selected = true);
-    this.exportColumns.set([...columns]);
-    this.updateSelectedCount();
+    const columns = this.exportColumns().map(c => ({ ...c, selected: true }));
+    this.exportColumns.set(columns);
   }
 
+  /**
+   * ✅ Désélectionner toutes les colonnes
+   */
   deselectAll(): void {
-    const columns = this.exportColumns();
-    columns.forEach(c => c.selected = false);
-    this.exportColumns.set([...columns]);
-    this.updateSelectedCount();
+    const columns = this.exportColumns().map(c => ({ ...c, selected: false }));
+    this.exportColumns.set(columns);
   }
 
-  private updateSelectedCount(): void {
-    const count = this.exportColumns().filter(c => c.selected).length;
-    this.selectedColumnsCount.set(count);
-  }
-
+  /**
+   * ✅ Obtenir les colonnes d'une catégorie
+   */
   getColumnsByCategory(category: string): ExportColumn[] {
     return this.exportColumns().filter(c => c.category === category);
   }
 
+  // ════════════════════════════════════════════════════════════
+  // EXPORT
+  // ════════════════════════════════════════════════════════════
+
+  /**
+   * ✅ Exporter les utilisateurs
+   */
   async exportUsers(): Promise<void> {
     const selectedColumns = this.exportColumns().filter(c => c.selected);
 
     if (selectedColumns.length === 0) {
-      this.snackBar.open('Veuillez sélectionner au moins une colonne', 'OK', { duration: 3000 });
+      this.showNotification('Veuillez sélectionner au moins une colonne', 'error');
       return;
     }
 
     this.isExporting.set(true);
-    this.exportProgress.set(10);
+    this.exportProgress.set(0);
+    this.exportMessage.set('Préparation de l\'export...');
 
     try {
-      // Récupérer TOUS les utilisateurs en plusieurs requêtes si nécessaire
       const allUsers: User[] = [];
       let page = 1;
       const limit = 100;
       let hasMore = true;
+      let totalPages = 1;
+
+      this.exportMessage.set('Récupération des données...');
 
       while (hasMore) {
-        this.exportProgress.set(Math.min(10 + (page * 10), 50));
-
         const response = await this.usersService.getAllUsers({
           page,
           limit
@@ -192,21 +247,38 @@ export class UsersImportExportComponent implements OnInit {
 
         if (response && response.users && response.users.length > 0) {
           allUsers.push(...response.users);
-          hasMore = response.pagination.hasNext || false;
+
+          // ✅ CORRIGÉ: utiliser total_pages (snake_case)
+          totalPages = response.pagination?.total_pages || response.pagination?.pages || 1;
+          const progress = Math.min(10 + ((page / totalPages) * 60), 70);
+          this.exportProgress.set(progress);
+          this.exportMessage.set(`Récupération des données... (${allUsers.length} utilisateurs)`);
+
+          // ✅ CORRIGÉ: utiliser has_next (snake_case)
+          hasMore = response.pagination?.has_next || response.pagination?.hasNext || page < totalPages;
           page++;
         } else {
           hasMore = false;
         }
+
+        // Sécurité: limiter à 100 pages max
+        if (page > 100) {
+          console.warn('Export limité à 10 000 utilisateurs');
+          break;
+        }
       }
 
       this.exportProgress.set(70);
+      this.exportMessage.set('Génération du fichier...');
 
       if (allUsers.length === 0) {
         throw new Error('Aucun utilisateur trouvé');
       }
 
-      // Générer l'export
       const format = this.exportForm.get('format')?.value;
+
+      this.exportProgress.set(80);
+
       if (format === 'excel') {
         await this.exportToExcel(allUsers, selectedColumns);
       } else {
@@ -214,19 +286,25 @@ export class UsersImportExportComponent implements OnInit {
       }
 
       this.exportProgress.set(100);
+      this.exportMessage.set('Export terminé !');
 
-      this.snackBar.open(`Export réussi : ${allUsers.length} utilisateurs exportés`, 'OK', { duration: 3000 });
-    } catch (error) {
+      this.showNotification(`Export réussi : ${allUsers.length} utilisateurs exportés`, 'success');
+
+    } catch (error: any) {
       console.error('Erreur export:', error);
-      this.snackBar.open('Erreur lors de l\'export', 'OK', { duration: 3000 });
+      this.showNotification(error?.message || 'Erreur lors de l\'export', 'error');
     } finally {
       setTimeout(() => {
         this.isExporting.set(false);
         this.exportProgress.set(0);
-      }, 500);
+        this.exportMessage.set('');
+      }, 1000);
     }
   }
 
+  /**
+   * ✅ Export CSV
+   */
   private exportToCSV(users: User[], columns: ExportColumn[]): void {
     // En-têtes
     const headers = columns.map(c => c.label).join(';');
@@ -236,30 +314,26 @@ export class UsersImportExportComponent implements OnInit {
       return columns.map(col => {
         const value = this.getUserValue(user, col.key);
         // Échapper les valeurs contenant des points-virgules ou des guillemets
-        if (typeof value === 'string' && (value.includes(';') || value.includes('"'))) {
+        if (typeof value === 'string' && (value.includes(';') || value.includes('"') || value.includes('\n'))) {
           return `"${value.replace(/"/g, '""')}"`;
         }
-        return value || '';
+        return value ?? '';
       }).join(';');
     });
 
     const csv = [headers, ...rows].join('\n');
 
-    // Ajouter BOM pour Excel
+    // Ajouter BOM pour Excel (support UTF-8)
     const BOM = '\ufeff';
     const blob = new Blob([BOM + csv], { type: 'text/csv;charset=utf-8;' });
 
     // Télécharger
-    const url = URL.createObjectURL(blob);
-    const link = document.createElement('a');
-    link.href = url;
-    link.download = `utilisateurs_export_${new Date().toISOString().split('T')[0]}.csv`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-    URL.revokeObjectURL(url);
+    this.downloadFile(blob, `utilisateurs_export_${this.getDateString()}.csv`);
   }
 
+  /**
+   * ✅ Export Excel
+   */
   private async exportToExcel(users: User[], columns: ExportColumn[]): Promise<void> {
     try {
       // Importer la librairie xlsx dynamiquement
@@ -267,7 +341,7 @@ export class UsersImportExportComponent implements OnInit {
 
       // Préparer les données
       const data = users.map(user => {
-        const row: any = {};
+        const row: Record<string, any> = {};
         columns.forEach(col => {
           row[col.label] = this.getUserValue(user, col.key);
         });
@@ -276,37 +350,101 @@ export class UsersImportExportComponent implements OnInit {
 
       // Créer le workbook
       const ws = XLSX.utils.json_to_sheet(data);
+
+      // Ajuster la largeur des colonnes
+      const colWidths = columns.map(col => ({
+        wch: Math.max(col.label.length + 2, 15)
+      }));
+      ws['!cols'] = colWidths;
+
       const wb = XLSX.utils.book_new();
       XLSX.utils.book_append_sheet(wb, ws, 'Utilisateurs');
 
       // Télécharger
-      XLSX.writeFile(wb, `utilisateurs_export_${new Date().toISOString().split('T')[0]}.xlsx`);
+      XLSX.writeFile(wb, `utilisateurs_export_${this.getDateString()}.xlsx`);
+
     } catch (error) {
       console.error('Erreur import XLSX:', error);
-      this.snackBar.open('Erreur : Installez xlsx avec "npm install xlsx"', 'OK', { duration: 5000 });
+
+      // Fallback vers CSV si xlsx non disponible
+      this.showNotification('Module Excel non disponible, export en CSV...', 'info');
+      this.exportToCSV(users, columns);
     }
   }
 
+  /**
+   * ✅ Télécharger un fichier
+   */
+  private downloadFile(blob: Blob, filename: string): void {
+    const url = URL.createObjectURL(blob);
+    const link = document.createElement('a');
+    link.href = url;
+    link.download = filename;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+    URL.revokeObjectURL(url);
+  }
+
+  /**
+   * ✅ Obtenir la date formatée pour le nom de fichier
+   */
+  private getDateString(): string {
+    const now = new Date();
+    return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+  }
+
+  /**
+   * ✅ Extraire une valeur d'un utilisateur
+   */
   private getUserValue(user: User, key: string): any {
-    switch(key) {
+    switch (key) {
       case 'role':
         return user.role?.name || 'Panéliste';
+
       case 'country':
         return user.country?.name || '';
+
+      case 'region':
+        return (user as any).region?.name || '';
+
+      case 'city':
+        return (user as any).city_ref?.name || (user as any).city || '';
+
       case 'status':
         return this.getStatusLabel(user.status);
+
+      case 'gender':
+        return this.getGenderLabel(user.gender);
+
+      case 'email_verified':
+        return user.email_verified ? 'Oui' : 'Non';
+
+      case 'phone_verified':
+        return user.phone_verified ? 'Oui' : 'Non';
+
       case 'surveys_completed':
         return user.surveys_completed || 0;
+
       case 'created_at':
       case 'last_login_at':
       case 'birth_date':
         const dateValue = (user as any)[key];
-        return dateValue ? new Date(dateValue).toLocaleDateString('fr-FR') : '';
+        if (!dateValue) return '';
+        try {
+          return new Date(dateValue).toLocaleDateString('fr-FR');
+        } catch {
+          return '';
+        }
+
       default:
-        return (user as any)[key] || '';
+        return (user as any)[key] ?? '';
     }
   }
 
+  /**
+   * ✅ Label du statut
+   */
   private getStatusLabel(status: string): string {
     const labels: Record<string, string> = {
       'active': 'Actif',
@@ -314,8 +452,25 @@ export class UsersImportExportComponent implements OnInit {
       'suspended': 'Suspendu',
       'banned': 'Banni'
     };
-    return labels[status] || status;
+    return labels[status] || status || '';
   }
+
+  /**
+   * ✅ Label du genre
+   */
+  private getGenderLabel(gender: string | undefined): string {
+    if (!gender) return '';
+    const labels: Record<string, string> = {
+      'M': 'Homme',
+      'F': 'Femme',
+      'other': 'Autre'
+    };
+    return labels[gender] || gender;
+  }
+
+  // ════════════════════════════════════════════════════════════
+  // UTILITAIRES UI
+  // ════════════════════════════════════════════════════════════
 
   getCategoryIcon(category: string): string {
     const icons: Record<string, string> = {
@@ -335,5 +490,17 @@ export class UsersImportExportComponent implements OnInit {
       'demographic': 'Démographie'
     };
     return labels[category] || category;
+  }
+
+  /**
+   * ✅ Afficher une notification
+   */
+  private showNotification(message: string, type: 'success' | 'error' | 'info' = 'info'): void {
+    this.snackBar.open(message, 'Fermer', {
+      duration: type === 'error' ? 5000 : 3000,
+      panelClass: [`snack-${type}`],
+      horizontalPosition: 'end',
+      verticalPosition: 'top'
+    });
   }
 }

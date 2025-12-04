@@ -16,6 +16,7 @@ import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { MatDividerModule } from '@angular/material/divider';
 import { RewardsAdminService } from '../../services/rewards-admin.service';
+import {MatRippleModule} from '@angular/material/core';
 
 interface XpConfig {
   key: string;
@@ -52,6 +53,7 @@ interface XpCategory {
     MatProgressSpinnerModule,
     MatTooltipModule,
     MatDividerModule,
+    MatRippleModule
   ],
   templateUrl: './xp-config.component.html',
   styleUrls: ['./xp-config.component.scss']

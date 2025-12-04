@@ -749,3 +749,18 @@
     min-width: 240px;
   }
 }
+
+.expandable-nav {
+  &.has-active-child {
+    background: rgba(249, 115, 22, 0.15);
+    border-left: 3px solid var(--primary-500);
+
+    .nav-icon {
+      color: var(--primary-500);
+    }
+
+    .nav-label {
+      color: #f1f5f9;
+    }
+  }
+}

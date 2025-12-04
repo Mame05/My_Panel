@@ -535,3 +535,55 @@
     }
   }
 }
+
+                         .selection-actions {
+                           display: flex;
+                           gap: 1rem;
+                           margin-bottom: 1rem;
+                           padding: 0.5rem;
+                           background: rgba(102, 126, 234, 0.05);
+                           border-radius: 8px;
+
+                           button {
+                             mat-icon {
+                               margin-right: 0.5rem;
+                             }
+                           }
+                         }
+
+                         .question-item {
+                           padding: 1rem;
+                           border: 1px solid #e5e7eb;
+                           border-radius: 8px;
+                           margin-bottom: 0.5rem;
+                           transition: all 0.2s;
+
+                           &:hover {
+                             background: rgba(102, 126, 234, 0.05);
+                             border-color: #667eea;
+                           }
+
+                           mat-checkbox {
+                             width: 100%;
+                           }
+
+                           .question-info {
+                             display: flex;
+                             flex-direction: column;
+                             gap: 0.5rem;
+                             margin-left: 0.5rem;
+
+                             strong {
+                               font-size: 1rem;
+                               color: #1f2937;
+                             }
+
+                             .question-meta {
+                               mat-chip-set {
+                                 mat-chip {
+                                   font-size: 0.75rem;
+                                 }
+                               }
+                             }
+                           }
+                         }

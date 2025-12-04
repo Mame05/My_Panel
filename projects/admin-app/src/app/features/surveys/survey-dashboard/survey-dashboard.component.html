@@ -111,17 +111,17 @@
       </div>
     </mat-card>
 
-    <!-- Réponses Totales -->
+    <!-- ✅ CORRIGÉ : Réponses Complétées -->
     <mat-card class="kpi-card">
       <div class="kpi-header">
-        <div class="kpi-icon info">
-          <mat-icon>question_answer</mat-icon>
+        <div class="kpi-icon success">
+          <mat-icon>check_circle</mat-icon>
         </div>
         <div class="live-indicator"></div>
       </div>
       <div class="kpi-body">
-        <div class="kpi-value">{{ metrics().totalResponses | number }}</div>
-        <div class="kpi-label">Réponses Totales</div>
+        <div class="kpi-value">{{ metrics().completedResponses | number }}</div>
+        <div class="kpi-label">Réponses Complétées</div>
       </div>
       <div class="kpi-footer">
         <div class="kpi-metric">
@@ -131,43 +131,62 @@
       </div>
     </mat-card>
 
-    <!-- Taux de Complétion -->
+    <!-- ✅ NOUVEAU : Participations Démarrées -->
     <mat-card class="kpi-card">
       <div class="kpi-header">
-        <div class="kpi-icon warning">
-          <mat-icon>analytics</mat-icon>
+        <div class="kpi-icon info">
+          <mat-icon>people</mat-icon>
         </div>
       </div>
       <div class="kpi-body">
-        <div class="kpi-value">{{ (metrics().completionRate * 100) | number:'1.1-1' }}%</div>
-        <div class="kpi-label">Taux de Complétion</div>
+        <div class="kpi-value">{{ metrics().totalStarted | number }}</div>
+        <div class="kpi-label">Participations Démarrées</div>
       </div>
       <div class="kpi-footer">
         <div class="kpi-metric">
-          <mat-icon>timer</mat-icon>
-          <span>~{{ metrics().avgResponseTime | number:'1.0-0' }} min</span>
+          <mat-icon>analytics</mat-icon>
+          <span>{{ (metrics().completionRate * 100) | number:'1.1-1' }}% terminées</span>
         </div>
       </div>
     </mat-card>
 
+    <!-- Taux de Complétion -->
+<!--    <mat-card class="kpi-card">-->
+<!--      <div class="kpi-header">-->
+<!--        <div class="kpi-icon warning">-->
+<!--          <mat-icon>trending_up</mat-icon>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--      <div class="kpi-body">-->
+<!--        <div class="kpi-value">{{ (metrics().completionRate * 100) | number:'1.1-1' }}%</div>-->
+<!--        <div class="kpi-label">Taux de Complétion</div>-->
+<!--      </div>-->
+<!--      <div class="kpi-footer">-->
+<!--        <div class="kpi-metric">-->
+<!--          <mat-icon>timer</mat-icon>-->
+<!--          <span>~{{ metrics().avgResponseTime | number:'1.0-0' }} min</span>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </mat-card>-->
+
     <!-- Points Distribués -->
-    <mat-card class="kpi-card highlight">
-      <div class="kpi-header">
-        <div class="kpi-icon gradient">
-          <mat-icon>monetization_on</mat-icon>
-        </div>
-      </div>
-      <div class="kpi-body">
-        <div class="kpi-value">{{ formatCurrency(metrics().totalPointsDistributed) }}</div>
-        <div class="kpi-label">Points Distribués</div>
-      </div>
-      <div class="kpi-footer">
-        <div class="kpi-metric">
-          <mat-icon>account_balance_wallet</mat-icon>
-          <span>Budget: {{ formatCurrency(estimatedBudget()) }}</span>
-        </div>
-      </div>
-    </mat-card>
+<!--    <mat-card class="kpi-card highlight">-->
+<!--      <div class="kpi-header">-->
+<!--        <div class="kpi-icon gradient">-->
+<!--          <mat-icon>monetization_on</mat-icon>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--      <div class="kpi-body">-->
+<!--        <div class="kpi-value">{{ formatCurrency(metrics().totalPointsDistributed) }}</div>-->
+<!--        <div class="kpi-label">Points Distribués</div>-->
+<!--      </div>-->
+<!--      <div class="kpi-footer">-->
+<!--        <div class="kpi-metric">-->
+<!--          <mat-icon>account_balance_wallet</mat-icon>-->
+<!--          <span>Budget: {{ formatCurrency(estimatedBudget()) }}</span>-->
+<!--        </div>-->
+<!--      </div>-->
+<!--    </mat-card>-->
   </div>
 
   <!-- ================================================================ -->
@@ -214,19 +233,19 @@
         </mat-card>
 
         <!-- Completion Distribution -->
-        <mat-card class="chart-card half">
-          <mat-card-header>
-            <mat-card-title>
-              <mat-icon>bar_chart</mat-icon>
-              Taux de Complétion
-            </mat-card-title>
-          </mat-card-header>
-          <mat-card-content>
-            <div class="chart-container small">
-              <canvas #completionChart></canvas>
-            </div>
-          </mat-card-content>
-        </mat-card>
+<!--        <mat-card class="chart-card half">-->
+<!--          <mat-card-header>-->
+<!--            <mat-card-title>-->
+<!--              <mat-icon>bar_chart</mat-icon>-->
+<!--              Taux de Complétion-->
+<!--            </mat-card-title>-->
+<!--          </mat-card-header>-->
+<!--          <mat-card-content>-->
+<!--            <div class="chart-container small">-->
+<!--              <canvas #completionChart></canvas>-->
+<!--            </div>-->
+<!--          </mat-card-content>-->
+<!--        </mat-card>-->
       </div>
 
       <!-- Device Distribution -->
@@ -274,13 +293,17 @@
                   <div class="survey-info">
                     <div class="survey-title">{{ survey.title }}</div>
                     <div class="survey-meta">
-                      <span class="status-chip" [class]="getStatusBadge(survey.status).class">
-                        {{ getStatusBadge(survey.status).label }}
-                      </span>
-                      <span class="participants">
-                        <mat-icon>people</mat-icon>
-                        {{ survey.current_participants }}/{{ survey.max_participants }}
-                      </span>
+                <span class="status-chip" [class]="getStatusBadge(survey.status).class">
+                  {{ getStatusBadge(survey.status).label }}
+                </span>
+
+                      <!-- ✅ CORRIGÉ : Affichage des participants -->
+                      <span class="participants"
+                            [matTooltip]="'Démarrés: ' + formatNumber(getTotalStarted(survey)) +
+                                    '\nComplétés: ' + formatNumber(survey.completed_participants || survey.current_participants)">
+                  <mat-icon>people</mat-icon>
+                        {{ survey.completed_participants || survey.current_participants }}/{{ survey.estimated_eligible_count || survey.max_participants }}
+                </span>
                     </div>
                   </div>
                   <mat-icon class="survey-arrow">chevron_right</mat-icon>

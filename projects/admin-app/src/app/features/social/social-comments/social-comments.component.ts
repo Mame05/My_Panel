@@ -73,6 +73,8 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
   private readonly snackBar = inject(MatSnackBar);
   private readonly destroy$ = new Subject<void>();
 
+
+
   // ================================================================
   // SIGNALS POUR LA RÉACTIVITÉ
   // ================================================================
@@ -87,8 +89,29 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
   viewMode = 'table';
   sortOrder = 'newest';
 
+  // Sélection multiple
+  selectedComments = signal<Set<number>>(new Set());
+  isAllSelected = computed(() => {
+    const filtered = this.filteredComments();
+    const selected = this.selectedComments();
+    return filtered.length > 0 && filtered.every(c => selected.has(c.id));
+  });
+  isSomeSelected = computed(() => {
+    const selected = this.selectedComments();
+    return selected.size > 0;
+  });
+
+
+
   // Top contributeurs depuis les données
   topContributors = signal<any[]>([]);
+
+  // Ajouter après les autres signals
+  globalStats = signal<any>({
+    totalComments: 0,
+    totalLikes: 0,
+    uniqueContributors: 0
+  });
 
   // ================================================================
   // COLONNES DU TABLEAU
@@ -155,7 +178,10 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
     return filtered.slice(start, end);
   });
 
-  totalComments = computed(() => this.comments().length);
+  // ✅ Total commentaires depuis le backend
+  totalComments = computed(() => {
+    return this.globalStats().totalComments || this.comments().length;
+  });
 
   todayComments = computed(() => {
     const today = new Date().toDateString();
@@ -171,10 +197,12 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
   });
 
   averageLikes = computed(() => {
-    const comments = this.comments();
-    if (comments.length === 0) return 0;
-    const totalLikes = comments.reduce((sum, c) => sum + (c.like_count || 0), 0);
-    return totalLikes / comments.length;
+    const total = this.globalStats().totalComments || this.comments().length;
+    const likes = this.globalStats().totalLikes ||
+      this.comments().reduce((sum, c) => sum + (c.like_count || 0), 0);
+
+    if (total === 0) return 0;
+    return likes / total;
   });
 
   // ================================================================
@@ -196,38 +224,44 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
     console.log('📊 Chargement commentaires depuis API globale...');
     this.isLoading.set(true);
 
-    // Demander plus de commentaires pour éviter la limitation à 200
-    this.socialService.getAllCommentsGlobal(1000, 0)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response) => {
-          console.log(`API Response:`, response);
+    // ✅ Charger les commentaires ET les stats globales
+    Promise.all([
+      this.socialService.getAllCommentsGlobal(1000, 0).toPromise(),
+      this.socialService.getGlobalStats().toPromise()
+    ]).then(([commentsResponse, statsResponse]) => {
 
-          if (response.comments && response.comments.length > 0) {
-            console.log(`${response.comments.length} commentaires récupérés`);
-            this.comments.set(response.comments);
-            this.calculateTopContributors();
-            this.showSuccessMessage(`${response.comments.length} commentaires chargés !`);
-          } else {
-            console.log('Aucun commentaire dans la base');
-            this.comments.set([]);
-            this.topContributors.set([]);
-            this.showInfoMessage('Aucun commentaire trouvé dans la base de données');
-          }
+      if (commentsResponse?.comments) {
+        console.log(`${commentsResponse.comments.length} commentaires récupérés`);
+        this.comments.set(commentsResponse.comments);
+        this.calculateTopContributors();
+      } else {
+        this.comments.set([]);
+        this.topContributors.set([]);
+      }
 
-          this.isLoading.set(false);
-        },
-        error: (error) => {
-          console.error('❌ Erreur API:', error);
-          this.isLoading.set(false);
-          this.comments.set([]);
-          this.snackBar.open(
-            'Erreur de connexion API. Vérifiez que le backend est démarré.',
-            'Fermer',
-            { duration: 6000 }
-          );
-        }
-      });
+      // ✅ Stocker les stats globales du backend
+      if (statsResponse) {
+        console.log('📊 Stats globales:', statsResponse);
+        this.globalStats.set({
+          totalComments: statsResponse.totalComments,
+          totalLikes: statsResponse.totalLikes,
+          uniqueContributors: statsResponse.uniqueContributors
+        });
+      }
+
+      this.isLoading.set(false);
+      this.showSuccessMessage(`${this.comments().length} commentaires chargés !`);
+
+    }).catch(error => {
+      console.error('❌ Erreur API:', error);
+      this.isLoading.set(false);
+      this.comments.set([]);
+      this.snackBar.open(
+        'Erreur de connexion API. Vérifiez que le backend est démarré.',
+        'Fermer',
+        { duration: 6000 }
+      );
+    });
   }
 
   refreshData(): void {
@@ -285,13 +319,18 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
     return (this.getPendingCount() / total) * 100;
   }
 
+// ✅ Likes totaux depuis le backend (table likes)
   getTotalLikes(): number {
-    return this.comments().reduce((sum, c) => sum + (c.like_count || 0), 0);
+    return this.globalStats().totalLikes ||
+      this.comments().reduce((sum, c) => sum + (c.like_count || 0), 0);
   }
 
+// ✅ Contributeurs uniques depuis le backend
   getUniqueAuthors(): number {
-    return this.uniqueAuthors();
+    return this.globalStats().uniqueContributors || this.uniqueAuthors();
   }
+
+
 
   getApprovedCount(): number {
     return this.comments().filter(c => c.is_approved !== false).length;
@@ -486,13 +525,21 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
     });
   }
 
+  /**
+   * Supprimer un commentaire (corrigé pour admin)
+   */
   deleteComment(comment: Comment): void {
     if (confirm(`Supprimer définitivement le commentaire de ${comment.author?.name || 'cet utilisateur'} ?`)) {
-      this.socialService.deleteComment(comment.id).subscribe({
+      this.socialService.deleteCommentAdmin(comment.id).subscribe({
         next: () => {
           this.comments.update(comments =>
             comments.filter(c => c.id !== comment.id)
           );
+          this.selectedComments.update(selected => {
+            const newSet = new Set(selected);
+            newSet.delete(comment.id);
+            return newSet;
+          });
           this.showSuccessMessage('Commentaire supprimé');
         },
         error: (error) => {
@@ -502,6 +549,56 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
       });
     }
   }
+
+
+  /**
+   * Supprimer les commentaires sélectionnés en masse
+   */
+  deleteSelectedComments(): void {
+    const selectedIds = Array.from(this.selectedComments());
+
+    if (selectedIds.length === 0) {
+      this.showInfoMessage('Aucun commentaire sélectionné');
+      return;
+    }
+
+    if (confirm(`Supprimer définitivement ${selectedIds.length} commentaire(s) ?`)) {
+      this.isLoading.set(true);
+
+      this.socialService.deleteCommentsBulk(selectedIds).subscribe({
+        next: (result) => {
+          // Retirer les commentaires supprimés de la liste
+          this.comments.update(comments =>
+            comments.filter(c => !selectedIds.includes(c.id))
+          );
+
+          // Vider la sélection
+          this.selectedComments.set(new Set());
+
+          this.isLoading.set(false);
+
+          if (result.failed > 0) {
+            this.showInfoMessage(`${result.deleted} supprimé(s), ${result.failed} échec(s)`);
+          } else {
+            this.showSuccessMessage(`${result.deleted} commentaire(s) supprimé(s)`);
+          }
+        },
+        error: (error) => {
+          console.error('Erreur suppression en masse:', error);
+          this.isLoading.set(false);
+          this.showErrorMessage('Erreur lors de la suppression en masse');
+        }
+      });
+    }
+  }
+
+  /**
+   * Annuler la sélection
+   */
+  clearSelection(): void {
+    this.selectedComments.set(new Set());
+  }
+
 
   // ================================================================
   // NAVIGATION
@@ -709,4 +806,50 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
       panelClass: ['info-snackbar']
     });
   }
+
+
+
+
+  /**
+   * Toggle sélection d'un commentaire
+   */
+  toggleSelection(comment: Comment): void {
+    this.selectedComments.update(selected => {
+      const newSet = new Set(selected);
+      if (newSet.has(comment.id)) {
+        newSet.delete(comment.id);
+      } else {
+        newSet.add(comment.id);
+      }
+      return newSet;
+    });
+  }
+
+  /**
+   * Toggle sélection de tous les commentaires
+   */
+  toggleSelectAll(): void {
+    const filtered = this.filteredComments();
+    const selected = this.selectedComments();
+
+    if (this.isAllSelected()) {
+      // Désélectionner tous
+      this.selectedComments.set(new Set());
+    } else {
+      // Sélectionner tous les filtrés
+      this.selectedComments.set(new Set(filtered.map(c => c.id)));
+    }
+  }
+
+  /**
+   * Vérifier si un commentaire est sélectionné
+   */
+  isSelected(comment: Comment): boolean {
+    return this.selectedComments().has(comment.id);
+  }
+
+
+
+
+
 }

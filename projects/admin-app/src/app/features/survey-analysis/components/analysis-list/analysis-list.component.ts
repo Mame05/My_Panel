@@ -26,6 +26,7 @@ import {
   AnalysisFilters,
   AnalysisSortBy
 } from '../../models/survey-analysis.model';
+import {MatCard} from '@angular/material/card';
 
 @Component({
   selector: 'app-analysis-list',
@@ -44,7 +45,8 @@ import {
     MatMenuModule,
     MatTooltipModule,
     MatProgressSpinnerModule,
-    MatDividerModule
+    MatDividerModule,
+    MatCard
   ],
   templateUrl: './analysis-list.component.html',
   styleUrls: ['./analysis-list.component.scss']

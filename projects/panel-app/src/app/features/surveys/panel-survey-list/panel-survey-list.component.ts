@@ -1,4 +1,7 @@
-// ===== projects/panel-app/src/app/features/surveys/panel-survey-list.component.ts =====
+// ================================================================
+// projects/panel-app/src/app/features/surveys/panel-survey-list.component.ts
+// ✅ VERSION CORRIGÉE AVEC COMPTEURS DU BACKEND
+// ================================================================
 
 import {
   Component,
@@ -25,22 +28,22 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatButtonToggleModule } from '@angular/material/button-toggle';
 import { MatProgressBarModule } from '@angular/material/progress-bar';
 
-// ✅ IMPORT DU COMPOSANT SURVEY CARD
-
-
 // Services
 import {
   PanelListSort,
   PanelListStatus,
   PanelSurveyListItem,
   PanelSurveyListResponse,
-  PanelSurveysService
+  PanelSurveysService,
+  SurveyStatusCounts
 } from '@panel/features/surveys/panel-surveys.service';
+
+// Components
+import { SurveyCardComponent } from '@shared/components/survey-card/survey-card.component';
 
 // RxJS
 import { debounceTime, distinctUntilChanged, catchError, finalize } from 'rxjs/operators';
 import { of, Subject } from 'rxjs';
-import {SurveyCardComponent} from '@shared/components/survey-card/survey-card.component';
 
 @Component({
   selector: 'app-panel-survey-list',
@@ -58,7 +61,7 @@ import {SurveyCardComponent} from '@shared/components/survey-card/survey-card.co
     MatSnackBarModule,
     MatButtonToggleModule,
     MatProgressBarModule,
-    SurveyCardComponent,  // ✅ AJOUT DU COMPOSANT
+    SurveyCardComponent,
   ],
   templateUrl: './panel-survey-list.component.html',
   styleUrls: ['./panel-survey-list.component.scss']
@@ -76,6 +79,14 @@ export class PanelSurveyListComponent implements OnInit {
   currentPage = signal(1);
   totalSurveys = signal(0);
 
+  // ✅ NOUVEAU : Compteurs du backend
+  statusCounts = signal<SurveyStatusCounts>({
+    all: 0,
+    available: 0,
+    in_progress: 0,
+    completed: 0
+  });
+
   // Filter Controls
   searchControl = new FormControl<string>('');
   selectedTabIndex = 0;
@@ -87,22 +98,52 @@ export class PanelSurveyListComponent implements OnInit {
   private limit = 12;
   private loadMoreSubject = new Subject<void>();
 
-  // Computed values
-  availableCount = computed(() =>
-    this.surveys().filter(s => s.my_status === 'none').length
+  // ✅ OPTION A (FALLBACK) : Computed basés sur les sondages chargés
+  // Utilisés uniquement si le backend ne renvoie pas les counts
+  availableCountLocal = computed(() =>
+    this.surveys().filter(s => !s.my_status || s.my_status === 'none').length
   );
 
-  inProgressCount = computed(() =>
+  inProgressCountLocal = computed(() =>
     this.surveys().filter(s => s.my_status === 'in_progress').length
   );
 
-  completedCount = computed(() =>
+  completedCountLocal = computed(() =>
     this.surveys().filter(s => s.my_status === 'completed').length
   );
 
+  // ✅ NOUVEAU : Computed qui utilise les counts du backend ou fallback local
+  availableCount = computed(() => {
+    const backendCounts = this.statusCounts();
+    return backendCounts.available > 0 || backendCounts.all > 0
+      ? backendCounts.available
+      : this.availableCountLocal();
+  });
+
+  inProgressCount = computed(() => {
+    const backendCounts = this.statusCounts();
+    return backendCounts.in_progress > 0 || backendCounts.all > 0
+      ? backendCounts.in_progress
+      : this.inProgressCountLocal();
+  });
+
+  completedCount = computed(() => {
+    const backendCounts = this.statusCounts();
+    return backendCounts.completed > 0 || backendCounts.all > 0
+      ? backendCounts.completed
+      : this.completedCountLocal();
+  });
+
+  allCount = computed(() => {
+    const backendCounts = this.statusCounts();
+    return backendCounts.all > 0
+      ? backendCounts.all
+      : this.surveys().length;
+  });
+
   totalPointsAvailable = computed(() =>
     this.surveys()
-      .filter(s => s.my_status === 'none')
+      .filter(s => !s.my_status || s.my_status === 'none')
       .reduce((sum, s) => sum + (s.points_reward || 0), 0)
   );
 
@@ -165,14 +206,15 @@ export class PanelSurveyListComponent implements OnInit {
           this.snackBar.open('Erreur lors du chargement des sondages', 'Fermer', { duration: 3000 });
           return of({
             data: [],
-            pagination: { page: 1, limit: this.limit, total: 0, totalActive: 0, totalPages: 1 }
+            pagination: { page: 1, limit: this.limit, total: 0, totalPages: 1 },
+            counts: { all: 0, available: 0, in_progress: 0, completed: 0 }
           } as PanelSurveyListResponse);
         }),
         finalize(() => this.isLoading.set(false)),
         takeUntilDestroyed(this.destroyRef)
       )
       .subscribe(response => {
-        const { data, pagination } = response;
+        const { data, pagination, counts } = response;
 
         if (reset) {
           this.surveys.set(data);
@@ -181,6 +223,12 @@ export class PanelSurveyListComponent implements OnInit {
         }
 
         this.totalSurveys.set(pagination.total || 0);
+
+        // ✅ NOUVEAU : Mettre à jour les compteurs si fournis par le backend
+        if (counts) {
+          this.statusCounts.set(counts);
+        }
+
         const computedHasMore = this.currentPage() < (pagination.totalPages || 1);
         this.hasMore.set(computedHasMore);
       });
@@ -225,39 +273,34 @@ export class PanelSurveyListComponent implements OnInit {
   }
 
   // ============================================
-  // ✅ HANDLERS POUR SURVEY CARD COMPONENT
+  // HANDLERS POUR SURVEY CARD COMPONENT
   // ============================================
 
   handleStartSurvey(survey: PanelSurveyListItem): void {
-    console.log('Démarrage sondage:', survey);
+    console.log('🚀 Démarrage sondage:', survey);
     this.router.navigate(['/surveys', survey.id, 'take']);
   }
 
   handleContinueSurvey(survey: PanelSurveyListItem): void {
-    console.log('Continuation sondage:', survey);
+    console.log('▶️ Continuation sondage:', survey);
     this.router.navigate(['/surveys', survey.id, 'take']);
   }
 
   handleViewResults(survey: PanelSurveyListItem): void {
-    console.log('Voir résultats:', survey);
+    console.log('📊 Voir résultats:', survey);
     this.router.navigate(['/surveys', survey.id]);
   }
 
   handleLike(event: { survey: PanelSurveyListItem; liked: boolean }): void {
-    console.log('Like toggled:', event);
-    // Le composant SurveyCard gère déjà l'optimistic UI et l'API
-    // Pas besoin d'action supplémentaire ici
+    console.log('❤️ Like toggled:', event);
   }
 
   handleComment(survey: PanelSurveyListItem): void {
-    console.log('Commentaire ajouté sur:', survey);
-    // Le bottom sheet se ferme automatiquement après ajout
-    // Optionnel : Recharger les compteurs si nécessaire
+    console.log('💬 Commentaire ajouté sur:', survey);
   }
 
   handleShare(survey: PanelSurveyListItem): void {
-    console.log('Sondage partagé:', survey);
-    // Le partage est déjà géré par le composant
+    console.log('🔗 Sondage partagé:', survey);
   }
 
   // ============================================

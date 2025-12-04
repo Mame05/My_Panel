@@ -236,6 +236,76 @@
                 <mat-hint>Laissez vide pour tous les pays</mat-hint>
               </mat-form-field>
 
+              <!-- Régions -->
+              <mat-form-field appearance="outline">
+                <mat-label>Régions ciblées</mat-label>
+                <mat-select formControlName="regions" multiple
+                            [disabled]="!targetingForm.get('countries')?.value?.length">
+                  <mat-select-trigger>
+                    @if (targetingForm.get('regions')?.value?.length) {
+                      {{ targetingForm.get('regions')?.value?.length }} régions
+                    } @else {
+                      Toutes les régions
+                    }
+                  </mat-select-trigger>
+
+                  <!-- ✅ Groupé par pays -->
+                  @for (countryGroup of regionsByCountry(); track countryGroup.countryId) {
+                    <mat-optgroup [label]="countryGroup.countryName">
+                      @for (region of countryGroup.regions; track region.id) {
+                        <mat-option [value]="region.id">
+                          {{ region.name }}
+                        </mat-option>
+                      }
+                    </mat-optgroup>
+                  }
+                </mat-select>
+                <mat-hint>
+                  @if (!targetingForm.get('countries')?.value?.length) {
+                    Sélectionnez d'abord un ou plusieurs pays
+                  } @else if (filteredRegions().length === 0) {
+                    Aucune région disponible
+                  } @else {
+                    {{ filteredRegions().length }} régions disponibles
+                  }
+                </mat-hint>
+              </mat-form-field>
+
+              <!-- Villes -->
+              <mat-form-field appearance="outline">
+                <mat-label>Villes ciblées</mat-label>
+                <mat-select formControlName="city_ids" multiple
+                            [disabled]="!targetingForm.get('regions')?.value?.length">
+                  <mat-select-trigger>
+                    @if (targetingForm.get('city_ids')?.value?.length) {
+                      {{ targetingForm.get('city_ids')?.value?.length }} villes
+                    } @else {
+                      Toutes les villes
+                    }
+                  </mat-select-trigger>
+
+                  <!-- ✅ Groupé par région -->
+                  @for (regionGroup of citiesByRegion(); track regionGroup.regionId) {
+                    <mat-optgroup [label]="regionGroup.regionName">
+                      @for (city of regionGroup.cities; track city.id) {
+                        <mat-option [value]="city.id">
+                          {{ city.name }}
+                        </mat-option>
+                      }
+                    </mat-optgroup>
+                  }
+                </mat-select>
+                <mat-hint>
+                  @if (!targetingForm.get('regions')?.value?.length) {
+                    Sélectionnez d'abord une ou plusieurs régions
+                  } @else if (filteredCities().length === 0) {
+                    Aucune ville disponible
+                  } @else {
+                    {{ filteredCities().length }} villes disponibles
+                  }
+                </mat-hint>
+              </mat-form-field>
+
               <div class="range-group">
                 <label>Tranche d'âge : {{ targetingForm.get('age_min')?.value }} - {{ targetingForm.get('age_max')?.value }} ans</label>
                 <mat-slider min="13" max="80" step="1">
@@ -279,7 +349,7 @@
 
               <div class="range-group">
                 <label>Niveau utilisateur : {{ targetingForm.get('min_level')?.value }} - {{ targetingForm.get('max_level')?.value }}</label>
-                <mat-slider min="1" max="50" step="1">
+                <mat-slider min="1" max="100" step="1">
                   <input matSliderStartThumb formControlName="min_level">
                   <input matSliderEndThumb formControlName="max_level">
                 </mat-slider>

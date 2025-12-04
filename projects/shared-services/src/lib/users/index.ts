@@ -25,3 +25,4 @@ export type { UserQueryParams } from './dto/user-query.dto';
 export type { UpdateUserDto } from './dto/update-user.dto';
 export type { ChangePasswordDto } from './dto/change-password.dto';
 export type { UpdateUserStatusDto } from './dto/update-user-status.dto';
+export * from './dto/create-user.dto';

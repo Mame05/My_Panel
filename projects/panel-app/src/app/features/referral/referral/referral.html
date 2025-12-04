@@ -1,0 +1,42 @@
+<div class="referral-page">
+
+  <!-- ===== HEADER / RETOUR ===== -->
+  <div class="header-row">
+    <button mat-icon-button (click)="goBack()" matTooltip="Retour au dashboard">
+      <mat-icon>arrow_back</mat-icon>
+    </button>
+
+    <div class="header-title">
+      <h2>Partager la plateforme</h2>
+      <p>Invite tes amis à découvrir notre plateforme.</p>
+    </div>
+  </div>
+
+  <!-- ===== CARTE PRINCIPALE ===== -->
+  <div class="glass-card referral-card">
+
+    <!-- Boutons de partage -->
+    <div class="share-buttons">
+      <button mat-raised-button color="primary" (click)="shareOnWhatsApp()">
+        <fa-icon [icon]="faWhatsapp"></fa-icon>
+        WhatsApp
+      </button>
+
+      <button mat-raised-button color="primary" (click)="shareOnFacebook()">
+        <fa-icon [icon]="faFacebook"></fa-icon> 
+        Facebook
+      </button>
+
+      <button mat-raised-button color="primary" (click)="shareOnTwitter()">
+        <fa-icon [icon]="faTwitter"></fa-icon>
+        Twitter
+      </button>
+
+      <button mat-raised-button color="accent" (click)="openInstagram()">
+        <fa-icon [icon]="faInstagram"></fa-icon>
+        Instagram
+      </button>
+    </div>
+
+  </div>
+</div>

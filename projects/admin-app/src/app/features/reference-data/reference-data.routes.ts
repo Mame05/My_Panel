@@ -173,3 +173,18 @@ export const ReferenceData_ROUTES: Routes = [
   },
      
 ]
+  /* ================================================================
+   CONFIGURATION SMS
+   ================================================================ */
+  // Configuration des providers SMS
+  {
+    path: 'sms',
+    loadComponent: () => import('./sms-settings/sms-settings.component')
+      .then(m => m.SmsSettingsComponent),
+    data: {
+      title: 'Configuration SMS',
+      //permissions: ['settings.manage']
+    }
+  },
+
+]

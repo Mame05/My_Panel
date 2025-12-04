@@ -1,225 +1,233 @@
-<!-- survey-budget.component.html -->
+<!-- ================================================================ -->
+<!-- SURVEY BUDGET COMPONENT - AFRIK SURVEY V2 -->
+<!-- Version finale avec pagination serveur et charte orange -->
+<!-- ================================================================ -->
+
 <div class="budget-container">
 
-  <!-- Header -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- HEADER MODERNE - CHARTE AFRIK -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
   <div class="budget-header">
     <div class="header-content">
       <div class="header-left">
-        <h1 class="page-title">
+        <div class="icon-wrapper">
           <mat-icon>account_balance_wallet</mat-icon>
-          Budget & Coûts
-        </h1>
-        <p class="subtitle">Gestion financière des sondages - 1 point = 1 FCFA</p>
+        </div>
+        <div class="header-text">
+          <h1 class="page-title">Budget & Coûts</h1>
+          <p class="subtitle">Gestion financière des sondages - 1 point = 1 FCFA</p>
+        </div>
       </div>
 
       <div class="header-right">
-        <button mat-button (click)="resetFilters()" [disabled]="isLoading()">
+        <button mat-button class="refresh-btn" (click)="loadBudgets()" [disabled]="isLoading()">
           <mat-icon>refresh</mat-icon>
-          Réinitialiser
+          Actualiser
         </button>
 
-        <button mat-raised-button color="accent" [matMenuTriggerFor]="exportMenu">
+        <button mat-raised-button color="accent" [matMenuTriggerFor]="exportMenu" class="export-btn">
           <mat-icon>download</mat-icon>
           Exporter
         </button>
         <mat-menu #exportMenu="matMenu">
-          <button mat-menu-item (click)="exportBudget('pdf')">
+          <button mat-menu-item (click)="exportCSV()">
+            <mat-icon>table_view</mat-icon>
+            Format CSV
+          </button>
+          <button mat-menu-item (click)="exportPDF()">
             <mat-icon>picture_as_pdf</mat-icon>
             Format PDF
           </button>
-          <button mat-menu-item (click)="exportBudget('excel')">
+          <button mat-menu-item (click)="exportExcel()">
             <mat-icon>table_chart</mat-icon>
             Format Excel
-          </button>
-          <button mat-menu-item (click)="exportBudget('csv')">
-            <mat-icon>table_view</mat-icon>
-            Format CSV
           </button>
         </mat-menu>
       </div>
     </div>
   </div>
 
-  <!-- KPIs Principaux -->
-  <div class="kpi-grid">
-    <mat-card class="kpi-card total">
-      <mat-card-content>
-        <div class="kpi-icon">
-          <mat-icon>account_balance</mat-icon>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-value">{{ formatCurrency(budgetStats().totalBudget) }}</span>
-          <span class="kpi-label">Budget Total</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="kpi-card depense">
-      <mat-card-content>
-        <div class="kpi-icon">
-          <mat-icon>payments</mat-icon>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-value">{{ formatCurrency(budgetStats().totalDepense) }}</span>
-          <span class="kpi-label">Dépenses Actuelles</span>
-          <span class="kpi-percent">
-            {{ budgetStats().totalBudget > 0 ? ((budgetStats().totalDepense / budgetStats().totalBudget) * 100).toFixed(1) : 0 }}%
-          </span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="kpi-card economise">
-      <mat-card-content>
-        <div class="kpi-icon">
-          <mat-icon>savings</mat-icon>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-value">{{ formatCurrency(budgetStats().totalEconomise) }}</span>
-          <span class="kpi-label">Économisé</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="kpi-card cout">
-      <mat-card-content>
-        <div class="kpi-icon">
-          <mat-icon>price_check</mat-icon>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-value">{{ formatCurrency(budgetStats().moyenneCoutParReponse) }}</span>
-          <span class="kpi-label">Coût Moyen/Réponse</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="kpi-card projection">
-      <mat-card-content>
-        <div class="kpi-icon">
-          <mat-icon>trending_up</mat-icon>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-value">{{ formatCurrency(budgetStats().projectionMensuelle) }}</span>
-          <span class="kpi-label">Projection Mensuelle</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <mat-card class="kpi-card alertes" [class.has-alerts]="budgetStats().alertesActives > 0">
-      <mat-card-content>
-        <div class="kpi-icon">
-          <mat-icon>{{ budgetStats().alertesActives > 0 ? 'warning' : 'check_circle' }}</mat-icon>
-        </div>
-        <div class="kpi-info">
-          <span class="kpi-value">{{ budgetStats().alertesActives }}</span>
-          <span class="kpi-label">Alertes Budget</span>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
-  <!-- Filtres -->
-  <mat-expansion-panel class="filters-panel">
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- FILTRES EXPANSION PANEL -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <mat-expansion-panel class="filters-panel" [expanded]="filtersExpanded()">
     <mat-expansion-panel-header>
       <mat-panel-title>
         <mat-icon>filter_list</mat-icon>
-        Filtres
-        @if (filterForm.dirty) {
-          <mat-chip class="filter-badge">Actifs</mat-chip>
+        <span>Filtres</span>
+        @if (hasActiveFilters()) {
+          <mat-chip class="filter-badge">{{ activeFiltersCount() }}</mat-chip>
         }
       </mat-panel-title>
     </mat-expansion-panel-header>
 
     <div class="filters-content">
-      <form [formGroup]="filterForm">
-        <div class="filter-row">
-          <mat-form-field appearance="outline">
-            <mat-label>Rechercher</mat-label>
-            <input matInput formControlName="search" placeholder="Titre du sondage...">
-            <mat-icon matPrefix>search</mat-icon>
-          </mat-form-field>
+      <div class="filter-row">
+        <!-- Recherche -->
+        <mat-form-field appearance="outline" class="search-field">
+          <mat-label>Rechercher un sondage</mat-label>
+          <input matInput
+                 [ngModel]="searchTerm()"
+                 (ngModelChange)="searchTerm.set($event); applyFilters()"
+                 placeholder="Titre du sondage...">
+          <mat-icon matPrefix>search</mat-icon>
+          @if (searchTerm()) {
+            <button matSuffix mat-icon-button (click)="clearSearch()">
+              <mat-icon>clear</mat-icon>
+            </button>
+          }
+        </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Statut</mat-label>
-            <mat-select formControlName="status">
-              <mat-option value="">Tous</mat-option>
-              <mat-option value="active">Actif</mat-option>
-              <mat-option value="completed">Terminé</mat-option>
-              <mat-option value="paused">Suspendu</mat-option>
-              <mat-option value="draft">Brouillon</mat-option>
-            </mat-select>
-          </mat-form-field>
+        <!-- Statut -->
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-select
+            [ngModel]="statusFilter()"
+            (ngModelChange)="statusFilter.set($event); applyFilters()">
+            <mat-option value="">Tous</mat-option>
+            <mat-option value="active">Actif</mat-option>
+            <mat-option value="completed">Terminé</mat-option>
+            <mat-option value="paused">Suspendu</mat-option>
+            <mat-option value="draft">Brouillon</mat-option>
+            <mat-option value="archived">Archivé</mat-option>
+          </mat-select>
+        </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Catégorie</mat-label>
-            <mat-select formControlName="category">
-              <mat-option value="">Toutes</mat-option>
-              <mat-option value="Marketing">Marketing</mat-option>
-              <mat-option value="Produit">Produit</mat-option>
-              <mat-option value="Satisfaction">Satisfaction</mat-option>
-              <mat-option value="Autre">Autre</mat-option>
-            </mat-select>
-          </mat-form-field>
+        <!-- Budget Min -->
+        <mat-form-field appearance="outline">
+          <mat-label>Budget Min (FCFA)</mat-label>
+          <input matInput
+                 type="number"
+                 [ngModel]="budgetMin()"
+                 (ngModelChange)="budgetMin.set($event); applyFilters()">
+          <mat-icon matPrefix>arrow_upward</mat-icon>
+        </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Budget Min (FCFA)</mat-label>
-            <input matInput type="number" formControlName="budgetMin">
-          </mat-form-field>
+        <!-- Budget Max -->
+        <mat-form-field appearance="outline">
+          <mat-label>Budget Max (FCFA)</mat-label>
+          <input matInput
+                 type="number"
+                 [ngModel]="budgetMax()"
+                 (ngModelChange)="budgetMax.set($event); applyFilters()">
+          <mat-icon matPrefix>arrow_downward</mat-icon>
+        </mat-form-field>
 
-          <mat-form-field appearance="outline">
-            <mat-label>Budget Max (FCFA)</mat-label>
-            <input matInput type="number" formControlName="budgetMax">
-          </mat-form-field>
-
-          <div class="checkbox-filter">
-            <mat-checkbox formControlName="alertsOnly">
-              Alertes uniquement
-            </mat-checkbox>
-          </div>
-        </div>
-      </form>
+        <!-- Réinitialiser -->
+        <button mat-raised-button color="warn" (click)="resetFilters()" class="reset-btn">
+          <mat-icon>clear_all</mat-icon>
+          Réinitialiser
+        </button>
+      </div>
     </div>
   </mat-expansion-panel>
 
-  <!-- Alertes si présentes -->
-  @if (alertes().length > 0) {
-    <mat-card class="alerts-card">
-      <mat-card-header>
-        <mat-icon class="alert-icon">warning</mat-icon>
-        <mat-card-title>Alertes Budget</mat-card-title>
-      </mat-card-header>
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- KPI CARDS - VERSION FINALE -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <div class="kpi-grid">
+
+    <!-- ✅ Card 1: Budget Total Prévu -->
+    <mat-card class="kpi-card budget-prevu" [class.loading]="isLoading()">
       <mat-card-content>
-        <div class="alerts-list">
-          @for (alert of alertes(); track alert.surveyId) {
-            <div class="alert-item">
-              <mat-icon>error_outline</mat-icon>
-              <div class="alert-info">
-                <strong>{{ alert.title }}</strong>
-                <span class="alert-message">
-                  @if (alert.tauxUtilisation > 80) {
-                    Budget utilisé à {{ alert.tauxUtilisation.toFixed(0) }}%
-                  }
-                  @if (alert.coutParReponse > alert.pointsPerResponse * 1.5) {
-                    - Coût/réponse élevé ({{ formatCurrency(alert.coutParReponse) }})
-                  }
-                </span>
-              </div>
-              <button mat-icon-button (click)="viewDetails(alert)">
-                <mat-icon>arrow_forward</mat-icon>
-              </button>
-            </div>
-          }
+        <div class="kpi-icon">
+          <mat-icon>account_balance</mat-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Budget Total Estimé</span>
+          <span class="kpi-value">{{ formatCurrency(budgetTotalPrevu()) }}</span>
+          <span class="kpi-subtext">Basé sur cibles éligibles</span>
         </div>
       </mat-card-content>
+      <div class="card-shine"></div>
     </mat-card>
-  }
 
-  <!-- Graphiques -->
-  <div class="charts-grid">
-    <!-- Budget vs Dépenses -->
+    <!-- ✅ Card 2: Total Dépensé -->
+    <mat-card class="kpi-card depense" [class.loading]="isLoading()">
+      <mat-card-content>
+        <div class="kpi-icon">
+          <mat-icon>payments</mat-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Déjà Dépensé</span>
+          <span class="kpi-value">{{ formatCurrency(totalDepense()) }}</span>
+          <div class="kpi-progress">
+            <mat-progress-bar
+              mode="determinate"
+              [value]="budgetTotalPrevu() > 0 ? (totalDepense() / budgetTotalPrevu()) * 100 : 0"
+              color="accent">
+            </mat-progress-bar>
+            <span class="kpi-percent">
+              {{ budgetTotalPrevu() > 0 ? ((totalDepense() / budgetTotalPrevu()) * 100).toFixed(1) : 0 }}%
+            </span>
+          </div>
+        </div>
+      </mat-card-content>
+      <div class="card-shine"></div>
+    </mat-card>
+
+    <!-- ✅ Card 3: Reste à Dépenser -->
+    <mat-card class="kpi-card reste" [class.loading]="isLoading()">
+      <mat-card-content>
+        <div class="kpi-icon">
+          <mat-icon>savings</mat-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Reste à Dépenser</span>
+          <span class="kpi-value">{{ formatCurrency(totalReste()) }}</span>
+          <span class="kpi-subtext">
+            {{ budgetTotalPrevu() > 0 ? ((totalReste() / budgetTotalPrevu()) * 100).toFixed(0) : 0 }}% du budget
+          </span>
+        </div>
+      </mat-card-content>
+      <div class="card-shine"></div>
+    </mat-card>
+
+    <!-- ✅ Card 4: Participants -->
+    <mat-card class="kpi-card sondages" [class.loading]="isLoading()">
+      <mat-card-content>
+        <div class="kpi-icon">
+          <mat-icon>groups</mat-icon>
+        </div>
+        <div class="kpi-info">
+          <span class="kpi-label">Participants</span>
+          <span class="kpi-value">
+            {{ formatNumber(totalCompletedParticipants()) }} / {{ formatNumber(totalEligibleParticipants()) }}
+          </span>
+          <span class="kpi-subtext">complétés / éligibles</span>
+          <div class="kpi-progress">
+            <mat-progress-bar
+              mode="determinate"
+              [value]="totalEligibleParticipants() > 0 ?
+                       (totalCompletedParticipants() / totalEligibleParticipants()) * 100 : 0"
+              color="accent">
+            </mat-progress-bar>
+            <span class="kpi-percent">
+              {{ totalEligibleParticipants() > 0 ?
+              ((totalCompletedParticipants() / totalEligibleParticipants()) * 100).toFixed(1) : 0 }}%
+            </span>
+          </div>
+        </div>
+      </mat-card-content>
+      <div class="card-shine"></div>
+    </mat-card>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- GRAPHIQUE -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  @if (budgetData().length > 0 && !isLoading()) {
     <mat-card class="chart-card">
       <mat-card-header>
-        <mat-card-title>Budget vs Dépenses (Top 10)</mat-card-title>
+        <div class="chart-header">
+          <div class="chart-title-wrapper">
+            <mat-icon>bar_chart</mat-icon>
+            <mat-card-title>Budget vs Dépenses</mat-card-title>
+          </div>
+          <mat-chip class="chart-badge">Top 10</mat-chip>
+        </div>
       </mat-card-header>
       <mat-card-content>
         <div class="chart-container">
@@ -227,189 +235,239 @@
         </div>
       </mat-card-content>
     </mat-card>
+  }
 
-    <!-- ROI Top 5 -->
-    <mat-card class="chart-card">
-      <mat-card-header>
-        <mat-card-title>Top 5 Meilleurs ROI</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="chart-container">
-          <canvas id="roiChart"></canvas>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <!-- Évolution Mensuelle -->
-    <mat-card class="chart-card">
-      <mat-card-header>
-        <mat-card-title>Évolution Mensuelle</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="chart-container">
-          <canvas id="evolutionChart"></canvas>
-        </div>
-      </mat-card-content>
-    </mat-card>
-
-    <!-- Répartition par Catégorie -->
-    <mat-card class="chart-card">
-      <mat-card-header>
-        <mat-card-title>Dépenses par Catégorie</mat-card-title>
-      </mat-card-header>
-      <mat-card-content>
-        <div class="chart-container">
-          <canvas id="categoriesChart"></canvas>
-        </div>
-      </mat-card-content>
-    </mat-card>
-  </div>
-
-  <!-- Tableau des Budgets -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
+  <!-- TABLEAU PRINCIPAL -->
+  <!-- ══════════════════════════════════════════════════════════════ -->
   <mat-card class="table-card">
     <mat-card-header>
-      <mat-card-title>Détail des Budgets</mat-card-title>
-      <mat-card-subtitle>{{ totalItems() }} sondage(s)</mat-card-subtitle>
+      <div class="table-header">
+        <div class="table-title-wrapper">
+          <mat-icon>list</mat-icon>
+          <div>
+            <mat-card-title>Détail par Sondage</mat-card-title>
+            <mat-card-subtitle>
+              Affichage de {{ getDisplayRange() }} sur {{ totalCount() }} sondage(s)
+            </mat-card-subtitle>
+          </div>
+        </div>
+
+        <div class="table-actions">
+          <mat-form-field appearance="outline" class="compact-field">
+            <mat-label>Trier par</mat-label>
+            <mat-select
+              [ngModel]="sortBy()"
+              (ngModelChange)="sortBy.set($event); sortData()">
+              <mat-option value="title">Titre</mat-option>
+              <mat-option value="budgetPrevu">Budget</mat-option>
+              <mat-option value="depenseActuelle">Dépense</mat-option>
+              <mat-option value="pourcentageUtilise">Utilisation</mat-option>
+            </mat-select>
+          </mat-form-field>
+        </div>
+      </div>
     </mat-card-header>
+
     <mat-card-content>
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!-- LOADING STATE -->
+      <!-- ══════════════════════════════════════════════════════════ -->
       @if (isLoading()) {
         <div class="loading-container">
-          <mat-progress-spinner mode="indeterminate"></mat-progress-spinner>
+          <mat-progress-spinner mode="indeterminate" diameter="60"></mat-progress-spinner>
+          <p>Chargement des budgets...</p>
         </div>
-      } @else {
-        <div class="table-container">
-          <table mat-table [dataSource]="budgetData()" matSort (matSortChange)="onSortChange($event)">
+      }
 
-            <!-- Colonne Titre -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!-- EMPTY STATE -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      @else if (budgetData().length === 0) {
+        <div class="empty-state">
+          <div class="empty-icon-wrapper">
+            <mat-icon>inbox</mat-icon>
+          </div>
+          <h3>Aucun sondage trouvé</h3>
+          <p>
+            {{ totalCount() === 0
+            ? 'Créez votre premier sondage pour voir les budgets ici'
+            : 'Essayez de modifier les filtres' }}
+          </p>
+          @if (totalCount() > 0) {
+            <button mat-raised-button color="primary" (click)="resetFilters()">
+              <mat-icon>filter_list_off</mat-icon>
+              Réinitialiser les filtres
+            </button>
+          }
+        </div>
+      }
+
+      <!-- ══════════════════════════════════════════════════════════ -->
+      <!-- TABLEAU AVEC DONNÉES -->
+      <!-- ══════════════════════════════════════════════════════════ -->
+      @else {
+        <div class="table-container">
+          <!-- ✅ Utilise budgetData() directement (pagination serveur) -->
+          <table mat-table [dataSource]="budgetData()" class="budget-table">
+
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- COLONNE SONDAGE -->
+            <!-- ══════════════════════════════════════════════════ -->
             <ng-container matColumnDef="title">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Sondage</th>
+              <th mat-header-cell *matHeaderCellDef>Sondage</th>
               <td mat-cell *matCellDef="let item">
-                <div class="survey-title">
-                  {{ item.title }}
-                  <span class="participants-info">
-                    ({{ item.completedParticipants }}/{{ item.maxParticipants }} réponses)
+                <div class="survey-info">
+                  <strong class="survey-title">{{ item.title }}</strong>
+                  <span class="survey-stats">
+                    <mat-icon class="stat-icon">people</mat-icon>
+                    {{ item.completedParticipants }}/{{ item.estimatedEligibleCount }} complétés
+                    <span class="separator">•</span>
+                    <mat-icon class="stat-icon">stars</mat-icon>
+                    {{ item.pointsPerResponse }} pts/rép
                   </span>
                 </div>
               </td>
             </ng-container>
 
-            <!-- Colonne Statut -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- COLONNE STATUT -->
+            <!-- ══════════════════════════════════════════════════ -->
             <ng-container matColumnDef="status">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Statut</th>
+              <th mat-header-cell *matHeaderCellDef>Statut</th>
               <td mat-cell *matCellDef="let item">
-                <mat-chip [color]="getStatusColor(item.status)">
+                <mat-chip [class]="'status-chip status-' + item.status">
+                  <mat-icon class="status-icon">{{ getStatusIcon(item.status) }}</mat-icon>
                   {{ getStatusLabel(item.status) }}
                 </mat-chip>
               </td>
             </ng-container>
 
-            <!-- Colonne Catégorie -->
-            <ng-container matColumnDef="category">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Catégorie</th>
-              <td mat-cell *matCellDef="let item">{{ item.category }}</td>
-            </ng-container>
-
-            <!-- Colonne Budget -->
-            <ng-container matColumnDef="budget">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Budget Total</th>
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- COLONNE BUDGET PRÉVU -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <ng-container matColumnDef="budgetPrevu">
+              <th mat-header-cell *matHeaderCellDef>Budget Prévu</th>
               <td mat-cell *matCellDef="let item">
-                <div class="budget-amount">
-                  {{ formatCurrency(item.budgetTotal) }}
-                  <span class="points-info">({{ item.pointsPerResponse }}pts/rép)</span>
+                <div class="amount-cell">
+                  <strong class="budget-amount">
+                    {{ formatCurrency(item.budgetPrevu) }}
+                  </strong>
+                  <!-- ✅ Tooltip explicatif -->
+                  <mat-icon class="info-icon"
+                            [matTooltip]="'Basé sur ' + formatNumber(item.estimatedEligibleCount) + ' panélistes éligibles × ' + item.pointsPerResponse + ' pts'">
+                    info
+                  </mat-icon>
                 </div>
               </td>
             </ng-container>
 
-            <!-- Colonne Dépense -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- COLONNE DÉPENSÉ -->
+            <!-- ══════════════════════════════════════════════════ -->
             <ng-container matColumnDef="depense">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Dépenses</th>
+              <th mat-header-cell *matHeaderCellDef>Dépensé</th>
               <td mat-cell *matCellDef="let item">
-                <div class="depense-amount">
-                  {{ formatCurrency(item.depenseActuelle) }}
+                <div class="amount-cell">
+                  <span class="depense-amount"
+                        [class.alert]="item.pourcentageUtilise > 90">
+                    {{ formatCurrency(item.depenseActuelle) }}
+                  </span>
                 </div>
               </td>
             </ng-container>
 
-            <!-- Colonne Progress -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- COLONNE RESTE -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <ng-container matColumnDef="reste">
+              <th mat-header-cell *matHeaderCellDef>Reste</th>
+              <td mat-cell *matCellDef="let item">
+                <div class="amount-cell">
+                  <span class="reste-amount"
+                        [class.positive]="item.reste > 0"
+                        [class.negative]="item.reste <= 0">
+                    <mat-icon class="amount-icon">
+                      {{ item.reste > 0 ? 'trending_up' : 'trending_down' }}
+                    </mat-icon>
+                    {{ formatCurrency(item.reste) }}
+                  </span>
+                </div>
+              </td>
+            </ng-container>
+
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- COLONNE PROGRESSION -->
+            <!-- ══════════════════════════════════════════════════ -->
             <ng-container matColumnDef="progress">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Utilisation</th>
+              <th mat-header-cell *matHeaderCellDef>Utilisation</th>
               <td mat-cell *matCellDef="let item">
                 <div class="progress-cell">
-                  <mat-progress-bar
-                    mode="determinate"
-                    [value]="item.tauxUtilisation"
-                    [color]="item.tauxUtilisation > 80 ? 'warn' : item.tauxUtilisation > 60 ? 'accent' : 'primary'">
-                  </mat-progress-bar>
-                  <span class="progress-value">{{ item.tauxUtilisation.toFixed(0) }}%</span>
+                  <div class="progress-wrapper">
+                    <mat-progress-bar
+                      mode="determinate"
+                      [value]="item.pourcentageUtilise"
+                      [color]="getProgressColor(item.pourcentageUtilise)">
+                    </mat-progress-bar>
+                  </div>
+                  <span class="progress-value" [class]="'progress-' + getProgressColor(item.pourcentageUtilise)">
+                    {{ item.pourcentageUtilise.toFixed(0) }}%
+                  </span>
                 </div>
               </td>
             </ng-container>
 
-            <!-- Colonne Coût/Réponse -->
-            <ng-container matColumnDef="coutParReponse">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>Coût/Réponse</th>
-              <td mat-cell *matCellDef="let item">
-                <div class="cout-reponse"
-                     [class.alert]="item.coutParReponse > item.pointsPerResponse * 1.5">
-                  {{ formatCurrency(item.coutParReponse) }}
-                  @if (item.coutParReponse > item.pointsPerResponse * 1.5) {
-                    <mat-icon class="warning-icon"
-                              matTooltip="Coût élevé par rapport au budget prévu">
-                      warning
-                    </mat-icon>
-                  }
-                </div>
-              </td>
-            </ng-container>
-
-            <!-- Colonne ROI -->
-            <ng-container matColumnDef="roi">
-              <th mat-header-cell *matHeaderCellDef mat-sort-header>ROI</th>
-              <td mat-cell *matCellDef="let item">
-                <mat-chip [class]="'efficiency-' + getEfficiencyColor(item.roi)">
-                  {{ item.roi.toFixed(0) }}%
-                </mat-chip>
-              </td>
-            </ng-container>
-
-            <!-- Colonne Actions -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- COLONNE ACTIONS -->
+            <!-- ══════════════════════════════════════════════════ -->
             <ng-container matColumnDef="actions">
               <th mat-header-cell *matHeaderCellDef>Actions</th>
               <td mat-cell *matCellDef="let item">
-                <button mat-icon-button [matMenuTriggerFor]="menu">
+                <button mat-icon-button [matMenuTriggerFor]="menu" class="action-button">
                   <mat-icon>more_vert</mat-icon>
                 </button>
                 <mat-menu #menu="matMenu">
                   <button mat-menu-item (click)="viewDetails(item)">
                     <mat-icon>visibility</mat-icon>
-                    Voir détails
+                    <span>Voir détails</span>
                   </button>
-                  <button mat-menu-item>
+                  <button mat-menu-item (click)="editBudget(item)">
                     <mat-icon>edit</mat-icon>
-                    Modifier budget
+                    <span>Modifier budget</span>
                   </button>
-                  <button mat-menu-item>
+                  <mat-divider></mat-divider>
+                  <button mat-menu-item (click)="exportSingleCSV(item)">
                     <mat-icon>download</mat-icon>
-                    Exporter
+                    <span>Exporter</span>
                   </button>
                 </mat-menu>
               </td>
             </ng-container>
 
-            <tr mat-header-row *matHeaderRowDef="displayedColumns; sticky: true"></tr>
-            <tr mat-row *matRowDef="let row; columns: displayedColumns;"></tr>
+            <!-- ══════════════════════════════════════════════════ -->
+            <!-- HEADER & ROWS -->
+            <!-- ══════════════════════════════════════════════════ -->
+            <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+            <tr mat-row *matRowDef="let row; columns: displayedColumns;"
+                class="table-row"
+                [class.row-alert]="row.pourcentageUtilise > 90"></tr>
           </table>
         </div>
 
-        <!-- Pagination -->
-        <mat-paginator
-          [length]="totalItems()"
-          [pageSize]="pageSize()"
-          [pageSizeOptions]="[10, 20, 50]"
-          [pageIndex]="currentPage() - 1"
-          (page)="onPageChange($event)"
-          showFirstLastButtons>
-        </mat-paginator>
+        <!-- ══════════════════════════════════════════════════════ -->
+          <!-- PAGINATION - ✅ CÔTÉ SERVEUR -->
+          <!-- ══════════════════════════════════════════════════════ -->
+        <div class="pagination-container">
+          <mat-paginator
+            [length]="totalCount()"
+            [pageSize]="pageSize()"
+            [pageSizeOptions]="[5, 10, 20, 50]"
+            [pageIndex]="currentPage()"
+            (page)="onPageChange($event)"
+            showFirstLastButtons
+            class="custom-paginator">
+          </mat-paginator>
+        </div>
       }
     </mat-card-content>
   </mat-card>

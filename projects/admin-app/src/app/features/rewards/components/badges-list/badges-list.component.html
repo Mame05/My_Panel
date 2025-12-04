@@ -1,265 +1,440 @@
-
 <div class="badges-container">
-  <!-- Header -->
+
+  <!-- ================================================================ -->
+  <!-- HEADER SECTION STYLE AFRIK SURVEY -->
+  <!-- ================================================================ -->
   <div class="page-header">
-    <div class="header-left">
-      <h1>Gestion des Badges</h1>
-      <p>{{ filteredBadges().length }} badge(s) sur {{ allBadges().length }}</p>
-    </div>
-    <div class="header-actions">
-      <button mat-icon-button (click)="refresh()" matTooltip="Actualiser">
-        <mat-icon>refresh</mat-icon>
-      </button>
-      <button mat-raised-button color="primary" (click)="createBadge()">
-        <mat-icon>add</mat-icon>
-        Créer un badge
-      </button>
-    </div>
-  </div>
-
-  <!-- Filters Bar -->
-  <div class="filters-bar">
-    <!-- Search -->
-    <mat-form-field class="search-field" appearance="outline">
-      <mat-icon matPrefix>search</mat-icon>
-      <input matInput [formControl]="searchControl" placeholder="Rechercher un badge...">
-      <button mat-icon-button matSuffix *ngIf="searchControl.value" (click)="searchControl.setValue('')">
-        <mat-icon>close</mat-icon>
-      </button>
-    </mat-form-field>
-
-    <!-- Filters -->
-    <mat-form-field appearance="outline" class="filter-field">
-      <mat-label>Rareté</mat-label>
-      <mat-select [formControl]="rarityFilter">
-        <mat-option *ngFor="let opt of rarityOptions" [value]="opt.value">
-          {{ opt.label }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="filter-field">
-      <mat-label>Statut</mat-label>
-      <mat-select [formControl]="statusFilter">
-        <mat-option *ngFor="let opt of statusOptions" [value]="opt.value">
-          {{ opt.label }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <mat-form-field appearance="outline" class="filter-field">
-      <mat-label>Trier par</mat-label>
-      <mat-select [formControl]="sortBy">
-        <mat-option *ngFor="let opt of sortOptions" [value]="opt.value">
-          {{ opt.label }}
-        </mat-option>
-      </mat-select>
-    </mat-form-field>
-
-    <!-- View Toggle -->
-    <div class="view-toggle">
-      <button
-        mat-icon-button
-        [class.active]="viewMode() === 'grid'"
-        (click)="viewMode.set('grid')"
-        matTooltip="Vue grille">
-        <mat-icon>grid_view</mat-icon>
-      </button>
-      <button
-        mat-icon-button
-        [class.active]="viewMode() === 'list'"
-        (click)="viewMode.set('list')"
-        matTooltip="Vue liste">
-        <mat-icon>view_list</mat-icon>
-      </button>
-    </div>
-  </div>
-
-  <!-- Bulk Actions Bar -->
-  <div class="bulk-actions-bar" *ngIf="hasSelection()">
-    <div class="selection-info">
-      <mat-checkbox
-        [checked]="allSelected()"
-        [indeterminate]="hasSelection() && !allSelected()"
-        (change)="toggleSelectAll()">
-      </mat-checkbox>
-      <span>{{ selectedBadges().size }} sélectionné(s)</span>
-    </div>
-
-    <div class="bulk-actions">
-      <button mat-stroked-button (click)="bulkActivate()">
-        <mat-icon>check_circle</mat-icon>
-        Activer
-      </button>
-      <button mat-stroked-button (click)="bulkDeactivate()">
-        <mat-icon>cancel</mat-icon>
-        Désactiver
-      </button>
-      <button mat-stroked-button color="warn" (click)="bulkDelete()">
-        <mat-icon>delete</mat-icon>
-        Supprimer
-      </button>
-      <button mat-icon-button (click)="clearSelection()" matTooltip="Annuler la sélection">
-        <mat-icon>close</mat-icon>
-      </button>
-    </div>
-  </div>
-
-  <!-- Loading -->
-  <div class="loading-container" *ngIf="loading()">
-    <mat-spinner diameter="60"></mat-spinner>
-    <p>Chargement des badges...</p>
-  </div>
-
-  <!-- Badges Grid -->
-  <div class="badges-grid" *ngIf="!loading() && viewMode() === 'grid'">
-    <div
-      class="badge-card"
-      *ngFor="let badge of filteredBadges()"
-      [class.selected]="selectedBadges().has(badge.id)"
-      [class.inactive]="!badge.is_active">
-
-      <!-- Selection Checkbox -->
-      <div class="card-select">
-        <mat-checkbox
-          [checked]="selectedBadges().has(badge.id)"
-          (change)="toggleSelection(badge)"
-          (click)="$event.stopPropagation()">
-        </mat-checkbox>
-      </div>
-
-      <!-- Badge Icon -->
-      <div class="badge-icon" [style.background]="getRarityColor(badge.rarity)">
-        <mat-icon *ngIf="badge.icon">{{ badge.icon }}</mat-icon>
-        <span *ngIf="!badge.icon">{{ badge.name[0] }}</span>
-      </div>
-
-      <!-- Badge Info -->
-      <div class="badge-info">
-        <h3>{{ badge.name }}</h3>
-        <p class="badge-description">{{ badge.description || 'Aucune description' }}</p>
-
-        <!-- Chips -->
-        <div class="badge-chips">
-          <mat-chip class="rarity-chip" [style.background]="getRarityColor(badge.rarity)">
-            {{ getRarityLabel(badge.rarity) }}
-          </mat-chip>
-          <mat-chip class="xp-chip">
-            <mat-icon>star</mat-icon>
-            {{ badge.xp_required }} XP
-          </mat-chip>
+    <div class="header-background"></div>
+    <div class="header-content">
+      <div class="header-left">
+        <div class="header-icon-container">
+          <mat-icon class="header-icon">military_tech</mat-icon>
+          <div class="icon-glow"></div>
         </div>
-
-        <!-- Stats -->
-        <div class="badge-stats">
-          <div class="stat">
-            <mat-icon>people</mat-icon>
-            <span>{{ formatNumber(badge.earnedCount || 0) }} obtenu(s)</span>
-          </div>
-          <div class="stat status" [class.active]="badge.is_active">
-            <mat-icon>{{ badge.is_active ? 'check_circle' : 'cancel' }}</mat-icon>
-            <span>{{ badge.is_active ? 'Actif' : 'Inactif' }}</span>
+        <div class="header-info">
+          <h1 class="page-title">Gestion des Badges</h1>
+          <p class="page-description">
+            Créez et gérez les badges de récompense pour vos panélistes
+          </p>
+          <div class="header-meta">
+            <div class="meta-item">
+              <span class="live-dot"></span>
+              <span>{{ allBadges().length | number }} badges</span>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <mat-icon>check_circle</mat-icon>
+              <span>{{ getActiveBadgesCount() }} actifs</span>
+            </div>
+            <div class="meta-divider"></div>
+            <div class="meta-item">
+              <mat-icon>people</mat-icon>
+              <span>{{ getTotalEarned() | number }} attribués</span>
+            </div>
           </div>
         </div>
       </div>
 
-      <!-- Actions -->
-      <div class="badge-actions">
-        <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
-          <mat-icon>more_vert</mat-icon>
+      <div class="header-actions">
+        <button mat-stroked-button class="action-btn secondary" (click)="refresh()">
+          <mat-icon>refresh</mat-icon>
+          <span>Actualiser</span>
         </button>
-        <mat-menu #menu="matMenu">
-          <button mat-menu-item (click)="editBadge(badge)">
-            <mat-icon>edit</mat-icon>
-            <span>Éditer</span>
+        <button mat-raised-button color="primary" class="action-btn primary" (click)="createBadge()">
+          <mat-icon>add</mat-icon>
+          <span>Créer un Badge</span>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- STATS CARDS -->
+  <!-- ================================================================ -->
+  <div class="stats-grid">
+    <!-- Card 1: Total Badges -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon primary">
+          <mat-icon>military_tech</mat-icon>
+        </div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ allBadges().length | number }}</div>
+        <div class="stat-label">Total Badges</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-trend up">
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ getActiveBadgesCount() }} actifs</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 2: Par Rareté -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon warning">
+          <mat-icon>auto_awesome</mat-icon>
+        </div>
+        <div class="stat-badge warning">Raretés</div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ getLegendaryCount() }}</div>
+        <div class="stat-label">Légendaires</div>
+      </div>
+      <div class="stat-footer">
+        <div class="rarity-breakdown">
+          <span class="rarity-item common">{{ getCommonCount() }} C</span>
+          <span class="rarity-item rare">{{ getRareCount() }} R</span>
+          <span class="rarity-item epic">{{ getEpicCount() }} E</span>
+          <span class="rarity-item legendary">{{ getLegendaryCount() }} L</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 3: Total Attribués -->
+    <div class="stat-card" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon success">
+          <mat-icon>card_giftcard</mat-icon>
+        </div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value">{{ getTotalEarned() | number }}</div>
+        <div class="stat-label">Badges Attribués</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-comparison">
+          <span class="comparison-value">{{ getAveragePerUser() | number:'1.1-1' }}</span>
+          <span class="comparison-label">moy. par utilisateur</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Card 4: Badge Populaire -->
+    <div class="stat-card highlight" matRipple>
+      <div class="stat-header">
+        <div class="stat-icon info">
+          <mat-icon>emoji_events</mat-icon>
+        </div>
+      </div>
+      <div class="stat-body">
+        <div class="stat-value-text">{{ getMostPopularBadge()?.name || '-' }}</div>
+        <div class="stat-label">Badge le Plus Obtenu</div>
+      </div>
+      <div class="stat-footer">
+        <div class="stat-live">
+          <span class="live-indicator"></span>
+          <span>{{ getMostPopularBadge()?.earnedCount || 0 }} fois</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ================================================================ -->
+  <!-- FILTERS BAR -->
+  <!-- ================================================================ -->
+  <mat-card class="filters-card">
+    <div class="filters-header">
+      <div class="filters-title">
+        <mat-icon class="filter-icon">tune</mat-icon>
+        <h3>Filtres</h3>
+        <mat-chip *ngIf="getActiveFiltersCount() > 0" class="filter-count">
+          {{ getActiveFiltersCount() }}
+        </mat-chip>
+      </div>
+
+      <div class="filter-actions">
+        <button *ngIf="getActiveFiltersCount() > 0" mat-icon-button
+                (click)="resetFilters()"
+                matTooltip="Réinitialiser">
+          <mat-icon>clear</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <div class="filters-body">
+      <!-- Search Bar -->
+      <mat-form-field appearance="outline" class="search-field">
+        <mat-label>Rechercher un badge...</mat-label>
+        <mat-icon matPrefix>search</mat-icon>
+        <input matInput [formControl]="searchControl" autocomplete="off">
+        <button *ngIf="searchControl.value" mat-icon-button matSuffix (click)="searchControl.setValue('')">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <!-- Filter Grid -->
+      <div class="filter-grid">
+        <mat-form-field appearance="outline">
+          <mat-label>Rareté</mat-label>
+          <mat-icon matPrefix>auto_awesome</mat-icon>
+          <mat-select [formControl]="rarityFilter">
+            <mat-option *ngFor="let opt of rarityOptions" [value]="opt.value">
+              {{ opt.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Statut</mat-label>
+          <mat-icon matPrefix>toggle_on</mat-icon>
+          <mat-select [formControl]="statusFilter">
+            <mat-option *ngFor="let opt of statusOptions" [value]="opt.value">
+              {{ opt.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+
+        <mat-form-field appearance="outline">
+          <mat-label>Trier par</mat-label>
+          <mat-icon matPrefix>sort</mat-icon>
+          <mat-select [formControl]="sortBy">
+            <mat-option *ngFor="let opt of sortOptions" [value]="opt.value">
+              {{ opt.label }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- ================================================================ -->
+  <!-- MAIN CONTENT -->
+  <!-- ================================================================ -->
+  <mat-card class="table-card">
+    <div class="table-toolbar">
+      <div class="toolbar-left">
+        <h3 class="table-title">
+          <mat-icon>{{ viewMode() === 'grid' ? 'grid_view' : 'view_list' }}</mat-icon>
+          Liste des Badges
+        </h3>
+        <mat-chip class="result-count">
+          <mat-icon>tag</mat-icon>
+          {{ filteredBadges().length | number }} résultats
+        </mat-chip>
+      </div>
+
+      <div class="toolbar-right">
+        <!-- View Toggle -->
+        <mat-button-toggle-group [value]="viewMode()" class="view-toggle">
+          <mat-button-toggle value="grid" (click)="viewMode.set('grid')" matTooltip="Vue grille">
+            <mat-icon>grid_view</mat-icon>
+          </mat-button-toggle>
+          <mat-button-toggle value="list" (click)="viewMode.set('list')" matTooltip="Vue liste">
+            <mat-icon>view_list</mat-icon>
+          </mat-button-toggle>
+        </mat-button-toggle-group>
+
+        <button mat-icon-button (click)="refresh()" class="refresh-btn" matTooltip="Actualiser">
+          <mat-icon>refresh</mat-icon>
+        </button>
+      </div>
+    </div>
+
+    <!-- Bulk Actions Bar -->
+    @if (hasSelection()) {
+      <div class="bulk-actions-bar">
+        <div class="bulk-info">
+          <mat-checkbox
+            [checked]="allSelected()"
+            [indeterminate]="hasSelection() && !allSelected()"
+            (change)="toggleSelectAll()">
+          </mat-checkbox>
+          <mat-icon>check_circle</mat-icon>
+          <span>{{ selectedBadges().size }} badge(s) sélectionné(s)</span>
+        </div>
+        <div class="bulk-buttons">
+          <button mat-stroked-button (click)="bulkActivate()">
+            <mat-icon>check_circle</mat-icon>
+            Activer
           </button>
-          <button mat-menu-item (click)="toggleBadge(badge)">
-            <mat-icon>{{ badge.is_active ? 'cancel' : 'check_circle' }}</mat-icon>
-            <span>{{ badge.is_active ? 'Désactiver' : 'Activer' }}</span>
+          <button mat-stroked-button (click)="bulkDeactivate()">
+            <mat-icon>cancel</mat-icon>
+            Désactiver
           </button>
-          <button mat-menu-item (click)="deleteBadge(badge)" class="delete-action">
+          <button mat-stroked-button color="warn" (click)="bulkDelete()">
             <mat-icon>delete</mat-icon>
-            <span>Supprimer</span>
+            Supprimer ({{ selectedBadges().size }})
           </button>
-        </mat-menu>
+          <button mat-icon-button (click)="clearSelection()" matTooltip="Annuler">
+            <mat-icon>close</mat-icon>
+          </button>
+        </div>
       </div>
-    </div>
-  </div>
+    }
 
-  <!-- Badges List View -->
-  <div class="badges-list" *ngIf="!loading() && viewMode() === 'list'">
-    <div
-      class="badge-row"
-      *ngFor="let badge of filteredBadges()"
-      [class.selected]="selectedBadges().has(badge.id)"
-      [class.inactive]="!badge.is_active">
-
-      <mat-checkbox
-        [checked]="selectedBadges().has(badge.id)"
-        (change)="toggleSelection(badge)">
-      </mat-checkbox>
-
-      <div class="badge-icon-small" [style.background]="getRarityColor(badge.rarity)">
-        <mat-icon *ngIf="badge.icon">{{ badge.icon }}</mat-icon>
-        <span *ngIf="!badge.icon">{{ badge.name[0] }}</span>
+    <!-- Loading -->
+    @if (loading()) {
+      <div class="loading-overlay">
+        <mat-spinner diameter="48"></mat-spinner>
+        <p>Chargement des badges...</p>
       </div>
+    }
 
-      <div class="badge-details">
-        <span class="badge-name">{{ badge.name }}</span>
-        <span class="badge-desc">{{ badge.description }}</span>
+    <!-- Badges Grid -->
+    @if (!loading() && viewMode() === 'grid') {
+      <div class="badges-grid">
+        @for (badge of filteredBadges(); track badge.id) {
+          <div class="badge-card"
+               [class.selected]="selectedBadges().has(badge.id)"
+               [class.inactive]="!badge.is_active">
+
+            <!-- Selection Checkbox -->
+            <div class="card-select">
+              <mat-checkbox
+                [checked]="selectedBadges().has(badge.id)"
+                (change)="toggleSelection(badge)"
+                (click)="$event.stopPropagation()">
+              </mat-checkbox>
+            </div>
+
+            <!-- Badge Icon -->
+            <div class="badge-icon" [style.background]="getRarityColor(badge.rarity)">
+              @if (badge.icon) {
+                <mat-icon>{{ badge.icon }}</mat-icon>
+              } @else {
+                <span>{{ badge.name[0] }}</span>
+              }
+            </div>
+
+            <!-- Badge Info -->
+            <div class="badge-info">
+              <h3>{{ badge.name }}</h3>
+              <p class="badge-description">{{ badge.description || 'Aucune description' }}</p>
+
+              <!-- Chips -->
+              <div class="badge-chips">
+                <mat-chip class="rarity-chip" [style.background]="getRarityColor(badge.rarity)">
+                  {{ getRarityLabel(badge.rarity) }}
+                </mat-chip>
+                <mat-chip class="xp-chip">
+                  <mat-icon>star</mat-icon>
+                  {{ badge.xp_required }} XP
+                </mat-chip>
+              </div>
+
+              <!-- Stats -->
+              <div class="badge-stats">
+                <div class="stat">
+                  <mat-icon>people</mat-icon>
+                  <span>{{ formatNumber(badge.earnedCount || 0) }} obtenu(s)</span>
+                </div>
+                <div class="stat status" [class.active]="badge.is_active">
+                  <mat-icon>{{ badge.is_active ? 'check_circle' : 'cancel' }}</mat-icon>
+                  <span>{{ badge.is_active ? 'Actif' : 'Inactif' }}</span>
+                </div>
+              </div>
+            </div>
+
+            <!-- Actions -->
+            <div class="badge-actions">
+              <button mat-icon-button [matMenuTriggerFor]="menu" (click)="$event.stopPropagation()">
+                <mat-icon>more_vert</mat-icon>
+              </button>
+              <mat-menu #menu="matMenu">
+                <button mat-menu-item (click)="editBadge(badge)">
+                  <mat-icon>edit</mat-icon>
+                  <span>Éditer</span>
+                </button>
+                <button mat-menu-item (click)="toggleBadge(badge)">
+                  <mat-icon>{{ badge.is_active ? 'cancel' : 'check_circle' }}</mat-icon>
+                  <span>{{ badge.is_active ? 'Désactiver' : 'Activer' }}</span>
+                </button>
+                <button mat-menu-item (click)="deleteBadge(badge)" class="delete-action">
+                  <mat-icon>delete</mat-icon>
+                  <span>Supprimer</span>
+                </button>
+              </mat-menu>
+            </div>
+          </div>
+        }
       </div>
+    }
 
-      <mat-chip class="rarity-chip-small" [style.background]="getRarityColor(badge.rarity)">
-        {{ getRarityLabel(badge.rarity) }}
-      </mat-chip>
+    <!-- Badges List View -->
+    @if (!loading() && viewMode() === 'list') {
+      <div class="badges-list">
+        @for (badge of filteredBadges(); track badge.id) {
+          <div class="badge-row"
+               [class.selected]="selectedBadges().has(badge.id)"
+               [class.inactive]="!badge.is_active">
 
-      <div class="badge-xp">
-        <mat-icon>star</mat-icon>
-        <span>{{ badge.xp_required }} XP</span>
+            <mat-checkbox
+              [checked]="selectedBadges().has(badge.id)"
+              (change)="toggleSelection(badge)">
+            </mat-checkbox>
+
+            <div class="badge-icon-small" [style.background]="getRarityColor(badge.rarity)">
+              @if (badge.icon) {
+                <mat-icon>{{ badge.icon }}</mat-icon>
+              } @else {
+                <span>{{ badge.name[0] }}</span>
+              }
+            </div>
+
+            <div class="badge-details">
+              <span class="badge-name">{{ badge.name }}</span>
+              <span class="badge-desc">{{ badge.description }}</span>
+            </div>
+
+            <mat-chip class="rarity-chip-small" [style.background]="getRarityColor(badge.rarity)">
+              {{ getRarityLabel(badge.rarity) }}
+            </mat-chip>
+
+            <div class="badge-xp">
+              <mat-icon>star</mat-icon>
+              <span>{{ badge.xp_required }} XP</span>
+            </div>
+
+            <div class="badge-earned">
+              <mat-icon>people</mat-icon>
+              <span>{{ formatNumber(badge.earnedCount || 0) }}</span>
+            </div>
+
+            <div class="badge-status">
+              <mat-slide-toggle
+                [checked]="badge.is_active"
+                (change)="toggleBadge(badge)"
+                (click)="$event.stopPropagation()">
+              </mat-slide-toggle>
+            </div>
+
+            <button mat-icon-button [matMenuTriggerFor]="rowMenu">
+              <mat-icon>more_vert</mat-icon>
+            </button>
+            <mat-menu #rowMenu="matMenu">
+              <button mat-menu-item (click)="editBadge(badge)">
+                <mat-icon>edit</mat-icon>
+                <span>Éditer</span>
+              </button>
+              <button mat-menu-item (click)="deleteBadge(badge)" class="delete-action">
+                <mat-icon>delete</mat-icon>
+                <span>Supprimer</span>
+              </button>
+            </mat-menu>
+          </div>
+        }
       </div>
+    }
 
-      <div class="badge-earned">
-        <mat-icon>people</mat-icon>
-        <span>{{ formatNumber(badge.earnedCount || 0) }}</span>
-      </div>
-
-      <div class="badge-status">
-        <mat-slide-toggle
-          [checked]="badge.is_active"
-          (change)="toggleBadge(badge)"
-          (click)="$event.stopPropagation()">
-        </mat-slide-toggle>
-      </div>
-
-      <button mat-icon-button [matMenuTriggerFor]="rowMenu">
-        <mat-icon>more_vert</mat-icon>
-      </button>
-      <mat-menu #rowMenu="matMenu">
-        <button mat-menu-item (click)="editBadge(badge)">
-          <mat-icon>edit</mat-icon>
-          <span>Éditer</span>
+    <!-- Empty State -->
+    @if (!loading() && filteredBadges().length === 0) {
+      <div class="empty-state">
+        <mat-icon class="empty-icon">search_off</mat-icon>
+        <h3>Aucun badge trouvé</h3>
+        @if (searchControl.value || rarityFilter.value !== 'all' || statusFilter.value !== 'all') {
+          <p>Essayez de modifier vos filtres</p>
+        } @else {
+          <p>Commencez par créer votre premier badge</p>
+        }
+        <button mat-raised-button color="primary" (click)="createBadge()">
+          <mat-icon>add</mat-icon>
+          Créer un badge
         </button>
-        <button mat-menu-item (click)="deleteBadge(badge)" class="delete-action">
-          <mat-icon>delete</mat-icon>
-          <span>Supprimer</span>
-        </button>
-      </mat-menu>
-    </div>
-  </div>
+      </div>
+    }
+  </mat-card>
 
-  <!-- Empty State -->
-  <div class="empty-state" *ngIf="!loading() && filteredBadges().length === 0">
-    <mat-icon>search_off</mat-icon>
-    <h3>Aucun badge trouvé</h3>
-    <p *ngIf="searchControl.value || rarityFilter.value !== 'all' || statusFilter.value !== 'all'">
-      Essayez de modifier vos filtres
-    </p>
-    <p *ngIf="!searchControl.value && rarityFilter.value === 'all' && statusFilter.value === 'all'">
-      Commencez par créer votre premier badge
-    </p>
-    <button mat-raised-button color="primary" (click)="createBadge()">
-      <mat-icon>add</mat-icon>
-      Créer un badge
-    </button>
-  </div>
 </div>
