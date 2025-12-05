@@ -24,7 +24,8 @@ import {MatDivider} from '@angular/material/divider';
     <header class="mobile-header" [class.scrolled]="isScrolled()">
       <div class="header-content safe-top">
         <div class="header-logo" aria-label="Afrik Survey - Accueil">
-          <div class="logo-icon">AS</div>
+         <!-- <div class="logo-icon">AS</div>-->
+          <img src="/images/logo_panel_orange.png" alt="Panel Logo" class="app-logo">
         </div>
 
         <div class="header-title">
@@ -153,7 +154,7 @@ export class MobileHeaderComponent {
     if (url.includes('/payments'))  return 'Paiements';  // ✅ AJOUTÉ
     if (url.includes('/profile'))   return 'Profil';
     if (url.includes('/rewards'))   return 'Badges';     // ✅ AJOUTÉ
-    return 'Afrik Survey';
+    return 'Accueil';
   }
 
   getSubtitle(): string {
