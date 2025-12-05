@@ -1,0 +1,110 @@
+<!-- panel-survey-complete.component.html -->
+<div class="complete-container">
+
+  <!-- Confetti Animation Background -->
+  <div class="confetti-container">
+    @for (i of confettiPieces; track i) {
+      <div
+        class="confetti"
+        [style.--delay]="i * 0.2 + 's'"
+        [style.--left]="(i * 7) % 100 + '%'">
+      </div>
+    }
+  </div>
+
+  <!-- Success Card -->
+  <div class="success-card">
+
+    <!-- Trophy Icon -->
+    <div class="trophy-container">
+      <div class="trophy-glow"></div>
+      <div class="trophy-icon">🏆</div>
+    </div>
+
+    <!-- Title -->
+    <h1 class="success-title">Félicitations !</h1>
+    <p class="success-subtitle">Vous avez terminé le sondage avec succès</p>
+
+    <!-- Rewards Section -->
+    @if (rewards()) {
+      <div class="rewards-section">
+        @if (rewards()!.xp > 0) {
+          <div class="reward-card xp">
+            <div class="reward-icon">⭐</div>
+            <div class="reward-info">
+              <span class="reward-value">+{{ rewards()!.xp }}</span>
+              <span class="reward-label">XP</span>
+            </div>
+          </div>
+        }
+
+        @if (rewards()!.points > 0) {
+          <div class="reward-card points">
+            <div class="reward-icon">💰</div>
+            <div class="reward-info">
+              <span class="reward-value">+{{ rewards()!.points }}</span>
+              <span class="reward-label">Points</span>
+            </div>
+          </div>
+        }
+      </div>
+    }
+
+    <!-- Message -->
+    <p class="thank-you-message">
+      Merci pour votre participation !<br>
+      Vos réponses nous aident à améliorer nos services.
+    </p>
+
+    <!-- Actions -->
+    <div class="actions">
+      <button
+        mat-raised-button
+        color="primary"
+        class="primary-btn"
+        (click)="goToSurveys()">
+        <mat-icon>assignment</mat-icon>
+        <span>Autres sondages</span>
+      </button>
+
+      <button
+        mat-stroked-button
+        color="primary"
+        class="secondary-btn"
+        (click)="goToDashboard()">
+        <mat-icon>home</mat-icon>
+        <span>Accueil</span>
+      </button>
+    </div>
+
+    <!-- Share Section -->
+    <div class="share-section">
+      <p class="share-text">Partagez votre accomplissement</p>
+      <div class="share-buttons">
+        <button
+          mat-icon-button
+          class="share-btn whatsapp"
+          (click)="shareOn('whatsapp')"
+          aria-label="Partager sur WhatsApp">
+          <mat-icon>chat</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          class="share-btn facebook"
+          (click)="shareOn('facebook')"
+          aria-label="Partager sur Facebook">
+          <mat-icon>facebook</mat-icon>
+        </button>
+        <button
+          mat-icon-button
+          class="share-btn twitter"
+          (click)="shareOn('twitter')"
+          aria-label="Partager sur Twitter">
+          <mat-icon>share</mat-icon>
+        </button>
+      </div>
+    </div>
+
+  </div>
+
+</div>
