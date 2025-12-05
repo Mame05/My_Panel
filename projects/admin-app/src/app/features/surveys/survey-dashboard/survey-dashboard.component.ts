@@ -866,10 +866,10 @@ export class SurveyDashboardComponent implements OnInit, OnDestroy {
   }
 
   navigateToSurvey(surveyId: number): void {
-    this.router.navigate(['/admin/surveys', surveyId]);
+    this.router.navigate(['/surveys', surveyId]);
   }
 
   createNewSurvey(): void {
-    this.router.navigate(['/admin/surveys/new']);
+    this.router.navigate(['/surveys/new']);
   }
 }

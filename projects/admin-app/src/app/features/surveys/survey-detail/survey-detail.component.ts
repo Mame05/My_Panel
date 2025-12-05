@@ -244,7 +244,7 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
   private loadSurveyData() {
     const id = this.route.snapshot.paramMap.get('id');
     if (!id) {
-      this.router.navigate(['/admin/surveys']);
+      this.router.navigate(['/surveys']);
       return;
     }
 
@@ -325,7 +325,7 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
             panelClass: ['error-snackbar']
           });
           this.isLoading.set(false);
-          this.router.navigate(['/admin/surveys']);
+          this.router.navigate(['/surveys']);
         }
       });
   }
@@ -336,34 +336,34 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
   }
 
   goBack() {
-    this.router.navigate(['/admin/surveys']);
+    this.router.navigate(['/surveys']);
   }
 
   editSurvey() {
     const surveyId = this.surveyId();
     if (surveyId) {
-      this.router.navigate(['/admin/surveys', surveyId, 'edit']);
+      this.router.navigate(['/surveys', surveyId, 'edit']);
     }
   }
 
   duplicateSurvey() {
     const surveyId = this.surveyId();
     if (surveyId) {
-      this.router.navigate(['/admin/surveys', surveyId, 'duplicate']);
+      this.router.navigate(['/surveys', surveyId, 'duplicate']);
     }
   }
 
   previewSurvey() {
     const surveyId = this.surveyId();
     if (surveyId) {
-      this.router.navigate(['/admin/surveys', surveyId, 'preview']);
+      this.router.navigate(['/surveys', surveyId, 'preview']);
     }
   }
 
   viewAnalytics() {
     const surveyId = this.surveyId();
     if (surveyId) {
-      this.router.navigate(['/admin/surveys', surveyId, 'analytics']);
+      this.router.navigate(['/surveys', surveyId, 'analytics']);
     }
   }
 
@@ -444,7 +444,7 @@ export class SurveyDetailComponent implements OnInit, OnDestroy {
         .subscribe({
           next: () => {
             this.showNotification('Sondage supprimé avec succès', 'success');
-            this.router.navigate(['/admin/surveys']);
+            this.router.navigate(['/surveys']);
           },
           error: (error) => {
             console.error('Erreur lors de la suppression:', error);

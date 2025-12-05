@@ -28,6 +28,8 @@ import {
 } from '../../models/survey-analysis.model';
 import {MatCard} from '@angular/material/card';
 
+import {MatRippleModule} from '@angular/material/core';
+
 @Component({
   selector: 'app-analysis-list',
   standalone: true,
@@ -46,7 +48,8 @@ import {MatCard} from '@angular/material/card';
     MatTooltipModule,
     MatProgressSpinnerModule,
     MatDividerModule,
-    MatCard
+    MatCard,
+    MatRippleModule
   ],
   templateUrl: './analysis-list.component.html',
   styleUrls: ['./analysis-list.component.scss']

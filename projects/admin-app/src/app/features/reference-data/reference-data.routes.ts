@@ -171,11 +171,10 @@ export const ReferenceData_ROUTES: Routes = [
       //permissions: ['users.read']
     }
   },
-     
-]
+
   /* ================================================================
-   CONFIGURATION SMS
-   ================================================================ */
+ CONFIGURATION SMS
+ ================================================================ */
   // Configuration des providers SMS
   {
     path: 'sms',

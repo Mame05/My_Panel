@@ -102,8 +102,7 @@
         <mat-icon matPrefix>search</mat-icon>
         <input matInput
                [(ngModel)]="filters.search"
-               (ngModelChange)="onSearchChange($event)"
-               placeholder="Titre, contenu, sondage...">
+               (ngModelChange)="onSearchChange($event)">
         @if (filters.search) {
           <button matSuffix mat-icon-button (click)="filters.search = ''; onSearchChange('')">
             <mat-icon>close</mat-icon>

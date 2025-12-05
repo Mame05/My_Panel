@@ -50,6 +50,10 @@ import {
 // ✅ AJOUT : Import du service de données de référence
 import { ReferenceDataService, Category } from 'shared-services';
 
+import { MatDialog } from '@angular/material/dialog';
+import { PanelistMatrixExportDialogComponent } from '../components/panelist-matrix-export-dialog/panelist-matrix-export-dialog.component';
+
+
 @Component({
   selector: 'admin-surveys-panel-survey-list',
   standalone: true,
@@ -112,6 +116,8 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   // ✅ NOUVEAU : Signal pour les catégories chargées depuis l'API
   categoriesLoaded = signal<Category[]>([]);
 
+  private dialog = inject(MatDialog);
+
   // ✅ View mode ('table' ou 'grid')
   viewMode: 'table' | 'grid' = 'table';
 
@@ -120,7 +126,7 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   filters = {
     // Filtres existants
     status: '',
-    category: '',
+    category: null as number | null,
     creator: '',
     dateFrom: null as Date | null,
     dateTo: null as Date | null,
@@ -197,17 +203,16 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   // ✅ NOUVEAU : Options de catégories dynamiques
   categoryOptions = computed(() => {
     const categories = this.categoriesLoaded();
-    const options = [
-      { value: '', label: 'Toutes les catégories', icon: '' }
+    const options: { value: number | null; label: string; icon: string }[] = [
+      { value: null, label: 'Toutes les catégories', icon: '' }  // ✅ null au lieu de ''
     ];
 
-    // Ajouter les catégories chargées depuis l'API
     categories.forEach(cat => {
       if (cat.is_active) {
         options.push({
-          value: cat.key,
+          value: cat.id,        // ✅ Utiliser l'ID (number)
           label: cat.name,
-          icon: cat.icon
+          icon: cat.icon || ''
         });
       }
     });
@@ -311,67 +316,63 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     const params: SurveyQueryParams = {
       page: this.currentPage(),
       limit: this.pageSize(),
-      search: this.searchTerm || undefined,
-      status: this.filters.status as 'draft' | 'active' | 'paused' | 'completed' | 'archived' || undefined,
-      category: this.filters.category || undefined,
       sort: 'created_at',
-      order: 'desc',
-      ...this.getAdvancedFilterParams()
+      order: 'desc'
     };
+
+    // Recherche
+    if (this.searchTerm?.trim()) {
+      params.search = this.searchTerm.trim();
+    }
+
+    // Statut
+    if (this.filters.status && this.filters.status !== '') {
+      params.status = this.filters.status as 'draft' | 'active' | 'paused' | 'completed' | 'archived';
+    }
+
+    // ✅ CATÉGORIE - Utiliser category_id (number)
+    if (this.filters.category !== null) {
+      params.category_id = this.filters.category;
+    }
+
+    // Dates
+    if (this.filters.dateFrom) {
+      params.date_from = this.filters.dateFrom.toISOString().split('T')[0];
+    }
+    if (this.filters.dateTo) {
+      params.date_to = this.filters.dateTo.toISOString().split('T')[0];
+    }
+
+    // Filtres avancés
+    const advancedParams = this.getAdvancedFilterParams();
+    Object.assign(params, advancedParams);
+
+    console.log('📤 Params envoyés à l\'API:', params);
 
     this.surveysService.getEnrichedSurveys(params)
       .pipe(takeUntil(this.destroy$))
       .subscribe({
         next: (response: EnrichedSurveysResponse) => {
-          console.log('📊 Surveys enrichis loaded:', response.data);
-          console.log('📈 Summary:', response.summary);
-
+          console.log('📊 Réponse reçue:', response.data?.length, 'sondages');
           this.surveys.set(response.data || []);
           this.totalCount.set(response.pagination?.total || 0);
           this.summary.set(response.summary);
           this.isLoading.set(false);
         },
         error: (error) => {
-          console.error('Erreur lors du chargement des sondages enrichis:', error);
+          console.error('❌ Erreur lors du chargement:', error);
           this.surveys.set([]);
           this.isLoading.set(false);
-          this.showNotification('Erreur lors du chargement des sondages enrichis', 'error');
+          this.showNotification('Erreur lors du chargement des sondages', 'error');
         }
       });
   }
 
+
+
   private loadDataWithFilters(additionalParams: any = {}): void {
-    this.isLoading.set(true);
-
-    const baseParams: SurveyQueryParams = {
-      page: this.currentPage(),
-      limit: this.pageSize(),
-      search: this.searchTerm || undefined,
-      sort: 'created_at',
-      order: 'desc'
-    };
-
-    const params = {
-      ...baseParams,
-      ...additionalParams
-    };
-
-    this.surveysService.getEnrichedSurveys(params as SurveyQueryParams)
-      .pipe(takeUntil(this.destroy$))
-      .subscribe({
-        next: (response: EnrichedSurveysResponse) => {
-          this.surveys.set(response.data || []);
-          this.totalCount.set(response.pagination?.total || 0);
-          this.summary.set(response.summary);
-          this.isLoading.set(false);
-        },
-        error: (error) => {
-          console.error('Erreur lors du chargement avec filtres:', error);
-          this.surveys.set([]);
-          this.isLoading.set(false);
-          this.showNotification('Erreur lors du chargement des sondages filtrés', 'error');
-        }
-      });
+    // Rediriger vers loadData() qui gère tous les filtres
+    this.loadData();
   }
 
   private loadStats(): void {
@@ -397,6 +398,13 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   }
 
   onFilterChange(): void {
+    console.log('🔍 Filtres appliqués:', {
+      status: this.filters.status,
+      category: this.filters.category,
+      dateFrom: this.filters.dateFrom,
+      dateTo: this.filters.dateTo
+    });
+
     this.currentPage.set(1);
     this.loadData();
   }
@@ -419,14 +427,11 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   }
 
   applyAdvancedFilters(): void {
-    const params: any = {
-      ...this.getBasicFilterParams(),
-      ...this.getAdvancedFilterParams()
-    };
-
+    console.log('🔧 Filtres avancés appliqués');
     this.currentPage.set(1);
-    this.loadDataWithFilters(params);
+    this.loadData(); // ✅ Utilise loadData() au lieu de loadDataWithFilters()
   }
+
 
   private getBasicFilterParams(): any {
     const params: any = {};
@@ -533,7 +538,7 @@ export class SurveysListComponent implements OnInit, OnDestroy {
 
     if (this.searchTerm) count++;
     if (this.filters.status) count++;
-    if (this.filters.category) count++;
+    if (this.filters.category !== null) count++;  // ✅ Vérifier !== null
     if (this.filters.creator) count++;
     if (this.filters.dateFrom || this.filters.dateTo) count++;
 
@@ -559,7 +564,7 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     this.searchTerm = '';
     this.filters = {
       status: '',
-      category: '',
+      category: null as number | null,
       creator: '',
       dateFrom: null,
       dateTo: null,
@@ -716,20 +721,22 @@ export class SurveysListComponent implements OnInit, OnDestroy {
    * 🏷️ Obtenir le label de la catégorie
    * Gère les objets Category de la DB
    */
-  getCategoryLabel(category: string | Category | any): string {
-    // Si c'est un objet Category avec name
+  getCategoryLabel(category: number | string | Category | any): string {
+    // Si c'est un objet Category
     if (typeof category === 'object' && category !== null) {
-      if (category.name) {
-        return category.name;
-      }
-      if (category.key) {
-        return this.formatCategoryKey(category.key);
-      }
+      return category.name || 'Non définie';
     }
 
-    // Si c'est une string
+    // ✅ Si c'est un ID (number), chercher dans les catégories
+    if (typeof category === 'number') {
+      const cat = this.categoriesLoaded().find(c => c.id === category);
+      return cat?.name || `Catégorie #${category}`;
+    }
+
+    // Si c'est une string (clé)
     if (typeof category === 'string') {
-      return this.formatCategoryKey(category);
+      const cat = this.categoriesLoaded().find(c => c.key === category);
+      return cat?.name || this.formatCategoryKey(category);
     }
 
     return 'Non définie';
@@ -1138,9 +1145,81 @@ export class SurveysListComponent implements OnInit, OnDestroy {
     this.router.navigate(['/surveys/new']);
   }
 
+  /**
+   * 📥 Ouvrir le dialogue d'export matriciel
+   * Permet d'exporter tous les sondages ou seulement les sélectionnés
+   */
   exportSurveys(): void {
-    console.log('Export des sondages');
-    // TODO: Implémenter l'export
+    // Si des sondages sont sélectionnés, les pré-sélectionner dans le dialogue
+    const preselectedIds = this.selection.selected.map(s => s.id);
+
+    const dialogRef = this.dialog.open(PanelistMatrixExportDialogComponent, {
+      width: '600px',
+      maxHeight: '90vh',
+      data: {
+        preselectedSurveyIds: preselectedIds.length > 0 ? preselectedIds : undefined
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.success) {
+        this.showNotification(`Export "${result.filename}" téléchargé avec succès`, 'success');
+      }
+    });
+  }
+
+
+// ================================================================
+// 4. AJOUTER UNE MÉTHODE POUR EXPORT RAPIDE D'UN SONDAGE
+// ================================================================
+
+  /**
+   * 📥 Export matriciel rapide pour un sondage spécifique
+   */
+  exportSingleSurveyMatrix(survey: Survey): void {
+    const dialogRef = this.dialog.open(PanelistMatrixExportDialogComponent, {
+      width: '600px',
+      maxHeight: '90vh',
+      data: {
+        preselectedSurveyIds: [survey.id]
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.success) {
+        this.showNotification(`Export "${result.filename}" téléchargé avec succès`, 'success');
+      }
+    });
+  }
+
+
+// ================================================================
+// 5. AJOUTER L'EXPORT DANS LES BULK ACTIONS
+// ================================================================
+
+  /**
+   * 📥 Export matriciel des sondages sélectionnés
+   */
+  bulkExport(): void {
+    if (this.selection.selected.length === 0) {
+      this.showNotification('Sélectionnez au moins un sondage', 'error');
+      return;
+    }
+
+    const dialogRef = this.dialog.open(PanelistMatrixExportDialogComponent, {
+      width: '600px',
+      maxHeight: '90vh',
+      data: {
+        preselectedSurveyIds: this.selection.selected.map(s => s.id)
+      }
+    });
+
+    dialogRef.afterClosed().subscribe(result => {
+      if (result?.success) {
+        this.showNotification(`Export "${result.filename}" téléchargé avec succès`, 'success');
+        this.selection.clear();
+      }
+    });
   }
 
   // ================================================================
@@ -1225,12 +1304,6 @@ export class SurveysListComponent implements OnInit, OnDestroy {
       });
   }
 
-  bulkExport(): void {
-    if (this.selection.selected.length === 0) return;
-    console.log('Export des sondages sélectionnés:', this.selection.selected.length);
-    // TODO: Implémenter l'export des sondages sélectionnés
-  }
-
   // ================================================================
   // MÉTHODES UTILITAIRES
   // ================================================================
@@ -1251,4 +1324,6 @@ export class SurveysListComponent implements OnInit, OnDestroy {
   trackByColumnKey(index: number, column: any): string {
     return column.key;
   }
+
+
 }
