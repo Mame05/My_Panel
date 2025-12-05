@@ -32,8 +32,11 @@ interface MenuItem {
       <!-- Header -->
       <div class="sidebar-header">
         <div class="logo" routerLink="/dashboard">
-          <div class="logo-icon">AS</div>
-          <span class="logo-text" *ngIf="!collapsed">Afrik Survey</span>
+          <!-- Grand logo (si NON collapsed) -->
+          <img *ngIf="!collapsed" src="/images/logo_panel_orange.png" alt="Panel Logo" class="app-logo"> 
+          <!-- <span class="logo-text" *ngIf="!collapsed">Afrik Survey</span> -->
+          <!-- Petit logo / Initiales (si collapsed) -->
+          <img *ngIf="collapsed" src="/images/logo-mini.png" alt="Small Logo" class="app-logo-mini">
         </div>
         <button mat-icon-button (click)="onToggle.emit()" class="toggle-btn" aria-label="Basculer la barre latérale">
           <mat-icon>{{ collapsed ? 'menu' : 'menu_open' }}</mat-icon>
