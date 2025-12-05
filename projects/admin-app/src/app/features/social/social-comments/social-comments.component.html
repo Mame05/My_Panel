@@ -490,23 +490,23 @@
               </button>
 
               <mat-menu #menu="matMenu" class="actions-menu">
-                <button mat-menu-item (click)="viewCommentTarget(comment)">
-                  <mat-icon>visibility</mat-icon>
-                  <span>Voir le contenu</span>
-                </button>
-                <button mat-menu-item (click)="viewAuthorProfile(comment.author)">
-                  <mat-icon>person</mat-icon>
-                  <span>Profil auteur</span>
-                </button>
+<!--                <button mat-menu-item (click)="viewCommentTarget(comment)">-->
+<!--                  <mat-icon>visibility</mat-icon>-->
+<!--                  <span>Voir le contenu</span>-->
+<!--                </button>-->
+<!--                <button mat-menu-item (click)="viewAuthorProfile(comment.author)">-->
+<!--                  <mat-icon>person</mat-icon>-->
+<!--                  <span>Profil auteur</span>-->
+<!--                </button>-->
                 <mat-divider></mat-divider>
-                <button *ngIf="!comment.is_approved" mat-menu-item (click)="approveComment(comment)">
-                  <mat-icon>check</mat-icon>
-                  <span>Approuver</span>
-                </button>
-                <button mat-menu-item (click)="toggleCommentLike(comment)">
-                  <mat-icon [class.liked]="comment.isLikedByUser">favorite</mat-icon>
-                  <span>{{ comment.isLikedByUser ? 'Unlike' : 'Liker' }}</span>
-                </button>
+<!--                <button *ngIf="!comment.is_approved" mat-menu-item (click)="approveComment(comment)">-->
+<!--                  <mat-icon>check</mat-icon>-->
+<!--                  <span>Approuver</span>-->
+<!--                </button>-->
+<!--                <button mat-menu-item (click)="toggleCommentLike(comment)">-->
+<!--                  <mat-icon [class.liked]="comment.isLikedByUser">favorite</mat-icon>-->
+<!--                  <span>{{ comment.isLikedByUser ? 'Unlike' : 'Liker' }}</span>-->
+<!--                </button>-->
                 <button *ngIf="!comment.is_flagged" mat-menu-item (click)="flagComment(comment)">
                   <mat-icon>flag</mat-icon>
                   <span>Signaler</span>

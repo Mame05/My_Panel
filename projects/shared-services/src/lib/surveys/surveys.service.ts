@@ -37,6 +37,37 @@ import {
 
 import { environment } from '@env/admin';
 
+/**
+ * 📊 Interface pour les options d'export matriciel
+ */
+export interface PanelistMatrixExportOptions {
+  survey_ids?: number[];
+  format?: 'xlsx' | 'csv' | 'json';
+  completed_only?: boolean;
+  include_demographics?: boolean;
+}
+
+/**
+ * 📊 Interface pour les infos de prévisualisation
+ */
+export interface PanelistMatrixExportInfo {
+  surveys: {
+    id: number;
+    title: string;
+    response_count: number;
+    question_count: number;
+  }[];
+  summary: {
+    total_surveys: number;
+    total_questions: number;
+    total_panelists: number;
+    total_responses: number;
+    estimated_columns: number;
+    estimated_rows: number;
+  };
+  available_formats: string[];
+}
+
 @Injectable({
   providedIn: 'root'
 })
@@ -818,6 +849,106 @@ export class SurveysService {
       responseType: 'blob'
     });
   }
+
+
+
+
+
+  /**
+   * 📊 Export matriciel Panélistes x Sondages (GET)
+   * Génère un fichier Excel/CSV/JSON où :
+   * - Chaque LIGNE = un panéliste
+   * - Les COLONNES sont GROUPÉES par sondage
+   * - Sous chaque sondage, les colonnes sont les questions
+   */
+  exportPanelistMatrix(options: PanelistMatrixExportOptions = {}): Observable<Blob> {
+    let params = new HttpParams();
+
+    if (options.survey_ids?.length) {
+      params = params.set('survey_ids', options.survey_ids.join(','));
+    }
+    if (options.format) {
+      params = params.set('format', options.format);
+    }
+    if (options.completed_only !== undefined) {
+      params = params.set('completed_only', options.completed_only.toString());
+    }
+    if (options.include_demographics !== undefined) {
+      params = params.set('include_demographics', options.include_demographics.toString());
+    }
+
+    return this.http.get(`${this.apiUrl}/export/panelist-matrix`, {
+      params,
+      responseType: 'blob'
+    });
+  }
+
+  /**
+   * 📊 Export matriciel Panélistes x Sondages (POST)
+   * Version POST pour les requêtes complexes
+   */
+  exportPanelistMatrixPost(options: PanelistMatrixExportOptions): Observable<Blob> {
+    return this.http.post(`${this.apiUrl}/export/panelist-matrix`, options, {
+      responseType: 'blob'
+    });
+  }
+
+  /**
+   * 📊 Prévisualisation des données disponibles pour l'export matriciel
+   * Retourne les statistiques avant de lancer l'export
+   */
+  getPanelistMatrixExportInfo(surveyIds?: number[]): Observable<{
+    success: boolean;
+    message: string;
+    data: PanelistMatrixExportInfo;
+  }> {
+    let params = new HttpParams();
+
+    if (surveyIds?.length) {
+      params = params.set('survey_ids', surveyIds.join(','));
+    }
+
+    return this.http.get<{
+      success: boolean;
+      message: string;
+      data: PanelistMatrixExportInfo;
+    }>(`${this.apiUrl}/export/panelist-matrix/info`, { params });
+  }
+
+  /**
+   * 📥 Télécharger l'export matriciel avec gestion du nom de fichier
+   * Helper pour déclencher le téléchargement côté client
+   */
+  downloadPanelistMatrix(options: PanelistMatrixExportOptions = {}): void {
+    this.exportPanelistMatrix(options).subscribe({
+      next: (blob) => {
+        // Déterminer l'extension selon le format
+        const format = options.format || 'xlsx';
+        const extension = format === 'xlsx' ? 'xlsx' : format === 'csv' ? 'csv' : 'json';
+        const mimeType = format === 'xlsx'
+          ? 'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet'
+          : format === 'csv'
+            ? 'text/csv'
+            : 'application/json';
+
+        // Générer le nom de fichier
+        const timestamp = new Date().toISOString().split('T')[0];
+        const filename = `export-panelistes-matrix-${timestamp}.${extension}`;
+
+        // Créer le lien de téléchargement
+        const url = window.URL.createObjectURL(new Blob([blob], { type: mimeType }));
+        const link = document.createElement('a');
+        link.href = url;
+        link.download = filename;
+        link.click();
+        window.URL.revokeObjectURL(url);
+      },
+      error: (error) => {
+        console.error('❌ Erreur lors du téléchargement:', error);
+      }
+    });
+  }
+
 
 
 

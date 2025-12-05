@@ -64,7 +64,7 @@ import { map, switchMap } from 'rxjs/operators';
                 <mat-icon class="logo-icon">analytics</mat-icon>
               </div>
               <div class="brand-text">
-                <h1 class="brand-title">Afrik Survey</h1>
+                <h1 class="brand-title">Panel </h1>
                 <p class="brand-subtitle">Administration Portal</p>
               </div>
             </div>

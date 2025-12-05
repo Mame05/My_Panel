@@ -61,14 +61,14 @@ interface MenuItem {
       </div>
 
       <!-- Stats -->
-      <div class="stats-section" *ngIf="!collapsed">
-        <div class="stat-item">
-          <mat-icon>paid</mat-icon><span>{{ currentUser?.available_points || 0 }} pts</span>
-        </div>
-        <div class="stat-item">
-          <mat-icon>stars</mat-icon><span>{{ currentUser?.xp || 0 }} XP</span>
-        </div>
-      </div>
+<!--      <div class="stats-section" *ngIf="!collapsed">-->
+<!--        <div class="stat-item">-->
+<!--          <mat-icon>paid</mat-icon><span>{{ currentUser?.available_points || 0 }} pts</span>-->
+<!--        </div>-->
+<!--        <div class="stat-item">-->
+<!--          <mat-icon>stars</mat-icon><span>{{ currentUser?.xp || 0 }} XP</span>-->
+<!--        </div>-->
+<!--      </div>-->
 
       <!-- Nav -->
       <nav class="sidebar-nav">

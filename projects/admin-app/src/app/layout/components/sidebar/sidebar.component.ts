@@ -397,7 +397,6 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Dashboard', icon: 'dashboard', route: '/survey-analysis/dashboard' },
         { label: 'Toutes les analyses', icon: 'list_alt', route: '/survey-analysis' },
         { label: 'Générer analyse', icon: 'auto_awesome', route: '/survey-analysis/generate' },
-        { label: 'Brouillons', icon: 'edit_note', route: '/survey-analysis/drafts', badge: 0, badgeColor: 'warn' }
       ],
       requiredPermissions: [{ resource: 'survey_analysis', actions: ['read'] }]
     },

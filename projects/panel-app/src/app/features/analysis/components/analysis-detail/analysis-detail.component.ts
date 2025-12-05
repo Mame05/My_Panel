@@ -1,5 +1,5 @@
 // ================================================================
-// COMPONENT - ANALYSIS DETAIL (PANEL)
+// COMPONENT - ANALYSIS DETAIL (VERSION SIMPLIFIÉE)
 // projects/panel-app/src/app/features/analysis/components/analysis-detail/analysis-detail.component.ts
 // ================================================================
 
@@ -11,7 +11,6 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatChipsModule } from '@angular/material/chips';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
-import { MatDividerModule } from '@angular/material/divider';
 import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { MarkdownModule } from 'ngx-markdown';
 
@@ -19,7 +18,8 @@ import { PanelAnalysisService, AnalysisCardData } from '../../services/panel-ana
 import { SocialService } from '@services/social/social.service';
 import { TargetType } from '@services/social/enums/social.enums';
 import { ToastService } from '@services/toast/toast.service';
-import {CommentSheetComponent} from '@shared/components/comment-sheet/comment-sheet.component';
+import { CommentSheetComponent } from '@shared/components/comment-sheet/comment-sheet.component';
+import { ShareSheetComponent } from '@shared/components/share-sheet/share-sheet.component';
 
 @Component({
   selector: 'app-analysis-detail',
@@ -30,7 +30,6 @@ import {CommentSheetComponent} from '@shared/components/comment-sheet/comment-sh
     MatIconModule,
     MatChipsModule,
     MatProgressSpinnerModule,
-    MatDividerModule,
     MarkdownModule
   ],
   templateUrl: './analysis-detail.component.html',
@@ -60,7 +59,6 @@ export class AnalysisDetailComponent implements OnInit {
     }
   }
 
-  // Scroll Listener pour FAB
   @HostListener('window:scroll')
   onWindowScroll() {
     this.showScrollTop.set(window.scrollY > 300);
@@ -83,7 +81,6 @@ export class AnalysisDetailComponent implements OnInit {
         this.likeCount.set(data.likeCount);
         this.commentCount.set(data.commentCount);
 
-        // Vérifier le statut du like
         if (data.userHasLiked !== undefined) {
           this.isLiked.set(data.userHasLiked);
         } else {
@@ -146,7 +143,6 @@ export class AnalysisDetailComponent implements OnInit {
         );
       }
     } catch (error) {
-      // Rollback
       this.isLiked.set(previousState);
       this.likeCount.set(previousCount);
       this.toastService.error('Erreur lors du like');
@@ -164,39 +160,33 @@ export class AnalysisDetailComponent implements OnInit {
         targetId: this.analysis()!.id,
         title: this.analysis()!.title
       },
-      panelClass: 'comment-bottom-sheet',
-      backdropClass: 'comment-sheet-backdrop'
+      panelClass: 'comment-bottom-sheet'
     });
 
     sheetRef.afterDismissed().subscribe((result) => {
       if (result?.commentAdded) {
         this.commentCount.update(c => c + 1);
       }
+      if (result?.commentDeleted) {
+        this.commentCount.update(c => Math.max(0, c - 1));
+      }
     });
   }
 
-  async share() {
+  share() {
     if (!this.analysis()) return;
 
-    const shareData = {
-      title: this.analysis()!.title,
-      text: `Découvrez cette analyse : ${this.analysis()!.title}`,
-      url: window.location.href
-    };
+    const category = this.analysis()?.survey?.category;
 
-    try {
-      if (navigator.share) {
-        await navigator.share(shareData);
-        this.toastService.success('🔗 Analyse partagée');
-      } else {
-        await navigator.clipboard.writeText(window.location.href);
-        this.toastService.success('🔗 Lien copié !');
-      }
-    } catch (error) {
-      if ((error as any).name !== 'AbortError') {
-        console.error('Error sharing:', error);
-      }
-    }
+    this.bottomSheet.open(ShareSheetComponent, {
+      data: {
+        title: this.analysis()!.title,
+        description: `Découvrez cette analyse sur AfrikSurvey`,
+        url: window.location.href,
+        hashtags: ['AfrikSurvey', 'Analyse', category?.name || 'Sondage']
+      },
+      panelClass: 'share-bottom-sheet'
+    });
   }
 
   goBack() {
@@ -208,7 +198,66 @@ export class AnalysisDetailComponent implements OnInit {
   }
 
   // ============================================
-  // Getters
+  // ✅ NOUVEAUX GETTERS SIMPLIFIÉS
+  // ============================================
+
+  /**
+   * Badge "En tendance" si trending_score > 50
+   */
+  get isTrending(): boolean {
+    const analysis = this.analysis();
+    return (analysis?.trendingScore || 0) > 50;
+  }
+
+  /**
+   * Badge "Populaire" si popularity_score > 500
+   */
+  get isPopular(): boolean {
+    const analysis = this.analysis();
+    return (analysis?.popularityScore || 0) > 500;
+  }
+
+  /**
+   * Afficher la section insight si pertinent
+   */
+  get hasInsight(): boolean {
+    return this.isTrending || this.isPopular || this.commentCount() > 10;
+  }
+
+  /**
+   * Titre de l'insight contextuel
+   */
+  get insightTitle(): string {
+    if (this.isTrending) {
+      return '🔥 Analyse en tendance';
+    }
+    if (this.commentCount() > 10) {
+      return '💬 Discussion active';
+    }
+    if (this.isPopular) {
+      return '⭐ Analyse populaire';
+    }
+    return '';
+  }
+
+  /**
+   * Texte explicatif de l'insight
+   */
+  get insightText(): string {
+    if (this.isTrending) {
+      return 'Cette analyse génère beaucoup d\'intérêt ces dernières 24h !';
+    }
+    if (this.commentCount() > 10) {
+      return `${this.commentCount()} personnes ont partagé leur avis. Rejoignez la conversation !`;
+    }
+    if (this.isPopular) {
+      return 'Cette analyse fait partie des plus appréciées de la communauté.';
+    }
+    return '';
+  }
+
+  // ============================================
+  // Getters existants
   // ============================================
 
   get categoryIcon(): string {
@@ -218,7 +267,6 @@ export class AnalysisDetailComponent implements OnInit {
     const icon = analysis.survey.category.icon;
     if (icon) return icon;
 
-    // Fallback avec mapping
     const categoryName = analysis.survey.category.name?.toLowerCase() || '';
     const iconMap: Record<string, string> = {
       'tech': '💻', 'technology': '💻', 'technologie': '💻',
@@ -244,19 +292,34 @@ export class AnalysisDetailComponent implements OnInit {
     });
   }
 
+  /**
+   * ✅ NOUVEAU : Date relative plus humaine
+   */
+  formatRelativeDate(date: Date | string | null | undefined): string {
+    if (!date) return '';
+
+    const d = new Date(date);
+    const now = new Date();
+    const diffMs = now.getTime() - d.getTime();
+    const diffMins = Math.floor(diffMs / 60000);
+    const diffHours = Math.floor(diffMs / 3600000);
+    const diffDays = Math.floor(diffMs / 86400000);
+
+    if (diffMins < 1) return 'À l\'instant';
+    if (diffMins < 60) return `Il y a ${diffMins} min`;
+    if (diffHours < 24) return `Il y a ${diffHours}h`;
+    if (diffDays < 7) return `Il y a ${diffDays}j`;
+    if (diffDays < 30) return `Il y a ${Math.floor(diffDays / 7)} sem.`;
+
+    return d.toLocaleDateString('fr-FR', {
+      day: 'numeric',
+      month: 'short'
+    });
+  }
+
   formatNumber(num: number): string {
     if (num < 1000) return num.toString();
     if (num < 1000000) return `${(num / 1000).toFixed(1)}k`;
     return `${(num / 1000000).toFixed(1)}M`;
   }
-
-  get engagementRate(): number {
-    const analysis = this.analysis();
-    if (!analysis || !analysis.viewCount || analysis.viewCount === 0) return 0;
-
-    const totalEngagement = this.likeCount() + this.commentCount() + (analysis.shareCount || 0);
-    return Math.round((totalEngagement / analysis.viewCount) * 100);
-  }
 }
-
-

@@ -15,12 +15,29 @@ export const surveysRoutes: Routes = [
         title: 'Sondages disponibles'
       },
 
-      // ✅ ROUTES SPÉCIFIQUES EN PREMIER
+      // ✅ Répondre au sondage
       {
         path: ':id/take',
         loadComponent: () => import('./panel-survey-runner/panel-survey-runner.component')
           .then(m => m.PanelSurveyRunnerComponent),
         title: 'Répondre au sondage'
+      },
+
+      // ✅ AJOUTER CETTE ROUTE - Page de complétion
+      {
+        path: ':id/complete',
+        loadComponent: () => import('./panel-survey-complete/panel-survey-complete.component')
+          .then(m => m.PanelSurveyCompleteComponent),
+        title: 'Sondage terminé'
+      },
+
+      // ✅ Résultats du sondage (optionnel)
+      {
+        path: ':id/results',
+        loadComponent: () => import('./panel-survey-detail/panel-survey-detail.component')
+          .then(m => m.PanelSurveyDetailComponent),
+        data: { showResults: true },
+        title: 'Résultats du sondage'
       },
 
       // ✅ ROUTE GÉNÉRIQUE EN DERNIER

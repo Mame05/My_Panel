@@ -8,10 +8,12 @@ import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatDividerModule } from '@angular/material/divider';
+import { MatMenuModule } from '@angular/material/menu';
 import {
   SocialService,
   Comment,
-  CreateCommentDto
+  CreateCommentDto,
+  SortOrder
 } from '@services/social/social.service';
 import { TargetType } from '@services/social/enums/social.enums';
 import { ToastService } from '@services/toast/toast.service';
@@ -20,6 +22,21 @@ export interface CommentSheetData {
   targetType: TargetType;
   targetId: number;
   title?: string;
+}
+
+// ✅ Interface pour les résultats du bottom sheet
+export interface CommentSheetResult {
+  commentAdded?: boolean;
+  commentDeleted?: boolean;
+  commentsAddedCount?: number;
+  commentsDeletedCount?: number;
+}
+
+// ✅ Option de tri pour l'UI
+export interface SortOption {
+  value: SortOrder;
+  label: string;
+  icon: string;
 }
 
 @Component({
@@ -31,7 +48,8 @@ export interface CommentSheetData {
     MatButtonModule,
     MatIconModule,
     MatProgressSpinnerModule,
-    MatDividerModule
+    MatDividerModule,
+    MatMenuModule
   ],
   templateUrl: './comment-sheet.component.html',
   styleUrls: ['./comment-sheet.component.scss']
@@ -47,8 +65,25 @@ export class CommentSheetComponent implements OnInit {
   isSubmitting = signal(false);
   newCommentText = signal('');
 
+  // ✅ Tracker les modifications pour notifier le parent
+  private commentsAddedCount = 0;
+  private commentsDeletedCount = 0;
+
   // Emojis rapides
-  quickEmojis = ['😊', '👍', '🔥', '💯', '❤️', '🎯'];
+  quickEmojis = ['😊', '👍', '🔥', '💯', '❤️', '🎯', '😂', '🤔'];
+
+  // ✅ Toggle emoji picker
+  showEmojis = false;
+
+  // ✅ Options de tri (utilisant SortOrder du service)
+  sortOptions: SortOption[] = [
+    { value: SortOrder.NEWEST, label: 'Plus récents', icon: 'schedule' },
+    { value: SortOrder.OLDEST, label: 'Plus anciens', icon: 'history' },
+    { value: SortOrder.MOST_LIKED, label: 'Plus likés', icon: 'favorite' },
+    { value: SortOrder.TRENDING, label: 'Tendance', icon: 'trending_up' }
+  ];
+
+  currentSort: SortOrder = SortOrder.NEWEST;
 
   // Pagination
   currentPage = 0;
@@ -66,13 +101,34 @@ export class CommentSheetComponent implements OnInit {
   // Chargement des commentaires
   // ============================================
 
+  // ✅ Getters pour le tri actuel
+  get currentSortLabel(): string {
+    return this.sortOptions.find(o => o.value === this.currentSort)?.label || 'Trier';
+  }
+
+  get currentSortIcon(): string {
+    return this.sortOptions.find(o => o.value === this.currentSort)?.icon || 'sort';
+  }
+
+  /**
+   * ✅ Changer l'ordre de tri
+   */
+  changeSort(sortType: SortOrder): void {
+    if (this.currentSort === sortType) return;
+
+    this.currentSort = sortType;
+    this.currentPage = 0;
+    this.hasMore = true;
+    this.comments.set([]); // Reset les commentaires
+    this.loadComments(); // Recharger avec le nouveau tri
+  }
+
   async loadComments(loadMore = false) {
     if (this.isLoading() || (!loadMore && this.comments().length > 0)) return;
 
     this.isLoading.set(true);
 
     try {
-      // ✅ DEBUG: Log pour voir ce qui est envoyé
       console.log('🔍 Loading comments for:', {
         targetType: this.data.targetType,
         targetId: this.data.targetId,
@@ -84,14 +140,13 @@ export class CommentSheetComponent implements OnInit {
         this.data.targetType,
         this.data.targetId,
         {
-          sort: 'newest' as any,
+          sort: this.currentSort,
           limit: 20,
           offset: loadMore ? this.comments().length : 0,
           includeReplies: true
         }
       ).toPromise();
 
-      // ✅ DEBUG: Log de la réponse
       console.log('📦 Comments response:', response);
 
       if (response) {
@@ -104,7 +159,6 @@ export class CommentSheetComponent implements OnInit {
         this.hasMore = response.hasMore;
         this.currentPage++;
 
-        // ✅ DEBUG: Log final
         console.log('✅ Comments loaded:', {
           count: response.comments.length,
           total: response.total,
@@ -150,8 +204,8 @@ export class CommentSheetComponent implements OnInit {
         this.newCommentText.set('');
         this.toastService.success('✓ Commentaire publié (+5 XP)');
 
-        // Informer le parent qu'un commentaire a été ajouté
-        this.bottomSheetRef.dismiss({ commentAdded: true });
+        // ✅ Incrémenter le compteur d'ajouts
+        this.commentsAddedCount++;
       }
     } catch (error) {
       console.error('Error creating comment:', error);
@@ -206,6 +260,9 @@ export class CommentSheetComponent implements OnInit {
 
       this.comments.update(current => current.filter(c => c.id !== commentId));
       this.toastService.success('Commentaire supprimé');
+
+      // ✅ Incrémenter le compteur de suppressions
+      this.commentsDeletedCount++;
     } catch (error) {
       console.error('Error deleting comment:', error);
       this.toastService.error('Erreur lors de la suppression');
@@ -217,7 +274,18 @@ export class CommentSheetComponent implements OnInit {
   // ============================================
 
   addEmoji(emoji: string) {
-    this.newCommentText.update(current => current + emoji + ' ');
+    this.newCommentText.update(current => current + emoji);
+    this.showEmojis = false; // Fermer après sélection
+  }
+
+  // ============================================
+  // Auto-resize du textarea
+  // ============================================
+
+  autoResize(event: Event): void {
+    const textarea = event.target as HTMLTextAreaElement;
+    textarea.style.height = 'auto';
+    textarea.style.height = Math.min(textarea.scrollHeight, 80) + 'px';
   }
 
   // ============================================
@@ -247,7 +315,24 @@ export class CommentSheetComponent implements OnInit {
     return name.substring(0, 2).toUpperCase();
   }
 
+  // ✅ MODIFIÉ : Fermer avec les informations de modification
   close() {
-    this.bottomSheetRef.dismiss();
+    const result: CommentSheetResult = {};
+
+    // Indiquer s'il y a eu des modifications
+    if (this.commentsAddedCount > 0) {
+      result.commentAdded = true;
+      result.commentsAddedCount = this.commentsAddedCount;
+    }
+
+    if (this.commentsDeletedCount > 0) {
+      result.commentDeleted = true;
+      result.commentsDeletedCount = this.commentsDeletedCount;
+    }
+
+    // Fermer avec le résultat (même si vide)
+    this.bottomSheetRef.dismiss(
+      Object.keys(result).length > 0 ? result : undefined
+    );
   }
 }

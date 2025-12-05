@@ -1,5 +1,5 @@
 <!-- ================================================================
-     HOME PAGE - VERSION OPTIMISÉE (Badges plus bas)
+     HOME PAGE - VERSION AVEC 2 SONDAGES À LA UNE
      projects/panel-app/src/app/features/home/home.component.html
      ================================================================ -->
 
@@ -100,20 +100,21 @@
     <!-- Content Loaded -->
     <div class="content-wrapper" *ngIf="!loading() && !error()">
 
-      <!-- ============ STATS OVERVIEW (VERSION UTILE) ============ -->
+      <!-- ============ STATS OVERVIEW (VERSION AVEC LABELS COMPLETS) ============ -->
       <section class="stats-overview-section">
         <div class="stats-grid">
 
-          <!-- Sondages Disponibles (Nouveaux) -->
+          <!-- Sondages Disponibles -->
           <div class="stat-card available" (click)="navigateTo('/surveys')">
             <div class="stat-icon">
               <mat-icon>assignment</mat-icon>
             </div>
             <div class="stat-info">
+              <span class="stat-label">Sondages</span>
               <span class="stat-value">{{ totalSurveysAvailable() }}</span>
-              <span class="stat-label">Disponibles</span>
+              <span class="stat-sublabel">disponibles</span>
             </div>
-            <mat-icon class="action-arrow">arrow_forward</mat-icon>
+            <mat-icon class="action-arrow">chevron_right</mat-icon>
           </div>
 
           <!-- Sondages En Cours -->
@@ -122,10 +123,11 @@
               <mat-icon>schedule</mat-icon>
             </div>
             <div class="stat-info">
+              <span class="stat-label">Sondages</span>
               <span class="stat-value">{{ totalSurveysInProgress() }}</span>
-              <span class="stat-label">En cours</span>
+              <span class="stat-sublabel">en cours</span>
             </div>
-            <mat-icon class="action-arrow">arrow_forward</mat-icon>
+            <mat-icon class="action-arrow">chevron_right</mat-icon>
           </div>
 
           <!-- Sondages Complétés -->
@@ -134,17 +136,18 @@
               <mat-icon>check_circle</mat-icon>
             </div>
             <div class="stat-info">
+              <span class="stat-label">Sondages</span>
               <span class="stat-value">{{ totalSurveysCompleted() }}</span>
-              <span class="stat-label">Complétés</span>
+              <span class="stat-sublabel">complétés</span>
             </div>
-            <mat-icon class="action-arrow">arrow_forward</mat-icon>
+            <mat-icon class="action-arrow">chevron_right</mat-icon>
           </div>
 
         </div>
       </section>
 
-      <!-- ============ FEATURED SURVEY (Hero) ============ -->
-      <section class="featured-section" *ngIf="featuredSurvey()">
+      <!-- ============ FEATURED SURVEYS (2 sondages à la une) ============ -->
+      <section class="featured-section" *ngIf="featuredSurveys().length > 0">
         <div class="section-header">
           <h3 class="section-title">
             <mat-icon>star</mat-icon>
@@ -153,9 +156,11 @@
           <span class="badge-new">⭐ NOUVEAU</span>
         </div>
 
-        <div class="featured-card">
+        <!-- ✅ GRILLE POUR 2 SONDAGES -->
+        <div class="featured-grid">
           <app-survey-card
-            [survey]="featuredSurvey()!"
+            *ngFor="let survey of featuredSurveys()"
+            [survey]="survey"
             [mode]="'featured'"
             [showActions]="true"
             [showSocialActions]="true"
@@ -182,7 +187,7 @@
         <!-- Grid compact (max 3 sondages sur home) -->
         <div class="surveys-grid-compact">
           <app-survey-card
-            *ngFor="let survey of latestSurveysPreview()!"
+            *ngFor="let survey of latestSurveysPreview()"
             [survey]="survey"
             [mode]="'compact'"
             [compact]="true"

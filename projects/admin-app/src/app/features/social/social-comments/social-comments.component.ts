@@ -35,6 +35,8 @@ import {
   TargetType
 } from '../../../../../../shared-services/src/lib/social/social.service';
 
+import {MatRippleModule} from '@angular/material/core';
+
 @Component({
   selector: 'admin-social-comments',
   standalone: true,
@@ -61,7 +63,8 @@ import {
     MatSlideToggleModule,
     MatButtonToggleModule,
     MatDividerModule,
-    MatProgressBarModule
+    MatProgressBarModule,
+    MatRippleModule
   ],
   templateUrl: './social-comments.component.html',
   styleUrls: ['./social-comments.component.scss']
@@ -620,7 +623,7 @@ export class SocialCommentsComponent implements OnInit, OnDestroy {
 
   viewAuthorProfile(author: Author): void {
     if (author?.id) {
-      this.router.navigate(['/admin/users/detail', author.id]);
+      this.router.navigate(['/users/detail', author.id]);
     } else {
       this.showInfoMessage('Profil utilisateur non disponible');
     }

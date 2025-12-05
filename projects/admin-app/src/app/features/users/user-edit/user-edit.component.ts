@@ -328,7 +328,7 @@ export class UserEditComponent implements OnInit, OnDestroy {
       if (isNaN(parsedId) || parsedId <= 0) {
         console.error('❌ ID utilisateur invalide:', idParam);
         this.showNotification('ID utilisateur invalide', 'error');
-        this.router.navigate(['/admin/users']);
+        this.router.navigate(['/users']);
         return;
       }
 
@@ -386,7 +386,7 @@ export class UserEditComponent implements OnInit, OnDestroy {
 
           // ✅ Utiliser setTimeout pour éviter les problèmes de navigation
           setTimeout(() => {
-            this.router.navigate(['/admin/users']);
+            this.router.navigate(['/users']);
           }, 100);
         }
       });
@@ -579,9 +579,9 @@ export class UserEditComponent implements OnInit, OnDestroy {
 
       // Rediriger vers la page d'édition du nouvel utilisateur
       if (newUser?.id) {
-        this.router.navigate(['/admin/users', newUser.id]);
+        this.router.navigate(['/users', newUser.id]);
       } else {
-        this.router.navigate(['/admin/users']);
+        this.router.navigate(['/users']);
       }
 
     } catch (error: any) {
@@ -822,7 +822,7 @@ export class UserEditComponent implements OnInit, OnDestroy {
   }
 
   goBack(): void {
-    this.router.navigate(['/admin/users']);
+    this.router.navigate(['/users']);
   }
 
   hasUnsavedChanges(): boolean {

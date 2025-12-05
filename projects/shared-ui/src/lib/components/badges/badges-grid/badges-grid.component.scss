@@ -1,75 +1,80 @@
 // ================================================================
-// BADGES GRID COMPONENT - SCSS (Mobile-First)
+// BADGES GRID COMPONENT - SCSS CORRIGÉ V2 (avec CSS Grid)
 // projects/shared-ui/src/lib/components/badges/badges-grid/badges-grid.component.scss
 // ================================================================
 
-// Utilise les variables CSS de la charte Panel App
-
 .badges-grid-container {
   width: 100%;
+  max-width: 100%; // ✅ Force la largeur max
+  overflow-x: hidden; // ✅ Empêche le scroll horizontal
 
   // ============ HEADER ============
   .grid-header {
     margin-bottom: 20px;
+    width: 100%;
+    max-width: 100%;
 
-    // Stats Bar
+    // ✅ CORRIGÉ V2 : Stats Bar avec CSS GRID au lieu de Flexbox
     .stats-bar {
-      display: flex;
-      gap: 12px;
-      padding: 16px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr); // ✅ 3 colonnes égales
+      gap: 8px;
+      padding: 12px;
       background: var(--bg-white);
       border-radius: var(--radius-lg);
       box-shadow: var(--shadow-sm);
       margin-bottom: 16px;
+      width: 100%;
+      max-width: 100%;
+      box-sizing: border-box;
 
       .stat-item {
-        flex: 1;
         display: flex;
         flex-direction: column;
         align-items: center;
+        justify-content: center;
         gap: 4px;
-        padding: 8px;
+        padding: 12px 4px;
         border-radius: var(--radius-md);
         transition: all 0.3s ease;
+        overflow: hidden; // ✅ Coupe le contenu qui dépasse
+        min-width: 0; // ✅ Permet de rétrécir
 
         .stat-value {
-          font-size: 20px;
+          font-size: clamp(16px, 4vw, 20px); // ✅ Taille responsive
           font-weight: 700;
           color: var(--text-primary);
           line-height: 1;
+          white-space: nowrap;
         }
 
         .stat-label {
-          font-size: 11px;
-          font-weight: 500;
+          font-size: clamp(9px, 2.5vw, 11px); // ✅ Taille responsive
+          font-weight: 600;
           color: var(--text-secondary);
           text-transform: uppercase;
-          letter-spacing: 0.5px;
+          letter-spacing: 0.3px;
+          white-space: nowrap;
+          overflow: hidden;
+          text-overflow: ellipsis;
+          max-width: 100%;
+          text-align: center;
         }
 
         // Couleurs spécifiques
         &.total {
           background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
-
-          .stat-value {
-            color: var(--warning);
-          }
+          .stat-value { color: #d97706; }
         }
 
         &.unlocked {
           background: linear-gradient(135deg, #d1fae5 0%, #a7f3d0 100%);
-
-          .stat-value {
-            color: var(--success);
-          }
+          .stat-value { color: #059669; }
         }
 
         &.progress {
           background: linear-gradient(135deg, #fed7aa 0%, #fdba74 100%);
-
-          .stat-value {
-            color: var(--primary-500);
-          }
+          .stat-value { color: #ea580c; }
         }
       }
     }
@@ -79,6 +84,8 @@
       display: flex;
       flex-direction: column;
       gap: 12px;
+      width: 100%;
+      max-width: 100%;
 
       .filters-chips {
         display: flex;
@@ -86,44 +93,45 @@
         overflow-x: auto;
         padding: 2px 0;
         -webkit-overflow-scrolling: touch;
-        scrollbar-width: none; // Firefox
+        scrollbar-width: none;
 
         &::-webkit-scrollbar {
-          display: none; // Chrome/Safari
+          display: none;
         }
 
         .filter-chip {
           display: flex;
           align-items: center;
           gap: 6px;
-          padding: 8px 14px;
+          padding: 8px 12px;
           background: var(--bg-white);
           border: 2px solid var(--border-light);
           border-radius: 20px;
-          font-size: 14px;
+          font-size: 13px;
           font-weight: 500;
           color: var(--text-secondary);
           white-space: nowrap;
           cursor: pointer;
           transition: all 0.3s ease;
           -webkit-tap-highlight-color: transparent;
+          flex-shrink: 0;
 
           mat-icon {
-            font-size: 18px !important;
-            width: 18px !important;
-            height: 18px !important;
+            font-size: 16px !important;
+            width: 16px !important;
+            height: 16px !important;
           }
 
           .count-badge {
             display: inline-flex;
             align-items: center;
             justify-content: center;
-            min-width: 20px;
-            height: 20px;
-            padding: 0 6px;
+            min-width: 18px;
+            height: 18px;
+            padding: 0 5px;
             background: var(--bg-gray-200);
-            border-radius: 10px;
-            font-size: 11px;
+            border-radius: 9px;
+            font-size: 10px;
             font-weight: 700;
             color: var(--text-secondary);
           }
@@ -135,18 +143,12 @@
           }
 
           &.active {
-            background: linear-gradient(
-                135deg,
-                var(--primary-500) 0%,
-                var(--primary-600) 100%
-            );
+            background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
             border-color: var(--primary-500);
             color: white;
             box-shadow: 0 4px 12px rgba(249, 115, 22, 0.3);
 
-            mat-icon {
-              color: white;
-            }
+            mat-icon { color: white; }
 
             .count-badge {
               background: rgba(255, 255, 255, 0.3);
@@ -192,21 +194,18 @@
     display: grid;
     gap: 12px;
     width: 100%;
+    max-width: 100%;
 
-    // Auto columns (responsive)
     &.grid-cols-auto {
-      // Mobile: 2 colonnes
       grid-template-columns: repeat(2, 1fr);
     }
 
-    // Fixed columns
     &.grid-cols-1 { grid-template-columns: 1fr; }
     &.grid-cols-2 { grid-template-columns: repeat(2, 1fr); }
     &.grid-cols-3 { grid-template-columns: repeat(3, 1fr); }
     &.grid-cols-4 { grid-template-columns: repeat(4, 1fr); }
     &.grid-cols-5 { grid-template-columns: repeat(5, 1fr); }
 
-    // Loading state
     &.loading {
       pointer-events: none;
     }
@@ -227,12 +226,7 @@
       width: 72px;
       height: 72px;
       border-radius: 50%;
-      background: linear-gradient(
-          90deg,
-          var(--bg-gray-200) 0%,
-          var(--bg-gray-100) 50%,
-          var(--bg-gray-200) 100%
-      );
+      background: linear-gradient(90deg, var(--bg-gray-200) 0%, var(--bg-gray-100) 50%, var(--bg-gray-200) 100%);
       background-size: 200% 100%;
       animation: skeletonShimmer 1.5s ease-in-out infinite;
       margin-bottom: 12px;
@@ -242,12 +236,7 @@
       width: 80%;
       height: 16px;
       border-radius: 8px;
-      background: linear-gradient(
-          90deg,
-          var(--bg-gray-200) 0%,
-          var(--bg-gray-100) 50%,
-          var(--bg-gray-200) 100%
-      );
+      background: linear-gradient(90deg, var(--bg-gray-200) 0%, var(--bg-gray-100) 50%, var(--bg-gray-200) 100%);
       background-size: 200% 100%;
       animation: skeletonShimmer 1.5s ease-in-out infinite;
       animation-delay: 0.1s;
@@ -258,12 +247,7 @@
       width: 60%;
       height: 12px;
       border-radius: 6px;
-      background: linear-gradient(
-          90deg,
-          var(--bg-gray-200) 0%,
-          var(--bg-gray-100) 50%,
-          var(--bg-gray-200) 100%
-      );
+      background: linear-gradient(90deg, var(--bg-gray-200) 0%, var(--bg-gray-100) 50%, var(--bg-gray-200) 100%);
       background-size: 200% 100%;
       animation: skeletonShimmer 1.5s ease-in-out infinite;
       animation-delay: 0.2s;
@@ -286,11 +270,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      background: linear-gradient(
-          135deg,
-          var(--bg-gray-100) 0%,
-          var(--bg-gray-50) 100%
-      );
+      background: linear-gradient(135deg, var(--bg-gray-100) 0%, var(--bg-gray-50) 100%);
       border-radius: 50%;
       margin-bottom: 20px;
       animation: emptyIconFloat 3s ease-in-out infinite;
@@ -341,30 +321,18 @@
 // ================================================================
 
 @keyframes skeletonPulse {
-  0%, 100% {
-    opacity: 1;
-  }
-  50% {
-    opacity: 0.7;
-  }
+  0%, 100% { opacity: 1; }
+  50% { opacity: 0.7; }
 }
 
 @keyframes skeletonShimmer {
-  0% {
-    background-position: 200% 0;
-  }
-  100% {
-    background-position: -200% 0;
-  }
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
 }
 
 @keyframes emptyIconFloat {
-  0%, 100% {
-    transform: translateY(0);
-  }
-  50% {
-    transform: translateY(-10px);
-  }
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
 }
 
 // ================================================================
@@ -376,17 +344,18 @@
   .badges-grid-container {
     .grid-header {
       .stats-bar {
-        padding: 20px;
+        padding: 16px;
+        gap: 12px;
 
         .stat-item {
-          padding: 12px;
+          padding: 14px 12px;
 
           .stat-value {
-            font-size: 24px;
+            font-size: 22px;
           }
 
           .stat-label {
-            font-size: 12px;
+            font-size: 11px;
           }
         }
       }
@@ -405,7 +374,6 @@
     .badges-grid {
       gap: 16px;
 
-      // Tablette: 3 colonnes
       &.grid-cols-auto {
         grid-template-columns: repeat(3, 1fr);
       }
@@ -437,13 +405,8 @@
         }
       }
 
-      .empty-title {
-        font-size: 24px;
-      }
-
-      .empty-message {
-        font-size: 16px;
-      }
+      .empty-title { font-size: 24px; }
+      .empty-message { font-size: 16px; }
     }
   }
 }
@@ -452,7 +415,6 @@
 @media (min-width: 768px) {
   .badges-grid-container {
     .badges-grid {
-      // Desktop: 4 colonnes
       &.grid-cols-auto {
         grid-template-columns: repeat(4, 1fr);
       }
@@ -466,7 +428,6 @@
     .badges-grid {
       gap: 20px;
 
-      // Large: 5 colonnes max
       &.grid-cols-auto {
         grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
       }
@@ -482,15 +443,5 @@
         grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
       }
     }
-  }
-}
-
-// ================================================================
-// DARK MODE (optionnel pour plus tard)
-// ================================================================
-
-@media (prefers-color-scheme: dark) {
-  .badges-grid-container {
-    // Variables dark mode à ajouter si besoin
   }
 }

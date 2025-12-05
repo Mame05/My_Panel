@@ -60,10 +60,10 @@
           Actualiser
         </button>
 
-        <button mat-stroked-button class="action-btn secondary" (click)="previewSurvey()">
-          <mat-icon>preview</mat-icon>
-          Aperçu
-        </button>
+<!--        <button mat-stroked-button class="action-btn secondary" (click)="previewSurvey()">-->
+<!--          <mat-icon>preview</mat-icon>-->
+<!--          Aperçu-->
+<!--        </button>-->
 
         <button mat-raised-button class="action-btn primary" (click)="editSurvey()">
           <mat-icon>edit</mat-icon>
@@ -535,10 +535,6 @@
       {{ survey()?.status === 'active' ? 'Suspendre' : 'Activer' }}
     </button>
 
-    <button mat-menu-item (click)="duplicateSurvey()">
-      <mat-icon>content_copy</mat-icon>
-      Dupliquer
-    </button>
 
     <mat-divider></mat-divider>
 
@@ -559,10 +555,10 @@
 
     <mat-divider></mat-divider>
 
-    <button mat-menu-item (click)="viewAnalytics()" class="analytics-item">
-      <mat-icon>analytics</mat-icon>
-      Analytics détaillées
-    </button>
+<!--    <button mat-menu-item (click)="viewAnalytics()" class="analytics-item">-->
+<!--      <mat-icon>analytics</mat-icon>-->
+<!--      Analytics détaillées-->
+<!--    </button>-->
 
     <mat-divider></mat-divider>
 

@@ -40,10 +40,10 @@
           <mat-icon>download</mat-icon>
           <span>Exporter</span>
         </button>
-        <button mat-stroked-button class="action-btn secondary">
-          <mat-icon>upload</mat-icon>
-          <span>Importer</span>
-        </button>
+<!--        <button mat-stroked-button class="action-btn secondary">-->
+<!--          <mat-icon>upload</mat-icon>-->
+<!--          <span>Importer</span>-->
+<!--        </button>-->
         <button mat-raised-button color="primary" class="action-btn primary" (click)="createNewSurvey()">
           <mat-icon>add</mat-icon>
           <span>Nouveau</span>
@@ -177,14 +177,13 @@
     </div>
 
     <div class="filters-body">
-      <!-- Search Bar -->
+      <!-- Search Bar - OK tel quel -->
       <mat-form-field appearance="outline" class="search-field">
         <mat-label>Rechercher dans les sondages</mat-label>
         <mat-icon matPrefix>search</mat-icon>
         <input matInput
                [(ngModel)]="searchTerm"
                (ngModelChange)="onSearchChange($event)"
-               placeholder="Titre, description..."
                autocomplete="off">
         @if (searchTerm) {
           <button mat-icon-button matSuffix (click)="clearSearch()">
@@ -195,19 +194,19 @@
 
       <!-- Filtres basiques -->
       <div class="filter-grid">
-        <!-- Statut -->
+
+        <!-- ✅ STATUT - OK avec (selectionChange) -->
         <mat-form-field appearance="outline">
           <mat-label>Statut</mat-label>
           <mat-icon matPrefix>toggle_on</mat-icon>
-          <mat-select [(ngModel)]="filters.status" (ngModelChange)="onFilterChange()">
+          <mat-select [(ngModel)]="filters.status" (selectionChange)="onFilterChange()">
             @for (option of statusOptions; track option.value) {
               <mat-option [value]="option.value">
                 @if (option.value) {
                   <span class="option-content">
-                    <span class="status-indicator" [class]="option.value"></span>
-                    <span>{{ option.label }}</span>
-                    <span class="option-count">{{ getStatusCount(option.value) }}</span>
-                  </span>
+            <span class="status-indicator" [class]="option.value"></span>
+            <span>{{ option.label }}</span>
+          </span>
                 } @else {
                   <span class="option-all">{{ option.label }}</span>
                 }
@@ -216,23 +215,22 @@
           </mat-select>
         </mat-form-field>
 
-        <!-- ✅ Catégorie - CORRIGÉ AVEC CHARGEMENT DYNAMIQUE -->
+        <!-- ✅ CATÉGORIE - CORRIGÉ avec null et (selectionChange) -->
         <mat-form-field appearance="outline">
           <mat-label>Catégorie</mat-label>
           <mat-icon matPrefix>category</mat-icon>
-          <mat-select [(ngModel)]="filters.category" (ngModelChange)="onFilterChange()">
+          <mat-select [(ngModel)]="filters.category" (selectionChange)="onFilterChange()">
             @for (option of categoryOptions(); track option.value) {
               <mat-option [value]="option.value">
-                @if (option.value) {
+                @if (option.value !== null) {
                   <span class="option-content">
-                    <!-- Afficher emoji ou icône -->
-                    @if (option.icon && option.icon !== 'category' && option.icon.length <= 4) {
-                      <span class="category-emoji-small">{{ option.icon }}</span>
-                    } @else {
-                      <mat-icon>{{ getSurveyIcon(option.value) }}</mat-icon>
-                    }
+            @if (option.icon && option.icon.length <= 4) {
+              <span class="category-emoji-small">{{ option.icon }}</span>
+            } @else {
+              <mat-icon>category</mat-icon>
+            }
                     <span>{{ option.label }}</span>
-                  </span>
+          </span>
                 } @else {
                   <span class="option-all">{{ option.label }}</span>
                 }
@@ -241,20 +239,28 @@
           </mat-select>
         </mat-form-field>
 
-        <!-- Date de création -->
+        <!-- ✅ DATES - CORRIGÉ avec (dateChange) sur les DEUX inputs -->
         <mat-form-field appearance="outline">
           <mat-label>Date de création</mat-label>
           <mat-icon matPrefix>date_range</mat-icon>
           <mat-date-range-input [rangePicker]="picker">
-            <input matStartDate [(ngModel)]="filters.dateFrom" placeholder="Du">
-            <input matEndDate [(ngModel)]="filters.dateTo" placeholder="Au" (dateChange)="onFilterChange()">
+            <input matStartDate
+                   [(ngModel)]="filters.dateFrom"
+                   (dateChange)="onFilterChange()"
+                   placeholder="Du">
+            <input matEndDate
+                   [(ngModel)]="filters.dateTo"
+                   (dateChange)="onFilterChange()"
+                   placeholder="Au">
           </mat-date-range-input>
           <mat-datepicker-toggle matIconSuffix [for]="picker"></mat-datepicker-toggle>
           <mat-date-range-picker #picker></mat-date-range-picker>
         </mat-form-field>
+
+
       </div>
 
-      <!-- Filtres avancés -->
+      <!-- Filtres avancés - Corrections similaires -->
       <mat-expansion-panel class="advanced-filters-panel">
         <mat-expansion-panel-header>
           <mat-panel-title>
@@ -267,6 +273,7 @@
         </mat-expansion-panel-header>
 
         <div class="advanced-filters-content">
+
           <!-- Section 1: Participation & Performance -->
           <div class="filter-section">
             <h4 class="section-title">
@@ -274,25 +281,30 @@
               Participation & Performance
             </h4>
             <div class="filter-row">
+              <!-- ✅ CORRIGÉ: (change) au lieu de (ngModelChange) pour les inputs number -->
               <mat-form-field appearance="outline">
                 <mat-label>Participants minimum</mat-label>
                 <mat-icon matPrefix>person</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.participantsMin"
-                       (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.participantsMin"
+                       (change)="applyAdvancedFilters()">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Participants maximum</mat-label>
                 <mat-icon matPrefix>group</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.participantsMax"
-                       (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.participantsMax"
+                       (change)="applyAdvancedFilters()">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Taux completion min (%)</mat-label>
                 <mat-icon matPrefix>trending_up</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.completionRateMin"
-                       min="0" max="100" (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.completionRateMin"
+                       min="0" max="100"
+                       (change)="applyAdvancedFilters()">
               </mat-form-field>
             </div>
           </div>
@@ -307,24 +319,28 @@
               <mat-form-field appearance="outline">
                 <mat-label>Coût minimum</mat-label>
                 <mat-icon matPrefix>attach_money</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.costMin"
-                       (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.costMin"
+                       (change)="applyAdvancedFilters()">
                 <span matSuffix>FCFA</span>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Coût maximum</mat-label>
                 <mat-icon matPrefix>money_off</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.costMax"
-                       (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.costMax"
+                       (change)="applyAdvancedFilters()">
                 <span matSuffix>FCFA</span>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Budget utilisé min (%)</mat-label>
                 <mat-icon matPrefix>donut_small</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.budgetUsageMin"
-                       min="0" max="100" (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.budgetUsageMin"
+                       min="0" max="100"
+                       (change)="applyAdvancedFilters()">
                 <span matSuffix>%</span>
               </mat-form-field>
             </div>
@@ -340,30 +356,33 @@
               <mat-form-field appearance="outline">
                 <mat-label>Points minimum</mat-label>
                 <mat-icon matPrefix>stars</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.pointsMin"
-                       (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.pointsMin"
+                       (change)="applyAdvancedFilters()">
                 <span matSuffix>pts</span>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Points maximum</mat-label>
                 <mat-icon matPrefix>star_border</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.pointsMax"
-                       (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.pointsMax"
+                       (change)="applyAdvancedFilters()">
                 <span matSuffix>pts</span>
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>XP minimum</mat-label>
                 <mat-icon matPrefix>emoji_events</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.xpMin"
-                       (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.xpMin"
+                       (change)="applyAdvancedFilters()">
                 <span matSuffix>XP</span>
               </mat-form-field>
             </div>
           </div>
 
-          <!-- Section 4: Temporel -->
+          <!-- Section 4: Temporel - ✅ CORRIGÉ avec (selectionChange) -->
           <div class="filter-section">
             <h4 class="section-title">
               <mat-icon>schedule</mat-icon>
@@ -373,7 +392,8 @@
               <mat-form-field appearance="outline">
                 <mat-label>Durée du sondage</mat-label>
                 <mat-icon matPrefix>timer</mat-icon>
-                <mat-select [(ngModel)]="filters.durationMax" (ngModelChange)="applyAdvancedFilters()">
+                <mat-select [(ngModel)]="filters.durationMax"
+                            (selectionChange)="applyAdvancedFilters()">
                   @for (option of durationOptions; track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
                   }
@@ -383,7 +403,8 @@
               <mat-form-field appearance="outline">
                 <mat-label>Expiration</mat-label>
                 <mat-icon matPrefix>event_busy</mat-icon>
-                <mat-select [(ngModel)]="filters.expiringDays" (ngModelChange)="applyAdvancedFilters()">
+                <mat-select [(ngModel)]="filters.expiringDays"
+                            (selectionChange)="applyAdvancedFilters()">
                   @for (option of expirationOptions; track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
                   }
@@ -393,7 +414,8 @@
               <mat-form-field appearance="outline">
                 <mat-label>Avec date d'expiration</mat-label>
                 <mat-icon matPrefix>event_available</mat-icon>
-                <mat-select [(ngModel)]="filters.hasExpiration" (ngModelChange)="applyAdvancedFilters()">
+                <mat-select [(ngModel)]="filters.hasExpiration"
+                            (selectionChange)="applyAdvancedFilters()">
                   <mat-option [value]="null">Tous</mat-option>
                   <mat-option [value]="true">Avec expiration</mat-option>
                   <mat-option [value]="false">Sans expiration</mat-option>
@@ -412,21 +434,24 @@
               <mat-form-field appearance="outline">
                 <mat-label>Likes minimum</mat-label>
                 <mat-icon matPrefix>favorite</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.likesMin"
-                       (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.likesMin"
+                       (change)="applyAdvancedFilters()">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Commentaires minimum</mat-label>
                 <mat-icon matPrefix>comment</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.commentsMin"
-                       (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.commentsMin"
+                       (change)="applyAdvancedFilters()">
               </mat-form-field>
 
               <mat-form-field appearance="outline">
                 <mat-label>Niveau d'engagement</mat-label>
                 <mat-icon matPrefix>insights</mat-icon>
-                <mat-select [(ngModel)]="filters.engagementMin" (ngModelChange)="applyAdvancedFilters()">
+                <mat-select [(ngModel)]="filters.engagementMin"
+                            (selectionChange)="applyAdvancedFilters()">
                   @for (option of engagementLevels; track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
                   }
@@ -445,7 +470,8 @@
               <mat-form-field appearance="outline">
                 <mat-label>Priorité</mat-label>
                 <mat-icon matPrefix>flag</mat-icon>
-                <mat-select [(ngModel)]="filters.priority" (ngModelChange)="applyAdvancedFilters()">
+                <mat-select [(ngModel)]="filters.priority"
+                            (selectionChange)="applyAdvancedFilters()">
                   @for (option of priorityOptions; track option.value) {
                     <mat-option [value]="option.value">{{ option.label }}</mat-option>
                   }
@@ -455,23 +481,28 @@
               <mat-form-field appearance="outline">
                 <mat-label>Score qualité minimum</mat-label>
                 <mat-icon matPrefix>grade</mat-icon>
-                <input matInput type="number" [(ngModel)]="filters.avgQualityScoreMin"
-                       min="1" max="5" step="0.5" (ngModelChange)="applyAdvancedFilters()">
+                <input matInput type="number"
+                       [(ngModel)]="filters.avgQualityScoreMin"
+                       min="1" max="5" step="0.5"
+                       (change)="applyAdvancedFilters()">
                 <span matSuffix>/5</span>
               </mat-form-field>
 
               <div class="checkbox-filters">
-                <mat-checkbox [(ngModel)]="filters.onlyMyCreated" (change)="applyAdvancedFilters()">
+                <mat-checkbox [(ngModel)]="filters.onlyMyCreated"
+                              (change)="applyAdvancedFilters()">
                   <mat-icon>person</mat-icon>
                   Mes sondages uniquement
                 </mat-checkbox>
 
-                <mat-checkbox [(ngModel)]="filters.hasTargeting" (change)="applyAdvancedFilters()">
+                <mat-checkbox [(ngModel)]="filters.hasTargeting"
+                              (change)="applyAdvancedFilters()">
                   <mat-icon>target</mat-icon>
                   Avec critères de ciblage
                 </mat-checkbox>
 
-                <mat-checkbox [(ngModel)]="filters.hasValidationIssues" (change)="applyAdvancedFilters()">
+                <mat-checkbox [(ngModel)]="filters.hasValidationIssues"
+                              (change)="applyAdvancedFilters()">
                   <mat-icon>warning</mat-icon>
                   Avec problèmes de validation
                 </mat-checkbox>
@@ -481,7 +512,7 @@
         </div>
       </mat-expansion-panel>
 
-      <!-- Active Filters Display -->
+      <!-- Active Filters Display - OK tel quel -->
       @if (getActiveFiltersCount() > 0) {
         <div class="active-filters">
           <span class="filters-label">Filtres actifs:</span>
@@ -501,9 +532,17 @@
             </mat-chip>
           }
 
-          @if (filters.category) {
-            <mat-chip [removable]="true" (removed)="filters.category = ''; onFilterChange()">
+          <!-- ✅ CORRIGÉ: null au lieu de '' -->
+          @if (filters.category !== null) {
+            <mat-chip [removable]="true" (removed)="filters.category = null; onFilterChange()">
               Catégorie: {{ getCategoryLabel(filters.category) }}
+              <mat-icon matChipRemove>cancel</mat-icon>
+            </mat-chip>
+          }
+
+          @if (filters.dateFrom || filters.dateTo) {
+            <mat-chip [removable]="true" (removed)="filters.dateFrom = null; filters.dateTo = null; onFilterChange()">
+              Dates: {{ filters.dateFrom ? (filters.dateFrom | date:'dd/MM/yyyy') : '...' }} - {{ filters.dateTo ? (filters.dateTo | date:'dd/MM/yyyy') : '...' }}
               <mat-icon matChipRemove>cancel</mat-icon>
             </mat-chip>
           }
@@ -952,10 +991,10 @@
                       <mat-icon>edit</mat-icon>
                       <span>Modifier</span>
                     </button>
-                    <button mat-menu-item (click)="previewSurvey(survey)">
-                      <mat-icon>preview</mat-icon>
-                      <span>Aperçu</span>
-                    </button>
+<!--                    <button mat-menu-item (click)="previewSurvey(survey)">-->
+<!--                      <mat-icon>preview</mat-icon>-->
+<!--                      <span>Aperçu</span>-->
+<!--                    </button>-->
 <!--                    <button mat-menu-item (click)="duplicateSurvey(survey)">-->
 <!--                      <mat-icon>content_copy</mat-icon>-->
 <!--                      <span>Dupliquer</span>-->

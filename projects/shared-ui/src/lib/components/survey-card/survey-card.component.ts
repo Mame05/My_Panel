@@ -1,5 +1,5 @@
 // ===== projects/shared-ui/src/lib/components/survey-card/survey-card.component.ts =====
-// ✅ VERSION AVEC SUPPORT DES IMAGES DE COUVERTURE
+// ✅ VERSION AVEC SUPPORT DES IMAGES DE COUVERTURE ET MISE À JOUR COMMENTAIRES
 
 import { Component, Input, Output, EventEmitter, inject, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
@@ -12,7 +12,8 @@ import { MatBottomSheet } from '@angular/material/bottom-sheet';
 import { SocialService } from '@services/social/social.service';
 import { TargetType } from '@services/social/enums/social.enums';
 import { ToastService } from '@services/toast/toast.service';
-import { CommentSheetComponent } from '../comment-sheet/comment-sheet.component';
+import { CommentSheetComponent, CommentSheetResult } from '../comment-sheet/comment-sheet.component';
+import { ShareSheetComponent, ShareSheetData } from '../share-sheet/share-sheet.component';
 import { PanelSurveyListItem } from '@panel/features/surveys/panel-surveys.service';
 
 export type SurveyCardMode = 'list' | 'featured' | 'compact';
@@ -91,7 +92,7 @@ export class SurveyCardComponent implements OnInit {
   }
 
   // ============================================
-  // ✅ NOUVEAU : Gestion des erreurs d'image
+  // ✅ Gestion des erreurs d'image
   // ============================================
 
   /**
@@ -116,7 +117,6 @@ export class SurveyCardComponent implements OnInit {
   // ============================================
 
   handlePrimaryAction() {
-    // ✅ DEBUG - Ajoute ça temporairement pour voir la valeur
     console.log('🔍 my_status =', this.survey.my_status);
     console.log('🔍 survey =', this.survey);
 
@@ -131,7 +131,7 @@ export class SurveyCardComponent implements OnInit {
         this.onViewResults.emit(this.survey);
         break;
       default:
-        // ✅ AJOUT DU DEFAULT - Si my_status est undefined/null, traiter comme "none"
+        // ✅ Si my_status est undefined/null, traiter comme "none"
         console.log('⚠️ my_status non reconnu, traitement comme nouveau sondage');
         this.onStart.emit(this.survey);
         break;
@@ -196,40 +196,51 @@ export class SurveyCardComponent implements OnInit {
       backdropClass: 'comment-sheet-backdrop'
     });
 
-    sheetRef.afterDismissed().subscribe((result) => {
-      if (result?.commentAdded) {
-        this.commentCount++;
-        this.onComment.emit(this.survey);
+    // ✅ MODIFIÉ : Gérer à la fois ajouts ET suppressions
+    sheetRef.afterDismissed().subscribe((result: CommentSheetResult | undefined) => {
+      if (result) {
+        // Gérer les ajouts
+        if (result.commentAdded && result.commentsAddedCount) {
+          this.commentCount += result.commentsAddedCount;
+          this.onComment.emit(this.survey);
+        }
+
+        // ✅ Gérer les suppressions
+        if (result.commentDeleted && result.commentsDeletedCount) {
+          this.commentCount = Math.max(0, this.commentCount - result.commentsDeletedCount);
+        }
+
+        console.log('📊 Comment count updated:', this.commentCount);
       }
     });
   }
 
-  async shareSurvey(event: Event) {
+  /**
+   * ✅ Ouvrir le bottom sheet de partage sur les réseaux sociaux
+   */
+  shareSurvey(event: Event): void {
     event.stopPropagation();
 
-    const shareData = {
+    const shareData: ShareSheetData = {
       title: this.survey.title,
-      text: this.survey.description || 'Découvrez ce sondage !',
-      url: `${window.location.origin}/surveys/${this.survey.id}`
+      description: this.survey.description || 'Découvrez ce sondage et partagez votre avis !',
+      url: `${window.location.origin}/surveys/${this.survey.id}`,
+      imageUrl: this.survey.cover_image_url ?? undefined,
+      hashtags: ['AfrikSurvey', 'Sondage', this.survey.category?.name || 'Opinion'].filter(Boolean)
     };
 
-    try {
-      if (navigator.share) {
-        // Native Web Share API (mobile)
-        await navigator.share(shareData);
-        this.toastService.success('🔗 Sondage partagé');
-      } else {
-        // Fallback: copier le lien
-        await navigator.clipboard.writeText(shareData.url);
-        this.toastService.success('🔗 Lien copié !');
-      }
+    const sheetRef = this.bottomSheet.open(ShareSheetComponent, {
+      data: shareData,
+      panelClass: 'share-bottom-sheet',
+      backdropClass: 'share-sheet-backdrop'
+    });
 
-      this.onShare.emit(this.survey);
-    } catch (error) {
-      if ((error as any).name !== 'AbortError') {
-        console.error('Error sharing:', error);
+    sheetRef.afterDismissed().subscribe((result) => {
+      if (result?.shared) {
+        console.log('📤 Shared on:', result.platform);
+        this.onShare.emit(this.survey);
       }
-    }
+    });
   }
 
   // ============================================

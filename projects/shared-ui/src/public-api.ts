@@ -27,6 +27,9 @@ export type { BadgeWithProgress, BadgeFilter, BadgeSortBy } from './lib/componen
 export type { BadgeUnlockDialogData } from './lib/components/badges/badge-unlock-dialog/badge-unlock-dialog.component';
 export type { ProgressBarSize, ProgressBarVariant } from './lib/components/badges/badge-progress-bar/badge-progress-bar.component'
 
+
+export * from './lib/components/share-sheet/share-sheet.component';
+
 // Gamification Components
 export * from './lib/components/gamification/public-api';
 

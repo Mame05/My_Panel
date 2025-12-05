@@ -174,8 +174,8 @@ export const ReferenceData_ROUTES: Routes = [
      
 
   /* ================================================================
-   CONFIGURATION SMS
-   ================================================================ */
+ CONFIGURATION SMS
+ ================================================================ */
   // Configuration des providers SMS
   {
     path: 'sms',

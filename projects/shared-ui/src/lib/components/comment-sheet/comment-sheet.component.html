@@ -1,144 +1,150 @@
 <!-- ===== projects/shared-ui/src/lib/components/comment-sheet/comment-sheet.component.html ===== -->
+<!-- ✅ VERSION OPTIMISÉE - AFFICHAGE COMPACT AVEC FILTRES -->
 
 <div class="comment-sheet">
   <!-- Handle pour swipe -->
   <div class="sheet-handle"></div>
 
-  <!-- Header -->
+  <!-- Header compact avec filtre -->
   <div class="sheet-header">
     <div class="header-content">
       <mat-icon class="header-icon">comment</mat-icon>
-      <div class="header-text">
-        <h3 class="sheet-title">Commentaires ({{ comments().length }})</h3>
-        <p class="sheet-subtitle" *ngIf="data.title">{{ data.title }}</p>
-      </div>
+      <span class="sheet-title">Commentaires ({{ comments().length }})</span>
     </div>
+
+    <!-- Bouton filtre -->
+    <button class="sort-btn" [matMenuTriggerFor]="sortMenu">
+      <mat-icon>{{ currentSortIcon }}</mat-icon>
+      <span>{{ currentSortLabel }}</span>
+      <mat-icon class="dropdown-icon">expand_more</mat-icon>
+    </button>
+
     <button mat-icon-button class="close-btn" (click)="close()">
       <mat-icon>close</mat-icon>
     </button>
   </div>
 
-  <mat-divider></mat-divider>
+  <!-- Menu de tri -->
+  <mat-menu #sortMenu="matMenu" class="sort-menu">
+    @for (option of sortOptions; track option.value) {
+      <button mat-menu-item
+              [class.active]="currentSort === option.value"
+              (click)="changeSort(option.value)">
+        <mat-icon>{{ option.icon }}</mat-icon>
+        <span>{{ option.label }}</span>
+        <mat-icon class="check-icon" *ngIf="currentSort === option.value">check</mat-icon>
+      </button>
+    }
+  </mat-menu>
 
   <!-- Liste des commentaires -->
   <div class="sheet-content" #scrollContainer>
-    <!-- Loading initial -->
+    <!-- Loading compact -->
     <div class="loading-container" *ngIf="isLoading() && comments().length === 0">
-      <mat-spinner diameter="40"></mat-spinner>
-      <p>Chargement des commentaires...</p>
+      <mat-spinner diameter="28"></mat-spinner>
+      <span>Chargement...</span>
     </div>
 
     <!-- Liste des commentaires -->
     <div class="comments-list" *ngIf="comments().length > 0">
-      <div class="comment-item" *ngFor="let comment of comments()">
-        <!-- Avatar -->
-        <div class="comment-avatar">
-          <span>{{ getAuthorInitials(comment) }}</span>
-        </div>
+      @for (comment of comments(); track comment.id) {
+        <div class="comment-item">
+          <!-- Avatar compact -->
+          <div class="comment-avatar">{{ getAuthorInitials(comment) }}</div>
 
-        <!-- Contenu -->
-        <div class="comment-content">
-          <!-- Header du commentaire -->
-          <div class="comment-header">
-            <div class="comment-meta">
+          <!-- Contenu -->
+          <div class="comment-content">
+            <!-- Header inline -->
+            <div class="comment-header">
               <span class="comment-author">{{ comment.author.name }}</span>
-              <span class="comment-level" *ngIf="comment.author.level">
-                Niv. {{ comment.author.level }}
-              </span>
+              <span class="comment-level" *ngIf="comment.author.level">{{ comment.author.level }}</span>
+              <span class="comment-time">{{ getRelativeTime(comment.created_at) }}</span>
             </div>
-            <span class="comment-time">• {{ getRelativeTime(comment.created_at) }}</span>
-          </div>
 
-          <!-- Texte -->
-          <p class="comment-text">{{ comment.content }}</p>
+            <!-- Texte -->
+            <p class="comment-text">{{ comment.content }}</p>
 
-          <!-- Actions -->
-          <div class="comment-actions">
-            <button mat-button
-                    class="comment-action"
-                    [class.active]="comment.isLikedByUser"
-                    (click)="toggleCommentLike(comment)">
-              <mat-icon>{{ comment.isLikedByUser ? 'favorite' : 'favorite_border' }}</mat-icon>
-              <span>{{ comment.like_count }}</span>
-            </button>
+            <!-- Actions inline ultra-compactes -->
+            <div class="comment-actions">
+              <button class="action-btn"
+                      [class.active]="comment.isLikedByUser"
+                      (click)="toggleCommentLike(comment)">
+                <mat-icon>{{ comment.isLikedByUser ? 'favorite' : 'favorite_border' }}</mat-icon>
+                <span>{{ comment.like_count }}</span>
+              </button>
 
-            <button mat-button
-                    class="comment-action"
-                    *ngIf="comment.reply_count > 0">
-              <mat-icon>comment</mat-icon>
-              <span>{{ comment.reply_count }}</span>
-            </button>
+              <button class="action-btn" *ngIf="comment.reply_count > 0">
+                <mat-icon>chat_bubble_outline</mat-icon>
+                <span>{{ comment.reply_count }}</span>
+              </button>
 
-            <button mat-button
-                    class="comment-action delete-action"
-                    *ngIf="comment.canDelete"
-                    (click)="deleteComment(comment.id)">
-              <mat-icon>delete</mat-icon>
-              <span>Supprimer</span>
-            </button>
+              <button class="action-btn delete-btn"
+                      *ngIf="comment.canDelete"
+                      (click)="deleteComment(comment.id)">
+                <mat-icon>delete_outline</mat-icon>
+              </button>
+            </div>
           </div>
         </div>
-      </div>
+      }
 
-      <!-- Bouton charger plus -->
+      <!-- Bouton charger plus compact -->
       <div class="load-more-container" *ngIf="hasMore">
         <button mat-button
                 color="primary"
                 (click)="loadComments(true)"
                 [disabled]="isLoading()">
-          <mat-spinner diameter="20" *ngIf="isLoading()"></mat-spinner>
-          <span *ngIf="!isLoading()">Charger plus</span>
+          <mat-spinner diameter="16" *ngIf="isLoading()"></mat-spinner>
+          <span *ngIf="!isLoading()">+ Voir plus</span>
         </button>
       </div>
     </div>
 
-    <!-- État vide -->
+    <!-- État vide compact -->
     <div class="empty-state" *ngIf="!isLoading() && comments().length === 0">
       <mat-icon>chat_bubble_outline</mat-icon>
-      <h4>Aucun commentaire</h4>
-      <p>Soyez le premier à commenter !</p>
+      <p>Aucun commentaire. Soyez le premier !</p>
     </div>
   </div>
 
-  <mat-divider></mat-divider>
-
-  <!-- Zone de saisie -->
+  <!-- Zone de saisie compacte -->
   <div class="comment-input-area">
-    <!-- Emoji picker -->
-    <div class="emoji-picker">
-      <button mat-button
-              class="emoji-btn"
-              *ngFor="let emoji of quickEmojis"
-              (click)="addEmoji(emoji)">
-        {{ emoji }}
+    <!-- Emoji picker (toggle) -->
+    <div class="emoji-row" [class.expanded]="showEmojis">
+      <button class="emoji-toggle" (click)="showEmojis = !showEmojis">
+        <mat-icon>{{ showEmojis ? 'keyboard' : 'sentiment_satisfied_alt' }}</mat-icon>
       </button>
+
+      <div class="emoji-picker" *ngIf="showEmojis">
+        @for (emoji of quickEmojis; track emoji) {
+          <button class="emoji-btn" (click)="addEmoji(emoji)">{{ emoji }}</button>
+        }
+      </div>
     </div>
 
     <!-- Input -->
     <div class="input-wrapper">
       <textarea class="comment-input"
-                placeholder="Partagez votre avis..."
+                placeholder="Votre commentaire..."
                 [(ngModel)]="newCommentText"
                 [disabled]="isSubmitting()"
                 maxlength="500"
                 rows="1"
-                (input)="$any($event.target).style.height = 'auto'; $any($event.target).style.height = $any($event.target).scrollHeight + 'px'"
+                (input)="autoResize($event)"
                 (keydown.enter)="handleEnterKey($any($event))">
       </textarea>
 
-      <!-- Compteur de caractères -->
-      <span class="char-counter"
+      <!-- Compteur (visible seulement si > 400 caractères) -->
+      <span class="char-counter" *ngIf="characterCount > 400"
             [class.warning]="characterCount > 450">
         {{ characterCount }}/500
       </span>
 
-      <!-- Bouton envoyer -->
-      <button mat-fab
-              color="primary"
-              class="send-btn"
+      <!-- Bouton envoyer compact -->
+      <button class="send-btn"
               [disabled]="!canSubmit"
               (click)="submitComment()">
-        <mat-spinner diameter="24" *ngIf="isSubmitting()"></mat-spinner>
+        <mat-spinner diameter="18" *ngIf="isSubmitting()"></mat-spinner>
         <mat-icon *ngIf="!isSubmitting()">send</mat-icon>
       </button>
     </div>
