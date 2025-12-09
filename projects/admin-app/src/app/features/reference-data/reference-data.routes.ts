@@ -1,5 +1,5 @@
 // ================================================================
-// USERS ROUTES - CONFIGURATION
+//  ROUTES - CONFIGURATION
 // ================================================================
 // Fichier: projects/admin-app/src/app/features/users/users.routes.ts
 
