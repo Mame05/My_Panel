@@ -127,3 +127,288 @@ body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
     }
   }
 }
+
+/* ================================================================
+   TENANT THEME OVERRIDES
+   À ajouter dans styles.scss ou à importer globalement
+   ✅ Assure la cohérence des couleurs avec le thème du tenant
+   ================================================================ */
+
+:root {
+  /* Valeurs par défaut (seront écrasées par ThemeService) */
+  --primary-color: #f97316;
+  --primary: #f97316;
+  --primary-50: #fff8f1;
+  --primary-100: #ffecd4;
+  --primary-200: #ffd4a8;
+  --primary-300: #ffb571;
+  --primary-400: #ff8838;
+  --primary-500: #f97316;
+  --primary-600: #ea580c;
+  --primary-700: #c2410c;
+  --primary-800: #9a3412;
+  --primary-900: #7c2d12;
+
+  --primary-light: #ffecd4;
+  --primary-lighter: #fff8f1;
+  --primary-hover: #ea580c;
+  --primary-dark: #c2410c;
+  --primary-darker: #9a3412;
+  --primary-rgb: 249, 115, 22;
+
+  /* Couleurs système */
+  --success: #10b981;
+  --success-color: #10b981;
+  --warning: #f59e0b;
+  --warning-color: #f59e0b;
+  --error: #ef4444;
+  --error-color: #ef4444;
+  --info: #3b82f6;
+  --info-color: #3b82f6;
+  --accent: #10b981;
+  --accent-color: #10b981;
+
+  /* Textes */
+  --text-primary: #1f2937;
+  --text-secondary: #6b7280;
+  --text-light: #9ca3af;
+  --text-white: #ffffff;
+
+  /* Backgrounds */
+  --bg-white: #ffffff;
+  --bg-gray-50: #f9fafb;
+  --bg-gray-100: #f3f4f6;
+  --bg-gray-200: #e5e7eb;
+
+  /* Bordures */
+  --border-color: #e5e7eb;
+  --border-light: #e5e7eb;
+  --border-medium: #d1d5db;
+  --border-dark: #9ca3af;
+}
+
+/* ================================================================
+   MATERIAL DESIGN OVERRIDES - Couleurs dynamiques
+   ================================================================ */
+
+/* Buttons */
+.mat-mdc-unelevated-button.mat-primary,
+.mat-mdc-raised-button.mat-primary,
+.mat-mdc-flat-button.mat-primary {
+  --mdc-filled-button-container-color: var(--primary-color) !important;
+  --mdc-filled-button-label-text-color: white !important;
+}
+
+.mat-mdc-unelevated-button.mat-primary:hover,
+.mat-mdc-raised-button.mat-primary:hover,
+.mat-mdc-flat-button.mat-primary:hover {
+  --mdc-filled-button-container-color: var(--primary-hover) !important;
+}
+
+/* Outlined buttons */
+.mat-mdc-outlined-button.mat-primary {
+  --mdc-outlined-button-label-text-color: var(--primary-color) !important;
+  --mdc-outlined-button-outline-color: var(--primary-color) !important;
+}
+
+/* Icon buttons */
+.mat-mdc-icon-button.mat-primary {
+  --mdc-icon-button-icon-color: var(--primary-color) !important;
+}
+
+/* FAB */
+.mat-mdc-fab.mat-primary,
+.mat-mdc-mini-fab.mat-primary {
+  --mdc-fab-container-color: var(--primary-color) !important;
+}
+
+/* Checkboxes */
+.mat-mdc-checkbox.mat-primary {
+  --mdc-checkbox-selected-checkmark-color: white !important;
+  --mdc-checkbox-selected-focus-icon-color: var(--primary-color) !important;
+  --mdc-checkbox-selected-hover-icon-color: var(--primary-color) !important;
+  --mdc-checkbox-selected-icon-color: var(--primary-color) !important;
+  --mdc-checkbox-selected-pressed-icon-color: var(--primary-color) !important;
+}
+
+/* Radio buttons */
+.mat-mdc-radio-button.mat-primary {
+  --mdc-radio-selected-focus-icon-color: var(--primary-color) !important;
+  --mdc-radio-selected-hover-icon-color: var(--primary-color) !important;
+  --mdc-radio-selected-icon-color: var(--primary-color) !important;
+  --mdc-radio-selected-pressed-icon-color: var(--primary-color) !important;
+}
+
+/* Slide toggle */
+.mat-mdc-slide-toggle.mat-primary {
+  --mdc-switch-selected-handle-color: var(--primary-color) !important;
+  --mdc-switch-selected-track-color: var(--primary-light) !important;
+  --mdc-switch-selected-focus-handle-color: var(--primary-color) !important;
+  --mdc-switch-selected-hover-handle-color: var(--primary-hover) !important;
+  --mdc-switch-selected-pressed-handle-color: var(--primary-hover) !important;
+}
+
+/* Progress bars */
+.mat-mdc-progress-bar.mat-primary {
+  --mdc-linear-progress-active-indicator-color: var(--primary-color) !important;
+}
+
+/* Progress spinner */
+.mat-mdc-progress-spinner.mat-primary {
+  --mdc-circular-progress-active-indicator-color: var(--primary-color) !important;
+}
+
+/* Tabs */
+.mat-mdc-tab-group.mat-primary,
+.mat-mdc-tab-nav-bar.mat-primary {
+  --mdc-tab-indicator-active-indicator-color: var(--primary-color) !important;
+  --mat-tab-header-active-label-text-color: var(--primary-color) !important;
+  --mat-tab-header-active-ripple-color: var(--primary-color) !important;
+  --mat-tab-header-active-focus-label-text-color: var(--primary-color) !important;
+  --mat-tab-header-active-hover-label-text-color: var(--primary-color) !important;
+}
+
+/* Form fields */
+.mat-mdc-form-field.mat-primary {
+  --mdc-outlined-text-field-focus-outline-color: var(--primary-color) !important;
+  --mdc-outlined-text-field-focus-label-text-color: var(--primary-color) !important;
+  --mdc-filled-text-field-focus-active-indicator-color: var(--primary-color) !important;
+  --mdc-filled-text-field-focus-label-text-color: var(--primary-color) !important;
+}
+
+/* Chips */
+.mat-mdc-chip.mat-primary {
+  --mdc-chip-elevated-container-color: var(--primary-light) !important;
+  --mdc-chip-label-text-color: var(--primary-dark) !important;
+}
+
+.mat-mdc-chip-selected.mat-primary {
+  --mdc-chip-elevated-selected-container-color: var(--primary-color) !important;
+  --mdc-chip-selected-label-text-color: white !important;
+}
+
+/* Sliders */
+.mat-mdc-slider.mat-primary {
+  --mdc-slider-handle-color: var(--primary-color) !important;
+  --mdc-slider-active-track-color: var(--primary-color) !important;
+  --mdc-slider-focus-handle-color: var(--primary-color) !important;
+}
+
+/* Lists - selected items */
+.mat-mdc-list-option.mdc-list-item--selected {
+  --mdc-list-list-item-selected-container-color: var(--primary-light) !important;
+}
+
+/* ================================================================
+   CUSTOM COMPONENTS OVERRIDES
+   ================================================================ */
+
+/* Links */
+a {
+  color: var(--primary-color);
+
+  &:hover {
+    color: var(--primary-hover);
+  }
+}
+
+/* Selected/active states */
+.active,
+.selected,
+[aria-selected="true"] {
+  color: var(--primary-color);
+}
+
+/* Focus rings */
+*:focus-visible {
+  outline-color: var(--primary-color);
+}
+
+/* Selection highlight */
+::selection {
+  background-color: var(--primary-light);
+  color: var(--primary-dark);
+}
+
+/* ================================================================
+   HEADER / NAVIGATION - Gradient tenant-aware
+   ================================================================ */
+
+.header-gradient,
+.page-header {
+  background: linear-gradient(135deg, var(--primary-color) 0%, var(--primary-dark) 100%);
+}
+
+/* ================================================================
+   CARDS & BADGES
+   ================================================================ */
+
+.badge-primary,
+.chip-primary {
+  background-color: var(--primary-color);
+  color: white;
+}
+
+.badge-primary-light,
+.chip-primary-outline {
+  background-color: var(--primary-light);
+  color: var(--primary-dark);
+  border: 1px solid var(--primary-color);
+}
+
+/* ================================================================
+   LOADING STATES
+   ================================================================ */
+
+.skeleton-loader {
+  background: linear-gradient(
+      90deg,
+      var(--bg-gray-100) 25%,
+      var(--bg-gray-200) 50%,
+      var(--bg-gray-100) 75%
+  );
+  background-size: 200% 100%;
+  animation: skeleton-loading 1.5s infinite;
+}
+
+@keyframes skeleton-loading {
+  0% { background-position: 200% 0; }
+  100% { background-position: -200% 0; }
+}
+
+/* ================================================================
+   SCROLLBAR STYLING (tenant-aware)
+   ================================================================ */
+
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+
+::-webkit-scrollbar-track {
+  background: var(--bg-gray-100);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--primary-300);
+  border-radius: 4px;
+
+  &:hover {
+    background: var(--primary-400);
+  }
+}
+
+/* ================================================================
+   RESPONSIVE OVERRIDES
+   ================================================================ */
+
+@media (max-width: 768px) {
+  /* Mobile-specific tenant colors */
+  .mobile-header {
+    background-color: var(--primary-color);
+  }
+
+  .bottom-nav .active {
+    color: var(--primary-color);
+  }
+}

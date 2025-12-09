@@ -1,14 +1,22 @@
-// responsive-layout.component.ts - VERSION CORRIGÉE
+// ================================================================
+// RESPONSIVE LAYOUT - VERSION CORRIGÉE
+// projects/panel-app/src/app/core/layouts/responsive-layout/responsive-layout.component.ts
+// ================================================================
+// ✅ AJOUT: Charge le balance du tenant au démarrage
+// ✅ AJOUT: Clear le balance au logout
+// ================================================================
+
 import { Component, OnInit, OnDestroy, inject, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterOutlet } from '@angular/router';
 import { Router, NavigationEnd } from '@angular/router';
-import { filter } from 'rxjs/operators';
+import { filter, switchMap } from 'rxjs/operators';
 
 import { AuthService } from '@services/auth/auth.service';
-import {MobileHeaderComponent} from '@panel/core/components/mobile-header/mobile-header.component';
-import {DesktopSidebarComponent} from '@panel/core/components/desktop-sidebar/desktop-sidebar.component';
-import {BottomNavigationComponent} from '@panel/core/components/bottom-navigation/bottom-navigation.component';
+import { TenantService } from '@services/tenant/tenant.service';  // ✅ AJOUT
+import { MobileHeaderComponent } from '@panel/core/components/mobile-header/mobile-header.component';
+import { DesktopSidebarComponent } from '@panel/core/components/desktop-sidebar/desktop-sidebar.component';
+import { BottomNavigationComponent } from '@panel/core/components/bottom-navigation/bottom-navigation.component';
 
 @Component({
   selector: 'panel-layout',
@@ -60,11 +68,11 @@ import {BottomNavigationComponent} from '@panel/core/components/bottom-navigatio
 export class ResponsiveLayoutComponent implements OnInit, OnDestroy {
   private router = inject(Router);
   private authService = inject(AuthService);
+  private tenantService = inject(TenantService);  // ✅ AJOUT
 
   currentUser = this.authService.currentUser;
   private currentRoute = '';
 
-  // Signals simples
   sidebarCollapsed = signal(false);
   isDesktop = signal(false);
 
@@ -84,11 +92,30 @@ export class ResponsiveLayoutComponent implements OnInit, OnDestroy {
     ).subscribe((event: NavigationEnd) => {
       this.currentRoute = event.url;
     });
+
+    // ✅ AJOUT: Charger le balance du tenant au démarrage
+    this.loadTenantBalance();
   }
 
   ngOnDestroy(): void {
     if (this.resizeListener) {
       window.removeEventListener('resize', this.resizeListener);
+    }
+  }
+
+  /**
+   * ✅ NOUVEAU: Charger le balance du tenant
+   * S'assure que la config tenant est chargée d'abord
+   */
+  private loadTenantBalance(): void {
+    if (this.tenantService.loaded()) {
+      // Config déjà chargée, charger le balance
+      this.tenantService.loadBalance().subscribe();
+    } else {
+      // Charger la config d'abord, puis le balance
+      this.tenantService.loadConfig().pipe(
+        switchMap(() => this.tenantService.loadBalance())
+      ).subscribe();
     }
   }
 
@@ -101,11 +128,9 @@ export class ResponsiveLayoutComponent implements OnInit, OnDestroy {
     const wasDesktop = this.isDesktop();
     const isNowDesktop = width >= 1024;
 
-    // Only update if changed
     if (wasDesktop !== isNowDesktop) {
       this.isDesktop.set(isNowDesktop);
 
-      // Auto-collapse sidebar on small desktop
       if (isNowDesktop && width < 1280) {
         this.sidebarCollapsed.set(true);
       }
@@ -125,7 +150,13 @@ export class ResponsiveLayoutComponent implements OnInit, OnDestroy {
     this.sidebarCollapsed.update(v => !v);
   }
 
+  /**
+   * ✅ MODIFIÉ: Clear le balance au logout
+   */
   handleLogout(): void {
+    // Clear le balance du tenant avant de déconnecter
+    this.tenantService.clearBalance();
+
     this.authService.logout().subscribe(() => {
       this.router.navigate(['/login']);
     });

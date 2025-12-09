@@ -1,6 +1,7 @@
 <!-- ================================================================ -->
-<!-- PROFILE PAGE - Template Mobile-First avec ProfileCompletionCard -->
+<!-- PROFILE PAGE - Template avec TenantService -->
 <!-- projects/panel-app/src/app/features/profile/profile.component.html -->
+<!-- ✅ MODIF: Utilise TenantService pour XP/Level/Points -->
 <!-- ================================================================ -->
 
 <div class="profile-page">
@@ -49,10 +50,11 @@
           </span>
         </div>
 
-        <!-- XP Progress -->
+        <!-- ✅ XP Progress - UTILISE TENANT SERVICE -->
         <div class="xp-progress">
           <div class="xp-text">
-            <span>{{ user.xp }} / {{ getNextLevelThreshold() }} XP</span>
+            <!-- ✅ MODIFIÉ: tenantXp au lieu de user.xp -->
+            <span>{{ tenantXp }} / {{ getNextLevelThreshold() }} XP</span>
             <span>{{ getLevelProgress() }}%</span>
           </div>
           <mat-progress-bar
@@ -74,18 +76,19 @@
       </button>
     </mat-card>
 
-    <!-- ✅ NOUVEAU : PROFILE COMPLETION CARD -->
+    <!-- PROFILE COMPLETION CARD -->
     <panel-profile-completion-card
       [user]="user"
       (onItemClick)="handleCompletionAction($event)">
     </panel-profile-completion-card>
 
-    <!-- STATS GRID -->
+    <!-- ✅ STATS GRID - UTILISE TENANT SERVICE -->
     <div class="stats-grid">
       <mat-card class="stat-card">
         <mat-icon class="stat-icon points">account_balance_wallet</mat-icon>
         <div class="stat-info">
-          <h3>{{ formatPoints(user.available_points) }}</h3>
+          <!-- ✅ MODIFIÉ: tenantAvailablePoints -->
+          <h3>{{ formatPoints(tenantAvailablePoints) }}</h3>
           <p>Points disponibles</p>
         </div>
       </mat-card>
@@ -93,7 +96,8 @@
       <mat-card class="stat-card">
         <mat-icon class="stat-icon xp">trending_up</mat-icon>
         <div class="stat-info">
-          <h3>{{ user.xp }}</h3>
+          <!-- ✅ MODIFIÉ: tenantXp -->
+          <h3>{{ tenantXp }}</h3>
           <p>Total XP</p>
         </div>
       </mat-card>
@@ -101,6 +105,7 @@
       <mat-card class="stat-card">
         <mat-icon class="stat-icon level">military_tech</mat-icon>
         <div class="stat-info">
+          <!-- ✅ MODIFIÉ: getCalculatedLevel() utilise tenant -->
           <h3>Niveau {{ getCalculatedLevel() }}</h3>
           <p>Progression</p>
         </div>
@@ -109,7 +114,8 @@
       <mat-card class="stat-card">
         <mat-icon class="stat-icon total">emoji_events</mat-icon>
         <div class="stat-info">
-          <h3>{{ formatPoints(user.total_points) }}</h3>
+          <!-- ✅ MODIFIÉ: tenantTotalPoints -->
+          <h3>{{ formatPoints(tenantTotalPoints) }}</h3>
           <p>Points totaux</p>
         </div>
       </mat-card>

@@ -138,7 +138,21 @@ export const routes: Routes = [
         loadComponent: () => import('./features/referral/referral/referral')
           .then(m => m.Referral),
         title: 'Partage du lien - Afrik Survey'
-      }
+      },
+
+      // News / Actualités
+      {
+        path: 'news',
+        loadChildren: () => import('./features/news/news.routes')
+          .then(m => m.NEWS_ROUTES),
+        title: 'Actualités - Afrik Survey'
+      },
+
+      {
+        path: 'activities',
+        loadChildren: () =>
+          import('./features/activities/activities.routes').then(m => m.ACTIVITIES_ROUTES),
+      },
 
     ]
   },

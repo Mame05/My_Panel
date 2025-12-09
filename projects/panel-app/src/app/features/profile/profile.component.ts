@@ -1,9 +1,11 @@
 // ================================================================
-// PROFILE COMPONENT - AVEC PROFILE COMPLETION CARD
+// PROFILE COMPONENT - AVEC TENANT SERVICE
 // projects/panel-app/src/app/features/profile/profile.component.ts
 // ================================================================
+// ✅ MODIF: Utilise TenantService pour XP/Level/Points par tenant
+// ================================================================
 
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, inject, computed, signal } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -14,6 +16,7 @@ import { MatDialog } from '@angular/material/dialog';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { MatTooltipModule } from '@angular/material/tooltip';
 import { AuthService, User } from '@services/auth/auth.service';
+import { TenantService } from '@services/tenant/tenant.service';  // ✅ AJOUT
 import { EditProfileDialogComponent } from './components/edit-profile-dialog.component';
 import { ChangePasswordDialogComponent } from './components/change-password-dialog.component';
 import { VerifyPhoneDialogComponent } from './components/verify-phone-dialog.component';
@@ -38,24 +41,72 @@ const LEVEL_CONFIG = {
     MatSnackBarModule,
     MatTooltipModule,
     AvatarUploadComponent,
-    ProfileCompletionCardComponent  // ✅ AJOUTÉ
+    ProfileCompletionCardComponent
   ],
   templateUrl: './profile.component.html',
   styleUrls: ['./profile.component.scss']
 })
 export class ProfileComponent implements OnInit {
+  // Services
+  private authService = inject(AuthService);
+  private tenantService = inject(TenantService);  // ✅ AJOUT
+  private dialog = inject(MatDialog);
+  private snackBar = inject(MatSnackBar);
+
+  // State
   user: User | null = null;
   loading = true;
   error: string | null = null;
 
-  constructor(
-    private authService: AuthService,
-    private dialog: MatDialog,
-    private snackBar: MatSnackBar
-  ) {}
+  // ================================================================
+  // ✅ COMPUTED - XP/LEVEL/POINTS DU TENANT (via TenantService)
+  // ================================================================
+
+  /** XP total du tenant */
+  get tenantXp(): number {
+    return this.tenantService.xp();
+  }
+
+  /** Niveau du tenant */
+  get tenantLevel(): number {
+    return this.tenantService.level();
+  }
+
+  /** Points disponibles du tenant */
+  get tenantAvailablePoints(): number {
+    return this.tenantService.availablePoints();
+  }
+
+  /** Points totaux du tenant */
+  get tenantTotalPoints(): number {
+    return this.tenantService.totalPoints();
+  }
+
+  /** Progression XP vers prochain niveau (%) */
+  get tenantXpProgress(): number {
+    return this.tenantService.xpProgress();
+  }
+
+  /** Seuil XP du prochain niveau */
+  get tenantNextLevelThreshold(): number {
+    return this.tenantLevel * LEVEL_CONFIG.XP_PER_LEVEL;
+  }
+
+  // ================================================================
+  // LIFECYCLE
+  // ================================================================
 
   ngOnInit() {
     this.loadProfile();
+
+    // ✅ AJOUT: Charger le balance du tenant si pas encore chargé
+    if (!this.tenantService.balanceLoaded()) {
+      this.tenantService.loadBalance().subscribe({
+        next: (balance) => {
+          console.log('💰 Profile: Tenant balance loaded:', balance);
+        }
+      });
+    }
   }
 
   loadProfile() {
@@ -66,6 +117,22 @@ export class ProfileComponent implements OnInit {
       next: (user) => {
         this.user = user;
         console.log('✅ Profile loaded:', this.user);
+
+        // ✅ LOG pour debug - compare données globales vs tenant
+        console.log('📊 Profile XP Data:', {
+          fromUser: {
+            xp: user.xp,
+            level: user.level,
+            points: user.available_points,
+          },
+          fromTenantService: {
+            xp: this.tenantXp,
+            level: this.tenantLevel,
+            points: this.tenantAvailablePoints,
+          },
+          note: 'TenantService = données spécifiques au tenant'
+        });
+
         this.loading = false;
       },
       error: (err) => {
@@ -76,37 +143,49 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  // ✅ CORRIGÉ : Calculer la progression vers le niveau suivant
+  // ================================================================
+  // MÉTHODES XP/LEVEL (utilisent maintenant TenantService)
+  // ================================================================
+
+  /** ✅ CORRIGÉ : Utilise TenantService */
   getLevelProgress(): number {
-    if (!this.user) return 0;
-
-    const xp = this.user.xp || 0;
-    const currentLevel = Math.floor(xp / LEVEL_CONFIG.XP_PER_LEVEL) + 1;
-    const xpAtLevelStart = (currentLevel - 1) * LEVEL_CONFIG.XP_PER_LEVEL;
-    const xpInCurrentLevel = xp - xpAtLevelStart;
-
-    return Math.round((xpInCurrentLevel / LEVEL_CONFIG.XP_PER_LEVEL) * 100);
+    return this.tenantXpProgress;
   }
 
-  // ✅ Niveau calculé
+  /** ✅ CORRIGÉ : Utilise TenantService */
   getCalculatedLevel(): number {
-    if (!this.user) return 1;
-    const xp = this.user.xp || 0;
-    return Math.floor(xp / LEVEL_CONFIG.XP_PER_LEVEL) + 1;
+    return this.tenantLevel;
   }
 
-  // ✅ Seuil XP du prochain niveau
+  /** ✅ CORRIGÉ : Utilise TenantService */
   getNextLevelThreshold(): number {
-    return this.getCalculatedLevel() * LEVEL_CONFIG.XP_PER_LEVEL;
+    return this.tenantNextLevelThreshold;
   }
 
-  // Formater les points avec séparateur
+  /** ✅ NOUVEAU : XP du tenant */
+  getTenantXp(): number {
+    return this.tenantXp;
+  }
+
+  /** ✅ NOUVEAU : Points disponibles du tenant */
+  getTenantAvailablePoints(): number {
+    return this.tenantAvailablePoints;
+  }
+
+  /** ✅ NOUVEAU : Points totaux du tenant */
+  getTenantTotalPoints(): number {
+    return this.tenantTotalPoints;
+  }
+
+  // ================================================================
+  // UTILITAIRES FORMAT
+  // ================================================================
+
   formatPoints(points: number | undefined): string {
-    if (!points) return '0';
+    if (!points && points !== 0) return '0';
     return new Intl.NumberFormat('fr-FR').format(points);
   }
 
-  // Formater une date
   formatDate(date: string | undefined): string {
     if (!date) return 'N/A';
     try {
@@ -120,7 +199,6 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  // Obtenir les initiales
   getInitials(): string {
     if (!this.user) return 'U';
     const first = this.user.firstname?.charAt(0) || '';
@@ -128,7 +206,6 @@ export class ProfileComponent implements OnInit {
     return `${first}${last}`.toUpperCase();
   }
 
-  // Obtenir la couleur du statut
   getStatusColor(): string {
     if (!this.user) return '#9ca3af';
     return {
@@ -139,7 +216,6 @@ export class ProfileComponent implements OnInit {
     }[this.user.status] || '#9ca3af';
   }
 
-  // Obtenir le label du genre
   getGenderLabel(gender: string): string {
     const labels: { [key: string]: string } = {
       'male': 'Homme',
@@ -151,13 +227,10 @@ export class ProfileComponent implements OnInit {
     return labels[gender.toLowerCase()] || gender;
   }
 
-  // ==========================================
+  // ================================================================
   // ACTIONS
-  // ==========================================
+  // ================================================================
 
-  /**
-   * Ouvrir le dialog de modification du profil
-   */
   editProfile() {
     const dialogRef = this.dialog.open(EditProfileDialogComponent, {
       width: '600px',
@@ -173,9 +246,6 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  /**
-   * Ouvrir le dialog de changement de mot de passe
-   */
   changePassword() {
     console.log('🔒 Opening Change Password Dialog');
 
@@ -193,9 +263,6 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  /**
-   * Ouvrir le dialog de vérification du téléphone
-   */
   verifyPhone() {
     console.log('📱 Opening Verify Phone Dialog');
 
@@ -223,6 +290,9 @@ export class ProfileComponent implements OnInit {
         console.log('✅ Téléphone vérifié !', result);
         this.loadProfile();
 
+        // ✅ Recharger le balance tenant (bonus XP peut avoir été attribué)
+        this.tenantService.reloadBalance().subscribe();
+
         let message = 'Téléphone vérifié avec succès !';
         if (result.bonusXp) {
           message += ` 🎁 Bonus: +${result.bonusXp} XP et +${result.bonusPoints} points`;
@@ -236,16 +306,12 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  /**
-   * ✅ NOUVEAU : Gérer les actions du ProfileCompletionCard
-   */
   handleCompletionAction(action: string): void {
     console.log('🎯 Profile completion action:', action);
 
     switch (action) {
       case 'verify-email':
         this.showInfo('Un email de vérification va vous être envoyé');
-        // TODO: Implémenter la vérification email
         break;
 
       case 'verify-phone':
@@ -253,7 +319,6 @@ export class ProfileComponent implements OnInit {
         break;
 
       case 'upload-avatar':
-        // Scroll vers la section avatar ou ouvrir un dialog dédié
         this.scrollToAvatar();
         break;
 
@@ -266,22 +331,15 @@ export class ProfileComponent implements OnInit {
     }
   }
 
-  /**
-   * Scroll vers la section avatar
-   */
   private scrollToAvatar(): void {
     const avatarSection = document.querySelector('.avatar-section');
     if (avatarSection) {
       avatarSection.scrollIntoView({ behavior: 'smooth', block: 'center' });
-      // Ajouter un effet visuel pour attirer l'attention
       avatarSection.classList.add('highlight');
       setTimeout(() => avatarSection.classList.remove('highlight'), 2000);
     }
   }
 
-  /**
-   * Copier le code de parrainage dans le presse-papier
-   */
   copyReferralCode() {
     if (!this.user?.referral_code) {
       this.showError('Aucun code de parrainage disponible');
@@ -296,9 +354,6 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  /**
-   * Méthode fallback pour copier dans le presse-papier
-   */
   private fallbackCopyToClipboard(text: string) {
     const textArea = document.createElement('textarea');
     textArea.value = text;
@@ -325,9 +380,9 @@ export class ProfileComponent implements OnInit {
     document.body.removeChild(textArea);
   }
 
-  // ==========================================
-  // UTILITAIRES
-  // ==========================================
+  // ================================================================
+  // NOTIFICATIONS
+  // ================================================================
 
   showSuccess(message: string) {
     this.snackBar.open(message, 'Fermer', {
@@ -356,15 +411,12 @@ export class ProfileComponent implements OnInit {
     });
   }
 
-  /**
-   * Callback quand l'avatar est mis à jour
-   */
   onAvatarUpdated(newAvatarUrl: string) {
     console.log('🖼️ Avatar updated:', newAvatarUrl);
 
     if (this.user) {
       this.user.avatar_url = newAvatarUrl;
-      this.loadProfile(); // Recharger pour mettre à jour le profil completion
+      this.loadProfile();
     }
   }
 }

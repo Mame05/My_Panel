@@ -206,5 +206,16 @@ export const routes: Routes = [
     }
   },
 
+  {
+    path: 'tenants',
+    loadChildren: () =>
+      import('./features/tenants/tenants.routes').then(m => m.TENANTS_ROUTES),
+    canActivate: [RouteDebugGuard, AuthGuard, AdminGuard, PermissionGuard],
+    data: {
+      breadcrumb: 'Tenants',
+      requiredPermissions: [{ resource: 'tenant', actions: ['read'] }]
+    }
+  }
+
 
 ];

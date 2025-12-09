@@ -1,6 +1,8 @@
 // ================================================================
-// DASHBOARD COMPONENT - VERSION CORRIGÉE
+// DASHBOARD COMPONENT - VERSION AVEC TENANT SERVICE
 // projects/panel-app/src/app/features/dashboard/dashboard.component.ts
+// ================================================================
+// ✅ AJOUT MINIMAL: TenantService pour XP/Level/Points par tenant
 // ================================================================
 
 import { Component, OnInit, inject, signal, computed } from '@angular/core';
@@ -26,6 +28,7 @@ import {
   PublicInformationDto
 } from '@services/dashboard/dashboard.service';
 import { AuthService } from '@services/auth/auth.service';
+import { TenantService } from '@services/tenant/tenant.service';  // ✅ AJOUT
 import { finalize, forkJoin, Observable, of } from 'rxjs';
 import { BadgeProgressBarComponent } from 'shared-ui';
 import { BadgeUnlockCardComponent } from '@shared/components/badges/badge-unlock-card/badge-unlock-card.component';
@@ -38,11 +41,11 @@ import { PanelAnalysisService, AnalysisCardData } from '@panel/features/analysis
 import { AvatarUploadComponent } from '@panel/features/profile/components/avatar-upload.component';
 
 // ================================================================
-// ✅ CONSTANTES DE CONFIGURATION XP/NIVEAU
+// CONSTANTES DE CONFIGURATION XP/NIVEAU
 // ================================================================
 const LEVEL_CONFIG = {
-  XP_PER_LEVEL: 100,  // XP requis par niveau
-  MAX_LEVEL: 999,     // Niveau maximum
+  XP_PER_LEVEL: 100,
+  MAX_LEVEL: 999,
 };
 
 // Interface pour les badges
@@ -62,7 +65,7 @@ export interface UserBadgeProgress {
   }>;
 }
 
-// ✅ NOUVELLE INTERFACE pour les données de progression XP calculées
+// Interface pour les données de progression XP calculées
 export interface XpProgressData {
   currentXp: number;
   currentLevel: number;
@@ -71,7 +74,7 @@ export interface XpProgressData {
   xpToNextLevel: number;
   progressPercentage: number;
   nextLevel: number;
-  nextLevelThreshold: number;  // ✅ AJOUTER
+  nextLevelThreshold: number;
 }
 
 @Component({
@@ -101,6 +104,7 @@ export class DashboardComponent implements OnInit {
   private router = inject(Router);
   private dashboardService = inject(DashboardService);
   private authService = inject(AuthService);
+  private tenantService = inject(TenantService);  // ✅ AJOUT
   private snackBar = inject(MatSnackBar);
   private surveysService = inject(PanelSurveysService);
   private analysisService = inject(PanelAnalysisService);
@@ -120,22 +124,41 @@ export class DashboardComponent implements OnInit {
   eligibleSurveys = signal<PanelSurveyListItem[]>([]);
   latestAnalysis = signal<AnalysisCardData | null>(null);
 
-  // ===== COMPUTED =====
+  // ===== COMPUTED - User =====
   currentUser = computed(() => this.authService.currentUser);
-  // ✅ NOUVEAU getter
-  nextLevelThreshold = computed(() => this.xpProgressData().nextLevelThreshold);
 
   // ================================================================
-  // ✅ NOUVELLE LOGIQUE DE CALCUL XP/NIVEAU (CORRIGÉE)
+  // ✅ COMPUTED - DONNÉES DU TENANT (XP/Level/Points spécifiques au tenant)
+  // ================================================================
+
+  /** XP total du tenant (utilise TenantService) */
+  tenantXp = computed(() => this.tenantService.xp());
+
+  /** Niveau du tenant (utilise TenantService) */
+  tenantLevel = computed(() => this.tenantService.level());
+
+  /** Points disponibles du tenant */
+  tenantAvailablePoints = computed(() => this.tenantService.availablePoints());
+
+  /** Points totaux du tenant */
+  tenantTotalPoints = computed(() => this.tenantService.totalPoints());
+
+  /** Sondages complétés sur ce tenant */
+  tenantSurveysCompleted = computed(() => this.tenantService.surveysCompleted());
+
+  // ================================================================
+  // LOGIQUE DE CALCUL XP/NIVEAU (utilise données TENANT)
   // ================================================================
 
   /**
-   * Calcule toutes les données de progression XP de manière cohérente
-   * Formule: niveau = floor(xp / 100) + 1
+   * Calcule toutes les données de progression XP
+   * ✅ MODIFIÉ: Utilise tenantXp() au lieu de stats().gamification.xp
    */
   xpProgressData = computed((): XpProgressData => {
-    const s = this.stats();
-    if (!s) {
+    // ✅ Utiliser les données du tenant
+    const currentXp = this.tenantXp();
+
+    if (currentXp === 0) {
       return {
         currentXp: 0,
         currentLevel: 1,
@@ -144,11 +167,10 @@ export class DashboardComponent implements OnInit {
         xpToNextLevel: LEVEL_CONFIG.XP_PER_LEVEL,
         progressPercentage: 0,
         nextLevel: 2,
-        nextLevelThreshold: LEVEL_CONFIG.XP_PER_LEVEL,  // ✅ AJOUTER (100)
+        nextLevelThreshold: LEVEL_CONFIG.XP_PER_LEVEL,
       };
     }
 
-    const currentXp = s.gamification.xp || 0;
     const calculatedLevel = Math.min(
       Math.floor(currentXp / LEVEL_CONFIG.XP_PER_LEVEL) + 1,
       LEVEL_CONFIG.MAX_LEVEL
@@ -160,9 +182,7 @@ export class DashboardComponent implements OnInit {
     const xpToNextLevel = xpRequiredForLevel - xpInCurrentLevel;
     const progressPercentage = Math.round((xpInCurrentLevel / xpRequiredForLevel) * 100);
     const nextLevel = calculatedLevel < LEVEL_CONFIG.MAX_LEVEL ? calculatedLevel + 1 : calculatedLevel;
-
-    // ✅ AJOUTER : Seuil XP pour le prochain niveau
-    const nextLevelThreshold = calculatedLevel * LEVEL_CONFIG.XP_PER_LEVEL;  // 400 pour niveau 4
+    const nextLevelThreshold = calculatedLevel * LEVEL_CONFIG.XP_PER_LEVEL;
 
     return {
       currentXp,
@@ -172,54 +192,35 @@ export class DashboardComponent implements OnInit {
       xpToNextLevel,
       progressPercentage: Math.min(progressPercentage, 100),
       nextLevel,
-      nextLevelThreshold,  // ✅ AJOUTER
+      nextLevelThreshold,
     };
   });
 
+  /** Pourcentage de progression pour la barre */
+  xpProgress = computed(() => this.xpProgressData().progressPercentage);
 
+  /** Niveau calculé */
+  calculatedLevel = computed(() => this.xpProgressData().currentLevel);
 
-  /**
-   * ✅ CORRIGÉ : Pourcentage de progression pour la barre
-   */
-  xpProgress = computed(() => {
-    return this.xpProgressData().progressPercentage;
-  });
+  /** XP dans le niveau actuel */
+  xpInLevel = computed(() => this.xpProgressData().xpInCurrentLevel);
 
-  /**
-   * ✅ NOUVEAU : Niveau calculé (peut différer du backend si incohérent)
-   */
-  calculatedLevel = computed(() => {
-    return this.xpProgressData().currentLevel;
-  });
+  /** XP manquant pour le prochain niveau */
+  xpToNextLevel = computed(() => this.xpProgressData().xpToNextLevel);
 
-  /**
-   * ✅ NOUVEAU : XP dans le niveau actuel (pour l'affichage)
-   */
-  xpInLevel = computed(() => {
-    return this.xpProgressData().xpInCurrentLevel;
-  });
+  /** Prochain niveau */
+  nextLevel = computed(() => this.xpProgressData().nextLevel);
 
-  /**
-   * ✅ NOUVEAU : XP manquant pour le prochain niveau
-   */
-  xpToNextLevel = computed(() => {
-    return this.xpProgressData().xpToNextLevel;
-  });
-
-  /**
-   * ✅ NOUVEAU : Prochain niveau
-   */
-  nextLevel = computed(() => {
-    return this.xpProgressData().nextLevel;
-  });
+  /** Seuil XP du prochain niveau */
+  nextLevelThreshold = computed(() => this.xpProgressData().nextLevelThreshold);
 
   // ================================================================
-  // AUTRES COMPUTED (inchangés)
+  // AUTRES COMPUTED (inchangés - utilisent stats() pour données non-tenant)
   // ================================================================
 
   profileProgress = computed(() => this.stats()?.profile.completionRate || 0);
 
-  canWithdraw = computed(() => (this.stats()?.earnings.availablePoints || 0) >= 5000);
+  canWithdraw = computed(() => this.tenantAvailablePoints() >= 5000);  // ✅ Utilise tenant
 
   adaptedLatestSurvey = computed(() => {
     const surveys = this.eligibleSurveys();
@@ -254,6 +255,12 @@ export class DashboardComponent implements OnInit {
     this.loadAll();
     this.loadEligibleSurveys();
     this.loadLatestAnalysis();
+
+    // ✅ AJOUT: Charger le balance du tenant
+    if (!this.tenantService.balanceLoaded()) {
+      this.tenantService.loadBalance().subscribe();
+    }
+
     setTimeout(() => this.loading.set(false), 8000);
   }
 
@@ -299,15 +306,18 @@ export class DashboardComponent implements OnInit {
           this.pointsHistory.set(res.pointsHistory);
           this.badgeProgress.set(res.badgeProgress as any);
 
-          // ✅ LOG pour debug
-          const xpData = this.xpProgressData();
-          console.log('📊 XP Progress Data (CORRIGÉ):', {
-            backend: {
+          // ✅ LOG pour debug - compare données globales vs tenant
+          console.log('📊 Dashboard XP Data:', {
+            fromDashboardService: {
               xp: res.stats?.gamification.xp,
               level: res.stats?.gamification.level,
-              nextLevelXp: res.stats?.gamification.nextLevelXp,
             },
-            calculated: xpData,
+            fromTenantService: {
+              xp: this.tenantXp(),
+              level: this.tenantLevel(),
+              points: this.tenantAvailablePoints(),
+            },
+            note: 'TenantService = données spécifiques au tenant'
           });
         },
         error: (err) => {
@@ -359,6 +369,7 @@ export class DashboardComponent implements OnInit {
 
   refresh(): void {
     this.dashboardService.refreshDashboard();
+    this.tenantService.reloadBalance().subscribe();  // ✅ AJOUT: Recharger le balance
     this.loadAll();
     this.loadEligibleSurveys();
     this.loadLatestAnalysis();

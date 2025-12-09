@@ -39,6 +39,13 @@
   color: #fff;
 }
 
+.header-logo .logo-img {
+  width: 36px;
+  height: 36px;
+  object-fit: contain;
+  border-radius: 10px;
+}
+
 .header-title {
   flex: 1;
   min-width: 0;

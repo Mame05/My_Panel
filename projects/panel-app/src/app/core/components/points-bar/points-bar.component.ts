@@ -1,7 +1,14 @@
-// components/points-bar/points-bar.component.ts
-import { Component, Input } from '@angular/core';
+// ================================================================
+// POINTS BAR - AVEC TENANT SERVICE
+// projects/panel-app/src/app/core/components/points-bar/points-bar.component.ts
+// ================================================================
+// ✅ MODIF: Utilise TenantService pour XP/Level/Points au lieu de user
+// ================================================================
+
+import { Component, Input, inject, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { MatIconModule } from '@angular/material/icon';
+import { TenantService } from '@services/tenant/tenant.service';
 
 @Component({
   selector: 'panel-points-bar',
@@ -11,16 +18,19 @@ import { MatIconModule } from '@angular/material/icon';
     <div class="points-bar">
       <div class="points-item">
         <mat-icon>paid</mat-icon>
-        <span>{{ user?.available_points || 0 }} points</span>
+        <!-- ✅ MODIFIÉ: Utilise tenantAvailablePoints() -->
+        <span>{{ formatPoints(tenantAvailablePoints()) }} points</span>
       </div>
 
       <div class="xp-progress">
         <div class="xp-info">
-          <span>Niveau {{ user?.level || 1 }}</span>
-          <span>{{ user?.xp || 0 }}/{{ user?.next_level_xp || 100 }} XP</span>
+          <!-- ✅ MODIFIÉ: Utilise tenantLevel() et tenantXp() -->
+          <span>Niveau {{ tenantLevel() }}</span>
+          <span>{{ tenantXp() }}/{{ tenantNextLevelXp() }} XP</span>
         </div>
         <div class="progress-bar">
-          <div class="progress-fill" [style.width.%]="getProgress()"></div>
+          <!-- ✅ MODIFIÉ: Utilise tenantXpProgress() -->
+          <div class="progress-fill" [style.width.%]="tenantXpProgress()"></div>
         </div>
       </div>
     </div>
@@ -28,12 +38,38 @@ import { MatIconModule } from '@angular/material/icon';
   styleUrls: ['./points-bar.component.scss']
 })
 export class PointsBarComponent {
-  @Input() user: any;
+  @Input() user: any; // Gardé pour compatibilité mais non utilisé pour XP/Level/Points
 
-  getProgress(): number {
-    if (!this.user) return 0;
-    const current = this.user.xp || 0;
-    const next = this.user.next_level_xp || 100;
-    return Math.min((current / next) * 100, 100);
+  // Injection du TenantService
+  private tenantService = inject(TenantService);
+
+  // ================================================================
+  // COMPUTED - XP/LEVEL/POINTS DU TENANT
+  // ================================================================
+
+  /** Points disponibles du tenant */
+  tenantAvailablePoints = computed(() => this.tenantService.availablePoints());
+
+  /** Niveau du tenant */
+  tenantLevel = computed(() => this.tenantService.level());
+
+  /** XP du tenant */
+  tenantXp = computed(() => this.tenantService.xp());
+
+  /** XP requis pour le prochain niveau */
+  tenantNextLevelXp = computed(() => this.tenantLevel() * 100); // 100 XP par niveau
+
+  /** Progression XP vers prochain niveau (%) */
+  tenantXpProgress = computed(() => this.tenantService.xpProgress());
+
+  // ================================================================
+  // MÉTHODES
+  // ================================================================
+
+  /**
+   * Formater les points avec séparateur
+   */
+  formatPoints(points: number): string {
+    return new Intl.NumberFormat('fr-FR').format(points);
   }
 }

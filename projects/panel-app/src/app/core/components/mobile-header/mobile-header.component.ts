@@ -1,12 +1,21 @@
-import { Component, Input, Output, EventEmitter, signal, inject, HostListener } from '@angular/core';
+// ================================================================
+// MOBILE HEADER - AVEC TENANT SERVICE POUR XP/LEVEL/POINTS
+// projects/panel-app/src/app/core/components/mobile-header/mobile-header.component.ts
+// ================================================================
+// ✅ MODIF: Utilise TenantService pour XP/Level/Points au lieu de currentUser
+// ================================================================
+
+import { Component, Input, Output, EventEmitter, signal, inject, HostListener, computed } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Router } from '@angular/router';
 import { MatIconModule } from '@angular/material/icon';
 import { MatBadgeModule } from '@angular/material/badge';
 import { MatMenuModule } from '@angular/material/menu';
 import { MatButtonModule } from '@angular/material/button';
+import { MatDivider } from '@angular/material/divider';
 import { PointsBarComponent } from '../points-bar/points-bar.component';
-import {MatDivider} from '@angular/material/divider';
+
+import { TenantService } from '@services/tenant/tenant.service';
 
 @Component({
   selector: 'panel-mobile-header',
@@ -23,8 +32,15 @@ import {MatDivider} from '@angular/material/divider';
   template: `
     <header class="mobile-header" [class.scrolled]="isScrolled()">
       <div class="header-content safe-top">
-        <div class="header-logo" aria-label="Afrik Survey - Accueil">
-          <div class="logo-icon">AS</div>
+        <!-- Logo dynamique depuis le tenant -->
+        <div class="header-logo" aria-label="{{ tenantName() }} - Accueil">
+          @if (logoUrl()) {
+            <img [src]="logoUrl()" [alt]="tenantName()" class="logo-img" />
+          } @else {
+            <div class="logo-icon" [style.background]="logoGradient()">
+              {{ tenantInitials() }}
+            </div>
+          }
         </div>
 
         <div class="header-title">
@@ -60,7 +76,8 @@ import {MatDivider} from '@angular/material/divider';
                 <img *ngIf="currentUser?.avatar_url" [src]="currentUser?.avatar_url" [alt]="getFullName()" />
                 <span *ngIf="!currentUser?.avatar_url" class="initials">{{ getUserInitials() }}</span>
               </div>
-              <div *ngIf="currentUser?.level" class="level-badge">Niv. {{ currentUser.level }}</div>
+              <!-- ✅ MODIFIÉ: Utilise tenantLevel() -->
+              <div class="level-badge">Niv. {{ tenantLevel() }}</div>
             </div>
           </button>
         </div>
@@ -76,49 +93,54 @@ import {MatDivider} from '@angular/material/divider';
               <img *ngIf="currentUser?.avatar_url" [src]="currentUser?.avatar_url" [alt]="getFullName()" />
               <span *ngIf="!currentUser?.avatar_url" class="initials">{{ getUserInitials() }}</span>
             </div>
-            <div *ngIf="currentUser?.level" class="level-badge">Niv. {{ currentUser.level }}</div>
+            <!-- ✅ MODIFIÉ: Utilise tenantLevel() -->
+            <div class="level-badge">Niv. {{ tenantLevel() }}</div>
           </div>
 
           <div class="menu-info">
             <p class="menu-name">{{ getFullName() }}</p>
-            <p class="menu-level">Niveau {{ currentUser?.level || 1 }}</p>
+            <!-- ✅ MODIFIÉ: Utilise tenantLevel() -->
+            <p class="menu-level">Niveau {{ tenantLevel() }}</p>
           </div>
         </div>
 
+        <!-- ✅ MODIFIÉ: Utilise tenantXp() et tenantAvailablePoints() -->
         <div class="menu-stats">
           <div class="stat">
             <mat-icon>stars</mat-icon>
-            <span>{{ currentUser?.xp || 0 }} XP</span>
+            <span>{{ tenantXp() }} XP</span>
           </div>
           <div class="stat">
             <mat-icon>paid</mat-icon>
-            <span>{{ currentUser?.available_points || 0 }} pts</span>
+            <span>{{ formatPoints(tenantAvailablePoints()) }} pts</span>
           </div>
         </div>
 
-        <!-- ✅ AJOUTÉ : Paiements en premier (action principale) -->
-        <button mat-menu-item (click)="navigate('/payments')" class="menu-highlight">
-          <mat-icon>account_balance_wallet</mat-icon>
-          <span>Mes Paiements</span>
-        </button>
+        <!-- Menu items conditionnels selon les modules activés -->
+        @if (isModuleEnabled('payments')) {
+          <button mat-menu-item (click)="navigate('/payments')" class="menu-highlight">
+            <mat-icon>account_balance_wallet</mat-icon>
+            <span>Mes Paiements</span>
+          </button>
+        }
 
         <button mat-menu-item (click)="navigate('/profile')">
           <mat-icon>person</mat-icon>
           <span>Mon profil</span>
         </button>
 
-        <!-- ✅ AJOUTÉ : Mes Badges -->
-        <button mat-menu-item (click)="navigate('/rewards/badges')">
-          <mat-icon>military_tech</mat-icon>
-          <span>Mes Badges</span>
-        </button>
+        @if (isModuleEnabled('badges')) {
+          <button mat-menu-item (click)="navigate('/rewards/badges')">
+            <mat-icon>military_tech</mat-icon>
+            <span>Mes Badges</span>
+          </button>
+        }
 
         <button mat-menu-item (click)="navigate('/settings')">
           <mat-icon>settings</mat-icon>
           <span>Paramètres</span>
         </button>
 
-        <!-- ✅ Séparateur avant déconnexion -->
         <mat-divider></mat-divider>
 
         <button mat-menu-item (click)="logout()" class="menu-danger">
@@ -136,13 +158,67 @@ export class MobileHeaderComponent {
   @Output() onLogout = new EventEmitter<void>();
 
   private router = inject(Router);
+  private tenantService = inject(TenantService);
 
   isScrolled = signal(false);
   notificationCount = signal(3);
 
+  // ================================================================
+  // COMPUTED - Données du tenant (branding)
+  // ================================================================
+
+  /** Nom du tenant */
+  tenantName = computed(() => this.tenantService.tenantName());
+
+  /** URL du logo */
+  logoUrl = computed(() => this.tenantService.logoUrl());
+
+  /** Couleur primaire */
+  primaryColor = computed(() => this.tenantService.primaryColor());
+
+  /** Initiales du tenant (pour logo placeholder) */
+  tenantInitials = computed(() => {
+    const name = this.tenantName();
+    return name.substring(0, 2).toUpperCase();
+  });
+
+  /** Gradient pour le logo placeholder */
+  logoGradient = computed(() => {
+    const primary = this.primaryColor();
+    return `linear-gradient(135deg, ${primary}, ${this.darkenColor(primary, 15)})`;
+  });
+
+  // ================================================================
+  // ✅ COMPUTED - XP/LEVEL/POINTS DU TENANT
+  // ================================================================
+
+  /** Niveau du tenant */
+  tenantLevel = computed(() => this.tenantService.level());
+
+  /** XP du tenant */
+  tenantXp = computed(() => this.tenantService.xp());
+
+  /** Points disponibles du tenant */
+  tenantAvailablePoints = computed(() => this.tenantService.availablePoints());
+
+  // ================================================================
+  // LISTENERS
+  // ================================================================
+
   @HostListener('window:scroll')
   onScroll(): void {
     this.isScrolled.set(window.scrollY > 50);
+  }
+
+  // ================================================================
+  // MÉTHODES
+  // ================================================================
+
+  /**
+   * Vérifier si un module est activé
+   */
+  isModuleEnabled(moduleType: string): boolean {
+    return this.tenantService.isModuleEnabled(moduleType);
   }
 
   getTitle(): string {
@@ -150,10 +226,10 @@ export class MobileHeaderComponent {
     if (url.includes('/dashboard')) return 'Tableau de bord';
     if (url.includes('/surveys'))   return 'Sondages';
     if (url.includes('/analysis'))  return 'Analyses';
-    if (url.includes('/payments'))  return 'Paiements';  // ✅ AJOUTÉ
+    if (url.includes('/payments'))  return 'Paiements';
     if (url.includes('/profile'))   return 'Profil';
-    if (url.includes('/rewards'))   return 'Badges';     // ✅ AJOUTÉ
-    return 'Afrik Survey';
+    if (url.includes('/rewards'))   return 'Badges';
+    return this.tenantName();
   }
 
   getSubtitle(): string {
@@ -175,6 +251,13 @@ export class MobileHeaderComponent {
     return `${this.currentUser.firstname ?? ''} ${this.currentUser.lastname ?? ''}`.trim();
   }
 
+  /**
+   * Formater les points avec séparateur
+   */
+  formatPoints(points: number): string {
+    return new Intl.NumberFormat('fr-FR').format(points);
+  }
+
   openNotifications(): void {
     this.router.navigate(['/notifications']);
   }
@@ -185,5 +268,17 @@ export class MobileHeaderComponent {
 
   logout(): void {
     this.onLogout.emit();
+  }
+
+  /**
+   * Assombrir une couleur hex
+   */
+  private darkenColor(hex: string, percent: number): string {
+    const num = parseInt(hex.replace('#', ''), 16);
+    const amt = Math.round(2.55 * percent);
+    const R = Math.max((num >> 16) - amt, 0);
+    const G = Math.max((num >> 8 & 0x00FF) - amt, 0);
+    const B = Math.max((num & 0x0000FF) - amt, 0);
+    return `#${(0x1000000 + R * 0x10000 + G * 0x100 + B).toString(16).slice(1)}`;
   }
 }

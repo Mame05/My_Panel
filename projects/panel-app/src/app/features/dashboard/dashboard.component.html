@@ -1,6 +1,7 @@
 <!-- ================================================================
-     DASHBOARD - HTML CORRIGÉ
+     DASHBOARD - HTML AVEC TENANT SERVICE
      projects/panel-app/src/app/features/dashboard/dashboard.component.html
+     ✅ MODIF MINIMALES: Utilise TenantService pour XP/Level/Points
      ================================================================ -->
 
 <div class="dashboard-container">
@@ -59,7 +60,8 @@
               <mat-icon>account_balance_wallet</mat-icon>
             </div>
             <div class="pill-content">
-              <span class="pill-value">{{ formatNumber(s.earnings.availablePoints) }}</span>
+              <!-- ✅ MODIFIÉ: tenantAvailablePoints() -->
+              <span class="pill-value">{{ formatNumber(tenantAvailablePoints()) }}</span>
               <span class="pill-label">Points</span>
             </div>
           </div>
@@ -69,7 +71,8 @@
               <mat-icon>star</mat-icon>
             </div>
             <div class="pill-content">
-              <span class="pill-value">{{ s.gamification.xp }}</span>
+              <!-- ✅ MODIFIÉ: tenantXp() -->
+              <span class="pill-value">{{ tenantXp() }}</span>
               <span class="pill-label">XP</span>
             </div>
           </div>
@@ -79,7 +82,8 @@
               <mat-icon>poll</mat-icon>
             </div>
             <div class="pill-content">
-              <span class="pill-value">{{ s.surveys.completed }}</span>
+              <!-- ✅ MODIFIÉ: tenantSurveysCompleted() -->
+              <span class="pill-value">{{ tenantSurveysCompleted() }}</span>
               <span class="pill-label">Sondages</span>
             </div>
           </div>
@@ -137,7 +141,8 @@
 
           <div class="card-body">
             <div class="main-value">
-              <span class="value">{{ formatNumber(s.earnings.availablePoints) }}</span>
+              <!-- ✅ MODIFIÉ: tenantAvailablePoints() -->
+              <span class="value">{{ formatNumber(tenantAvailablePoints()) }}</span>
               <span class="label">Points disponibles</span>
             </div>
 
@@ -145,7 +150,8 @@
               <div class="mini-stat">
                 <mat-icon>trending_up</mat-icon>
                 <div>
-                  <span class="value">{{ formatNumber(s.earnings.totalEarned) }}</span>
+                  <!-- ✅ MODIFIÉ: tenantTotalPoints() -->
+                  <span class="value">{{ formatNumber(tenantTotalPoints()) }}</span>
                   <span class="label">Total gagné</span>
                 </div>
               </div>
@@ -208,7 +214,8 @@
               <div class="mini-stat">
                 <mat-icon>check_circle</mat-icon>
                 <div>
-                  <span class="value">{{ s.surveys.completed }}</span>
+                  <!-- ✅ MODIFIÉ: tenantSurveysCompleted() -->
+                  <span class="value">{{ tenantSurveysCompleted() }}</span>
                   <span class="label">Terminés</span>
                 </div>
               </div>
@@ -235,9 +242,7 @@
           </div>
         </div>
 
-        <!-- ================================================================ -->
-        <!-- ✅ LEVEL & XP CARD - CORRIGÉ -->
-        <!-- ================================================================ -->
+        <!-- Level & XP Card -->
         <div class="stat-card level-card glass-card">
           <div class="card-header">
             <div class="icon-wrapper level">
@@ -250,7 +255,6 @@
           </div>
 
           <div class="card-body">
-            <!-- ✅ CORRIGÉ : Utilise calculatedLevel() au lieu de s.gamification.level -->
             <div class="level-display">
               <div class="level-number">{{ calculatedLevel() }}</div>
               <div class="level-info">
@@ -262,10 +266,9 @@
             <div class="xp-progress">
               <div class="xp-header">
                 <span class="xp-label">Expérience</span>
-                <!-- ✅ CORRIGÉ : Affiche XP dans niveau / 100 au lieu de XP total / seuil -->
-                <span class="xp-value">{{ s.gamification.xp }} / {{ nextLevelThreshold() }} XP</span>
+                <!-- ✅ MODIFIÉ: tenantXp() -->
+                <span class="xp-value">{{ tenantXp() }} / {{ nextLevelThreshold() }} XP</span>
               </div>
-              <!-- ✅ CORRIGÉ : Utilise xpProgress() qui calcule correctement -->
               <mat-progress-bar
                 mode="determinate"
                 [value]="xpProgress()"
@@ -273,15 +276,15 @@
                 class="xp-bar">
               </mat-progress-bar>
               <div class="xp-footer">
-                <!-- ✅ CORRIGÉ : Affiche XP manquant calculé correctement -->
                 <span class="xp-remaining">{{ xpToNextLevel() }} XP pour niveau {{ nextLevel() }}</span>
               </div>
             </div>
 
-            <!-- ✅ BONUS : Afficher XP total pour information -->
+            <!-- XP Total Info -->
             <div class="xp-total-info">
               <mat-icon>stars</mat-icon>
-              <span>Total : {{ s.gamification.xp }} XP</span>
+              <!-- ✅ MODIFIÉ: tenantXp() -->
+              <span>Total : {{ tenantXp() }} XP</span>
             </div>
 
             <div class="badges-row">
@@ -293,9 +296,6 @@
             </div>
           </div>
         </div>
-        <!-- ================================================================ -->
-        <!-- FIN LEVEL & XP CARD CORRIGÉ -->
-        <!-- ================================================================ -->
 
         <!-- Badges Card -->
         <div class="stat-card badges-card glass-card" *ngIf="badgeProgress() as bp">
@@ -409,7 +409,7 @@
         </div>
       </div>
 
-      <!-- ✅ SECTION DERNIÈRES NOUVEAUTÉS -->
+      <!-- Section Dernières Nouveautés -->
       <section class="latest-updates-section" *ngIf="adaptedLatestSurvey() || latestAnalysis()">
         <div class="section-header">
           <div class="header-left">

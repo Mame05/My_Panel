@@ -416,6 +416,18 @@ export class SidebarComponent implements OnInit, OnDestroy {
       ],
       requiredPermissions: [{ resource: 'rewards', actions: ['read'] }]
     },
+    {
+      label: 'Tenants',
+      icon: 'business',
+      badge: 0,
+      expanded: false,
+      subItems: [
+        { label: 'Dashboard', icon: 'dashboard', route: '/tenants/dashboard' },
+        { label: 'Tous les tenants', icon: 'list', route: '/tenants/list' },
+        { label: 'Créer tenant', icon: 'add_business', route: '/tenants/new' }
+      ],
+    },
+    { divider: true, label: '', icon: '', route: '' },
     { divider: true, label: '', icon: '', route: '' },
     {
       label: 'Sécurité',
@@ -495,7 +507,10 @@ export class SidebarComponent implements OnInit, OnDestroy {
       '/reference-data',
       '/reference-data/countries',
       '/reference-data/professions',
-      '/reference-data/education-levels'
+      '/reference-data/education-levels',
+      // ✅ Ajouter les routes Tenants
+      '/tenants/list',
+      '/tenants/dashboard'
     ];
 
     return exactRoutes.includes(route);
