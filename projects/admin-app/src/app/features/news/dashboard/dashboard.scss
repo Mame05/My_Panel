@@ -1,0 +1,236 @@
+.dashboard-container {
+  min-height: 100vh;
+  background: var(--bg-gray-50);
+}
+
+// ===== HEADER MODERNE =====
+.dashboard-header {
+  background: linear-gradient(135deg, var(--primary-500) 0%, var(--primary-600) 100%);
+  color: var(--text-white);
+  padding: 2rem 2.5rem;
+  box-shadow: var(--shadow-lg);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  
+  .header-content {
+    max-width: 1400px;
+    margin: 0 auto;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 2rem;
+  }
+  
+  .header-left {
+    h1 {
+      margin: 0;
+      font-size: 1.75rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+    
+    .subtitle {
+      margin: 0.25rem 0 0;
+      font-size: 0.95rem;
+      opacity: 0.9;
+      font-weight: 400;
+    }
+  }
+  
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+  }
+  
+  .btn-icon {
+    position: relative;
+    width: 44px;
+    height: 44px;
+    border-radius: 50%;
+    border: none;
+    background: rgba(255, 255, 255, 0.15);
+    color: var(--text-white);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.25);
+      transform: translateY(-2px);
+    }
+    
+    .material-icons {
+      font-size: 22px;
+    }
+    
+    .badge {
+      position: absolute;
+      top: 6px;
+      right: 6px;
+      background: var(--error);
+      color: white;
+      font-size: 0.7rem;
+      font-weight: 600;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: 2px solid var(--primary-500);
+    }
+  }
+  
+  .user-profile {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 1rem;
+    background: rgba(255, 255, 255, 0.15);
+    border-radius: 50px;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background: rgba(255, 255, 255, 0.25);
+    }
+    
+    .material-icons {
+      font-size: 32px;
+    }
+    
+    .user-info {
+      display: flex;
+      flex-direction: column;
+      
+      .user-name {
+        font-weight: 600;
+        font-size: 0.9rem;
+      }
+      
+      .user-role {
+        font-size: 0.75rem;
+        opacity: 0.85;
+      }
+    }
+  }
+}
+
+// ===== CONTENU PRINCIPAL =====
+.dashboard-content {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem 2.5rem;
+  display: flex;
+  flex-direction: column;
+  gap: 2rem;
+}
+
+// ===== FILTRES DE PÉRIODE =====
+.period-filter {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: var(--bg-white);
+  padding: 1.25rem 1.5rem;
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  
+  .filter-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 600;
+    color: var(--text-primary);
+    font-size: 0.95rem;
+    
+    .material-icons {
+      color: var(--primary-500);
+      font-size: 22px;
+    }
+  }
+  
+  .filter-buttons {
+    display: flex;
+    gap: 0.5rem;
+    background: var(--bg-gray-50);
+    padding: 0.25rem;
+    border-radius: var(--radius-lg);
+  }
+  
+  .filter-btn {
+    padding: 0.625rem 1.5rem;
+    border: none;
+    background: transparent;
+    color: var(--text-secondary);
+    border-radius: var(--radius-md);
+    font-size: 0.9rem;
+    font-weight: 500;
+    cursor: pointer;
+    transition: all 0.2s ease;
+    
+    &:hover {
+      background: var(--bg-white);
+      color: var(--text-primary);
+    }
+    
+    &.active {
+      background: var(--primary-500);
+      color: var(--text-white);
+      box-shadow: 0 2px 8px rgba(249, 115, 22, 0.3);
+    }
+  }
+}
+
+// ===== SECTION GRAPHIQUES =====
+.charts-section {
+  display: grid;
+  gap: 1.5rem;
+}
+
+// ===== RESPONSIVE =====
+@media (max-width: 768px) {
+  .dashboard-header {
+    padding: 1.5rem 1.25rem;
+    
+    .header-content {
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 1rem;
+    }
+    
+    .header-right {
+      width: 100%;
+      justify-content: space-between;
+    }
+    
+    .user-info {
+      display: none !important;
+    }
+  }
+  
+  .dashboard-content {
+    padding: 1.5rem 1.25rem;
+    gap: 1.5rem;
+  }
+  
+  .period-filter {
+    flex-direction: column;
+    align-items: stretch;
+    gap: 1rem;
+    
+    .filter-buttons {
+      width: 100%;
+      
+      .filter-btn {
+        flex: 1;
+        padding: 0.75rem;
+      }
+    }
+  }
+}

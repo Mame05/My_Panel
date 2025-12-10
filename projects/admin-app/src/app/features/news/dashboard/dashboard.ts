@@ -1,0 +1,40 @@
+import { Component, OnInit } from '@angular/core';
+import { AdminNewsService } from '../services/admin-news.service';
+import { StatsCards } from './stats-cards/stats-cards';
+import { TrendsChart } from './trends-chart/trends-chart';
+import { TopArticles } from './top-articles/top-articles';
+
+@Component({
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [StatsCards, TrendsChart, TopArticles],
+  templateUrl: './dashboard.html',
+  styleUrl: './dashboard.scss',
+})
+export class Dashboard implements OnInit{
+  stats: any;
+  trends: any[] = [];
+  selectedDays = 7;
+
+  constructor(private newsService: AdminNewsService) {}
+
+  ngOnInit() {
+    this.loadDashboard();
+  }
+
+  loadDashboard() {
+    this.newsService.getStats().subscribe(res => {
+      this.stats = res;
+    });
+
+    this.loadTrends(this.selectedDays);
+  }
+
+  loadTrends(days: number) {
+    this.selectedDays = days;
+    this.newsService.getTrends(days).subscribe(res => {
+      this.trends = res;
+    });
+  }
+
+}

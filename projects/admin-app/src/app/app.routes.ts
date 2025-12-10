@@ -91,6 +91,26 @@ export const routes: Routes = [
   },
 
   // ==========================================
+  // MODULE NEWS
+  // ==========================================
+  {
+    path: 'news',
+    loadChildren: () =>
+      import('./features/news/new.routes').then(m => m.NEW_ROUTES),
+    canActivate: [RouteDebugGuard, AuthGuard, AdminGuard, PermissionGuard],
+    data: {
+      breadcrumb: 'News',
+      requiredPermissions: [
+        {
+          resource: 'news',
+          actions: ['read'],
+          operator: 'OR'
+        }
+      ]
+    }
+  },
+
+  // ==========================================
   // MODULE SURVEYS - PERMISSIONS FLEXIBLES
   // ==========================================
   {

@@ -1,0 +1,13 @@
+<!-- trends-chart.component.html -->
+<div class="chart-card" *ngIf="data?.length">
+  <h3>Tendances d’activité</h3>
+
+  <div class="chart-container" style="height: 300px;">
+    <canvas
+      baseChart
+      [data]="lineChartData"
+      [options]="lineChartOptions"
+      chartType="line">
+    </canvas>
+  </div>
+</div>

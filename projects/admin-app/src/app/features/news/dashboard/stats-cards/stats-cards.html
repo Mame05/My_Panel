@@ -1,0 +1,15 @@
+<div class="stats-grid" *ngIf="stats">
+
+  <div class="stat-card" *ngFor="let card of cards">
+    <div class="icon">
+      <span class="material-icons">{{ card.icon }}</span>
+    </div>
+
+    <div class="content">
+      <h2>{{ stats[card.key] || 0 }}</h2>
+      <p>{{ card.label }}</p>
+    </div>
+  </div>
+
+</div>
+

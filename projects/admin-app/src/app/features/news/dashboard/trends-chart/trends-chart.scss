@@ -1,0 +1,51 @@
+.chart-card {
+  background: var(--bg-white);
+  border-radius: var(--radius-xl);
+  padding: 1.75rem;
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  transition: all 0.3s ease;
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  h3 {
+    margin: 0 0 1.5rem;
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+
+    &::before {
+      content: '';
+      width: 4px;
+      height: 24px;
+      background: linear-gradient(180deg, var(--primary-500) 0%, var(--primary-600) 100%);
+      border-radius: 2px;
+    }
+  }
+}
+
+.chart-container {
+  position: relative;
+  height: 320px;
+  width: 100%;
+
+  canvas {
+    max-height: 100%;
+  }
+}
+
+// Responsive
+@media (max-width: 768px) {
+  .chart-card {
+    padding: 1.25rem;
+  }
+
+  .chart-container {
+    height: 280px;
+  }
+}

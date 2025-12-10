@@ -427,6 +427,18 @@ export class SidebarComponent implements OnInit, OnDestroy {
         { label: 'Créer tenant', icon: 'add_business', route: '/tenants/new' }
       ],
     },
+    {
+      label: 'Activités',
+      icon: 'extension',
+      expanded: false,
+      subItems: [
+        { label: 'Dashboard', icon: 'dashboard', route: '/news' }
+        /*{ label: 'Liste des pays', icon: 'public', route: '/reference-data/countries' },
+        { label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
+        { label: 'Niveaux d\'éducation', icon: 'school', route: '/reference-data/education-levels' },
+        { label: 'Configuration SMS', icon: 'sms', route: '/reference-data/sms' }  // ← NOUVEAU*/
+      ]
+    },
     { divider: true, label: '', icon: '', route: '' },
     { divider: true, label: '', icon: '', route: '' },
     {

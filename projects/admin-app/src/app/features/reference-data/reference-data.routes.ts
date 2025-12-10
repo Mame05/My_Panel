@@ -1,7 +1,7 @@
 // ================================================================
 //  ROUTES - CONFIGURATION
 // ================================================================
-// Fichier: projects/admin-app/src/app/features/users/users.routes.ts
+// Fichier: projects/admin-app/src/app/features/reference-data/reference-data.routes.ts
 
 import { Routes } from '@angular/router';
 

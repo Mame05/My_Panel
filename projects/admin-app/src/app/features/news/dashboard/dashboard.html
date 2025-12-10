@@ -1,0 +1,79 @@
+<div class="dashboard-container">
+  
+  <!-- HEADER MODERNE -->
+  <header class="dashboard-header">
+    <div class="header-content">
+      <div class="header-left">
+        <h1>Tableau de bord</h1>
+        <p class="subtitle">Vue d'ensemble de votre activité</p>
+      </div>
+      
+      <div class="header-right">
+        <button class="btn-icon" title="Notifications">
+          <span class="material-icons">notifications</span>
+          <span class="badge">3</span>
+        </button>
+        
+        <button class="btn-icon" title="Paramètres">
+          <span class="material-icons">settings</span>
+        </button>
+        
+        <div class="user-profile">
+          <span class="material-icons">account_circle</span>
+          <div class="user-info">
+            <span class="user-name">Admin</span>
+            <span class="user-role">Administrateur</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <div class="dashboard-content">
+    
+    <!-- FILTRES DE PÉRIODE -->
+    <div class="period-filter">
+      <div class="filter-label">
+        <span class="material-icons">date_range</span>
+        <span>Période</span>
+      </div>
+      
+      <div class="filter-buttons">
+        <button 
+          class="filter-btn" 
+          [class.active]="selectedDays === 7"
+          (click)="loadTrends(7)">
+          7 jours
+        </button>
+        <button 
+          class="filter-btn"
+          [class.active]="selectedDays === 14"
+          (click)="loadTrends(14)">
+          14 jours
+        </button>
+        <button 
+          class="filter-btn"
+          [class.active]="selectedDays === 30"
+          (click)="loadTrends(30)">
+          30 jours
+        </button>
+      </div>
+    </div>
+
+    <!-- KPIs -->
+    <app-stats-cards [stats]="stats"></app-stats-cards>
+
+    <!-- GRAPHIQUES -->
+    <div class="charts-section">
+      <app-trends-chart [data]="trends"></app-trends-chart>
+    </div>
+
+    <!-- TOP ARTICLES -->
+    <app-top-articles
+      [mostViewed]="stats?.topViewed"
+      [mostLiked]="stats?.topLiked">
+    </app-top-articles>
+
+  </div>
+
+</div>
