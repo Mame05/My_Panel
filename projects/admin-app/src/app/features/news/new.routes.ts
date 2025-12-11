@@ -14,4 +14,12 @@ export const NEW_ROUTES: Routes = [
     title: 'Dashboard News'
   },
 
+   // Liste des articles 
+  {
+    path: 'articles',
+    loadComponent: () => import('./articles/article-management/article-management')
+      .then(m => m.ArticleManagement),
+    title: 'Dashboard News'
+  },
+
 ]

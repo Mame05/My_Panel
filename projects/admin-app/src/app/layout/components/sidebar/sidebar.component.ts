@@ -428,13 +428,13 @@ export class SidebarComponent implements OnInit, OnDestroy {
       ],
     },
     {
-      label: 'Activités',
+      label: 'Actualités',
       icon: 'extension',
       expanded: false,
       subItems: [
-        { label: 'Dashboard', icon: 'dashboard', route: '/news' }
-        /*{ label: 'Liste des pays', icon: 'public', route: '/reference-data/countries' },
-        { label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
+        { label: 'Dashboard', icon: 'dashboard', route: '/news' },
+        { label: 'Liste des articles', icon: 'public', route: '/news/articles' }
+        /*{ label: 'Liste des professions', icon: 'work', route: '/reference-data/professions' },
         { label: 'Niveaux d\'éducation', icon: 'school', route: '/reference-data/education-levels' },
         { label: 'Configuration SMS', icon: 'sms', route: '/reference-data/sms' }  // ← NOUVEAU*/
       ]

@@ -1,0 +1,377 @@
+<!-- Article Management - Afrik Survey -->
+<div class="article-management-container">
+  
+  <!-- Header avec gradient -->
+  <div class="page-header">
+    <div class="header-content">
+      <div class="header-left">
+        <mat-icon class="header-icon">article</mat-icon>
+        <div class="header-text">
+          <h1>Gestion des articles</h1>
+          <p class="subtitle">Gérez et organisez vos contenus</p>
+        </div>
+      </div>
+      <button mat-raised-button color="primary" routerLink="/admin/articles/new" class="btn-new-article">
+        <mat-icon>add</mat-icon>
+        Nouvel article
+      </button>
+    </div>
+  </div>
+
+  <!-- Stats Cards -->
+  <div class="stats-cards">
+    <mat-card class="stat-card">
+      <div class="stat-content">
+        <mat-icon class="stat-icon published">check_circle</mat-icon>
+        <div class="stat-info">
+          <span class="stat-value">{{ publishedCount }}</span>
+          <span class="stat-label">Publiés</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <div class="stat-content">
+        <mat-icon class="stat-icon draft">edit_note</mat-icon>
+        <div class="stat-info">
+          <span class="stat-value">{{ draftCount }}</span>
+          <span class="stat-label">Brouillons</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <div class="stat-content">
+        <mat-icon class="stat-icon archived">archive</mat-icon>
+        <div class="stat-info">
+          <span class="stat-value">{{ archivedCount }}</span>
+          <span class="stat-label">Archivés</span>
+        </div>
+      </div>
+    </mat-card>
+
+    <mat-card class="stat-card">
+      <div class="stat-content">
+        <mat-icon class="stat-icon total">description</mat-icon>
+        <div class="stat-info">
+          <span class="stat-value">{{ total }}</span>
+          <span class="stat-label">Total</span>
+        </div>
+      </div>
+    </mat-card>
+  </div>
+
+  <!-- Filtres et recherche -->
+  <mat-card class="filters-card">
+    <div class="filters-row">
+      
+      <!-- Recherche -->
+      <mat-form-field appearance="outline" class="search-field" floatLabel="always">
+        <mat-icon matPrefix>search</mat-icon>
+        <mat-label>Rechercher un article</mat-label>
+        <input 
+          matInput 
+          type="text"
+          [(ngModel)]="filters.search"
+          (input)="applyFilters()"
+          placeholder="Titre, auteur, contenu...">
+        <button 
+          matSuffix 
+          mat-icon-button 
+          *ngIf="filters.search"
+          (click)="filters.search = ''; applyFilters()">
+          <mat-icon>close</mat-icon>
+        </button>
+      </mat-form-field>
+
+      <!-- Statut -->
+      <mat-form-field appearance="outline">
+        <mat-icon matPrefix>filter_list</mat-icon>
+        <mat-label>Statut</mat-label>
+        <mat-select [(ngModel)]="filters.status" (selectionChange)="applyFilters()">
+          <mat-option value="">Tous les statuts</mat-option>
+          <mat-option value="draft">
+            <mat-icon class="option-icon draft">edit_note</mat-icon>
+            Brouillon
+          </mat-option>
+          <mat-option value="published">
+            <mat-icon class="option-icon published">check_circle</mat-icon>
+            Publié
+          </mat-option>
+          <mat-option value="archived">
+            <mat-icon class="option-icon archived">archive</mat-icon>
+            Archivé
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Tri -->
+      <mat-form-field appearance="outline">
+        <mat-icon matPrefix>sort</mat-icon>
+        <mat-label>Trier par</mat-label>
+        <mat-select [(ngModel)]="filters.sortBy" (selectionChange)="applyFilters()">
+          <mat-option value="createdAt">
+            <mat-icon class="option-icon">schedule</mat-icon>
+            Date de création
+          </mat-option>
+          <mat-option value="views">
+            <mat-icon class="option-icon">visibility</mat-icon>
+            Vues
+          </mat-option>
+          <mat-option value="likes">
+            <mat-icon class="option-icon">favorite</mat-icon>
+            Likes
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Ordre -->
+      <mat-form-field appearance="outline">
+        <mat-icon matPrefix>swap_vert</mat-icon>
+        <mat-label>Ordre</mat-label>
+        <mat-select [(ngModel)]="filters.sortOrder" (selectionChange)="applyFilters()">
+          <mat-option value="desc">
+            <mat-icon class="option-icon">arrow_downward</mat-icon>
+            Décroissant
+          </mat-option>
+          <mat-option value="asc">
+            <mat-icon class="option-icon">arrow_upward</mat-icon>
+            Croissant
+          </mat-option>
+        </mat-select>
+      </mat-form-field>
+
+      <!-- Bouton reset -->
+      <button 
+        mat-stroked-button 
+        (click)="resetFilters()"
+        class="btn-reset">
+        <mat-icon>refresh</mat-icon>
+        Réinitialiser
+      </button>
+
+    </div>
+  </mat-card>
+
+  <!-- Actions groupées -->
+  <mat-card class="bulk-actions-card" *ngIf="selectedIds.length">
+    <div class="bulk-content">
+      <div class="bulk-info">
+        <mat-icon>check_box</mat-icon>
+        <span class="bulk-count">{{ selectedIds.length }} article(s) sélectionné(s)</span>
+      </div>
+      
+      <div class="bulk-buttons">
+        <button mat-button (click)="onBulkPublish()">
+          <mat-icon>publish</mat-icon>
+          Publier
+        </button>
+        
+        <button mat-button (click)="onBulkArchive()">
+          <mat-icon>archive</mat-icon>
+          Archiver
+        </button>
+        
+        <button mat-button class="btn-danger" (click)="onBulkDelete()">
+          <mat-icon>delete</mat-icon>
+          Supprimer
+        </button>
+      </div>
+    </div>
+  </mat-card>
+
+  <!-- Table des articles -->
+  <mat-card class="table-card">
+    
+    <table mat-table [dataSource]="articles" class="articles-table" *ngIf="articles?.length">
+
+      <!-- Checkbox Column -->
+      <ng-container matColumnDef="select">
+        <th mat-header-cell *matHeaderCellDef>
+          <mat-checkbox
+            (change)="toggleSelectAll($event)"
+            [checked]="isAllSelected()"
+            [indeterminate]="isSomeSelected()">
+          </mat-checkbox>
+        </th>
+        <td mat-cell *matCellDef="let article">
+          <mat-checkbox
+            (change)="toggleSelect(article.id)"
+            [checked]="isSelected(article.id)">
+          </mat-checkbox>
+        </td>
+      </ng-container>
+
+      <!-- Title Column -->
+      <ng-container matColumnDef="title">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon>title</mat-icon>
+            Titre
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let article" class="title-cell">
+          <a [routerLink]="['/admin/articles/edit', article.id]" class="article-link">
+            {{ article.title }}
+          </a>
+          <div class="article-meta" *ngIf="article.views || article.likes">
+            <span class="meta-item">
+              <mat-icon>visibility</mat-icon>
+              {{ article.views || 0 }}
+            </span>
+            <span class="meta-item">
+              <mat-icon>favorite</mat-icon>
+              {{ article.likes || 0 }}
+            </span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Author Column -->
+      <ng-container matColumnDef="author">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon>person</mat-icon>
+            Auteur
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let article">
+          <div class="author-cell">
+            <mat-icon class="author-icon">account_circle</mat-icon>
+            {{ article.author?.name || 'Non défini' }}
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Status Column -->
+      <ng-container matColumnDef="status">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon>info</mat-icon>
+            Statut
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let article">
+          <span class="status-badge" [ngClass]="article.status">
+            <mat-icon>{{ getStatusIcon(article.status) }}</mat-icon>
+            {{ getStatusLabel(article.status) }}
+          </span>
+        </td>
+      </ng-container>
+
+      <!-- Featured Column -->
+      <ng-container matColumnDef="featured">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon>star</mat-icon>
+            À la une
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let article">
+          <mat-slide-toggle
+            [checked]="article.featured"
+            (change)="onToggleFeatured(article.id)"
+            color="primary">
+          </mat-slide-toggle>
+        </td>
+      </ng-container>
+
+      <!-- Date Column -->
+      <ng-container matColumnDef="date">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon>schedule</mat-icon>
+            Date
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let article">
+          <div class="date-cell">
+            {{ article.createdAt | date:'dd/MM/yyyy' }}
+            <span class="time">{{ article.createdAt | date:'HH:mm' }}</span>
+          </div>
+        </td>
+      </ng-container>
+
+      <!-- Actions Column -->
+      <ng-container matColumnDef="actions">
+        <th mat-header-cell *matHeaderCellDef>
+          <div class="header-cell">
+            <mat-icon>settings</mat-icon>
+            Actions
+          </div>
+        </th>
+        <td mat-cell *matCellDef="let article">
+          <div class="action-buttons">
+            
+            <button 
+              mat-icon-button 
+              [matTooltip]="article.status === 'published' ? 'Dépublier' : 'Publier'"
+              (click)="article.status === 'published' ? onUnpublish(article.id) : onPublish(article.id)"
+              *ngIf="article.status !== 'archived'">
+              <mat-icon [class.published]="article.status === 'published'">
+                {{ article.status === 'published' ? 'unpublished' : 'publish' }}
+              </mat-icon>
+            </button>
+
+            <button 
+              mat-icon-button 
+              matTooltip="Modifier"
+              [routerLink]="['/admin/articles/edit', article.id]">
+              <mat-icon>edit</mat-icon>
+            </button>
+
+            <button 
+              mat-icon-button 
+              matTooltip="Archiver"
+              (click)="onArchive(article.id)"
+              *ngIf="article.status !== 'archived'">
+              <mat-icon>archive</mat-icon>
+            </button>
+
+            <button 
+              mat-icon-button 
+              matTooltip="Supprimer"
+              (click)="onDelete(article.id)"
+              class="btn-delete">
+              <mat-icon>delete</mat-icon>
+            </button>
+
+          </div>
+        </td>
+      </ng-container>
+
+      <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
+      <tr mat-row *matRowDef="let row; columns: displayedColumns;" class="article-row"></tr>
+    </table>
+
+    <!-- Empty State -->
+    <div class="empty-state" *ngIf="!articles?.length">
+      <mat-icon>inbox</mat-icon>
+      <h3>Aucun article trouvé</h3>
+      <p>Commencez par créer votre premier article</p>
+      <button mat-raised-button color="primary" routerLink="/admin/articles/new">
+        <mat-icon>add</mat-icon>
+        Créer un article
+      </button>
+    </div>
+
+  </mat-card>
+
+  <!-- Pagination -->
+  <div class="pagination-container">
+    <div class="pagination-info">
+      <mat-icon>info</mat-icon>
+      Affichage de {{ (page - 1) * limit + 1 }} à {{ Math.min(page * limit, total) }} sur {{ total }} articles
+    </div>
+
+    <mat-paginator
+      [length]="total"
+      [pageSize]="limit"
+      [pageSizeOptions]="[10, 20, 50, 100]"
+      [pageIndex]="page - 1"
+      (page)="onPageChange($event)"
+      showFirstLastButtons>
+    </mat-paginator>
+  </div>
+
+</div>

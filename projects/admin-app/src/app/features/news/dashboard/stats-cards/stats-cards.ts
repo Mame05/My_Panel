@@ -1,5 +1,6 @@
 import { CommonModule } from '@angular/common';
 import { Component, Input } from '@angular/core';
+import { NewsStats } from '../../models/news-stats.model';
 
 @Component({
   selector: 'app-stats-cards',
@@ -9,9 +10,13 @@ import { Component, Input } from '@angular/core';
   styleUrl: './stats-cards.scss',
 })
 export class StatsCards {
-  @Input() stats!: any;
+  @Input({ required: true }) stats!: NewsStats;
 
-  cards = [
+  cards:Array<{
+    label: string;
+    key: keyof NewsStats; // ✅ IMPORTANT
+    icon: string;
+  }>  = [
     { label: 'Articles', key: 'total', icon: 'article' },
     { label: 'Publiés', key: 'published', icon: 'check_circle' },
     { label: 'Brouillons', key: 'draft', icon: 'edit' },
