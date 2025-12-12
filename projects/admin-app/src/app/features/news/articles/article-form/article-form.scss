@@ -1,0 +1,533 @@
+/* ================================================================
+   FORMULAIRE ARTICLE - AFRIK SURVEY DESIGN
+   ================================================================ */
+
+.article-form-container {
+  max-width: 1400px;
+  margin: 0 auto;
+  padding: 2rem;
+  background: var(--bg-gray-50);
+  min-height: 100vh;
+}
+
+/* ===== HEADER ===== */
+.form-header {
+  margin-bottom: 2rem;
+
+  .breadcrumb {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-bottom: 1rem;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+
+    .breadcrumb-link {
+      display: flex;
+      align-items: center;
+      gap: 0.25rem;
+      color: var(--text-secondary);
+      text-decoration: none;
+      transition: color 0.2s;
+
+      mat-icon {
+        font-size: 1.25rem;
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+
+      &:hover {
+        color: var(--primary-500);
+        cursor: pointer;
+      }
+    }
+
+    .breadcrumb-separator {
+      color: var(--border-medium);
+    }
+
+    .breadcrumb-current {
+      color: var(--text-primary);
+      font-weight: 500;
+    }
+  }
+
+  .form-title {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-size: 2rem;
+    font-weight: 700;
+    color: var(--text-primary);
+    margin: 0;
+
+    .title-icon {
+      font-size: 2rem;
+      width: 2rem;
+      height: 2rem;
+      color: var(--primary-500);
+    }
+  }
+}
+
+/* ===== LAYOUT PRINCIPAL ===== */
+.form-layout {
+  display: grid;
+  grid-template-columns: 1fr 380px;
+  gap: 2rem;
+  margin-bottom: 2rem;
+
+  @media (max-width: 1200px) {
+    grid-template-columns: 1fr;
+  }
+}
+
+.main-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+.sidebar-column {
+  display: flex;
+  flex-direction: column;
+  gap: 1.5rem;
+}
+
+/* ===== CARTES ===== */
+.form-card {
+  background: var(--bg-white);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  border: 1px solid var(--border-light);
+  overflow: hidden;
+  transition: box-shadow 0.2s;
+
+  &:hover {
+    box-shadow: var(--shadow-md);
+  }
+
+  .card-header {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 1.25rem 1.5rem;
+    background: linear-gradient(135deg, #fff8f1 0%, #ffffff 100%);
+    border-bottom: 2px solid var(--primary-100);
+
+    mat-icon {
+      color: var(--primary-500);
+      font-size: 1.5rem;
+      width: 1.5rem;
+      height: 1.5rem;
+    }
+
+    h3 {
+      flex: 1;
+      margin: 0;
+      font-size: 1.125rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .required-badge {
+      padding: 0.25rem 0.75rem;
+      background: var(--error);
+      color: white;
+      border-radius: var(--radius-sm);
+      font-size: 0.75rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+  }
+
+  .card-content {
+    padding: 1.5rem;
+  }
+}
+
+.sidebar-card {
+  .card-content {
+    padding: 1.25rem;
+  }
+}
+
+/* ===== CHAMPS DE FORMULAIRE ===== */
+.full-width {
+  width: 100%;
+}
+
+mat-form-field {
+  margin-bottom: 1rem;
+
+  &:last-child {
+    margin-bottom: 0;
+  }
+}
+
+.mat-mdc-form-field {
+  .mat-mdc-text-field-wrapper {
+    background: var(--bg-white);
+  }
+
+  .mat-mdc-form-field-icon-prefix {
+    margin-right: 0.75rem;
+    color: var(--text-secondary);
+  }
+}
+
+/* ===== TOGGLE FIELD ===== */
+.toggle-field {
+  padding: 1rem;
+  background: var(--bg-gray-50);
+  border-radius: var(--radius-md);
+  border: 1px solid var(--border-light);
+
+  .toggle-label {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+
+    mat-icon {
+      font-size: 1.25rem;
+      width: 1.25rem;
+      height: 1.25rem;
+      color: var(--primary-500);
+    }
+  }
+
+  .field-hint {
+    margin: 0.5rem 0 0 0;
+    font-size: 0.875rem;
+    color: var(--text-secondary);
+  }
+}
+
+/* ===== STATUS OPTIONS ===== */
+.status-option {
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+
+  .status-icon {
+    font-size: 1.25rem;
+    width: 1.25rem;
+    height: 1.25rem;
+
+    &.gray { color: #6b7280; }
+    &.orange { color: #f97316; }
+    &.green { color: #10b981; }
+  }
+}
+
+/* ===== TAGS INPUT ===== */
+::ng-deep {
+  tag-input {
+    .ng2-tag-input {
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 0.5rem;
+      background: var(--bg-white);
+      transition: all 0.2s;
+
+      &:focus-within {
+        border-color: var(--primary-500);
+        box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+      }
+
+      tag {
+        background: var(--primary-500);
+        color: white;
+        border-radius: var(--radius-sm);
+        padding: 0.375rem 0.75rem;
+        font-size: 0.875rem;
+        font-weight: 500;
+
+        delete-icon {
+          svg {
+            fill: white;
+          }
+        }
+      }
+    }
+  }
+}
+
+.field-hint {
+  margin: 0.5rem 0 0 0;
+  font-size: 0.875rem;
+  color: var(--text-secondary);
+}
+
+/* ===== ÉDITEUR NGXEDITOR ===== */
+.editor-container {
+  padding: 0 !important;
+}
+
+::ng-deep {
+  .NgxEditor__Wrapper {
+    border: 2px solid var(--border-light);
+    border-radius: var(--radius-lg);
+    overflow: hidden;
+    transition: border-color 0.2s;
+
+    &:focus-within {
+      border-color: var(--primary-500);
+      box-shadow: 0 0 0 3px rgba(249, 115, 22, 0.1);
+    }
+
+    .NgxEditor__MenuBar {
+      background: var(--bg-gray-50);
+      border-bottom: 1px solid var(--border-light);
+      padding: 0.5rem;
+    }
+
+    .NgxEditor {
+      min-height: 400px;
+      padding: 1.5rem;
+      background: var(--bg-white);
+
+      &__Content {
+        font-family: 'Inter', sans-serif;
+        font-size: 1rem;
+        line-height: 1.75;
+        color: var(--text-primary);
+      }
+    }
+  }
+}
+
+.error-message {
+  margin-top: 0.5rem;
+  padding: 0.75rem 1rem;
+  background: #fef2f2;
+  border-left: 3px solid var(--error);
+  border-radius: var(--radius-sm);
+  color: var(--error);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
+/* ===== IMAGE UPLOAD ===== */
+.image-upload-zone {
+  .upload-placeholder {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    padding: 3rem 1rem;
+    border: 2px dashed var(--border-medium);
+    border-radius: var(--radius-lg);
+    background: var(--bg-gray-50);
+    cursor: pointer;
+    transition: all 0.2s;
+
+    &:hover {
+      border-color: var(--primary-500);
+      background: var(--primary-50);
+
+      .upload-icon {
+        color: var(--primary-500);
+        transform: scale(1.1);
+      }
+    }
+
+    .upload-icon {
+      font-size: 3rem;
+      width: 3rem;
+      height: 3rem;
+      color: var(--text-secondary);
+      margin-bottom: 1rem;
+      transition: all 0.2s;
+    }
+
+    .upload-text {
+      margin: 0 0 0.5rem 0;
+      font-size: 1rem;
+      font-weight: 600;
+      color: var(--text-primary);
+    }
+
+    .upload-hint {
+      margin: 0;
+      font-size: 0.875rem;
+      color: var(--text-secondary);
+    }
+  }
+}
+
+.upload-progress {
+  padding: 1.5rem;
+
+  .progress-text {
+    margin: 1rem 0 0 0;
+    text-align: center;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--primary-500);
+  }
+}
+
+.image-preview {
+  position: relative;
+  border-radius: var(--radius-lg);
+  overflow: hidden;
+  box-shadow: var(--shadow-md);
+
+  img {
+    width: 100%;
+    height: auto;
+    display: block;
+  }
+
+  .preview-overlay {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background: rgba(0, 0, 0, 0);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: all 0.2s;
+
+    &:hover {
+      background: rgba(0, 0, 0, 0.6);
+      opacity: 1;
+    }
+
+    .remove-btn {
+      background: var(--error);
+      color: white;
+      width: 3rem;
+      height: 3rem;
+
+      mat-icon {
+        font-size: 1.5rem;
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+
+      &:hover {
+        background: #dc2626;
+        transform: scale(1.1);
+      }
+    }
+  }
+}
+
+/* ===== ACTIONS FOOTER ===== */
+.form-actions {
+  position: sticky;
+  bottom: 0;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 1rem;
+  padding: 1.25rem 1.5rem;
+  background: var(--bg-white);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-lg);
+  border: 1px solid var(--border-light);
+  z-index: 10;
+
+  .btn-cancel {
+    mat-icon {
+      margin-right: 0.5rem;
+    }
+  }
+
+  .actions-right {
+    display: flex;
+    gap: 1rem;
+
+    button {
+      padding: 0 2rem;
+      height: 48px;
+      font-size: 1rem;
+      font-weight: 600;
+      border-radius: var(--radius-lg);
+
+      mat-icon {
+        margin-right: 0.5rem;
+      }
+    }
+  }
+
+  @media (max-width: 768px) {
+    flex-direction: column;
+
+    .actions-right {
+      width: 100%;
+
+      button {
+        flex: 1;
+      }
+    }
+  }
+}
+
+/* ===== RESPONSIVE ===== */
+@media (max-width: 768px) {
+  .article-form-container {
+    padding: 1rem;
+  }
+
+  .form-header {
+    .form-title {
+      font-size: 1.5rem;
+
+      .title-icon {
+        font-size: 1.5rem;
+        width: 1.5rem;
+        height: 1.5rem;
+      }
+    }
+  }
+
+  .form-card {
+    .card-header {
+      padding: 1rem;
+      
+      h3 {
+        font-size: 1rem;
+      }
+
+      mat-icon {
+        font-size: 1.25rem;
+        width: 1.25rem;
+        height: 1.25rem;
+      }
+    }
+
+    .card-content {
+      padding: 1rem;
+    }
+  }
+}
+
+/* ===== ANIMATIONS ===== */
+@keyframes slideIn {
+  from {
+    opacity: 0;
+    transform: translateY(20px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.form-card {
+  animation: slideIn 0.3s ease-out;
+}
+
+.form-card:nth-child(1) { animation-delay: 0.05s; }
+.form-card:nth-child(2) { animation-delay: 0.1s; }
+.form-card:nth-child(3) { animation-delay: 0.15s; }
+.form-card:nth-child(4) { animation-delay: 0.2s; }
+.form-card:nth-child(5) { animation-delay: 0.25s; }

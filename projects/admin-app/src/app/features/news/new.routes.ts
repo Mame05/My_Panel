@@ -11,7 +11,7 @@ export const NEW_ROUTES: Routes = [
     path: '',
     loadComponent: () => import('./dashboard/dashboard')
       .then(m => m.Dashboard),
-    title: 'Dashboard News'
+    title: 'Dashboard Actualités'
   },
 
    // Liste des articles 
@@ -19,7 +19,23 @@ export const NEW_ROUTES: Routes = [
     path: 'articles',
     loadComponent: () => import('./articles/article-management/article-management')
       .then(m => m.ArticleManagement),
-    title: 'Dashboard News'
+    title: 'Liste des Articles '
+  },
+
+  // Ajouter un article 
+  {
+    path: 'articles/create',
+    loadComponent: () => import('./articles/article-form/article-form')
+      .then(m => m.ArticleForm),
+    title: 'Créer un article'
+  },
+
+  // Modifier un article 
+  {
+    path: 'articles/:id/edit',
+    loadComponent: () => import('./articles/article-form/article-form')
+      .then(m => m.ArticleForm),
+    title: 'Modifier un article'
   },
 
 ]

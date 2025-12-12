@@ -4,7 +4,7 @@ import { CommonModule } from '@angular/common';
 import { MatCheckboxChange, MatCheckboxModule } from '@angular/material/checkbox';
 import { MatPaginatorModule, PageEvent } from '@angular/material/paginator';
 import { FormsModule, ReactiveFormsModule } from '@angular/forms';
-import { RouterModule } from '@angular/router';
+import { Router, RouterModule } from '@angular/router';
 import { MatTableModule } from '@angular/material/table';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIconModule } from '@angular/material/icon';
@@ -103,7 +103,7 @@ export class ArticleManagement implements OnInit {
   Math = Math;
 
 
-  constructor(private newsService: AdminNewsService) {}
+  constructor(private newsService: AdminNewsService, private router: Router) {}
 
   ngOnInit() {
     this.loadArticles();
@@ -327,4 +327,11 @@ onBulkDelete(): void {
     };
     return labels[status] || status;
   }
+
+  // Méthode de la modification
+  editArticle(id: number) {
+  this.router.navigate(['/news/articles', id, 'edit']);
+  // ou bien comme ça:this.router.navigate([`/news/articles/${id}/edit`]);
+ }
+ 
 }
