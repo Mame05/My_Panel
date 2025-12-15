@@ -7,16 +7,12 @@
     <div *ngFor="let article of mostViewed" class="article-row">
       <div class="info">
         <span class="title">{{ article.title }}</span>
-        <small>{{ article.views }} vues</small>
-      </div>
-
-      <div class="actions">
-        <a [routerLink]="['/admin/articles/edit', article.id]">Modifier</a>
+        <small>{{ article.view_count }} vues</small>
       </div>
     </div>
 
     <p *ngIf="!mostViewed?.length" class="empty">
-      Aucun article
+      Aucun article avec des vues pour le moment
     </p>
   </div>
 
@@ -27,16 +23,12 @@
     <div *ngFor="let article of mostLiked" class="article-row">
       <div class="info">
         <span class="title">{{ article.title }}</span>
-        <small>{{ article.likes }} likes</small>
-      </div>
-
-      <div class="actions">
-        <a [routerLink]="['/admin/articles/edit', article.id]">Modifier</a>
+        <small>{{ article.like_count }} likes</small>
       </div>
     </div>
 
     <p *ngIf="!mostLiked?.length" class="empty">
-      Aucun article
+      Aucun article liké pour le moment
     </p>
   </div>
 

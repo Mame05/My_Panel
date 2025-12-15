@@ -38,9 +38,9 @@ export class Dashboard implements OnInit{
       views: api.engagement?.totalViews || 0,
       likes: api.engagement?.totalLikes || 0,
       comments: api.engagement?.totalComments || 0,
+      topViewed: api.topViewed || [],
+      topLiked: api.topLiked || []
 
-      topViewed: api.topArticles || [],
-      topLiked: api.topArticles || [] // si tu n'as pas encore une vraie séparation
     };
   });
 
