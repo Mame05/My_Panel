@@ -211,17 +211,17 @@
           </div>
         </th>
         <td mat-cell *matCellDef="let article" class="title-cell">
-          <a [routerLink]="[`/news/articles/${article.id}/edit`]" class="article-link">
+          <a [routerLink]="[`/news/articles/${article.id}`]" class="article-link">
             {{ article.title }}
           </a>
-          <div class="article-meta" *ngIf="article.views || article.likes">
+          <div class="article-meta">
             <span class="meta-item">
               <mat-icon>visibility</mat-icon>
-              {{ article.views || 0 }}
+              {{ article.views ?? 0 }}
             </span>
             <span class="meta-item">
               <mat-icon>favorite</mat-icon>
-              {{ article.likes || 0 }}
+              {{ article.likes ?? 0 }}
             </span>
           </div>
         </td>

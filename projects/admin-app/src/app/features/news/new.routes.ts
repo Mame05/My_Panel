@@ -30,6 +30,14 @@ export const NEW_ROUTES: Routes = [
     title: 'Créer un article'
   },
 
+  // Détail d'un article 
+  {
+    path: 'articles/:id',
+    loadComponent: () => import('./articles/article-detail/article-detail')
+      .then(m => m.ArticleDetail),
+    title: 'Détail d\'un article'
+  },
+
   // Modifier un article 
   {
     path: 'articles/:id/edit',

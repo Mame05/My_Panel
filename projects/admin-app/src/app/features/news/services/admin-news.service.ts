@@ -37,8 +37,8 @@ export interface Articles {
   
   // Métadonnées
   created_by?: number;
-  created_at?: string;
-  updated_at?: string;
+  createdAt?: string;
+  updatedAt?: string;
 }
 
 // Interface pour la réponse API
@@ -131,8 +131,8 @@ bulkDelete(ids: number[]) {
 */
   // LISTE DES ARTIVLES PUBLIéS 
 
- getArticle(id: number): Observable<{ success: boolean; data: Articles }> {
-    return this.http.get<{ success: boolean; data: Articles }>(`${this.apiUrl}/news/${id}`);
+ findByIdAdmin(id: number): Observable<{ success: boolean; data: Articles }> {
+    return this.http.get<{ success: boolean; data: Articles }>(`${this.apiUrl}/news/admin/${id}`);
   }
 
   // CREER UN ARTICLE

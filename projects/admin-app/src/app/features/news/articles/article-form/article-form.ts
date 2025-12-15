@@ -139,7 +139,7 @@ export class ArticleForm implements OnInit, OnDestroy {
   }
 
   private loadArticle(id: number) {
-    this.articleService.getArticle(id).subscribe(res => {
+    this.articleService.findByIdAdmin(id).subscribe(res => {
       if (res.success) {
         const data = res.data;
         this.form.patchValue({

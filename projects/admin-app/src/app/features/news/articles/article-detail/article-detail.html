@@ -1,1 +1,275 @@
-<p>article-detail works!</p>
+<div class="article-detail-container">
+  
+  <!-- Header avec breadcrumb et actions -->
+  <div class="detail-header">
+    <div class="breadcrumb">
+      <a routerLink="/news/articles" class="breadcrumb-link">
+        <mat-icon>arrow_back</mat-icon>
+        Articles
+      </a>
+      <span class="breadcrumb-separator">/</span>
+      <span class="breadcrumb-current">Détails</span>
+    </div>
+
+    <div class="header-actions">
+      <button 
+        mat-stroked-button 
+        class="btn-edit"
+        (click)="editArticle()">
+        <mat-icon>edit</mat-icon>
+        Modifier
+      </button>
+      
+      <button 
+        mat-stroked-button 
+        class="btn-delete"
+        (click)="deleteArticle()">
+        <mat-icon>delete</mat-icon>
+        Supprimer
+      </button>
+    </div>
+  </div>
+
+  <div class="detail-content" *ngIf="article && !loading">
+    
+    <!-- Carte principale: Aperçu de l'article -->
+    <div class="main-card">
+      
+      <!-- Image de couverture -->
+      <div class="cover-image" *ngIf="article.cover_image_url">
+        <img [src]="article.cover_image_url" [alt]="article.title">
+        <div class="cover-overlay" *ngIf="article.featured">
+          <div class="featured-badge">
+            <mat-icon>star</mat-icon>
+            Article en vedette
+          </div>
+        </div>
+      </div>
+
+      <!-- En-tête de l'article -->
+      <div class="article-header">
+        <div class="status-badge" [class]="'status-' + article.status">
+          <mat-icon>{{ getStatusIcon(article.status) }}</mat-icon>
+          {{ getStatusLabel(article.status) }}
+        </div>
+
+        <h1 class="article-title">{{ article.title }}</h1>
+
+        <div class="article-meta">
+          <div class="meta-item">
+            <mat-icon>calendar_today</mat-icon>
+            <span>{{ article.createdAt | date: 'dd MMMM yyyy' }}</span>
+          </div>
+        </div>
+
+        <p class="article-excerpt" *ngIf="article.excerpt">
+          {{ article.excerpt }}
+        </p>
+      </div>
+
+      <!-- Contenu de l'article -->
+      <div class="article-body">
+        <div class="content-wrapper" [innerHTML]="article.content"></div>
+      </div>
+
+      <!-- Footer de l'article -->
+      <div class="article-footer">
+        <div class="footer-section">
+          <h4>
+            <mat-icon>category</mat-icon>
+            Catégorie
+          </h4>
+          <div class="category-tag" *ngIf="article.category">
+            {{ getCategoryName(article.category) }}
+          </div>
+        </div>
+
+        <div class="footer-section" *ngIf="article.tags && article.tags.length > 0">
+          <h4>
+            <mat-icon>label</mat-icon>
+            Tags
+          </h4>
+          <div class="tags-container">
+            <span class="tag-chip" *ngFor="let tag of article.tags">
+              {{ getTagDisplay(tag) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Colonne latérale: Statistiques et informations -->
+    <div class="sidebar-cards">
+      
+      <!-- Carte: Statistiques -->
+      <div class="info-card">
+        <div class="card-header">
+          <mat-icon>analytics</mat-icon>
+          <h3>Statistiques</h3>
+        </div>
+        <div class="card-content">
+          <div class="stat-item">
+            <div class="stat-icon views">
+              <mat-icon>visibility</mat-icon>
+            </div>
+            <div class="stat-details">
+              <span class="stat-value">{{ article.view_count || 0 }}</span>
+              <span class="stat-label">Vues</span>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-icon likes">
+              <mat-icon>favorite</mat-icon>
+            </div>
+            <div class="stat-details">
+              <span class="stat-value">{{ article.like_count || 0 }}</span>
+              <span class="stat-label">J'aime</span>
+            </div>
+          </div>
+
+          <div class="stat-item">
+            <div class="stat-icon comments">
+              <mat-icon>comment</mat-icon>
+            </div>
+            <div class="stat-details">
+              <span class="stat-value">{{ article.comment_count || 0 }}</span>
+              <span class="stat-label">Commentaires</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte: Informations techniques -->
+      <div class="info-card">
+        <div class="card-header">
+          <mat-icon>info</mat-icon>
+          <h3>Informations</h3>
+        </div>
+        <div class="card-content">
+          <div class="info-row">
+            <span class="info-label">ID:</span>
+            <span class="info-value">#{{ article.id }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Slug:</span>
+            <span class="info-value code">{{ article.slug }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Créé le:</span>
+            <span class="info-value">{{ article.createdAt | date: 'dd/MM/yyyy à HH:mm' }}</span>
+          </div>
+          <div class="info-row">
+            <span class="info-label">Modifié le:</span>
+            <span class="info-value">{{ article.updatedAt !== article.createdAt
+                ? (article.updatedAt | date:'dd/MM/yyyy à HH:mm')
+                : 'Jamais modifié'}}
+            </span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Carte: Actions rapides -->
+      <div class="info-card actions-card">
+        <div class="card-header">
+          <mat-icon>flash_on</mat-icon>
+          <h3>Actions rapides</h3>
+        </div>
+        <div class="card-content">
+          
+          <button 
+            mat-flat-button 
+            color="primary"
+            class="action-btn"
+            *ngIf="article.status === 'draft'"
+            (click)="publishArticle()">
+            <mat-icon>publish</mat-icon>
+            Publier l'article
+          </button>
+
+          <button 
+            mat-flat-button 
+            class="action-btn btn-warning"
+            *ngIf="article.status === 'published'"
+            (click)="unpublishArticle()">
+            <mat-icon>unpublished</mat-icon>
+            Dépublier
+          </button>
+
+          <button 
+            mat-stroked-button 
+            class="action-btn"
+            (click)="toggleFeatured()">
+            <mat-icon>{{ article.featured ? 'star' : 'star_border' }}</mat-icon>
+            {{ article.featured ? 'Retirer de la vedette' : 'Mettre en vedette' }}
+          </button>
+
+          <button 
+            mat-stroked-button 
+            class="action-btn"
+            *ngIf="isNotArchived()"
+            (click)="archiveArticle()">
+            <mat-icon>archive</mat-icon>
+            Archiver
+          </button>
+
+          <button 
+            mat-stroked-button 
+            class="action-btn"
+            (click)="duplicateArticle()">
+            <mat-icon>content_copy</mat-icon>
+            Dupliquer
+          </button>
+
+          <button 
+            mat-stroked-button 
+            class="action-btn"
+            (click)="previewArticle()">
+            <mat-icon>visibility</mat-icon>
+            Aperçu public
+          </button>
+        </div>
+      </div>
+
+    </div>
+
+  </div>
+
+  <!-- Skeleton loader -->
+  <div class="skeleton-loader" *ngIf="!article">
+    <div class="skeleton skeleton-cover"></div>
+    <div class="skeleton skeleton-title"></div>
+    <div class="skeleton skeleton-text"></div>
+    <div class="skeleton skeleton-text"></div>
+    <div class="skeleton skeleton-text short"></div>
+  </div>
+  <!-- Message d'erreur -->
+  <div class="error-message" *ngIf="error && !loading">
+    <mat-icon>error_outline</mat-icon>
+    <h2>Impossible de charger l'article</h2>
+    <p>L'article demandé n'est peut-être pas publié ou n'existe pas.</p>
+    <div class="error-actions">
+      <button mat-flat-button color="primary" routerLink="/news/articles">
+        <mat-icon>arrow_back</mat-icon>
+        Retour aux articles
+      </button>
+      <button mat-stroked-button (click)="editArticle()" *ngIf="articleId">
+        <mat-icon>edit</mat-icon>
+        Modifier l'article
+      </button>
+    </div>
+  </div>
+
+  <!-- Message si pas d'article -->
+  <div class="empty-state" *ngIf="!article && !loading && !error">
+    <mat-icon>article</mat-icon>
+    <h2>Aucun article trouvé</h2>
+    <p>L'article #{{ articleId }} n'existe pas.</p>
+    <button mat-flat-button color="primary" routerLink="/news/articles">
+      <mat-icon>arrow_back</mat-icon>
+      Retour aux articles
+    </button>
+  </div>
+
+
+</div>

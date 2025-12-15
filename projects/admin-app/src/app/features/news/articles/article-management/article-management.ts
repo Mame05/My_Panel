@@ -14,6 +14,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatSlideToggleModule } from '@angular/material/slide-toggle';
 import { MatTooltipModule } from '@angular/material/tooltip';
+import Swal from 'sweetalert2';
 
 // Interface locale pour l'affichage (étend le modèle Article)
 interface ArticleDisplay {
@@ -242,10 +243,33 @@ export class ArticleManagement implements OnInit {
   }
 
   onDelete(id: number): void {
-    if (!confirm('Êtes-vous sûr de vouloir supprimer cet article ?')) return;
+    Swal.fire({
+    title: 'Êtes-vous sûr ?',
+    text: "Cette action est irréversible !",
+    icon: 'warning',
+    showCancelButton: true,
+    confirmButtonColor: '#d33',
+    cancelButtonColor: '#3085d6',
+    confirmButtonText: 'Oui, supprimer !',
+    cancelButtonText: 'Annuler'
+  }).then((result) => {
+    if (result.isConfirmed) {
     this.newsService.delete(id).subscribe(() => {
       this.articles = this.articles.filter(a => a.id !== id);
       this.loadStats();
+      Swal.fire(
+          'Supprimé !',
+          "L'article a été supprimé.",
+          'success'
+        );
+      }, (err) => {
+        Swal.fire(
+          'Erreur !',
+          "Impossible de supprimer l'article.",
+          'error'
+        );
+      });
+    }
     });
   }
 
